@@ -109,19 +109,42 @@ export function daysToGo(t, start, date = today()) {
   return day >= opening ? Math.round((start - day) / (24 * 3600 * 1000)) : 0;
 }
 
+// The day a holiday last came and went before `date`: its day, or a
+// season's last day, this year's, or last year's while this year's is
+// still to come.
+export function lastGone(t, date = today()) {
+  const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  for (const year of [day.getFullYear(), day.getFullYear() - 1]) {
+    const end = t.until ? t.until(year) : t.on(year);
+    if (end < day) return end;
+  }
+}
+
 // The holidays as the menu lists them on `date`, to choose one: those open
-// first, then the rest, each in the order they come round, and with each,
-// whether it is open and what it says under its name: its day, and in the
-// run-up to it, on a line of its own, the days left to play, to build up
-// to it; or for one not open, the day it opens, or soon for one whose
-// boards are still to come.
+// first, any on now or in the run-up to its day leading, then the holiday
+// just past, the open one whose day came and went last, then the rest of
+// those open; then the rest; each in the order they come round. With
+// each, whether it is open and what it says under its name: its day, and
+// in the run-up to it, on a line of its own, the days left to play, to
+// build up to it; once its day has come and gone, as it stays open to the
+// end of the year, playable now; or for one not open, the day it opens,
+// or soon for one whose boards are still to come. Groundhog Day, open all
+// year, says its day.
 export function menuList(date = today()) {
   const all = calendar(date).map((e) => ({ ...e, open: isOpen(e.theme, date) }));
+  const days = (e) => daysToGo(e.theme, e.start, date);
+  // An open holiday, not on now, with no days to count down to its day,
+  // is one whose day has come and gone this year, or Groundhog Day.
+  const ahead = all.filter((e) => e.open && (e.now || days(e)));
+  const past = all.filter((e) => e.open && !ahead.includes(e));
+  const just = past.reduce((a, e) => (a && lastGone(a.theme, date) >= lastGone(e.theme, date) ? a : e), null);
   const counted = (e) => {
-    const n = daysToGo(e.theme, e.start, date);
-    return n ? `${dated(e)}\n${n} ${n === 1 ? 'day' : 'days'} left to play` : dated(e);
+    if (e.theme.always || e.now) return dated(e);
+    const n = days(e);
+    return n ? `${dated(e)}\n${n} ${n === 1 ? 'day' : 'days'} left to play` : 'playable now';
   };
-  return [...all.filter((e) => e.open), ...all.filter((e) => !e.open)].map((e) => ({
+  const listed = [...ahead, ...past.filter((e) => e === just), ...past.filter((e) => e !== just), ...all.filter((e) => !e.open)];
+  return listed.map((e) => ({
     ...e,
     note: e.open ? counted(e) : e.theme.ready ? `opens ${short(opensOn(e.theme, date))}` : `${dated(e)} · soon`,
   }));
