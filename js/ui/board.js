@@ -6,6 +6,7 @@ import { plotOf } from '../engine/watering.js';
 import { partOf } from '../engine/pour.js';
 import { WINDS } from '../engine/wind.js';
 import { sideOf } from '../engine/equinox.js';
+import { sideOf as marchSideOf } from '../engine/march.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const LIFT = 0.11; // how far each layer sits up and to the right, in tile widths
@@ -266,6 +267,15 @@ export class Board {
     // On New Year's Day, the treat each sweet carries.
     this.sweetOf = new Map();
     if (this.game.sweets) for (let i = 0; i < L.count; i++) if (this.game.sweets[i]) this.sweetOf.set(i, SWEETS[this.sweetOf.size % SWEETS.length]);
+    // On Independence Day's marching band, a light over the half of the
+    // board the band steps on next, marching across with each step.
+    this.marchSide = null;
+    if (this.game.march) {
+      this.marchSide = document.createElement('div');
+      this.marchSide.className = 'march-side';
+      this.marchSide.setAttribute('aria-hidden', 'true');
+      el.append(this.marchSide);
+    }
     // On New Year's 8, the disco ball's beam, across the board over the
     // tiles in its light, the ball itself at its end.
     this.beam = null;
@@ -387,6 +397,7 @@ export class Board {
     this.rowTop = (row) => Math.round(deep * lift + row * h); // where a row of the bottom layer starts
     this.rowHeight = h;
     this.spotOf = (x, y, z) => [1.4 * lift + (x / 2) * w + z * lift, (deep - z) * lift + (y / 2) * h]; // a tile's top left, were one there
+    this.halfAt = Math.round(1.4 * lift + (L.width / 4) * w); // the board's middle, across
     this.placeBeam();
     // Each gold ring goes round the middle of its ring's tiles, on the
     // bottom layer, as broad as a tile is.
@@ -412,6 +423,7 @@ export class Board {
   // Moves the disco ball's beam to the rows its light is on now, gliding
   // there from where it was.
   placeBeam() {
+    this.placeMarch();
     this.placeStar();
     this.placeGlasses();
     this.placeDrops();
@@ -420,6 +432,14 @@ export class Board {
     const s = this.beam.style;
     s.top = `${this.rowTop(this.game.lightTop)}px`;
     s.height = `${this.game.rules.disco * this.rowHeight}px`;
+  }
+
+  // On Independence Day's marching band, the light over the half of the
+  // board the band steps on next.
+  placeMarch() {
+    if (!this.marchSide || this.halfAt === undefined) return;
+    this.marchSide.style.setProperty('--half', `${this.halfAt}px`);
+    this.marchSide.dataset.foot = this.game.marchFoot;
   }
 
   // On New Year's 3, the glow on the row the star crossed, fading once its
@@ -743,6 +763,10 @@ export class Board {
       const side = sideOf(g.layout, i);
       return side ? `${name}, on the ${side} side: take it with a tile from the ${side === 'day' ? 'night' : 'day'} side for an equinox pair` : `${name}, on the scales' post, on neither side`;
     }
+    if (g.march) {
+      const side = marchSideOf(g.layout, i);
+      return `${name}, on the ${side} side${side === g.marchFoot ? ': the band steps on it next, and a pair with both its tiles on it is a step in step' : ''}`;
+    }
     if (g.inRowToSweep(i)) return `${name}, in the row to sweep next: take every tile of it, on every layer, to sweep it clean`;
     if (g.hasClover(i)) return `${name}, with a four-leaf clover on it: take it with a tile of its kind within ${g.cloverLeft} ${g.cloverLeft === 1 ? 'match' : 'matches'}, for a stroke of luck`;
     if (g.inWind(i)) return `${name}, on the edge the wind blows on, from the ${WINDS[g.windFrom]}: free to take, and a pair with it catches the wind`;
@@ -964,7 +988,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }

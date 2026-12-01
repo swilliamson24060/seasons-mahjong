@@ -1846,6 +1846,31 @@ export class Sound {
     }
   }
 
+  // On its marching band, a step in step: on the left, the big bass drum's
+  // boom, its low note falling away under the thud of the felt mallet and
+  // the shell's ring, which a phone's speaker can sound; on the right, the
+  // sousaphone answering, a low B flat on its brass.
+  step(foot = 'left') {
+    if (!this.on) return;
+    const at = this.now;
+    if (foot === 'right') {
+      this.brass(46, at, 0.24, 0.1);
+      return;
+    }
+    const o = this.ctx.createOscillator();
+    o.frequency.setValueAtTime(150, at);
+    o.frequency.exponentialRampToValueAtTime(56, at + 0.2);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(0.38, at + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.75);
+    o.connect(g).connect(this.master);
+    o.start(at);
+    o.stop(at + 0.8);
+    this.ping(118, at, { type: 'triangle', gain: 0.12, attack: 0.002, fall: 0.3, into: this.master });
+    this.rustle(at, 0.09, 1500, 500, 0.09);
+  }
+
   // Tiles left in the sun too long burning: a sizzle, crackling as it goes.
   sunburn() {
     if (!this.on) return;

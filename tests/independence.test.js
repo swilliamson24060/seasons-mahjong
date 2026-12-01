@@ -1,13 +1,15 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { FIFEDRUM, FLAG } from '../js/engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { INDEPENDENCE, independenceOf, drumPart, flagPart } from '../js/independence.js';
+import { INDEPENDENCE, independenceOf, drumPart, flagPart, bandPart } from '../js/independence.js';
+import { sideOf } from '../js/engine/march.js';
 import { theme } from '../js/themes.js';
 
 const FIRST = INDEPENDENCE[0];
 const SECOND = INDEPENDENCE[1];
+const THIRD = INDEPENDENCE[2];
 
 // The tiles on a layer in a row, given in half tiles, by where each starts
 // across.
@@ -97,4 +99,38 @@ test('the flag reads as Old Glory: the gold ball on its pole, the canton raised 
   }
   equal(['finial', 'flagpole', 'flag-stand', 'canton', 'flag-star', 'stripe-red', 'stripe-white'].map((p) => `${p} ${parts[p]}`).join(', '), 'finial 1, flagpole 9, flag-stand 6, canton 32, flag-star 4, stripe-red 24, stripe-white 16', 'its parts, for its look');
   equal(SECOND.look, flagPart, 'the flag not tinted as its parts are');
+});
+
+test('the third chapter is the marching band: 100 tiles on four layers, eight across, marching left, right', () => {
+  equal(THIRD.name, 'The third chapter', "the third chapter's name");
+  equal(THIRD.title, 'The marching band', "the third chapter's title");
+  equal(independenceOf(BAND), THIRD, "the marching band's chapter");
+  check(Object.keys(layouts).includes('BAND'), 'the marching band plays by its address, #play/band');
+  equal(BAND.count, 100, 'tiles');
+  equal(BAND.width / 2, 8, 'tiles across');
+  equal(BAND.height / 2, 11, 'tiles down');
+  equal(BAND.depth, 4, 'layers');
+  check(BAND.count > FLAG.count, 'no more tiles than the flag');
+  equal(JSON.stringify(dayOptions(THIRD)), JSON.stringify({ treats: false, ghostsFloat: false, march: true }), 'marching left, right');
+  check(['left, right', 'steps off on the left', 'step in step', 'waiting on the same foot'].every((w) => THIRD.text.includes(w)), "the card doesn't tell the march");
+  const sides = { left: 0, right: 0, none: 0 };
+  for (let i = 0; i < BAND.count; i++) sides[sideOf(BAND, i) || 'none']++;
+  equal(`${sides.left} ${sides.right} ${sides.none}`, '50 50 0', 'the tiles on each side, and on the middle');
+});
+
+test('the marching band reads as its big bass drum marching by: the shako over it, its red hoop round its white head, the blue star raised on it, and the legs under it, left, right', () => {
+  equal([0, 2, 6, 12].map((y) => at(BAND, 0, y)).join(' | '), '6,8 | 4,6,8,10 | 0,2,4,6,8,10,12,14 | 4,6,8,10', 'the shako, and the drum, from its top to its widest and its bottom');
+  equal([14, 16, 18, 20].map((y) => at(BAND, 0, y)).join(' | '), '4,10 | 4,10 | 4,10 | 2,4,10,12', 'the legs, the spats and the shoes, turned out');
+  equal([0, 6].map((y) => at(BAND, 2, y)).join(' | '), '6,8 | 2,4,6,8,10,12', 'the shako, tall, and the star, raised');
+  for (let i = 0; i < BAND.count; i++) {
+    const j = [...BAND.x.keys()].find((k) => BAND.y[k] === BAND.y[i] && BAND.z[k] === BAND.z[i] && BAND.x[k] === BAND.width - 2 - BAND.x[i]);
+    check(j !== undefined, `the tile at (${BAND.x[i]}, ${BAND.y[i]}) on layer ${BAND.z[i]} without its twin on the other side`);
+  }
+  const parts = {};
+  for (let i = 0; i < BAND.count; i++) {
+    const p = bandPart(BAND, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['shako', 'drum-hoop', 'bass-head', 'bass-star', 'band-trousers', 'band-spat', 'band-shoe'].map((p) => `${p} ${parts[p]}`).join(', '), 'shako 6, drum-hoop 36, bass-head 24, bass-star 20, band-trousers 8, band-spat 2, band-shoe 4', 'its parts, for its look');
+  equal(THIRD.look, bandPart, 'the marching band not tinted as its parts are');
 });

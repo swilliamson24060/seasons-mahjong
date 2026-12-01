@@ -3793,3 +3793,54 @@ export const FLAG = parseLayout('Flag', [
   .........
   `,
 ]);
+
+// Independence Day's third board: the marching band, its big bass drum
+// marching by, its head to the crowd: the drummer's tall shako over it;
+// the drum's red hoop round its white head, and the blue star raised on
+// it; and the drummer's legs under it, in the band's trousers, white
+// spats and black shoes, left, right. Every row has an even number of
+// tiles, so that none lies on the board's middle: each is on its left
+// side or its right, 50 a side, for left, right (march.js), and so the
+// board is eight across (independence.js has its parts, for its look).
+// 100 tiles on four layers, eight across and eleven down.
+export const BAND = parseLayout('Marching band', [
+  `
+  ...##...
+  ..####..
+  .######.
+  ########
+  ########
+  .######.
+  ..####..
+  ..#..#..
+  ..#..#..
+  ..#..#..
+  .##..##.
+  `,
+  `
+  ...##...
+  ...##...
+  ..####..
+  .######.
+  .######.
+  ..####..
+  ...##...
+  ..#..#..
+  ..#..#..
+  `,
+  `
+  ...##...
+  ........
+  ...##...
+  .######.
+  ..####..
+  ..#..#..
+  `,
+  `
+  ........
+  ........
+  ........
+  ..####..
+  ...##...
+  `,
+]);

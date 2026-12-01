@@ -789,6 +789,14 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     if (game.countOffs === 1) toast(`${COUNT_WORDS[countedOff][0].toUpperCase()}${COUNT_WORDS[countedOff].slice(1)}! The marchers count off: take a pair of the next number, ${next}, of any suit, for ${POINTS.count} points each.`);
     else if (countedOff === 9) toast(`Nine! A full count, and the marchers start again${game.countNext ? ` at ${next}` : ''}.`);
   });
+  // On its marching band: a pair from the side the band steps on next is a
+  // step in step, the drum booming on the left and the sousaphone
+  // answering on the right.
+  game.on('step', ({ b, stepped }) => {
+    sound.step(stepped);
+    setTimeout(() => board.float(`+${POINTS.step} 🥾`, b), 450); // after the pair's own points
+    if (game.marchSteps === 1) toast(`${stepped === 'left' ? 'Left' : 'Right'}! A step in step, ${POINTS.step} points: now a pair from the ${game.marchFoot} half of the board, and the band keeps marching, left, right.`);
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -1906,6 +1914,13 @@ function update() {
   if (g.countOff) {
     $('count').innerHTML = g.countNext ? `🥁 <b>${g.countNext}</b> next · ${g.countOffs}` : `🥁 ${g.countOffs}`;
     $('count').setAttribute('aria-label', `${g.countNext ? `Count off: ${COUNT_WORDS[g.countNext]} next; ` : ''}${g.countOffs} counted off`);
+  }
+  // On its marching band, the side the band steps on next, and the steps
+  // in step.
+  $('march').hidden = !g.march;
+  if (g.march) {
+    $('march').innerHTML = `🥾 <b>${g.marchFoot}</b> next · ${g.marchSteps}`;
+    $('march').setAttribute('aria-label', `Left, right: a pair from the ${g.marchFoot} side next; ${g.marchSteps} ${g.marchSteps === 1 ? 'step' : 'steps'} in step`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

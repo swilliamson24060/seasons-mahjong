@@ -1856,6 +1856,64 @@ body.covered #board {
   --face-2: #e6e9ee;
 }
 
+/* Its marching band: the drummer's shako a deep navy; the drum's head
+   white within its red hoop, and the star raised on it blue; and his legs
+   in the band's navy trousers, his spats white and his shoes black. */
+.tile[data-look='shako'] {
+  --face-1: #dfe6f5;
+  --face-2: #1f2f5c;
+}
+
+.tile[data-look='bass-head'] {
+  --face-1: #ffffff;
+  --face-2: #ece6d8;
+}
+
+.tile[data-look='bass-star'] {
+  --face-1: #e2ecfa;
+  --face-2: #2c5a9e;
+}
+
+.tile[data-look='band-trousers'] {
+  --face-1: #dfe6f5;
+  --face-2: #1f2f5c;
+}
+
+.tile[data-look='band-spat'] {
+  --face-1: #ffffff;
+  --face-2: #d8dde6;
+}
+
+.tile[data-look='band-shoe'] {
+  --face-1: #d8d8d8;
+  --face-2: #1c1c1c;
+}
+
+/* A light over the half of the board the band steps on next, which
+   marches across to the other half with each step. */
+.march-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--half, 50%);
+  z-index: 99999;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 228, 150, 0.44), rgba(255, 228, 150, 0.18) 55%, rgba(255, 228, 150, 0) 78%);
+  mix-blend-mode: screen;
+  transition: transform 0.4s ease;
+}
+
+.march-side[data-foot='right'] {
+  transform: translateX(var(--half, 50%));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .march-side {
+    transition: none;
+  }
+}
+
 .tile.count-next::before {
   content: '';
   position: absolute;
