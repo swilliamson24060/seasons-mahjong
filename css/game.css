@@ -1981,6 +1981,127 @@ body.covered #board {
   }
 }
 
+/* Independence Day's fire engine: its ladder silver, its rungs raised; the
+   turntable at the back; the body red, the compartments a deeper red, the
+   chrome rail along its top and the gold stripe along its side; the cab,
+   the light bar on its roof, its windows, the chrome bumper and the brass
+   bell; and its wheels, black. */
+.tile[data-look='ladder'] {
+  --face-1: #f4f6f8;
+  --face-2: #8e99a6;
+}
+
+.tile[data-look='ladder-rung'] {
+  --face-1: #ffffff;
+  --face-2: #c9d2dc;
+}
+
+.tile[data-look='turntable'] {
+  --face-1: #eef0f3;
+  --face-2: #5f6873;
+}
+
+.tile[data-look='engine-red'] {
+  --face-1: #ffd8d2;
+  --face-2: #c4221a;
+}
+
+.tile[data-look='compartment'] {
+  --face-1: #fbe9e7;
+  --face-2: #a51f17;
+}
+
+.tile[data-look='engine-rail'] {
+  --face-1: #ffffff;
+  --face-2: #b4bcc6;
+}
+
+.tile[data-look='engine-stripe'] {
+  --face-1: #fff6d6;
+  --face-2: #d9a62a;
+}
+
+.tile[data-look='cab'] {
+  --face-1: #ffd8d2;
+  --face-2: #d02a20;
+}
+
+.tile[data-look='cab-window'] {
+  --face-1: #f0f8ff;
+  --face-2: #6fa6d8;
+}
+
+.tile[data-look='light-bar'] {
+  --face-1: #fff0f0;
+  --face-2: #ff2a2a;
+}
+
+.tile[data-look='fire-bell'] {
+  --face-1: #fff6cc;
+  --face-2: #e0ac1c;
+}
+
+.tile[data-look='bumper'] {
+  --face-1: #ffffff;
+  --face-2: #a9b3bd;
+}
+
+.tile[data-look='wheel'] {
+  --face-1: #d4d4d4;
+  --face-2: #1d1d1d;
+}
+
+/* The fire engine rolls in from the left, cab first: the board is drawn
+   shifted left while columns are still to come, and glides right as each
+   rolls in. A column still to come is off the board, hidden; rolling in,
+   its tiles slide in from the left, and the light bar on the cab flashes,
+   red and white. */
+#board.rolling {
+  transition: transform 0.8s cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+
+.tile.to-come {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.3s ease, visibility 0s 0.3s;
+}
+
+.tile.arriving {
+  animation: roll-in 0.8s cubic-bezier(0.25, 0.8, 0.35, 1);
+}
+
+@keyframes roll-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--tile-w) * -1.2));
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.tile.flashing {
+  animation: flashing 0.3s steps(1) 5;
+}
+
+@keyframes flashing {
+  0% {
+    --face-2: #ffffff;
+    filter: brightness(1.25);
+  }
+  50% {
+    --face-2: #ff2a2a;
+    filter: brightness(1.4) drop-shadow(0 0 6px #ff5a4a);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #board.rolling {
+    transition: none;
+  }
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

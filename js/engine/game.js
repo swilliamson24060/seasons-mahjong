@@ -49,6 +49,7 @@ import { rowsOf, nextRow, emptied, sweptIn, cleaning } from './sweep.js';
 import { isEquinox, balancing } from './equinox.js';
 import { sideOf as marchSide, pairSide, footAfter, marching } from './march.js';
 import { firstBell, crackAfter, drilling } from './crack.js';
+import { columnsOf, firstRoll, rollAfter, rollNow, toCome, arrivals, shiftOf } from './rolling.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -64,8 +65,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // raindrops, the splash zone, chasing colours, watering, the watering can,
 // busy bees, snowballs, the robin's song, the March wind, the four-leaf
 // clover, the clean sweep, day meeting night, the tide, the sand crab, the
-// waves, the cherry on top, sunburn, counting off, left, right and the
-// Liberty Bell's crack. Nothing here touches
+// waves, the cherry on top, sunburn, counting off, left, right, the
+// Liberty Bell's crack and the fire engine rolling in. Nothing here touches
 // the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -74,7 +75,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'arrow', 'message', 'rose', 'candlelight', 'chocolate', 'xoxo', 'rain',
 // 'splash', 'colour', 'garden', 'can', 'bee', 'snow', 'song', 'wind',
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
-// 'count', 'step', 'crack', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'count', 'step', 'crack', 'roll', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -213,7 +214,10 @@ export const TREATS = ['candle', 'key', 'cat'];
 // (march.js); and on its Liberty Bell, crack: { every, lip, crown }, its
 // crack climbing from the lip to the crown, a place every `every` matches,
 // drilled to a stop by a pair with the tile at its tip, for points
-// (crack.js).
+// (crack.js); and on its fire engine, roll: { start, every }, the engine
+// rolling in from the left, cab first, the board beginning with its first
+// `start` columns, and the next rolling in every `every` matches, or at
+// once with no pair left to take (rolling.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -221,7 +225,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -368,6 +372,15 @@ export class Game {
                                               : crack
                                                 ? drilling(table, crack, seed)
                                                 : null;
+    // On Independence Day's fire engine, its columns, from the cab back, the
+    // columns in and the matches until the next rolls in, and the columns
+    // that have rolled in at once, with no pair left to take; set before the
+    // deal, which is played through with them rolling in (rolling.js).
+    this.rollCols = roll ? columnsOf(table) : null;
+    this.rollEvery = roll ? roll.every : 0;
+    this.roll = roll ? firstRoll(this.rollCols, roll) : null;
+    this.rollStart = this.roll ? this.roll.in : 0;
+    this.rolledEarly = 0;
     // On New Year's 9, the rockets, 1 for a tile that is one, chosen by
     // where they lie, before the deal, so that it can be made with them.
     this.rockets = null;
@@ -442,7 +455,7 @@ export class Game {
         (!this.sweepRows || sweptIn(this.sweepRows.rows, this.sweepRows.rowOf, order, onTable) === this.sweepRows.rows.length);
       let dealt = null;
       for (let tries = 0; ; tries++) {
-        dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer });
+        dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery) });
         if (!dealt) throw new Error(`${table.name} cannot be dealt`);
         if (tries >= (swans ? 400 : 50) || wanted(dealt)) break;
       }
@@ -460,6 +473,8 @@ export class Game {
       this.plan = dealt.order; // the order the deal was made in, which wins
     }
     this.sideNames = turns ? [firstSide, firstSide === 'day' ? 'night' : 'day'] : [firstSide];
+    // On the fire engine, the columns still to come are off the board.
+    if (this.roll) for (const [t, coming] of toCome(table, this.rollCols, this.roll).entries()) if (coming) onTable[t] = 0;
     this.present = onTable;
     // The swans still to be found, each [tile, its reflection], and those
     // found so far.
@@ -746,6 +761,9 @@ export class Game {
     this.bell = crack ? firstBell(layout, this.present, crack, seed) : null;
     this.cracksDrilled = 0;
     this.cracksThrough = 0;
+    // On the fire engine, with no pair to take among the columns in as it
+    // starts, as can happen with faces given, the next rolls in at once.
+    if (this.roll) this.rollEarly();
   }
 
   // On Valentine's envelope, the message a tile still on the board carries
@@ -1401,6 +1419,60 @@ export class Game {
       }
     }
     return way;
+  }
+
+  // On its fire engine, the columns still to come, the matches until the
+  // next rolls in, and how far left the board is drawn, in tiles, so that
+  // the columns in so far sit at its left edge (rolling.js).
+  get rollLeft() {
+    return this.roll ? this.rollCols.length - this.roll.in : 0;
+  }
+
+  get untilRoll() {
+    return this.roll ? this.roll.wait : 0;
+  }
+
+  get rollShift() {
+    return this.roll ? shiftOf(this.layout, this.rollCols, this.roll) : 0;
+  }
+
+  // Whether a tile is still to come, off the board until its column rolls in.
+  isToCome(i) {
+    return this.roll !== null && this.present[i] === 0 && this.rollCols.findIndex((col) => col.includes(i)) >= this.roll.in;
+  }
+
+  // The tiles still to come, 1 for each, or null on a board without them.
+  tilesToCome() {
+    return this.roll && toCome(this.layout, this.rollCols, this.roll);
+  }
+
+  // A match nearer the next column, which rolls in once it's due; and then,
+  // with no pair left to take while columns are still to come, the next
+  // rolls in at once, and the next after it if there's still none. Returns
+  // { was, came, columns, early }: the roll as it was, the tiles that rolled
+  // in, how many columns did, and how many of them at once.
+  rollOn() {
+    const was = this.roll;
+    const after = rollAfter(this.rollCols, this.roll, this.rollEvery);
+    this.roll = after.roll;
+    for (const t of after.came) this.present[t] = 1;
+    const early = this.rollEarly();
+    return { was, came: [...after.came, ...early], columns: this.roll.in - was.in, early: this.roll.in - was.in - (after.came.length ? 1 : 0) };
+  }
+
+  // With no pair left to take while columns are still to come, the next
+  // rolls in at once, and the next after it if there's still none. Returns
+  // the tiles that rolled in.
+  rollEarly() {
+    const came = [];
+    while (this.roll.in < this.rollCols.length && !this.pairs().length) {
+      const now = rollNow(this.rollCols, this.roll, this.rollEvery);
+      this.roll = now.roll;
+      for (const t of now.came) this.present[t] = 1;
+      came.push(...now.came);
+      this.rolledEarly++;
+    }
+    return came;
   }
 
   // On its Liberty Bell, the tile at the crack's tip, or -1.
@@ -2383,7 +2455,9 @@ export class Game {
   // was an equinox pair, a tile from each half of the board; and on the
   // beach season's beach ball, whether it was a cool pair, neither of its
   // tiles burnt, the tiles it left free, out in the sun, and the tiles that
-  // burnt after it. Null if the pair cannot be taken.
+  // burnt after it; and on Independence Day's fire engine, how many columns
+  // rolled in after it, how many of them at once, with no pair left to
+  // take, and their tiles. Null if the pair cannot be taken.
   match(a, b) {
     if (!this.canMatch(a, b)) return null;
     const giving = this.treatFaces.includes(this.faces[a]);
@@ -2771,6 +2845,14 @@ export class Game {
         entry.through = true;
       }
     }
+    // On its fire engine, the next column rolling in once it's due, and with
+    // no pair left to take, the next at once.
+    const rolled = this.roll ? this.rollOn() : null;
+    if (rolled) {
+      entry.roll = rolled.was; // as it was, for an undo
+      entry.came = rolled.came;
+      entry.early = rolled.early;
+    }
     // On its flower bed, the bee flies on to another tulip.
     const flew = this.bee ? this.bee.at : -1;
     if (this.bee) this.bee = flyOn(this.tulips, this.bee, this.present, this.seed);
@@ -3040,6 +3122,9 @@ export class Game {
       crackThrough: Boolean(rang && rang.through),
       crackStarted: Boolean(rang && rang.started),
       crackCrept: Boolean(rang && rang.crept),
+      rolledIn: rolled ? rolled.columns : 0,
+      rolledEarly: rolled ? rolled.early : 0,
+      rollTiles: rolled ? rolled.came : [],
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3092,6 +3177,7 @@ export class Game {
     if (countedOff) this.emit('count', result);
     if (stepped) this.emit('step', result);
     if (rang && (rang.drilled || rang.through || rang.started || rang.crept)) this.emit('crack', result);
+    if (rolled && rolled.columns) this.emit('roll', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -3193,6 +3279,11 @@ export class Game {
       if (last.bell) this.bell = last.bell;
       if (last.drilled) this.cracksDrilled--;
       if (last.through) this.cracksThrough--;
+      if (last.roll) {
+        for (const t of last.came) this.present[t] = 0;
+        this.roll = last.roll;
+        this.rolledEarly -= last.early;
+      }
       if (last.tideFrom !== undefined) this.tideFrom = last.tideFrom;
       if (last.crab) this.crab = last.crab;
       if (last.startled) this.crabsStartled--;
@@ -3390,7 +3481,12 @@ export class Game {
                                       : this.bell
                                         ? drilling(this.layout, this.bellShape, this.seed, this.bell)
                                         : this.prefer;
-      dealt = redeal(this.layout, this.sides, this.side, this.turnAt - this.matches, this.present, this.r, this.iceAhead(), prefer);
+      // On the fire engine, the tiles still to come are dealt again too,
+      // rolling in when they would.
+      const coming = this.tilesToCome();
+      const toDeal = coming ? Uint8Array.from(this.present, (p, i) => p | coming[i]) : this.present;
+      const arrive = this.roll && arrivals(this.layout, this.rollCols, this.roll, this.rollEvery);
+      dealt = redeal(this.layout, this.sides, this.side, this.turnAt - this.matches, toDeal, this.r, this.iceAhead(), prefer, arrive);
       const fine = (d) =>
         (!this.mirror || swansIn(this.layout, this.mirror, d.sides[this.side], this.present).length === swans) &&
         (!january || holdsOut(d.order, this.sweets, january)) &&
@@ -3468,6 +3564,7 @@ export class Game {
       wind: this.windEvery ? { every: this.windEvery, at: this.matches, upwind: this.upwind } : null,
       tide: this.tideEvery ? { every: this.tideEvery, high: this.tideHigh, phase: this.matches - this.tideFrom, rows: this.rowsUp } : null,
       crab: this.crab ? { ...this.crab, every: this.crabEvery, seed: this.seed } : null,
+      roll: this.rollLeft ? { every: this.rollEvery, wait: this.roll.wait, cols: this.rollCols.slice(this.roll.in) } : null,
     };
   }
 
@@ -3499,13 +3596,15 @@ export class Game {
   // should, lost souls waking as they would, ice thawing as it would, the
   // March wind turning as it would, and the tide coming in and going out as
   // it would: a pair under the water is taken only as the tide goes out at
-  // once, with no other pair out of it to take.
+  // once, with no other pair out of it to take. On the fire engine, the
+  // columns roll in as they would, and the line has to take them all.
   holds(line) {
     const p = Uint8Array.from(this.present);
     const sides = this.sides.map((s) => Int16Array.from(s));
     let matches = this.matches;
     let tideFrom = this.tideFrom;
     let crab = this.crab;
+    let roll = this.roll;
     for (const [x, y] of line) {
       const faces = sides[matches >= this.turnAt ? 1 : 0];
       const thawed = (i) => !this.ice || this.ice[i] <= matches;
@@ -3534,8 +3633,27 @@ export class Game {
       p[x] = p[y] = 0;
       if (crab) crab = afterPair(this.layout, p, crab, x, y, this.crabEvery, this.seed, () => freeTiles(this.layout, p)).crab;
       if (++matches === this.turnAt) for (const t of soulsAt(this.layout, sides[1], p)) sides[1][t] = LOST;
+      if (roll) {
+        const now = sides[matches >= this.turnAt ? 1 : 0];
+        const anyPair = () => {
+          const kinds = new Set();
+          for (let i = 0; i < p.length; i++) {
+            if (p[i] !== 1 || !(this.loose(i, now) || isFree(this.layout, p, i))) continue;
+            if (kinds.has(MATCH[now[i]])) return true;
+            kinds.add(MATCH[now[i]]);
+          }
+          return false;
+        };
+        let rolled = rollAfter(this.rollCols, roll, this.rollEvery);
+        for (;;) {
+          roll = rolled.roll;
+          for (const t of rolled.came) p[t] = 1;
+          if (roll.in >= this.rollCols.length || anyPair()) break;
+          rolled = rollNow(this.rollCols, roll, this.rollEvery);
+        }
+      }
     }
-    return p.every((v) => v === 0);
+    return p.every((v) => v === 0) && (!roll || roll.in === this.rollCols.length);
   }
 
   forget() {

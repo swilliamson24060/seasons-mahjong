@@ -1903,6 +1903,19 @@ export class Sound {
     this.rustle(this.now + 0.02, 0.35, 420, 220, 0.12);
   }
 
+  // On its fire engine, another column rolling in: the engine's rumble and
+  // its air horn, two deep brass notes blaring together, as a fire engine
+  // honks for the children along a parade; and once it's all here, its
+  // brass bell clanging twice.
+  rollIn(all = false) {
+    if (!this.on) return;
+    const at = this.now;
+    this.rustle(at, 0.7, 240, 110, 0.12);
+    this.brass(50, at + 0.05, 0.42, 0.075);
+    this.brass(53, at + 0.05, 0.42, 0.06);
+    if (all) for (const t of [0.6, 0.95]) this.bell(698, at + t, 0.08, 1.4);
+  }
+
   // Tiles left in the sun too long burning: a sizzle, crackling as it goes.
   sunburn() {
     if (!this.on) return;

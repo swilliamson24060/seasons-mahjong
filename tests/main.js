@@ -61,6 +61,7 @@ import './independence.test.js';
 import './countoff.test.js';
 import './march.test.js';
 import './crack.test.js';
+import './rolling.test.js';
 import './raindrops.test.js';
 import './splash.test.js';
 import './colours.test.js';

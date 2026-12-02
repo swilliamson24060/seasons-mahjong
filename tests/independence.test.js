@@ -1,9 +1,9 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { FIFEDRUM, FLAG, BAND, BELL } from '../js/engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND, BELL, ENGINE } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { INDEPENDENCE, independenceOf, drumPart, flagPart, bandPart, bellPart } from '../js/independence.js';
+import { INDEPENDENCE, independenceOf, drumPart, flagPart, bandPart, bellPart, enginePart } from '../js/independence.js';
 import { sideOf } from '../js/engine/march.js';
 import { theme } from '../js/themes.js';
 
@@ -11,6 +11,7 @@ const FIRST = INDEPENDENCE[0];
 const SECOND = INDEPENDENCE[1];
 const THIRD = INDEPENDENCE[2];
 const FOURTH = INDEPENDENCE[3];
+const FIFTH = INDEPENDENCE[4];
 
 // The tiles on a layer in a row, given in half tiles, by where each starts
 // across.
@@ -161,4 +162,34 @@ test('the Liberty Bell reads as the bell on its float: the yoke over it, the cro
   }
   equal(['yoke', 'bell-crown', 'bell-band', 'bell-face', 'bell-side', 'bell-lip', 'bunting-red', 'bunting-white', 'bunting-blue'].map((p) => `${p} ${parts[p]}`).join(', '), 'yoke 10, bell-crown 3, bell-band 10, bell-face 18, bell-side 26, bell-lip 32, bunting-red 3, bunting-white 3, bunting-blue 3', 'its parts, for its look');
   equal(FOURTH.look, bellPart, 'the Liberty Bell not tinted as its parts are');
+});
+
+test('the fifth chapter is the fire engine: 116 tiles on three layers, nine across, rolling in from the left, cab first, a column every three matches', () => {
+  equal(FIFTH.name, 'The fifth chapter', "the fifth chapter's name");
+  equal(FIFTH.title, 'The fire engine', "the fifth chapter's title");
+  equal(independenceOf(ENGINE), FIFTH, "the fire engine's chapter");
+  check(Object.keys(layouts).includes('ENGINE'), 'the fire engine plays by its address, #play/engine');
+  equal(ENGINE.count, 116, 'tiles');
+  equal(ENGINE.width / 2, 9, 'tiles across');
+  equal(ENGINE.height / 2, 11, 'tiles down');
+  equal(ENGINE.depth, 3, 'layers');
+  check(ENGINE.count > BELL.count, 'no more tiles than the Liberty Bell');
+  equal(JSON.stringify(dayOptions(FIFTH)), JSON.stringify({ treats: false, ghostsFloat: false, roll: { start: 3, every: 3 } }), 'rolling in, its first three columns there to start, and another every three matches');
+  check(['rolling in from the left, cab first', 'Every three matches', "isn't on the board yet", 'hems it in', 'rolls in at once'].every((w) => FIFTH.text.includes(w)), "the card doesn't tell the roll");
+});
+
+test('the fire engine reads as a fire engine: its ladder raised over the cab from the turntable at the back, the cab at the front with its windows, light bar, bell and bumper, the body behind it with its compartments raised, its rail and its gold stripe, and its black wheels', () => {
+  equal([0, 2, 4, 6, 8, 10].map((y) => at(ENGINE, 0, y)).join(' | '), '10,12,14 | 8,10,12 | 6,8,10 | 4,6,8 | 2,4,6 | 0,2,4,12,14,16', 'the ladder, raised over the cab from the turntable, and the roof of the cab');
+  for (let y = 12; y <= 18; y += 2) equal(at(ENGINE, 0, y), '0,2,4,6,8,10,12,14,16', `the engine's row ${y / 2}, from the back to the front`);
+  equal(`${at(ENGINE, 0, 20)} | ${at(ENGINE, 1, 20)}`, '2,4,12,14 | 2,4,12,14', 'the wheels, two under the body and two under the cab');
+  equal([0, 2, 4, 6, 8, 10].map((y) => at(ENGINE, 1, y)).join(' | '), '12 | 10 | 8 | 6 | 4 | 2,12,14,16', "the ladder's rungs, the turntable and the cab, raised");
+  equal([12, 14, 16, 18].map((y) => at(ENGINE, 1, y)).join(' | '), '0,2,4,6,8,10,14,16 | 0,2,4,6,8,10,14,16 | 0,2,4,6,8,10,14,16 | 16', 'the compartments and the cab, raised, the cab apart from the body, and the bell');
+  equal([10, 12, 14, 16].map((y) => at(ENGINE, 2, y)).join(' | '), '12,14,16 | 0,2,4,6,8,10 |  | 0,2,4,6,8,10,14,16', 'the light bar, the rail along the top of the body, and the gold stripe');
+  const parts = {};
+  for (let i = 0; i < ENGINE.count; i++) {
+    const p = enginePart(ENGINE, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['ladder', 'ladder-rung', 'turntable', 'engine-red', 'compartment', 'engine-rail', 'engine-stripe', 'cab', 'cab-window', 'light-bar', 'fire-bell', 'bumper', 'wheel'].map((p) => `${p} ${parts[p]}`).join(', '), 'ladder 15, ladder-rung 5, turntable 4, engine-red 24, compartment 18, engine-rail 6, engine-stripe 8, cab 19, cab-window 4, light-bar 3, fire-bell 1, bumper 1, wheel 8', 'its parts, for its look');
+  equal(FIFTH.look, enginePart, 'the fire engine not tinted as its parts are');
 });

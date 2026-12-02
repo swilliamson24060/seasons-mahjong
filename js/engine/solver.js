@@ -53,12 +53,20 @@ const BOTH = 3;
 // every, seed } (crab.js), its tile not to be taken from, carried along as
 // the pairs are taken, startled, scuttling and coming out as it would, and
 // going back into its burrow at once with nothing else to take; a position
-// is remembered with where the crab is.
+// is remembered with where the crab is. And roll, on Independence Day's
+// fire engine: { every, wait, cols }, how often a column rolls in, the
+// matches until the next does, and the columns still to come, in turn,
+// each its tiles (rolling.js), off the board until the pairs taken in the
+// search bring them, and the next rolling in at once with nothing to take.
+// While columns are still to come, nothing is taken without searching, and
+// no position is given up on by reckoning: the tiles still to come may
+// pair with those on the board, and hem them in. A position is remembered
+// with the columns in and the wait for the next.
 //
 // Returns { result, line, steps }, where result is 'win', 'lost', or
 // 'unknown' when the budget of steps ran out first.
 export function solve(L, position, { budget = 200000 } = {}) {
-  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null } = position;
+  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null, roll = null } = position;
   const n = L.count;
   const K = KINDS.length;
   const present = Uint8Array.from(position.present);
@@ -74,6 +82,19 @@ export function solve(L, position, { budget = 200000 } = {}) {
   const level = () => (tide ? tideAt(taken - ebbed, tide.every, tide.high) : 0);
   const wet = (i) => tide !== null && covered(tide.rows, level(), i);
   let crabNow = crab && { tile: crab.tile, dir: crab.dir, outIn: crab.outIn, count: crab.count }; // the crab at this point of the search
+  let rolledIn = 0; // the columns still to come that have rolled in at this point of the search
+  let rollWait = roll ? roll.wait : 0; // and the matches until the next does
+  const coming = () => roll !== null && rolledIn < roll.cols.length;
+  const rollIn = () => {
+    for (const t of roll.cols[rolledIn]) present[t] = 1;
+    rolledIn++;
+    rollWait = coming() ? roll.every : 0;
+  };
+  const rollOut = (wait) => {
+    rolledIn--;
+    for (const t of roll.cols[rolledIn]) present[t] = 0;
+    rollWait = wait;
+  };
   const free = (i) => (ice === null || ice[i] <= taken) && !wet(i) && (crabNow === null || crabNow.tile !== i) && (loose(i) || windy(i) || isFree(L, present, i));
   const cycle = tide ? 2 * tide.high * tide.every : 1;
   const r = seeded(7);
@@ -181,7 +202,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
       cut = true;
       return false;
     }
-    const key = keyOf(present) + souls + (tide ? `~${(taken - ebbed) % cycle}` : '') + (crabNow ? `^${crabNow.tile},${crabNow.dir},${crabNow.outIn},${crabNow.count}` : '');
+    const key = keyOf(present) + souls + (tide ? `~${(taken - ebbed) % cycle}` : '') + (crabNow ? `^${crabNow.tile},${crabNow.dir},${crabNow.outIn},${crabNow.count}` : '') + (roll ? `#${rolledIn},${rollWait}` : '');
     if (dead.has(key)) return false;
 
     const tiles = [];
@@ -198,7 +219,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
       if (freeNow[i]) open[k].push(i);
     }
 
-    if (settled) {
+    if (settled && !coming()) {
       if (hopeless(tiles, left)) return lost(key);
       const forced = wind || tide || crab ? -1 : open.findIndex((o, k) => o.length > 0 && o.length === tiles[k].length);
       if (forced >= 0) {
@@ -235,16 +256,32 @@ export function solve(L, position, { budget = 200000 } = {}) {
       crabNow = goBack(crabNow, crab.every);
       return node(left);
     }
+    // With nothing to take while columns are still to come, the next rolls
+    // in at once.
+    if (!moves.length && coming()) {
+      const wait = rollWait;
+      rollIn();
+      if (node(left)) return true;
+      rollOut(wait);
+      return false;
+    }
     moves.sort((m1, m2) => m2.score - m1.score);
     for (const { a, b } of moves) {
       present[a] = present[b] = 0;
       line.push([a, b]);
       const crabHere = crabNow;
       if (crabNow) crabNow = afterPair(L, present, crabNow, a, b, crab.every, crab.seed, () => freeTiles(L, present)).crab;
+      // A match nearer the next column, which rolls in once it's due.
+      const wait = rollWait;
+      const rolling = coming() && rollWait <= 1;
+      if (rolling) rollIn();
+      else if (coming()) rollWait--;
       const turning = !settled && left - 2 === turnLeft;
       const woke = turning ? wake() : null;
       if (search(left - 2)) return true;
       if (turning) sleep(woke);
+      if (rolling) rollOut(wait);
+      else rollWait = wait;
       crabNow = crabHere;
       line.pop();
       present[a] = present[b] = 1;
@@ -255,6 +292,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
 
   let left = 0;
   for (let i = 0; i < n; i++) left += present[i];
+  if (roll) for (const col of roll.cols) left += col.length;
   total = left;
   if (turn) turnLeft = left - 2 * turn.after;
   for (let go = 1; ; go++) {

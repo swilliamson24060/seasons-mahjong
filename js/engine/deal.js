@@ -23,12 +23,18 @@ import { MATCH } from './tiles.js';
 // each other, and the board of the swan pairs a tile with its reflection
 // now and then (swans.js).
 //
+// A board whose tiles arrive as it's played, as Independence Day's fire
+// engine rolls in a column at a time (rolling.js), is played through with
+// each tile off the board until it arrives: arrive gives the matches after
+// which it does, 0 for a tile there from the start. Until then it holds
+// nothing down and can't be taken.
+//
 // sides holds the pairs of faces for each side. Returns { sides, order }:
 // each side's faces, filled in where tiles are present, and the order the
 // deal was made in. Null if the places themselves cannot all be taken, as
 // with two tiles left one on top of the other.
-export function deal(L, sides, r, { present = new Uint8Array(L.count).fill(1), turnAt = Infinity, ice = null, prefer = null } = {}) {
-  const order = blankOrder(L, present, r, 20000, ice, prefer);
+export function deal(L, sides, r, { present = new Uint8Array(L.count).fill(1), turnAt = Infinity, ice = null, prefer = null, arrive = null } = {}) {
+  const order = blankOrder(L, present, r, 20000, ice, prefer, arrive);
   if (!order) return null;
   for (const pairs of sides) {
     if (pairs.length !== order.length) throw new Error(`${L.name} needs ${order.length} pairs, not ${pairs.length}`);
@@ -62,14 +68,16 @@ function regroup(pairs, r) {
 // sides are dealt again; the second keeps its faces, but for one each of any
 // kinds left with an odd number, which are made into pairs. After the turn
 // only the side in play is dealt again. ice, on a board with it, gives the
-// matches each tile still needs to thaw, and prefer, on a board that has
-// it, the tiles to deal first, as deal() takes them. Returns { sides,
-// order }, with every side whole.
-export function redeal(L, sides, side, ahead, present, r, ice = null, prefer = null) {
+// matches each tile still needs to thaw, prefer, on a board that has it,
+// the tiles to deal first, as deal() takes them, and arrive, on a board
+// whose tiles arrive as it's played, when each still to come does, counted
+// from now, those tiles being among the present ones to deal. Returns {
+// sides, order }, with every side whole.
+export function redeal(L, sides, side, ahead, present, r, ice = null, prefer = null, arrive = null) {
   const both = sides.length > 1 && side === 0 && ahead > 0;
   const dealt = both
-    ? deal(L, [pairsOf(sides[0], present), pairsOf(sides[1], present, true)], r, { present, turnAt: ahead, ice, prefer })
-    : deal(L, [pairsOf(sides[side], present)], r, { present, ice, prefer });
+    ? deal(L, [pairsOf(sides[0], present), pairsOf(sides[1], present, true)], r, { present, turnAt: ahead, ice, prefer, arrive })
+    : deal(L, [pairsOf(sides[side], present)], r, { present, ice, prefer, arrive });
   if (!dealt) return null;
   const out = sides.map((faces) => Int16Array.from(faces));
   (both ? [0, 1] : [side]).forEach((s, k) => {
@@ -110,10 +118,15 @@ function pairsOf(faces, present, odd = false) {
 // how). A prefer that keeps a state of its own along the order, as the
 // sandcastle's tide and the footprints' crab do, gives it as prefer.key(m),
 // as of the order's m-th pair, so that a dead end is remembered with it: the
-// same tiles left with the tide or the crab elsewhere may not be one. Null
-// if there is no such order, or none was found within the budget.
-export function blankOrder(L, start, r, budget = 20000, ice = null, prefer = null) {
+// same tiles left with the tide or the crab elsewhere may not be one. With
+// arrive, a tile is off the board until it arrives, holding nothing down;
+// arriving, it may pin others down, so the search backs out more often. A
+// dead end is remembered by the tiles left, which say how many pairs have
+// been taken, and so which have arrived. Null if there is no such order, or
+// none was found within the budget.
+export function blankOrder(L, start, r, budget = 20000, ice = null, prefer = null, arrive = null) {
   const present = Uint8Array.from(start);
+  const here = arrive ? new Uint8Array(L.count) : present; // the tiles on the board: not yet taken, and arrived
   const order = [];
   const dead = new Set();
   let steps = 0;
@@ -124,8 +137,9 @@ export function blankOrder(L, start, r, budget = 20000, ice = null, prefer = nul
     let key = keyOf(present);
     if (!stateful && dead.has(key)) return false;
     const taken = order.length;
-    const shuffled = r.shuffle(freeTiles(L, present).filter((i) => ice === null || ice[i] <= taken));
-    const free = prefer ? prefer(shuffled, present, order) : shuffled;
+    if (arrive) for (let i = 0; i < L.count; i++) here[i] = present[i] && arrive[i] <= taken ? 1 : 0;
+    const shuffled = r.shuffle(freeTiles(L, here).filter((i) => ice === null || ice[i] <= taken));
+    const free = prefer ? prefer(shuffled, here, order) : shuffled;
     if (stateful) {
       key += `|${prefer.key(taken)}`;
       if (dead.has(key)) return false;

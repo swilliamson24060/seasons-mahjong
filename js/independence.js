@@ -1,4 +1,4 @@
-import { FIFEDRUM, FLAG, BAND, BELL } from './engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND, BELL, ENGINE } from './engine/layouts.js';
 
 // Independence Day: the parade, eight boards from the fife and drum at its
 // head to the fireworks after dark, a float or a band of marchers each, to
@@ -11,8 +11,10 @@ import { FIFEDRUM, FLAG, BAND, BELL } from './engine/layouts.js';
 // marching band, the band marches left, right, a pair from the side it
 // steps on next a step in step (engine/march.js); on the fourth, the
 // Liberty Bell, its crack creeps up it, to be drilled to a stop by taking
-// the tile at its tip (engine/crack.js); the last, the fireworks, is
-// planned to turn over halfway as night falls and the fireworks begin, a
+// the tile at its tip (engine/crack.js); on the fifth, the fire engine
+// rolls in from the left, cab first, a column at a time, the first board
+// that grows as it's played (engine/rolling.js); the last, the fireworks,
+// is planned to turn over halfway as night falls and the fireworks begin, a
 // tile left without a partner a dud, a firecracker that fizzled. Each
 // chapter is as Thanksgiving's days are (thanksgiving.js says what each
 // part is for), and PLAN.md has its boards and twists. Until Independence
@@ -77,6 +79,30 @@ export function bellPart(L, i) {
   return z > 0 ? 'bell-face' : 'bell-side';
 }
 
+// The fire engine's look, each tile's part by where it is, in half tiles:
+// its ladder, silver, up from the turntable at the back, its rungs raised;
+// the cab at the front, red, the light bar on its roof, its windows, and
+// its bell, brass, on the chrome bumper; the body behind it, the
+// compartments raised, the chrome rail along its top, and the gold stripe
+// along its side, cab and all; and its wheels, black.
+export function enginePart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  const col = x / 2;
+  const row = y / 2;
+  if (row === 10) return 'wheel';
+  if (row < 5) return z > 0 ? 'ladder-rung' : 'ladder';
+  if (row === 8 && z === 2) return 'engine-stripe';
+  if (col >= 6) {
+    if (row === 5) return z === 2 ? 'light-bar' : 'cab';
+    if (row === 6 && col > 6) return 'cab-window';
+    if (row === 9 && col === 8) return z > 0 ? 'fire-bell' : 'bumper';
+    return 'cab';
+  }
+  if (row === 5) return 'turntable';
+  if (row === 6 && z === 2) return 'engine-rail';
+  return z === 1 ? 'compartment' : 'engine-red';
+}
+
 export const INDEPENDENCE = [
   {
     name: 'The first chapter',
@@ -113,6 +139,15 @@ export const INDEPENDENCE = [
     look: bellPart,
     sky: ['#7eb0e0', '#12264a'],
     text: "Here comes the Liberty Bell on its float, the bell that rang for the Declaration of Independence. Its famous crack creeps up from the lip, a tile every three matches: take the tile at its tip, in a pair, and you drill the crack to a stop, as the bell's founders did, for 20 points 🔔. Let it climb past the crown and the bell's cracked through. Either way, a new crack starts at the lip.",
+  },
+  {
+    name: 'The fifth chapter',
+    title: 'The fire engine',
+    layout: ENGINE,
+    rules: { treats: false, ghostsFloat: false, roll: { start: 3, every: 3 } },
+    look: enginePart,
+    sky: ['#7aace0', '#112447'],
+    text: "Here comes the fire engine, its ladder up, rolling in from the left, cab first! Every three matches another column of it rolls in behind, until it's all here 🚒. A column still to come isn't on the board yet, so a tile at the back edge is free with nothing beside it, until the next column rolls in and hems it in. With no pair left to take, the next column rolls in at once.",
   },
 ];
 

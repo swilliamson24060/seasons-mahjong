@@ -812,6 +812,17 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     } else if (crackCrept) sound.crackCreeps();
     if (crackStarted) sound.crackStarts();
   });
+  // On its fire engine: another column rolls in, the engine's air horn
+  // blaring, and once it's all here its bell ringing; or with no pair left
+  // to take, the next rolls in at once.
+  game.on('roll', ({ rolledIn, rolledEarly }) => {
+    const left = game.rollLeft;
+    sound.rollIn(!left);
+    const more = left ? `${left} more to come, the next in ${matchWords(game.untilRoll)}` : '';
+    if (rolledEarly) toast(`No pair left to take, so ${rolledIn === 1 ? 'the next column rolls' : `${rolledIn} columns roll`} in at once${left ? `: ${more}` : ''}.`);
+    else if (!left) toast("The whole fire engine's here, its bell ringing!");
+    else if (game.roll.in - rolledIn === game.rollStart) toast(`Another column of the fire engine rolls in behind, hemming in the tiles beside it: ${more}.`);
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -1947,6 +1958,14 @@ function update() {
     const waiting = !g.bell.crack && g.left > 0 ? g.bell.waitIn : 0;
     $('crack').innerHTML = `🔔 <b>${g.cracksDrilled}</b>${climbing ? ` · ⚡ ${soon}` : waiting ? ` · ⏳ ${waiting}` : ''}`;
     $('crack').setAttribute('aria-label', `${g.cracksDrilled} ${g.cracksDrilled === 1 ? 'crack' : 'cracks'} drilled${climbing ? `; the crack creeps up in ${matchWords(soon)}, unless the tile at its tip is taken` : waiting ? `; a new crack starts at the lip in ${matchWords(waiting)}` : ''}`);
+  }
+  // On its fire engine, the columns still to come, and the matches until
+  // the next rolls in.
+  $('roll').hidden = !g.roll;
+  if (g.roll) {
+    const left = g.rollLeft;
+    $('roll').innerHTML = left ? `🚒 <b>${left}</b> to come · ⏳ ${g.untilRoll}` : '🚒 all here';
+    $('roll').setAttribute('aria-label', left ? `The fire engine: ${left} ${left === 1 ? 'column' : 'columns'} still to come, the next rolling in after ${matchWords(g.untilRoll)}` : "The fire engine's all here");
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

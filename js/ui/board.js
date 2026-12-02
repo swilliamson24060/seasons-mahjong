@@ -145,6 +145,7 @@ export class Board {
     game.on('dance', ({ dance }) => dance && this.danced(dance));
     game.on('wave', ({ wave }) => wave && this.washed(wave));
     game.on('sun', ({ sunburnt }) => sunburnt.length && this.sizzled(sunburnt));
+    game.on('roll', ({ rollTiles }) => this.rolledIn(rollTiles));
     game.on('save', ({ slot }) => {
       this.selected = -1;
       this.paint(slot);
@@ -156,6 +157,10 @@ export class Board {
     const L = this.game.layout;
     const el = this.el;
     el.replaceChildren();
+    // On Independence Day's fire engine, the tiles glide right as each
+    // column rolls in behind them.
+    el.classList.toggle('rolling', Boolean(this.game.roll));
+    this.shiftShown = 0;
     // In the page in reading order, so Tab goes row by row; the stacking
     // comes from z-index: upper layers over lower, and within a layer each
     // tile over the one above it and the one to its right, whose sides
@@ -395,6 +400,7 @@ export class Board {
       t.left = `${spots[i][0]}px`;
       t.top = `${spots[i][1]}px`;
     }
+    this.placeShift(false);
     this.rowTop = (row) => Math.round(deep * lift + row * h); // where a row of the bottom layer starts
     this.rowHeight = h;
     this.spotOf = (x, y, z) => [1.4 * lift + (x / 2) * w + z * lift, (deep - z) * lift + (y / 2) * h]; // a tile's top left, were one there
@@ -419,6 +425,22 @@ export class Board {
         e.setAttribute('stroke-width', w * broad[e.classList[0]]);
       }
     });
+  }
+
+  // On the fire engine, the board drawn shifted left while columns are
+  // still to come, so that the columns in sit at its left edge, as though
+  // the rest of the engine were still coming in from off the board; gliding
+  // right as each rolls in, or put there at once as the board is drawn.
+  placeShift(glide = true) {
+    const shift = this.game.rollShift;
+    const s = this.el.style;
+    this.shiftShown = shift;
+    if (!glide) s.transition = 'none';
+    s.transform = shift ? `translateX(${-shift * this.tileWidth}px)` : '';
+    if (!glide) {
+      void this.el.offsetWidth;
+      s.transition = '';
+    }
   }
 
   // Moves the disco ball's beam to the rows its light is on now, gliding
@@ -844,6 +866,8 @@ export class Board {
     // On the Liberty Bell, the tiles its crack has climbed through, and the
     // tile at its tip.
     const cracked = new Set(g.bell ? crackedTiles(g.layout, g.present, g.bell.crack) : []);
+    // On its fire engine, the tiles still to come, off the board.
+    const coming = g.tilesToCome();
     for (let i = 0; i < g.layout.count; i++) {
       const t = this.tiles[i];
       const el = t.el;
@@ -858,7 +882,9 @@ export class Board {
       }
       const frozen = here && g.frozen(i);
       const free = here && g.isFree(i);
-      el.classList.toggle('gone', !here);
+      const toCome = coming !== null && coming[i] === 1;
+      el.classList.toggle('gone', !here && !toCome);
+      el.classList.toggle('to-come', toCome);
       el.classList.toggle('blocked', here && !g.open(i));
       el.classList.toggle('frozen', frozen);
       el.classList.toggle('listed', here && g.onList(i));
@@ -1000,6 +1026,7 @@ export class Board {
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }
+    if (this.tileWidth && this.shiftShown !== g.rollShift) this.placeShift();
     this.placeBeam();
   }
 
@@ -1089,10 +1116,18 @@ export class Board {
     this.refresh();
   }
 
+  // On the fire engine, a column rolled in: its tiles slide in from the
+  // left as the board glides right, and the light bar on the cab flashes.
+  rolledIn(tiles) {
+    for (const t of tiles) this.restart(this.tiles[t].el, 'arriving');
+    for (const el of this.el.querySelectorAll(".tile[data-look='light-bar']")) this.restart(el, 'flashing');
+  }
+
   shuffled() {
     this.selected = -1;
     const g = this.game;
     for (let i = 0; i < g.layout.count; i++) {
+      if (g.isToCome(i)) this.paint(i); // on the fire engine, dealt again before it rolls in
       if (!g.present[i]) continue;
       this.restart(this.tiles[i].el, 'jiggle');
       setTimeout(() => this.paint(i), 140);

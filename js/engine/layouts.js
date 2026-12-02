@@ -3879,3 +3879,53 @@ export const BELL = parseLayout('Liberty Bell', [
   .#######.
   `,
 ]);
+
+// Independence Day's fifth board: the fire engine rolling along, facing
+// right, its cab at the front, the light bar on its roof, its windows, the
+// gold stripe along its side and its bell on the front bumper; its body
+// behind, the compartments raised, and the turntable at the back; its
+// wheels, raised; and its aerial ladder up, from the turntable
+// over the cab, its rungs raised (independence.js has its parts, for its
+// look). It rolls in from the left, cab first, a column at a time
+// (rolling.js). 116 tiles on three layers, nine across and eleven down.
+export const ENGINE = parseLayout('Fire engine', [
+  `
+  .....###.
+  ....###..
+  ...###...
+  ..###....
+  .###.....
+  ###...###
+  #########
+  #########
+  #########
+  #########
+  .##...##.
+  `,
+  `
+  ......#..
+  .....#...
+  ....#....
+  ...#.....
+  ..#......
+  .#....###
+  ######.##
+  ######.##
+  ######.##
+  ........#
+  .##...##.
+  `,
+  `
+  .........
+  .........
+  .........
+  .........
+  .........
+  ......###
+  ######...
+  .........
+  ######.##
+  .........
+  .........
+  `,
+]);
