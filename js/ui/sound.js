@@ -1916,6 +1916,18 @@ export class Sound {
     if (all) for (const t of [0.6, 0.95]) this.bell(698, at + t, 0.08, 1.4);
   }
 
+  // On its Lady Liberty, a chain breaking: the snap of an iron link giving,
+  // and the broken chain falling away, its links clinking as they land; and
+  // once every chain is broken, a bugle call, rising, for freedom.
+  chainBreaks(all = false) {
+    if (!this.on) return;
+    const at = this.now;
+    this.ping(1250, at, { type: 'square', gain: 0.05, attack: 0.001, fall: 0.05, into: this.master });
+    this.rustle(at, 0.06, 4200, 2400, 0.1);
+    for (const [t, f] of [[0.14, 2350], [0.22, 1980], [0.31, 2640], [0.42, 2100]]) this.bell(f, at + t, 0.03, 0.35);
+    if (all) [[67, 0.7, 0.13], [72, 0.86, 0.13], [76, 1.02, 0.13], [79, 1.18, 0.55]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.055));
+  }
+
   // Tiles left in the sun too long burning: a sizzle, crackling as it goes.
   sunburn() {
     if (!this.on) return;

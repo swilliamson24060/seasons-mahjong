@@ -68,6 +68,29 @@ const RAINDROP =
   '<circle cx="8.4" cy="23" r="1.3" fill="#fff" opacity="0.7"/>' +
   '</svg>';
 
+// The chain across a tile in chains, on Lady Liberty: iron links low across
+// it, below its corner's index, padlocked in the middle with a brass
+// padlock; its halves and its padlock drawn apart, to fall away apart as it
+// breaks.
+const LINK = (x) => `<rect x="${x}" y="57.6" width="13" height="9" rx="4.5" class="link"/><rect x="${x}" y="57.6" width="13" height="9" rx="4.5" class="shine"/>`;
+const EDGE = (x) => `<rect x="${x}" y="60.6" width="10" height="3" rx="1.5" class="edge"/>`;
+function chain() {
+  const el = document.createElement('span');
+  el.className = 'chain';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML =
+    '<svg viewBox="0 0 60 80">' +
+    `<g class="left">${LINK(-4)}${EDGE(7)}${LINK(15)}</g>` +
+    `<g class="right">${LINK(32)}${EDGE(43)}${LINK(49)}</g>` +
+    '<g class="lock">' +
+    '<path d="M24.5 64.5 V60 A5.5 5.5 0 0 1 35.5 60 V64.5" class="link"/><path d="M24.5 64.5 V60 A5.5 5.5 0 0 1 35.5 60 V64.5" class="shine"/>' +
+    '<rect x="21" y="63" width="18" height="14" rx="2.6" class="body"/>' +
+    '<rect x="22.8" y="64.6" width="14.4" height="2.2" rx="1.1" class="gleam"/>' +
+    '<circle cx="30" cy="69.2" r="1.9" class="hole"/><path d="M29.1 69.9 H30.9 L31.5 74 H28.5 Z" class="hole"/>' +
+    '</g></svg>';
+  return el;
+}
+
 // The colours of the flower bed's tulips, in turn along its rows.
 const TULIPS = ['red', 'yellow', 'pink', 'violet'];
 
@@ -146,6 +169,7 @@ export class Board {
     game.on('wave', ({ wave }) => wave && this.washed(wave));
     game.on('sun', ({ sunburnt }) => sunburnt.length && this.sizzled(sunburnt));
     game.on('roll', ({ rollTiles }) => this.rolledIn(rollTiles));
+    game.on('chains', ({ unchained }) => this.unchained(unchained));
     game.on('save', ({ slot }) => {
       this.selected = -1;
       this.paint(slot);
@@ -216,6 +240,10 @@ export class Board {
         button.append(ice);
         this.tiles[i].ice = ice.firstChild;
       }
+      // On Lady Liberty, a tile that starts in chains has an iron chain
+      // across it, padlocked, which snaps and falls away once a pair of its
+      // kind is taken, and is back with an undo.
+      if (this.game.chainsAt && this.game.chainsAt[i]) button.append(chain());
       el.append(button);
     }
     // On the board of gold rings, a gold ring for each ring, lying under the
@@ -731,6 +759,7 @@ export class Board {
     if (g.inFridge(i)) return g.present[i] && face >= 0 ? `${faceName(face, this.faceSet)}, in the fridge` : 'An empty container in the fridge';
     const name = faceName(face, this.faceSet);
     if (this.tiles[i].ice && g.frozen(i)) return `${name}, frozen: ${thawWords(g.thawIn(i))}`;
+    if (g.inChains(i)) return `${name}, in chains: take another pair of its kind to break its chain, for points`;
     if (g.isLord(i)) return `${name}, a lord: free wherever he is`;
     if (g.isPiper(i)) return `${name}, a piper: the rest of his kind follow him out`;
     if (g.isRocket(i)) return `${name}, a rocket: take it and it bursts, lighting up the tiles round it`;
@@ -1015,6 +1044,11 @@ export class Board {
       // while the resolution holds, it is a tempting pink.
       el.classList.toggle('cracked', cracked.has(i));
       el.classList.toggle('crack-tip', i === g.crackTip);
+      if (g.chains) {
+        const chained = g.inChains(i);
+        el.classList.toggle('chained', chained);
+        if (chained) el.classList.remove('unchaining'); // back in chains, with an undo
+      }
       el.classList.toggle('sweet', g.isSweet(i));
       el.classList.toggle('tempting', g.tempting(i));
       if (g.isSweet(i)) el.dataset.sweet = this.sweetOf.get(i);
@@ -1022,7 +1056,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }
@@ -1056,11 +1090,13 @@ export class Board {
     if (this.keying) {
       this.setKeying(false);
       if (g.frozen(i)) this.say(`A ${this.keyName} can't thaw ice: the ${this.keyName} is still yours.`);
+      else if (g.inChains(i)) this.say(`A ${this.keyName} can't break a chain: the ${this.keyName} is still yours.`);
       else if (!g.useKey(i)) this.say(`That tile is free already: the ${this.keyName} is still yours.`);
       return;
     }
     if (!g.isFree(i)) {
       if (g.frozen(i)) this.say(`That tile is still frozen: it ${thawWords(g.thawIn(i))}.`);
+      else if (g.inChains(i)) this.say("That tile's in chains: take another pair of its kind, and its chain breaks, for points.");
       if (this.sound) this.sound.blocked();
       return this.restart(this.tiles[i].el, 'shake');
     }
@@ -1121,6 +1157,14 @@ export class Board {
   rolledIn(tiles) {
     for (const t of tiles) this.restart(this.tiles[t].el, 'arriving');
     for (const el of this.el.querySelectorAll(".tile[data-look='light-bar']")) this.restart(el, 'flashing');
+  }
+
+  // On Lady Liberty, a pair breaks the chain of the tile of its kind in
+  // one: the chain snaps at its padlock, its halves swinging down and away
+  // and the padlock dropping.
+  unchained(tiles) {
+    this.refresh();
+    for (const t of tiles) this.restart(this.tiles[t].el, 'unchaining');
   }
 
   shuffled() {

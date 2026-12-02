@@ -61,12 +61,15 @@ const BOTH = 3;
 // While columns are still to come, nothing is taken without searching, and
 // no position is given up on by reckoning: the tiles still to come may
 // pair with those on the board, and hem them in. A position is remembered
-// with the columns in and the wait for the next.
+// with the columns in and the wait for the next. And chains, on its Lady
+// Liberty: the tiles in chains, 1 for each (chains.js), each of a kind with
+// all its tiles still on the board, not to be taken until a pair of its
+// kind has gone, which the tiles left say.
 //
 // Returns { result, line, steps }, where result is 'win', 'lost', or
 // 'unknown' when the budget of steps ran out first.
 export function solve(L, position, { budget = 200000 } = {}) {
-  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null, roll = null } = position;
+  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null, roll = null, chains = null } = position;
   const n = L.count;
   const K = KINDS.length;
   const present = Uint8Array.from(position.present);
@@ -95,7 +98,18 @@ export function solve(L, position, { budget = 200000 } = {}) {
     for (const t of roll.cols[rolledIn]) present[t] = 0;
     rollWait = wait;
   };
-  const free = (i) => (ice === null || ice[i] <= taken) && !wet(i) && (crabNow === null || crabNow.tile !== i) && (loose(i) || windy(i) || isFree(L, present, i));
+  // The tiles of each kind still to take, and as many as there were to
+  // begin with: a tile in chains stays in them until its kind has fewer.
+  // And the tiles of each kind in chains.
+  const count = new Int16Array(K);
+  const full = new Int16Array(K);
+  const inChains = Array.from({ length: K }, () => []);
+  for (let i = 0; i < n; i++) if (present[i]) count[kindOf(i)]++;
+  if (roll) for (const col of roll.cols) for (const t of col) count[kindOf(t)]++;
+  full.set(count);
+  if (chains) for (let i = 0; i < n; i++) if (chains[i] && present[i]) inChains[kindOf(i)].push(i);
+  const chained = (i) => chains !== null && chains[i] === 1 && count[kindOf(i)] === full[kindOf(i)];
+  const free = (i) => (ice === null || ice[i] <= taken) && !wet(i) && (crabNow === null || crabNow.tile !== i) && !chained(i) && (loose(i) || windy(i) || isFree(L, present, i));
   const cycle = tide ? 2 * tide.high * tide.every : 1;
   const r = seeded(7);
   const line = [];
@@ -170,6 +184,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
   const frees = (a, b, open) => {
     stamp++;
     present[a] = present[b] = 0;
+    count[kindOf(a)] -= 2;
     let score = 0;
     for (const near of [L.below[a], L.below[b], L.opens[a], L.opens[b]]) {
       for (const t of near) {
@@ -178,6 +193,16 @@ export function solve(L, position, { budget = 200000 } = {}) {
         if (free(t)) score += 4 + (open[kindOf(t)].some((m) => m !== a && m !== b) ? MATES : 0);
       }
     }
+    // and the first pair of a kind breaks the chains of its tiles in them
+    const k = kindOf(a);
+    if (chains !== null && count[k] === full[k] - 2) {
+      for (const t of inChains[k]) {
+        if (seen[t] === stamp || !free(t)) continue;
+        seen[t] = stamp;
+        score += 4 + (open[k].some((m) => m !== a && m !== b) ? MATES : 0);
+      }
+    }
+    count[k] += 2;
     present[a] = present[b] = 1;
     return score;
   };
@@ -225,9 +250,11 @@ export function solve(L, position, { budget = 200000 } = {}) {
       if (forced >= 0) {
         const o = open[forced];
         for (const i of o) present[i] = 0;
+        count[forced] -= o.length;
         for (let m = 0; m < o.length; m += 2) line.push([o[m], o[m + 1]]);
         if (search(left - o.length)) return true;
         line.length -= o.length / 2;
+        count[forced] += o.length;
         for (const i of o) present[i] = 1;
         return lost(key);
       }
@@ -268,6 +295,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
     moves.sort((m1, m2) => m2.score - m1.score);
     for (const { a, b } of moves) {
       present[a] = present[b] = 0;
+      count[kindOf(a)] -= 2;
       line.push([a, b]);
       const crabHere = crabNow;
       if (crabNow) crabNow = afterPair(L, present, crabNow, a, b, crab.every, crab.seed, () => freeTiles(L, present)).crab;
@@ -284,6 +312,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
       else rollWait = wait;
       crabNow = crabHere;
       line.pop();
+      count[kindOf(a)] += 2;
       present[a] = present[b] = 1;
       if (cut) return false;
     }

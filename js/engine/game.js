@@ -50,6 +50,7 @@ import { isEquinox, balancing } from './equinox.js';
 import { sideOf as marchSide, pairSide, footAfter, marching } from './march.js';
 import { firstBell, crackAfter, drilling } from './crack.js';
 import { columnsOf, firstRoll, rollAfter, rollNow, toCome, arrivals, shiftOf } from './rolling.js';
+import { chainPlaces } from './chains.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -66,7 +67,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // busy bees, snowballs, the robin's song, the March wind, the four-leaf
 // clover, the clean sweep, day meeting night, the tide, the sand crab, the
 // waves, the cherry on top, sunburn, counting off, left, right, the
-// Liberty Bell's crack and the fire engine rolling in. Nothing here touches
+// Liberty Bell's crack, the fire engine rolling in and Lady Liberty's broken
+// chains. Nothing here touches
 // the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -75,7 +77,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'arrow', 'message', 'rose', 'candlelight', 'chocolate', 'xoxo', 'rain',
 // 'splash', 'colour', 'garden', 'can', 'bee', 'snow', 'song', 'wind',
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
-// 'count', 'step', 'crack', 'roll', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'count', 'step', 'crack', 'roll', 'chains', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -217,7 +219,10 @@ export const TREATS = ['candle', 'key', 'cat'];
 // (crack.js); and on its fire engine, roll: { start, every }, the engine
 // rolling in from the left, cab first, the board beginning with its first
 // `start` columns, and the next rolling in every `every` matches, or at
-// once with no pair left to take (rolling.js).
+// once with no pair left to take (rolling.js); and on its Lady Liberty,
+// chains: how many tiles start in chains, or for a board whose faces are
+// set, the tiles, a tile in chains not to be taken until another pair of
+// its kind has been, which breaks its chain (chains.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -225,7 +230,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -388,6 +393,15 @@ export class Game {
       this.rockets = new Uint8Array(layout.count);
       for (const i of Array.isArray(fireworks) ? fireworks : chooseRockets(table, onTable, fireworks, seeded(seed ^ 0x9b05688c))) this.rockets[i] = 1;
     }
+    // On Independence Day's Lady Liberty, the tiles in chains, 1 for each,
+    // chosen before the deal, so that it can be made with them, and as the
+    // board began, for its look (chains.js).
+    this.chains = null;
+    if (chains) {
+      this.chains = new Uint8Array(layout.count);
+      for (const i of Array.isArray(chains) ? chains : chainPlaces(table, onTable, chains, seeded(seed ^ 0x2f6b9d43))) this.chains[i] = 1;
+    }
+    this.chainsAt = this.chains && Uint8Array.from(this.chains);
     // On Valentine's envelope, where the messages go on a deal: each on two
     // pairs its order takes one straight after the other, every half on a
     // tile whose candy heart shows (sweethearts.js).
@@ -455,7 +469,7 @@ export class Game {
         (!this.sweepRows || sweptIn(this.sweepRows.rows, this.sweepRows.rowOf, order, onTable) === this.sweepRows.rows.length);
       let dealt = null;
       for (let tries = 0; ; tries++) {
-        dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery) });
+        dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
         if (!dealt) throw new Error(`${table.name} cannot be dealt`);
         if (tries >= (swans ? 400 : 50) || wanted(dealt)) break;
       }
@@ -1475,6 +1489,33 @@ export class Game {
     return came;
   }
 
+  // On its Lady Liberty, whether a tile is in chains, not to be taken until
+  // another pair of its kind has been; how many tiles still are; and how
+  // many chains have been broken, each for points.
+  inChains(i) {
+    return this.chains !== null && this.chains[i] === 1;
+  }
+
+  get chainsLeft() {
+    return this.chains ? this.chains.reduce((n, c) => n + c, 0) : 0;
+  }
+
+  get chainsBroken() {
+    return this.chainsAt ? this.chainsAt.reduce((n, c) => n + c, 0) - this.chainsLeft : 0;
+  }
+
+  // A pair of a kind taken breaks the chains of its tiles in them. Returns
+  // the tiles set free.
+  breakChains(kind) {
+    const broke = [];
+    for (let i = 0; i < this.layout.count; i++) {
+      if (!this.chains[i] || MATCH[this.faces[i]] !== kind) continue;
+      this.chains[i] = 0;
+      broke.push(i);
+    }
+    return broke;
+  }
+
   // On its Liberty Bell, the tile at the crack's tip, or -1.
   get crackTip() {
     return this.bell && this.bell.crack ? this.bell.crack.tip : -1;
@@ -2243,9 +2284,10 @@ export class Game {
     return this.present[i] === 1 && (this.loose(i) || this.inWind(i) || isFree(this.layout, this.present, i));
   }
 
-  // Free to be taken: open, not frozen, and out of the water.
+  // Free to be taken: open, not frozen, out of the water, and on Lady
+  // Liberty, not in chains.
   isFree(i) {
-    return this.open(i) && !this.frozen(i) && !this.underWater(i) && !this.crabOn(i);
+    return this.open(i) && !this.frozen(i) && !this.underWater(i) && !this.crabOn(i) && !this.inChains(i);
   }
 
   // On the footprints, whether the crab is on a tile.
@@ -2794,6 +2836,10 @@ export class Game {
     this.present[a] = this.present[b] = 0;
     this.left -= 2;
     this.matches++;
+    // On Independence Day's Lady Liberty, the pair breaks the chains of its
+    // kind.
+    const unchained = this.chains ? this.breakChains(kind) : [];
+    if (unchained.length) entry.unchained = unchained; // for an undo
     // On the Start of Spring's first robin, the robin hears the pair: her
     // next note sung back, or one of her kinds out of turn, breaking a song
     // begun; and she sings a new song once one is sung back, or can't be.
@@ -3125,6 +3171,7 @@ export class Game {
       rolledIn: rolled ? rolled.columns : 0,
       rolledEarly: rolled ? rolled.early : 0,
       rollTiles: rolled ? rolled.came : [],
+      unchained,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3178,6 +3225,7 @@ export class Game {
     if (stepped) this.emit('step', result);
     if (rang && (rang.drilled || rang.through || rang.started || rang.crept)) this.emit('crack', result);
     if (rolled && rolled.columns) this.emit('roll', result);
+    if (unchained.length) this.emit('chains', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -3284,6 +3332,7 @@ export class Game {
         this.roll = last.roll;
         this.rolledEarly -= last.early;
       }
+      if (last.unchained) for (const t of last.unchained) this.chains[t] = 1;
       if (last.tideFrom !== undefined) this.tideFrom = last.tideFrom;
       if (last.crab) this.crab = last.crab;
       if (last.startled) this.crabsStartled--;
@@ -3486,7 +3535,9 @@ export class Game {
       const coming = this.tilesToCome();
       const toDeal = coming ? Uint8Array.from(this.present, (p, i) => p | coming[i]) : this.present;
       const arrive = this.roll && arrivals(this.layout, this.rollCols, this.roll, this.rollEvery);
-      dealt = redeal(this.layout, this.sides, this.side, this.turnAt - this.matches, toDeal, this.r, this.iceAhead(), prefer, arrive);
+      // On Lady Liberty, the tiles still in chains stay in them, each dealt
+      // a kind whose other pair can go first.
+      dealt = redeal(this.layout, this.sides, this.side, this.turnAt - this.matches, toDeal, this.r, this.iceAhead(), prefer, arrive, this.chainsLeft ? this.chains : null);
       const fine = (d) =>
         (!this.mirror || swansIn(this.layout, this.mirror, d.sides[this.side], this.present).length === swans) &&
         (!january || holdsOut(d.order, this.sweets, january)) &&
@@ -3565,6 +3616,7 @@ export class Game {
       tide: this.tideEvery ? { every: this.tideEvery, high: this.tideHigh, phase: this.matches - this.tideFrom, rows: this.rowsUp } : null,
       crab: this.crab ? { ...this.crab, every: this.crabEvery, seed: this.seed } : null,
       roll: this.rollLeft ? { every: this.rollEvery, wait: this.roll.wait, cols: this.rollCols.slice(this.roll.in) } : null,
+      chains: this.chainsLeft ? Uint8Array.from(this.chains) : null,
     };
   }
 
@@ -3597,7 +3649,9 @@ export class Game {
   // March wind turning as it would, and the tide coming in and going out as
   // it would: a pair under the water is taken only as the tide goes out at
   // once, with no other pair out of it to take. On the fire engine, the
-  // columns roll in as they would, and the line has to take them all.
+  // columns roll in as they would, and the line has to take them all; and on
+  // Lady Liberty, a tile in chains is taken only once a pair of its kind has
+  // broken them.
   holds(line) {
     const p = Uint8Array.from(this.present);
     const sides = this.sides.map((s) => Int16Array.from(s));
@@ -3605,11 +3659,12 @@ export class Game {
     let tideFrom = this.tideFrom;
     let crab = this.crab;
     let roll = this.roll;
+    const chains = this.chains && Uint8Array.from(this.chains);
     for (const [x, y] of line) {
       const faces = sides[matches >= this.turnAt ? 1 : 0];
       const thawed = (i) => !this.ice || this.ice[i] <= matches;
       const windy = (i) => this.windEvery > 0 && inWind(this.upwind, windAt(matches, this.windEvery), p, i);
-      const open = (i) => p[i] === 1 && thawed(i) && (this.loose(i, faces) || windy(i) || isFree(this.layout, p, i));
+      const open = (i) => p[i] === 1 && thawed(i) && !(chains && chains[i]) && (this.loose(i, faces) || windy(i) || isFree(this.layout, p, i));
       if (!open(x) || !open(y) || MATCH[faces[x]] !== MATCH[faces[y]]) return false;
       const level = this.tideEvery ? tideAt(matches - tideFrom, this.tideEvery, this.tideHigh) : 0;
       if (level > 0 && (covered(this.rowsUp, level, x) || covered(this.rowsUp, level, y))) {
@@ -3631,6 +3686,7 @@ export class Game {
         crab = goBack(crab, this.crabEvery);
       }
       p[x] = p[y] = 0;
+      if (chains) for (let i = 0; i < p.length; i++) if (chains[i] && MATCH[faces[i]] === MATCH[faces[x]]) chains[i] = 0;
       if (crab) crab = afterPair(this.layout, p, crab, x, y, this.crabEvery, this.seed, () => freeTiles(this.layout, p)).crab;
       if (++matches === this.turnAt) for (const t of soulsAt(this.layout, sides[1], p)) sides[1][t] = LOST;
       if (roll) {

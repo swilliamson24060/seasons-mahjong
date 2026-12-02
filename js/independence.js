@@ -1,4 +1,4 @@
-import { FIFEDRUM, FLAG, BAND, BELL, ENGINE } from './engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY } from './engine/layouts.js';
 
 // Independence Day: the parade, eight boards from the fife and drum at its
 // head to the fireworks after dark, a float or a band of marchers each, to
@@ -13,7 +13,9 @@ import { FIFEDRUM, FLAG, BAND, BELL, ENGINE } from './engine/layouts.js';
 // Liberty Bell, its crack creeps up it, to be drilled to a stop by taking
 // the tile at its tip (engine/crack.js); on the fifth, the fire engine
 // rolls in from the left, cab first, a column at a time, the first board
-// that grows as it's played (engine/rolling.js); the last, the fireworks,
+// that grows as it's played (engine/rolling.js); on the sixth, Lady
+// Liberty, a few tiles start in chains, each broken by a pair of its kind
+// (engine/chains.js); the last, the fireworks,
 // is planned to turn over halfway as night falls and the fireworks begin, a
 // tile left without a partner a dud, a firecracker that fizzled. Each
 // chapter is as Thanksgiving's days are (thanksgiving.js says what each
@@ -103,6 +105,28 @@ export function enginePart(L, i) {
   return z === 1 ? 'compartment' : 'engine-red';
 }
 
+// Lady Liberty's look, each tile's part by where it is: the torch's flame,
+// raised, and its gold cup over her hand at the top left, her arm raised
+// from the shoulder; the crown's spikes round her head, lighter than its
+// band; her face; the tablet held on the right; her robe, its folds
+// raised, falling to her feet, the broken chain either side of them; and
+// the float's deck, hung with bunting, raised in the middle.
+export function libertyPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  const col = x / 2;
+  const row = y / 2;
+  if (row === 10) return z > 0 ? 'liberty-plinth' : ['bunting-red', 'bunting-white', 'bunting-blue'][col % 3];
+  if (col === 1 && row <= 1) return 'liberty-flame';
+  if (col === 1 && row === 2) return 'liberty-torch';
+  if ((col === 1 && row === 3) || (col === 2 && row === 4)) return 'liberty-arm';
+  if (row === 1 || (row === 2 && (col === 3 || col === 7))) return 'liberty-ray';
+  if (row === 2) return 'liberty-crown';
+  if (row === 3) return 'liberty-face';
+  if (col >= 7 && row >= 4 && row <= 7) return 'liberty-tablet';
+  if (row === 9) return z === 0 && (col <= 2 || col >= 6) ? 'liberty-chain' : 'liberty-robe';
+  return z === 1 ? 'liberty-fold' : 'liberty-robe';
+}
+
 export const INDEPENDENCE = [
   {
     name: 'The first chapter',
@@ -148,6 +172,15 @@ export const INDEPENDENCE = [
     look: enginePart,
     sky: ['#7aace0', '#112447'],
     text: "Here comes the fire engine, its ladder up, rolling in from the left, cab first! Every three matches another column of it rolls in behind, until it's all here 🚒. A column still to come isn't on the board yet, so a tile at the back edge is free with nothing beside it, until the next column rolls in and hems it in. With no pair left to take, the next column rolls in at once.",
+  },
+  {
+    name: 'The sixth chapter',
+    title: 'Lady Liberty',
+    layout: LIBERTY,
+    rules: { treats: false, ghostsFloat: false, chains: 8 },
+    look: libertyPart,
+    sky: ['#76a8dc', '#102245'],
+    text: "Here comes Lady Liberty on her float, her torch raised high and a broken chain at her feet! Eight tiles start in chains ⛓️, and a tile in chains can't be taken, free or not. Take another pair of its kind, and its chain breaks, for 20 points 🔓: the tile's set free, to be taken in its turn, with the last tile of its kind.",
   },
 ];
 

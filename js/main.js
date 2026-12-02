@@ -823,6 +823,16 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     else if (!left) toast("The whole fire engine's here, its bell ringing!");
     else if (game.roll.in - rolledIn === game.rollStart) toast(`Another column of the fire engine rolls in behind, hemming in the tiles beside it: ${more}.`);
   });
+  // On its Lady Liberty: a pair breaks the chain of the tile of its kind in
+  // one, for points, the link snapping and the chain falling away, and once
+  // every chain is broken, a bugle call.
+  game.on('chains', ({ unchained }) => {
+    const left = game.chainsLeft;
+    sound.chainBreaks(!left);
+    setTimeout(() => board.float(`+${POINTS.chain} 🔓`, unchained[0]), 300); // over the tile set free
+    if (!left) toast('Every chain broken: all set free! 🗽');
+    else if (game.chainsBroken === 1) toast(`Snap! A pair of its kind taken breaks a tile's chain, for ${POINTS.chain} points: it's set free, to be taken with the last tile of its kind. ${left} still in chains.`);
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -1966,6 +1976,13 @@ function update() {
     const left = g.rollLeft;
     $('roll').innerHTML = left ? `🚒 <b>${left}</b> to come · ⏳ ${g.untilRoll}` : '🚒 all here';
     $('roll').setAttribute('aria-label', left ? `The fire engine: ${left} ${left === 1 ? 'column' : 'columns'} still to come, the next rolling in after ${matchWords(g.untilRoll)}` : "The fire engine's all here");
+  }
+  // On its Lady Liberty, the tiles still in chains.
+  $('chains').hidden = !g.chains;
+  if (g.chains) {
+    const left = g.chainsLeft;
+    $('chains').innerHTML = left ? `⛓️ <b>${left}</b>` : '🗽 all free';
+    $('chains').setAttribute('aria-label', left ? `${left} ${left === 1 ? 'tile' : 'tiles'} in chains, each set free, for points, once another pair of its kind is taken` : 'Every chain broken: all set free');
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

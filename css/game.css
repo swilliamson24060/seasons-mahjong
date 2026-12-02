@@ -2102,6 +2102,186 @@ body.covered #board {
   }
 }
 
+/* Independence Day's Lady Liberty, in the copper green she weathered to:
+   her torch's flame gold, its handle gilt; her raised arm, her crown and
+   its rays, her face, her robe and its deeper folds, and the tablet she
+   holds; the broken chain at her feet iron; her plinth granite; and the
+   float's bunting red, white and blue. */
+.tile[data-look='liberty-flame'] {
+  --face-1: #fff4c2;
+  --face-2: #f5a623;
+}
+
+.tile[data-look='liberty-torch'] {
+  --face-1: #fff1cf;
+  --face-2: #d9a43a;
+}
+
+.tile[data-look='liberty-arm'] {
+  --face-1: #dff3ea;
+  --face-2: #6fae96;
+}
+
+.tile[data-look='liberty-crown'] {
+  --face-1: #e3f5ee;
+  --face-2: #5f9f88;
+}
+
+.tile[data-look='liberty-ray'] {
+  --face-1: #eefaf5;
+  --face-2: #8cc7b1;
+}
+
+.tile[data-look='liberty-face'] {
+  --face-1: #e8f7f0;
+  --face-2: #7dbba4;
+}
+
+.tile[data-look='liberty-robe'] {
+  --face-1: #d9efe6;
+  --face-2: #5a9a83;
+}
+
+.tile[data-look='liberty-fold'] {
+  --face-1: #cfe8de;
+  --face-2: #3f7f69;
+}
+
+.tile[data-look='liberty-tablet'] {
+  --face-1: #eef8f3;
+  --face-2: #9ccfbb;
+}
+
+.tile[data-look='liberty-chain'] {
+  --face-1: #eceef1;
+  --face-2: #5a6068;
+}
+
+.tile[data-look='liberty-plinth'] {
+  --face-1: #f3efe7;
+  --face-2: #a79f90;
+}
+
+/* A tile in chains: an iron chain low across it, under its corner's index,
+   padlocked in brass. A pair of its kind taken, the chain snaps at the
+   padlock: its halves jolt, swing down from the tile's sides and fall
+   away, and the padlock drops. With less motion, it simply fades. */
+.tile .chain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  filter: drop-shadow(0 calc(var(--tile-w) * 0.02) calc(var(--tile-w) * 0.03) rgba(0, 0, 0, 0.45));
+}
+
+.tile.chained .chain {
+  opacity: 1;
+  transition: opacity 0.4s ease; /* back in chains, with an undo */
+}
+
+.tile.unchaining .chain {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile .chain {
+    transition: opacity 0.5s ease;
+  }
+}
+
+.chain .link {
+  fill: none;
+  stroke: #33373e;
+  stroke-width: 3.2;
+}
+
+.chain .shine {
+  fill: none;
+  stroke: #c6ccd4;
+  stroke-width: 1.1;
+}
+
+.chain .edge {
+  fill: #9aa2ac;
+  stroke: #33373e;
+  stroke-width: 0.9;
+}
+
+.chain .body {
+  fill: #d2a53a;
+  stroke: #6b4f12;
+  stroke-width: 1.2;
+}
+
+.chain .gleam {
+  fill: #f6dc8e;
+  opacity: 0.85;
+}
+
+.chain .hole {
+  fill: #3b2a06;
+}
+
+.chain .left,
+.chain .right,
+.chain .lock {
+  transform-box: fill-box;
+}
+
+.chain .left {
+  transform-origin: 0 50%;
+}
+
+.chain .right {
+  transform-origin: 100% 50%;
+}
+
+.chain .lock {
+  transform-origin: 50% 0;
+}
+
+.tile.unchaining .chain .left {
+  animation: chain-left 0.9s cubic-bezier(0.45, 0, 0.8, 0.5) forwards;
+}
+
+.tile.unchaining .chain .right {
+  animation: chain-right 0.9s cubic-bezier(0.45, 0, 0.8, 0.5) forwards;
+}
+
+.tile.unchaining .chain .lock {
+  animation: chain-lock 0.9s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+
+@keyframes chain-left {
+  12% {
+    transform: translateX(-1px) rotate(-5deg);
+  }
+  to {
+    transform: translateY(14px) rotate(40deg);
+    opacity: 0;
+  }
+}
+
+@keyframes chain-right {
+  12% {
+    transform: translateX(1px) rotate(5deg);
+  }
+  to {
+    transform: translateY(14px) rotate(-40deg);
+    opacity: 0;
+  }
+}
+
+@keyframes chain-lock {
+  15% {
+    transform: translateY(-3px) rotate(-8deg);
+  }
+  to {
+    transform: translateY(24px) rotate(20deg);
+    opacity: 0;
+  }
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

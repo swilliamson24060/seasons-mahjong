@@ -1,5 +1,6 @@
 import { freeTiles, keyOf } from './layout.js';
 import { MATCH } from './tiles.js';
+import { chainDelay, layChains } from './chains.js';
 
 // Dealing so that every board can be won. A deal first plays the board with
 // blank tiles, taking any two free tiles at a time, and then gives each pair
@@ -29,12 +30,19 @@ import { MATCH } from './tiles.js';
 // which it does, 0 for a tile there from the start. Until then it holds
 // nothing down and can't be taken.
 //
+// A board with tiles in chains, as Independence Day's Lady Liberty has
+// (chains.js), is played through never taking a tile in chains in its first
+// pairs, nor two tiles in chains together, and its faces are laid on its
+// order so that each tile in chains is in the second pair of its kind, the
+// first coming before it: chains gives the tiles in chains, 1 for each.
+// Such a board has one side.
+//
 // sides holds the pairs of faces for each side. Returns { sides, order }:
 // each side's faces, filled in where tiles are present, and the order the
 // deal was made in. Null if the places themselves cannot all be taken, as
 // with two tiles left one on top of the other.
-export function deal(L, sides, r, { present = new Uint8Array(L.count).fill(1), turnAt = Infinity, ice = null, prefer = null, arrive = null } = {}) {
-  const order = blankOrder(L, present, r, 20000, ice, prefer, arrive);
+export function deal(L, sides, r, { present = new Uint8Array(L.count).fill(1), turnAt = Infinity, ice = null, prefer = null, arrive = null, chains = null } = {}) {
+  const order = blankOrder(L, present, r, 20000, chains ? chainDelay(L.count, chains, ice) : ice, prefer, arrive, chains);
   if (!order) return null;
   for (const pairs of sides) {
     if (pairs.length !== order.length) throw new Error(`${L.name} needs ${order.length} pairs, not ${pairs.length}`);
@@ -42,7 +50,9 @@ export function deal(L, sides, r, { present = new Uint8Array(L.count).fill(1), t
   const before = order.slice(0, turnAt);
   const after = order.slice(turnAt);
   const out = sides.map(() => new Int16Array(L.count).fill(-1));
-  place(out[0], before.concat(regroup(after, r)), r.shuffle(sides[0].slice()));
+  const pairs = chains ? layChains(order, r.shuffle(sides[0].slice()), chains, r) : r.shuffle(sides[0].slice());
+  if (!pairs) return null;
+  place(out[0], before.concat(regroup(after, r)), pairs);
   if (sides.length > 1) place(out[1], after.concat(before), r.shuffle(sides[1].slice()));
   return { sides: out, order };
 }
@@ -69,15 +79,17 @@ function regroup(pairs, r) {
 // kinds left with an odd number, which are made into pairs. After the turn
 // only the side in play is dealt again. ice, on a board with it, gives the
 // matches each tile still needs to thaw, prefer, on a board that has it,
-// the tiles to deal first, as deal() takes them, and arrive, on a board
-// whose tiles arrive as it's played, when each still to come does, counted
-// from now, those tiles being among the present ones to deal. Returns {
-// sides, order }, with every side whole.
-export function redeal(L, sides, side, ahead, present, r, ice = null, prefer = null, arrive = null) {
+// the tiles to deal first, as deal() takes them, arrive, on a board whose
+// tiles arrive as it's played, when each still to come does, counted from
+// now, those tiles being among the present ones to deal, and chains, on a
+// board with tiles in chains, those still in them, which stay where they
+// are, each dealt a kind whose other pair is still on the board, to go
+// first. Returns { sides, order }, with every side whole.
+export function redeal(L, sides, side, ahead, present, r, ice = null, prefer = null, arrive = null, chains = null) {
   const both = sides.length > 1 && side === 0 && ahead > 0;
   const dealt = both
     ? deal(L, [pairsOf(sides[0], present), pairsOf(sides[1], present, true)], r, { present, turnAt: ahead, ice, prefer, arrive })
-    : deal(L, [pairsOf(sides[side], present)], r, { present, ice, prefer, arrive });
+    : deal(L, [pairsOf(sides[side], present)], r, { present, ice, prefer, arrive, chains });
   if (!dealt) return null;
   const out = sides.map((faces) => Int16Array.from(faces));
   (both ? [0, 1] : [side]).forEach((s, k) => {
@@ -122,9 +134,10 @@ function pairsOf(faces, present, odd = false) {
 // arrive, a tile is off the board until it arrives, holding nothing down;
 // arriving, it may pin others down, so the search backs out more often. A
 // dead end is remembered by the tiles left, which say how many pairs have
-// been taken, and so which have arrived. Null if there is no such order, or
-// none was found within the budget.
-export function blankOrder(L, start, r, budget = 20000, ice = null, prefer = null, arrive = null) {
+// been taken, and so which have arrived. With apart, two of its tiles are
+// never taken together, as two tiles in chains aren't. Null if there is no
+// such order, or none was found within the budget.
+export function blankOrder(L, start, r, budget = 20000, ice = null, prefer = null, arrive = null, apart = null) {
   const present = Uint8Array.from(start);
   const here = arrive ? new Uint8Array(L.count) : present; // the tiles on the board: not yet taken, and arrived
   const order = [];
@@ -148,6 +161,7 @@ export function blankOrder(L, start, r, budget = 20000, ice = null, prefer = nul
       for (let j = i + 1; j < free.length; j++) {
         const a = free[i];
         const b = free[j];
+        if (apart && apart[a] && apart[b]) continue;
         present[a] = present[b] = 0;
         order.push([a, b]);
         if (walk(left - 2)) return true;

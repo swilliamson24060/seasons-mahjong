@@ -1,9 +1,9 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { FIFEDRUM, FLAG, BAND, BELL, ENGINE } from '../js/engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { INDEPENDENCE, independenceOf, drumPart, flagPart, bandPart, bellPart, enginePart } from '../js/independence.js';
+import { INDEPENDENCE, independenceOf, drumPart, flagPart, bandPart, bellPart, enginePart, libertyPart } from '../js/independence.js';
 import { sideOf } from '../js/engine/march.js';
 import { theme } from '../js/themes.js';
 
@@ -12,6 +12,7 @@ const SECOND = INDEPENDENCE[1];
 const THIRD = INDEPENDENCE[2];
 const FOURTH = INDEPENDENCE[3];
 const FIFTH = INDEPENDENCE[4];
+const SIXTH = INDEPENDENCE[5];
 
 // The tiles on a layer in a row, given in half tiles, by where each starts
 // across.
@@ -192,4 +193,37 @@ test('the fire engine reads as a fire engine: its ladder raised over the cab fro
   }
   equal(['ladder', 'ladder-rung', 'turntable', 'engine-red', 'compartment', 'engine-rail', 'engine-stripe', 'cab', 'cab-window', 'light-bar', 'fire-bell', 'bumper', 'wheel'].map((p) => `${p} ${parts[p]}`).join(', '), 'ladder 15, ladder-rung 5, turntable 4, engine-red 24, compartment 18, engine-rail 6, engine-stripe 8, cab 19, cab-window 4, light-bar 3, fire-bell 1, bumper 1, wheel 8', 'its parts, for its look');
   equal(FIFTH.look, enginePart, 'the fire engine not tinted as its parts are');
+});
+
+test('the sixth chapter is Lady Liberty: 124 tiles on three layers, nine across, eight of them in chains', () => {
+  equal(SIXTH.name, 'The sixth chapter', "the sixth chapter's name");
+  equal(SIXTH.title, 'Lady Liberty', "the sixth chapter's title");
+  equal(independenceOf(LIBERTY), SIXTH, "Lady Liberty's chapter");
+  check(Object.keys(layouts).includes('LIBERTY'), 'Lady Liberty plays by her address, #play/liberty');
+  equal(LIBERTY.count, 124, 'tiles');
+  equal(LIBERTY.width / 2, 9, 'tiles across');
+  equal(LIBERTY.height / 2, 11, 'tiles down');
+  equal(LIBERTY.depth, 3, 'layers');
+  check(LIBERTY.count > ENGINE.count, 'no more tiles than the fire engine');
+  equal(JSON.stringify(dayOptions(SIXTH)), JSON.stringify({ treats: false, ghostsFloat: false, chains: 8 }), 'eight tiles in chains');
+  check(['torch raised high', 'broken chain', 'in chains', "can't be taken", 'another pair of its kind', 'chain breaks', '20 points', 'last tile of its kind'].every((w) => SIXTH.text.includes(w)), "the card doesn't tell the chains");
+});
+
+test('Lady Liberty reads as the statue on her float: her torch held high in her right hand, its flame raised, her crown and its rays, her face, her robe falling to her feet, its folds raised, the tablet in her left arm, the broken chain at her feet, and her plinth over the deck hung with bunting', () => {
+  equal([0, 2, 4, 6, 8].map((y) => at(LIBERTY, 0, y)).join(' | '), '2 | 2,6,10,14 | 2,6,8,10,12,14 | 2,8,10,12 | 4,6,8,10,12,14', 'the flame, the torch and her arm, the rays, the crown, her face and her shoulders');
+  equal([0, 2, 4, 6].map((y) => at(LIBERTY, 1, y)).join(' | '), '2 | 2,10 | 8,10,12 | 10', 'the flame, a ray, the crown and her face, raised');
+  equal([18, 20].map((y) => at(LIBERTY, 0, y)).join(' | '), '2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16', 'her feet and the chain at them, and the deck');
+  equal([18, 20].map((y) => at(LIBERTY, 1, y)).join(' | '), '6,8,10 | 6,8,10', 'the hem of her robe and the plinth, raised');
+  equal([10, 12, 14, 16].map((y) => at(LIBERTY, 2, y)).join(' | '), '6,8,10 | 6,8,10,14 | 4,6,8,10,12 | 4,6,8,10,12', 'the folds of her robe and the corner of the tablet, raised again');
+  const parts = {};
+  for (let i = 0; i < LIBERTY.count; i++) {
+    const p = libertyPart(LIBERTY, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(
+    ['liberty-flame', 'liberty-torch', 'liberty-arm', 'liberty-ray', 'liberty-crown', 'liberty-face', 'liberty-robe', 'liberty-fold', 'liberty-tablet', 'liberty-chain', 'liberty-plinth', 'bunting-red', 'bunting-white', 'bunting-blue'].map((p) => `${p} ${parts[p]}`).join(', '),
+    'liberty-flame 4, liberty-torch 1, liberty-arm 2, liberty-ray 6, liberty-crown 6, liberty-face 4, liberty-robe 49, liberty-fold 26, liberty-tablet 10, liberty-chain 4, liberty-plinth 3, bunting-red 3, bunting-white 3, bunting-blue 3',
+    'its parts, for its look',
+  );
+  equal(SIXTH.look, libertyPart, 'Lady Liberty not tinted as her parts are');
 });

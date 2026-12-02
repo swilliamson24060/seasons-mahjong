@@ -3929,3 +3929,54 @@ export const ENGINE = parseLayout('Fire engine', [
   .........
   `,
 ]);
+
+// Independence Day's sixth board: Lady Liberty on her float, her torch
+// raised high on the left, its flame raised over its gold cup and her
+// hand; the crown's spikes round her head, her face under it, and her
+// tablet held on the right, its corner raised; her robe falling in folds to
+// her feet, the folds raised, and the broken chain either side of them;
+// and the float's deck, hung with bunting (independence.js has her parts,
+// for her look). A few of her tiles start in chains, each broken by a pair
+// of its kind (chains.js). 124 tiles on three layers, nine across and
+// eleven down.
+export const LIBERTY = parseLayout('Lady Liberty', [
+  `
+  .#.......
+  .#.#.#.#.
+  .#.#####.
+  .#..###..
+  ..######.
+  ..#######
+  ..#######
+  .########
+  .#######.
+  .#######.
+  #########
+  `,
+  `
+  .#.......
+  .#...#...
+  ....###..
+  .....#...
+  ...###...
+  ..#####..
+  ..######.
+  .#######.
+  .#######.
+  ...###...
+  ...###...
+  `,
+  `
+  .........
+  .........
+  .........
+  .........
+  .........
+  ...###...
+  ...###.#.
+  ..#####..
+  ..#####..
+  .........
+  .........
+  `,
+]);
