@@ -1889,6 +1889,98 @@ body.covered #board {
   --face-2: #1c1c1c;
 }
 
+/* Its Liberty Bell: the yoke a dark elm and the crown iron; the bell
+   bronze, its face raised, the inscription band round it paler and its
+   flared lip darker; and the float's bunting red, white and blue. */
+.tile[data-look='yoke'] {
+  --face-1: #f0dcc0;
+  --face-2: #6e4a2a;
+}
+
+.tile[data-look='bell-crown'] {
+  --face-1: #e6e2dc;
+  --face-2: #4a4440;
+}
+
+.tile[data-look='bell-band'] {
+  --face-1: #f8ecd2;
+  --face-2: #c09a5c;
+}
+
+.tile[data-look='bell-face'] {
+  --face-1: #f2e2c2;
+  --face-2: #a07a40;
+}
+
+.tile[data-look='bell-side'] {
+  --face-1: #e8d6b4;
+  --face-2: #7c5a30;
+}
+
+.tile[data-look='bell-lip'] {
+  --face-1: #e4cfaa;
+  --face-2: #6a4a28;
+}
+
+.tile[data-look='bunting-red'] {
+  --face-1: #ffe0dc;
+  --face-2: #d23a32;
+}
+
+.tile[data-look='bunting-white'] {
+  --face-1: #ffffff;
+  --face-2: #e6e9ee;
+}
+
+.tile[data-look='bunting-blue'] {
+  --face-1: #e2ecfa;
+  --face-2: #2c5a9e;
+}
+
+/* The crack: a dark, jagged line up each tile it has climbed through, and
+   up to the middle of the tile at its tip, which is ringed in gold,
+   glinting, to be drilled. */
+.tile.cracked::before,
+.tile.crack-tip::before {
+  content: '';
+  position: absolute;
+  inset: 0 32%;
+  background: rgba(46, 30, 16, 0.82);
+  clip-path: polygon(46% 0, 62% 0, 44% 30%, 70% 52%, 42% 100%, 28% 100%, 52% 56%, 26% 34%);
+  pointer-events: none;
+}
+
+.tile.crack-tip::before {
+  inset: 46% 32% 0;
+}
+
+.tile.crack-tip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 calc(var(--tile-w) * 0.06) rgba(226, 168, 52, 0.95),
+    0 0 calc(var(--tile-w) * 0.22) rgba(255, 206, 110, 0.75);
+  pointer-events: none;
+  animation: crack-glint 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes crack-glint {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile.crack-tip::after {
+    animation: none;
+  }
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

@@ -3844,3 +3844,38 @@ export const BAND = parseLayout('Marching band', [
   ...##...
   `,
 ]);
+
+// Independence Day's fourth board: the Liberty Bell on its float, the bell
+// that rang for the Declaration of Independence: its wooden yoke across the
+// top, the crown and its iron straps under it; the bell widening from its
+// shoulder, the inscription band round it, to its lip, flared, its face
+// raised; and below it, hanging clear, the float's deck hung with red,
+// white and blue bunting (independence.js has its parts, for its look).
+// Its crack climbs from the lip to the crown (crack.js). 108 tiles on two
+// layers, nine across and eleven down.
+export const BELL = parseLayout('Liberty Bell', [
+  `
+  #########
+  ...###...
+  ..#####..
+  ..#####..
+  .#######.
+  .#######.
+  .#######.
+  #########
+  #########
+  .........
+  #########
+  `,
+  `
+  ....#....
+  .........
+  ...###...
+  ..#####..
+  ..#####..
+  ..#####..
+  ..#####..
+  .#######.
+  .#######.
+  `,
+]);

@@ -7,6 +7,7 @@ import { partOf } from '../engine/pour.js';
 import { WINDS } from '../engine/wind.js';
 import { sideOf } from '../engine/equinox.js';
 import { sideOf as marchSideOf } from '../engine/march.js';
+import { crackedTiles } from '../engine/crack.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const LIFT = 0.11; // how far each layer sits up and to the right, in tile widths
@@ -763,6 +764,8 @@ export class Board {
       const side = sideOf(g.layout, i);
       return side ? `${name}, on the ${side} side: take it with a tile from the ${side === 'day' ? 'night' : 'day'} side for an equinox pair` : `${name}, on the scales' post, on neither side`;
     }
+    if (g.bell && i === g.crackTip) return `${name}, at the tip of the crack: take it in a pair to drill the crack to a stop, for points, before it creeps up`;
+    if (g.bell && g.present[i] && crackedTiles(g.layout, g.present, g.bell.crack).includes(i)) return `${name}, cracked`;
     if (g.march) {
       const side = marchSideOf(g.layout, i);
       return `${name}, on the ${side} side${side === g.marchFoot ? ': the band steps on it next, and a pair with both its tiles on it is a step in step' : ''}`;
@@ -838,6 +841,9 @@ export class Board {
   // the tiles round it or frozen, chosen.
   refresh() {
     const g = this.game;
+    // On the Liberty Bell, the tiles its crack has climbed through, and the
+    // tile at its tip.
+    const cracked = new Set(g.bell ? crackedTiles(g.layout, g.present, g.bell.crack) : []);
     for (let i = 0; i < g.layout.count; i++) {
       const t = this.tiles[i];
       const el = t.el;
@@ -981,6 +987,8 @@ export class Board {
       else delete el.dataset.thirst;
       // On New Year's Day, a sweet carries its treat, and through January,
       // while the resolution holds, it is a tempting pink.
+      el.classList.toggle('cracked', cracked.has(i));
+      el.classList.toggle('crack-tip', i === g.crackTip);
       el.classList.toggle('sweet', g.isSweet(i));
       el.classList.toggle('tempting', g.tempting(i));
       if (g.isSweet(i)) el.dataset.sweet = this.sweetOf.get(i);
@@ -988,7 +996,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }

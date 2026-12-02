@@ -1,4 +1,4 @@
-import { FIFEDRUM, FLAG, BAND } from './engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND, BELL } from './engine/layouts.js';
 
 // Independence Day: the parade, eight boards from the fife and drum at its
 // head to the fireworks after dark, a float or a band of marchers each, to
@@ -9,12 +9,14 @@ import { FIFEDRUM, FLAG, BAND } from './engine/layouts.js';
 // second, the flag, the marchers count off, one to nine, a pair of the
 // next number in turn counting off (engine/countoff.js); on the third, the
 // marching band, the band marches left, right, a pair from the side it
-// steps on next a step in step (engine/march.js); the last, the fireworks,
-// is planned to turn over halfway as night falls and the fireworks begin,
-// a tile left without a partner a dud, a firecracker that fizzled. Each chapter is as Thanksgiving's days are (thanksgiving.js
-// says what each part is for), and PLAN.md has its boards and twists.
-// Until Independence Day's own tiles are drawn, its boards wear
-// Halloween's.
+// steps on next a step in step (engine/march.js); on the fourth, the
+// Liberty Bell, its crack creeps up it, to be drilled to a stop by taking
+// the tile at its tip (engine/crack.js); the last, the fireworks, is
+// planned to turn over halfway as night falls and the fireworks begin, a
+// tile left without a partner a dud, a firecracker that fizzled. Each
+// chapter is as Thanksgiving's days are (thanksgiving.js says what each
+// part is for), and PLAN.md has its boards and twists. Until Independence
+// Day's own tiles are drawn, its boards wear Halloween's.
 
 // The fife and drum's look, each tile's part by where it is, in half
 // tiles: the drumsticks crossed over the drum, the beads at their tips;
@@ -60,6 +62,21 @@ export function bandPart(L, i) {
   return z === 1 ? 'bass-head' : 'drum-hoop';
 }
 
+// The Liberty Bell's look, each tile's part by where it is, in half tiles:
+// its wooden yoke across the top, and its crown under it, iron; the bell
+// bronze, its face raised, the inscription band round it paler and its
+// flared lip darker; and the float's deck under it hung with bunting, red,
+// white and blue by turns.
+export function bellPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  if (y === 0) return 'yoke';
+  if (y === 2) return 'bell-crown';
+  if (y === 20) return ['bunting-red', 'bunting-white', 'bunting-blue'][(x / 2) % 3];
+  if (y === 6) return 'bell-band';
+  if (y >= 14) return 'bell-lip';
+  return z > 0 ? 'bell-face' : 'bell-side';
+}
+
 export const INDEPENDENCE = [
   {
     name: 'The first chapter',
@@ -87,6 +104,15 @@ export const INDEPENDENCE = [
     look: bandPart,
     sky: ['#82b4e4', '#13274c'],
     text: "Here comes the marching band, the big bass drum booming, left, right! The band steps off on the left: take a pair with both its tiles on the board's left half, and it's a step in step, for 5 points 🥾, and the band steps next on the right; then on the left again. A pair from the other side, or with a tile on each, leaves the band waiting on the same foot.",
+  },
+  {
+    name: 'The fourth chapter',
+    title: 'The Liberty Bell',
+    layout: BELL,
+    rules: { treats: false, ghostsFloat: false, crack: { every: 3, lip: 16, crown: 2 } },
+    look: bellPart,
+    sky: ['#7eb0e0', '#12264a'],
+    text: "Here comes the Liberty Bell on its float, the bell that rang for the Declaration of Independence. Its famous crack creeps up from the lip, a tile every three matches: take the tile at its tip, in a pair, and you drill the crack to a stop, as the bell's founders did, for 20 points 🔔. Let it climb past the crown and the bell's cracked through. Either way, a new crack starts at the lip.",
   },
 ];
 

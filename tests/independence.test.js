@@ -1,15 +1,16 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { FIFEDRUM, FLAG, BAND } from '../js/engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND, BELL } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { INDEPENDENCE, independenceOf, drumPart, flagPart, bandPart } from '../js/independence.js';
+import { INDEPENDENCE, independenceOf, drumPart, flagPart, bandPart, bellPart } from '../js/independence.js';
 import { sideOf } from '../js/engine/march.js';
 import { theme } from '../js/themes.js';
 
 const FIRST = INDEPENDENCE[0];
 const SECOND = INDEPENDENCE[1];
 const THIRD = INDEPENDENCE[2];
+const FOURTH = INDEPENDENCE[3];
 
 // The tiles on a layer in a row, given in half tiles, by where each starts
 // across.
@@ -133,4 +134,31 @@ test('the marching band reads as its big bass drum marching by: the shako over i
   }
   equal(['shako', 'drum-hoop', 'bass-head', 'bass-star', 'band-trousers', 'band-spat', 'band-shoe'].map((p) => `${p} ${parts[p]}`).join(', '), 'shako 6, drum-hoop 36, bass-head 24, bass-star 20, band-trousers 8, band-spat 2, band-shoe 4', 'its parts, for its look');
   equal(THIRD.look, bandPart, 'the marching band not tinted as its parts are');
+});
+
+test('the fourth chapter is the Liberty Bell: 108 tiles on two layers, nine across, its crack climbing from the lip to the crown', () => {
+  equal(FOURTH.name, 'The fourth chapter', "the fourth chapter's name");
+  equal(FOURTH.title, 'The Liberty Bell', "the fourth chapter's title");
+  equal(independenceOf(BELL), FOURTH, "the Liberty Bell's chapter");
+  check(Object.keys(layouts).includes('BELL'), 'the Liberty Bell plays by its address, #play/bell');
+  equal(BELL.count, 108, 'tiles');
+  equal(BELL.width / 2, 9, 'tiles across');
+  equal(BELL.height / 2, 11, 'tiles down');
+  equal(BELL.depth, 2, 'layers');
+  check(BELL.count > BAND.count, 'no more tiles than the marching band');
+  equal(JSON.stringify(dayOptions(FOURTH)), JSON.stringify({ treats: false, ghostsFloat: false, crack: { every: 3, lip: 16, crown: 2 } }), 'the crack, creeping a tile every three matches from the lip to the crown');
+  check(['Declaration of Independence', 'crack', 'tip', 'drill', 'crown', 'lip'].every((w) => FOURTH.text.includes(w)), "the card doesn't tell the crack");
+});
+
+test('the Liberty Bell reads as the bell on its float: the yoke over it, the crown under the yoke, the bell widening from its shoulder to its flared lip, its face raised, hanging clear of the deck hung with bunting', () => {
+  equal([0, 2, 4, 8, 14, 16].map((y) => at(BELL, 0, y)).join(' | '), '0,2,4,6,8,10,12,14,16 | 6,8,10 | 4,6,8,10,12 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 0,2,4,6,8,10,12,14,16', 'the yoke, the crown, the shoulder, the waist and the flared lip');
+  equal(`${at(BELL, 0, 18)} | ${at(BELL, 0, 20)}`, ' | 0,2,4,6,8,10,12,14,16', 'hanging clear of the deck');
+  equal([4, 6, 16].map((y) => at(BELL, 1, y)).join(' | '), '6,8,10 | 4,6,8,10,12 | 2,4,6,8,10,12,14', 'its face, raised');
+  const parts = {};
+  for (let i = 0; i < BELL.count; i++) {
+    const p = bellPart(BELL, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['yoke', 'bell-crown', 'bell-band', 'bell-face', 'bell-side', 'bell-lip', 'bunting-red', 'bunting-white', 'bunting-blue'].map((p) => `${p} ${parts[p]}`).join(', '), 'yoke 10, bell-crown 3, bell-band 10, bell-face 18, bell-side 26, bell-lip 32, bunting-red 3, bunting-white 3, bunting-blue 3', 'its parts, for its look');
+  equal(FOURTH.look, bellPart, 'the Liberty Bell not tinted as its parts are');
 });

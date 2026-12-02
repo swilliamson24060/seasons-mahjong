@@ -130,12 +130,16 @@ test("the beach season's music is all heard, and none too loud", async () => {
   return `peaks ${Math.min(...peaks).toFixed(2)} to ${Math.max(...peaks).toFixed(2)}`;
 });
 
-test("Independence Day's count and march are heard, and not too loud: a pair counted off, the nine, a full count, and a step in step on each foot", async () => {
+test("Independence Day's count, march and crack are heard, and not too loud: a pair counted off, the nine, a full count, a step in step on each foot, and the crack starting, creeping, drilled and cracking the bell through", async () => {
   const sounds = {
     'a pair counted off': [0.6, (s) => s.countOff(3)],
     'the nine, a full count': [2.2, (s) => s.countOff(9)],
     'a step on the left, the bass drum': [1, (s) => s.step('left')],
     'a step on the right, the sousaphone': [1, (s) => s.step('right')],
+    'a crack starting at the lip': [0.4, (s) => s.crackStarts()],
+    'a crack creeping up': [0.5, (s) => s.crackCreeps()],
+    'a crack drilled, and the bell ringing clear': [4, (s) => s.crackDrilled()],
+    'the bell cracked through': [1.2, (s) => s.crackThrough()],
   };
   const peaks = [];
   for (const [name, [seconds, play]] of Object.entries(sounds)) {

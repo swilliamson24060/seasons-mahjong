@@ -797,6 +797,21 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     setTimeout(() => board.float(`+${POINTS.step} 🥾`, b), 450); // after the pair's own points
     if (game.marchSteps === 1) toast(`${stepped === 'left' ? 'Left' : 'Right'}! A step in step, ${POINTS.step} points: now a pair from the ${game.marchFoot} half of the board, and the band keeps marching, left, right.`);
   });
+  // On its Liberty Bell: the crack drilled to a stop by a pair with the
+  // tile at its tip, or creeping up a tile, or cracking the bell through,
+  // or a new one starting at the lip.
+  game.on('crack', ({ b, crackDrilled, crackThrough, crackStarted, crackCrept }) => {
+    const next = matchWords(game.bellShape.every);
+    if (crackDrilled) {
+      sound.crackDrilled();
+      setTimeout(() => board.float(`+${POINTS.drill} 🔔`, b), 450); // after the pair's own points
+      if (game.cracksDrilled === 1) toast(`Drilled! You stopped the crack, as the bell's founders stopped theirs: ${POINTS.drill} points. A new crack starts at the lip in ${next}.`);
+    } else if (crackThrough) {
+      sound.crackThrough();
+      if (game.cracksThrough === 1) toast(`The crack climbed past the crown, and the bell's cracked through. A new crack starts at the lip in ${next}: drill it at its tip before it gets so far.`);
+    } else if (crackCrept) sound.crackCreeps();
+    if (crackStarted) sound.crackStarts();
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -1921,6 +1936,17 @@ function update() {
   if (g.march) {
     $('march').innerHTML = `🥾 <b>${g.marchFoot}</b> next · ${g.marchSteps}`;
     $('march').setAttribute('aria-label', `Left, right: a pair from the ${g.marchFoot} side next; ${g.marchSteps} ${g.marchSteps === 1 ? 'step' : 'steps'} in step`);
+  }
+  // On its Liberty Bell, the cracks drilled; and while a crack climbs, the
+  // matches until it creeps up to its next tile, or while there's none, the
+  // matches until the next starts at the lip.
+  $('crack').hidden = !g.bell;
+  if (g.bell) {
+    const climbing = g.bell.crack && g.left > 0;
+    const soon = climbing ? g.bellShape.every - g.bell.crack.since : 0;
+    const waiting = !g.bell.crack && g.left > 0 ? g.bell.waitIn : 0;
+    $('crack').innerHTML = `🔔 <b>${g.cracksDrilled}</b>${climbing ? ` · ⚡ ${soon}` : waiting ? ` · ⏳ ${waiting}` : ''}`;
+    $('crack').setAttribute('aria-label', `${g.cracksDrilled} ${g.cracksDrilled === 1 ? 'crack' : 'cracks'} drilled${climbing ? `; the crack creeps up in ${matchWords(soon)}, unless the tile at its tip is taken` : waiting ? `; a new crack starts at the lip in ${matchWords(waiting)}` : ''}`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

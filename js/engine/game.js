@@ -48,6 +48,7 @@ import { SOON, RESTLESS, hidingPlaces, hidingOf } from './clover.js';
 import { rowsOf, nextRow, emptied, sweptIn, cleaning } from './sweep.js';
 import { isEquinox, balancing } from './equinox.js';
 import { sideOf as marchSide, pairSide, footAfter, marching } from './march.js';
+import { firstBell, crackAfter, drilling } from './crack.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -63,7 +64,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // raindrops, the splash zone, chasing colours, watering, the watering can,
 // busy bees, snowballs, the robin's song, the March wind, the four-leaf
 // clover, the clean sweep, day meeting night, the tide, the sand crab, the
-// waves, the cherry on top, sunburn, counting off and left, right. Nothing here touches
+// waves, the cherry on top, sunburn, counting off, left, right and the
+// Liberty Bell's crack. Nothing here touches
 // the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -72,7 +74,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'arrow', 'message', 'rose', 'candlelight', 'chocolate', 'xoxo', 'rain',
 // 'splash', 'colour', 'garden', 'can', 'bee', 'snow', 'song', 'wind',
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
-// 'count', 'step', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win' and 'stuck'.
+// 'count', 'step', 'crack', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
 // over, to set the tiles instead of dealing them; turnAt, the number of
@@ -207,7 +210,10 @@ export const TREATS = ['candle', 'key', 'cat'];
 // next number in turn, of any suit, counting off, for points (countoff.js);
 // and on its marching band, march: whether the band marches left, right,
 // a pair from the side it steps on next a step in step, for points
-// (march.js).
+// (march.js); and on its Liberty Bell, crack: { every, lip, crown }, its
+// crack climbing from the lip to the crown, a place every `every` matches,
+// drilled to a stop by a pair with the tile at its tip, for points
+// (crack.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -215,7 +221,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -359,7 +365,9 @@ export class Game {
                                             ? keepingCool(table, sunburn)
                                             : march
                                               ? marching(table)
-                                              : null;
+                                              : crack
+                                                ? drilling(table, crack, seed)
+                                                : null;
     // On New Year's 9, the rockets, 1 for a tile that is one, chosen by
     // where they lie, before the deal, so that it can be made with them.
     this.rockets = null;
@@ -731,6 +739,13 @@ export class Game {
     this.march = march;
     this.marchFoot = march ? 'left' : null;
     this.marchSteps = 0;
+    // On its Liberty Bell, the bell's shape and the crack climbing it, its
+    // first starting at the lip as the board starts, and the cracks
+    // drilled and those that cracked the bell through (crack.js).
+    this.bellShape = crack;
+    this.bell = crack ? firstBell(layout, this.present, crack, seed) : null;
+    this.cracksDrilled = 0;
+    this.cracksThrough = 0;
   }
 
   // On Valentine's envelope, the message a tile still on the board carries
@@ -1384,6 +1399,32 @@ export class Game {
         const made = wayWith(way, [free[i], free[j]], 1, (l) => this.holds(l));
         if (made) return made;
       }
+    }
+    return way;
+  }
+
+  // On its Liberty Bell, the tile at the crack's tip, or -1.
+  get crackTip() {
+    return this.bell && this.bell.crack ? this.bell.crack.tip : -1;
+  }
+
+  // On its Liberty Bell, the way mended to drill the crack now, if it can
+  // be: a pair of the way's with the tile at its tip, free now, taken
+  // first, or else the tip with a free tile of its kind, put in where the
+  // way still wins.
+  drillCrack(way) {
+    const tip = this.crackTip;
+    if (!way.length || tip < 0 || way[0].includes(tip)) return way;
+    for (let k = 1; k < way.length; k++) {
+      if (!way[k].includes(tip) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
+      const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+      if (this.holds(tried)) return tried;
+    }
+    if (!this.isFree(tip)) return way;
+    for (const t of this.freeTiles()) {
+      if (t === tip || MATCH[this.faces[t]] !== MATCH[this.faces[tip]]) continue;
+      const made = wayWith(way, [tip, t], 1, (l) => this.holds(l));
+      if (made) return made;
     }
     return way;
   }
@@ -2715,6 +2756,21 @@ export class Game {
         entry.startled = true;
       }
     }
+    // On the Liberty Bell, its crack drilled by the pair, or creeping on,
+    // or cracking the bell through, or a new one starting at the lip.
+    const rang = this.bell ? crackAfter(this.layout, this.present, this.bell, a, b, this.bellShape, this.seed) : null;
+    if (rang) {
+      entry.bell = this.bell; // as it was, for an undo
+      this.bell = rang.bell;
+      if (rang.drilled) {
+        this.cracksDrilled++;
+        entry.drilled = true;
+      }
+      if (rang.through) {
+        this.cracksThrough++;
+        entry.through = true;
+      }
+    }
     // On its flower bed, the bee flies on to another tulip.
     const flew = this.bee ? this.bee.at : -1;
     if (this.bee) this.bee = flyOn(this.tulips, this.bee, this.present, this.seed);
@@ -2980,6 +3036,10 @@ export class Game {
       sunburnt,
       countedOff,
       stepped,
+      crackDrilled: Boolean(rang && rang.drilled),
+      crackThrough: Boolean(rang && rang.through),
+      crackStarted: Boolean(rang && rang.started),
+      crackCrept: Boolean(rang && rang.crept),
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3031,6 +3091,7 @@ export class Game {
     if (coolPair || sunburnt.length) this.emit('sun', result);
     if (countedOff) this.emit('count', result);
     if (stepped) this.emit('step', result);
+    if (rang && (rang.drilled || rang.through || rang.started || rang.crept)) this.emit('crack', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -3129,6 +3190,9 @@ export class Game {
       if (last.countedOff) this.countOffs--;
       if (last.foot !== undefined) this.marchFoot = last.foot;
       if (last.stepped) this.marchSteps--;
+      if (last.bell) this.bell = last.bell;
+      if (last.drilled) this.cracksDrilled--;
+      if (last.through) this.cracksThrough--;
       if (last.tideFrom !== undefined) this.tideFrom = last.tideFrom;
       if (last.crab) this.crab = last.crab;
       if (last.startled) this.crabsStartled--;
@@ -3230,6 +3294,7 @@ export class Game {
     if (this.line && this.sunAt) this.line = this.keepCool(this.line);
     if (this.line && this.countOff) this.line = this.countAlong(this.line);
     if (this.line && this.march) this.line = this.keepStep(this.line);
+    if (this.line && this.bell) this.line = this.drillCrack(this.line);
     if (this.line && this.xoxo) this.line = this.carryOn(this.line);
     if (this.line && this.chocolates) {
       const free = (p, t) => p[t] === 1 && (this.loose(t) || isFree(this.layout, p, t));
@@ -3322,7 +3387,9 @@ export class Game {
                                     ? keepingCool(this.layout, this.burnAfter, this.sunAt, this.matches)
                                     : this.march
                                       ? marching(this.layout, this.marchFoot)
-                                      : this.prefer;
+                                      : this.bell
+                                        ? drilling(this.layout, this.bellShape, this.seed, this.bell)
+                                        : this.prefer;
       dealt = redeal(this.layout, this.sides, this.side, this.turnAt - this.matches, this.present, this.r, this.iceAhead(), prefer);
       const fine = (d) =>
         (!this.mirror || swansIn(this.layout, this.mirror, d.sides[this.side], this.present).length === swans) &&

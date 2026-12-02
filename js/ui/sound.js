@@ -1871,6 +1871,38 @@ export class Sound {
     this.rustle(at, 0.09, 1500, 500, 0.09);
   }
 
+  // On its Liberty Bell: a new crack starting at the lip, a sharp tink of
+  // bronze giving.
+  crackStarts() {
+    if (!this.on) return;
+    this.ping(2900, this.now, { type: 'triangle', gain: 0.07, attack: 0.001, fall: 0.06, into: this.master });
+    this.rustle(this.now, 0.05, 5200, 3800, 0.04);
+  }
+
+  // The crack creeping up a tile: a creak of the metal, and a tick.
+  crackCreeps() {
+    if (!this.on) return;
+    this.rustle(this.now, 0.18, 700, 320, 0.08);
+    this.ping(1700, this.now + 0.12, { type: 'triangle', gain: 0.05, attack: 0.001, fall: 0.04, into: this.master });
+  }
+
+  // The crack drilled to a stop: the drill's whirr, and then the bell
+  // ringing clear on its E flat, as it rang for the Declaration.
+  crackDrilled() {
+    if (!this.on) return;
+    this.rustle(this.now, 0.38, 900, 3200, 0.07);
+    this.ping(180, this.now, { type: 'sawtooth', gain: 0.025, attack: 0.02, fall: 0.32, into: this.master });
+    this.bell(311, this.now + 0.42, 0.1, 3);
+  }
+
+  // The crack climbing past the crown: the bell cracked through, struck,
+  // and its note dull and buzzing, dying at once.
+  crackThrough() {
+    if (!this.on) return;
+    this.bell(156, this.now, 0.14, 0.45);
+    this.rustle(this.now + 0.02, 0.35, 420, 220, 0.12);
+  }
+
   // Tiles left in the sun too long burning: a sizzle, crackling as it goes.
   sunburn() {
     if (!this.on) return;

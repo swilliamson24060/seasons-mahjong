@@ -51,8 +51,9 @@
 // on its ice cream, the cherry on top saved for the last pair, and on its
 // beach ball, each cool pair, taken before either tile burnt in the sun;
 // and on Independence Day's flag, each pair counted off, the next number
-// in turn, one to nine, and on its marching band, each step in step, a
-// pair from the side the band steps on next, left, right.
+// in turn, one to nine; on its marching band, each step in step, a pair
+// from the side the band steps on next, left, right; and on its Liberty
+// Bell, each crack drilled to a stop, a pair with the tile at its tip.
 // Treats are free, and so is undo, though a pair taken back takes its points
 // with it.
 
@@ -111,6 +112,7 @@ export const POINTS = {
   cool: 5, // on its beach ball, each cool pair: taken before either of its tiles burnt, left free in the sun too long
   count: 10, // on Independence Day's flag, each pair counted off: a pair of the next number in turn, one to nine
   step: 5, // on its marching band, each step in step: a pair from the side of the board the band steps on next, left, right
+  drill: 20, // on its Liberty Bell, each crack drilled to a stop: a pair with the tile at its tip, before it climbs past the crown
 };
 
 // What the lucky coin is worth, found as the match given frees its tile.
@@ -217,6 +219,7 @@ export function scoreOf(game, seconds, words = TURN) {
   if (game.sunAt) rows.push(['Cool pairs', times(game.coolPairs, POINTS.cool), game.coolPairs * POINTS.cool]);
   if (game.countOff) rows.push(['Counted off', times(game.countOffs, POINTS.count), game.countOffs * POINTS.count]);
   if (game.march) rows.push(['Steps in step', times(game.marchSteps, POINTS.step), game.marchSteps * POINTS.step]);
+  if (game.bell) rows.push(['Cracks drilled', [times(game.cracksDrilled, POINTS.drill), game.cracksThrough && `${game.cracksThrough} cracked through`].filter(Boolean).join(', '), game.cracksDrilled * POINTS.drill]);
   if (game.can) rows.push(['Pours', [`${game.pours} of ${game.dropPairs}`, game.dryPours && `${game.dryPours} dry`].filter(Boolean).join(', '), game.pours * POINTS.pour]);
   if (game.chocolates) {
     const n = game.chocolatesIn('savoured');
