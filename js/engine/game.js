@@ -52,6 +52,7 @@ import { firstBell, crackAfter, drilling } from './crack.js';
 import { columnsOf, firstRoll, rollAfter, rollNow, toCome, arrivals, shiftOf } from './rolling.js';
 import { chainPlaces } from './chains.js';
 import { hatTopOf, handlersOf, holdingOn } from './ropes.js';
+import { hazardsOf, oneSideOpen } from './hazards.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -744,6 +745,10 @@ export class Game {
     this.hatTakenAt = -1;
     this.hatDown = false;
     this.hatFlewAt = -1;
+    // On Labor Day's hard hat, the hazards, by their tiles, or null: free
+    // only when both their sides are open, as the board's own rule has it
+    // (hazards.js), and each taken a safe job.
+    this.hazards = layout.hazards ? hazardsOf(layout) : null;
     this.crabEvery = crab ? crab.every : 0;
     this.crab = crab ? firstCrab(layout, this.present, seed) : null;
     this.crabsStartled = 0;
@@ -1346,6 +1351,27 @@ export class Game {
   // handlers still on the board.
   get ropesHeld() {
     return this.ropeHandlers ? this.ropeHandlers.reduce((n, h) => n + this.present[h], 0) : 0;
+  }
+
+  // On Labor Day's hard hat, the safe jobs done, the hazards taken, and the
+  // hazards still on the board.
+  get safeJobs() {
+    return this.hazards ? this.hazards.reduce((n, h) => n + 1 - this.present[h], 0) : 0;
+  }
+
+  get hazardsLeft() {
+    return this.hazards ? this.hazards.length - this.safeJobs : 0;
+  }
+
+  // Whether a tile is a hazard still on the board.
+  isHazard(i) {
+    return this.hazards !== null && this.present[i] === 1 && this.layout.hazards[i] === 1;
+  }
+
+  // Whether a hazard still on the board has nothing on it and one side
+  // open, but not both: free by the usual rule, though not by its own.
+  oneSideOpen(i) {
+    return this.isHazard(i) && oneSideOpen(this.layout, this.present, i);
   }
 
   // Whether a tile is a handler still holding a rope.
@@ -2577,7 +2603,8 @@ export class Game {
   // tiles burnt, the tiles it left free, out in the sun, and the tiles that
   // burnt after it; and on Independence Day's fire engine, how many columns
   // rolled in after it, how many of them at once, with no pair left to
-  // take, and their tiles. Null if the pair cannot be taken.
+  // take, and their tiles; and on Labor Day's hard hat, the hazards it
+  // took, each a safe job. Null if the pair cannot be taken.
   match(a, b) {
     if (!this.canMatch(a, b)) return null;
     const giving = this.treatFaces.includes(this.faces[a]);
@@ -2892,6 +2919,9 @@ export class Game {
     const ropesLet = this.ropeHandlers ? this.ropeHandlers.filter((h) => h === a || h === b) : [];
     const hatTaken = this.hatTop >= 0 && (a === this.hatTop || b === this.hatTop);
     if (hatTaken) entry.hat = true;
+    // On Labor Day's hard hat, a pair with a hazard in it, each taken
+    // safely, as the rule has it, is a safe job.
+    const madeSafe = this.hazards ? [a, b].filter((t) => this.layout.hazards[t] === 1) : [];
     // On its beach ball, a pair taken while neither of its tiles is burnt is
     // a cool pair.
     const coolPair = this.sunAt !== null && isCool(this.sunAt, a, b, this.matches, this.burnAfter);
@@ -3271,6 +3301,7 @@ export class Game {
       hatTaken,
       hatDown: hatTaken && this.hatDown,
       hatFlew,
+      madeSafe,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3326,6 +3357,7 @@ export class Game {
     if (rolled && rolled.columns) this.emit('roll', result);
     if (unchained.length) this.emit('chains', result);
     if (ropesLet.length || (hatTaken && this.hatDown)) this.emit('ropes', result);
+    if (madeSafe.length) this.emit('safe', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);

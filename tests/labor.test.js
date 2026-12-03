@@ -1,12 +1,16 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TIMECLOCK } from '../js/engine/layouts.js';
+import { TIMECLOCK, HARDHAT } from '../js/engine/layouts.js';
+import { hazardsOf, rowOf } from '../js/engine/hazards.js';
 import { Game } from '../js/engine/game.js';
+import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { LABOR_DAY, laborOf, clockPart } from '../js/labor.js';
+import { LABOR_DAY, laborOf, clockPart, hardHatPart } from '../js/labor.js';
 import { theme } from '../js/themes.js';
+import { scoreOf, POINTS } from '../js/score.js';
 
 const FIRST = LABOR_DAY[0];
+const SECOND = LABOR_DAY[1];
 
 // Its hours, in turn, from punching in to quitting time.
 const HOURS = ['9 am', '10 am', '11 am', 'Noon', '1 pm', '2 pm', '3 pm', '4 pm'];
@@ -75,4 +79,98 @@ test("the time clock's deals can be won in the order they were dealt, with the c
   for (const i of pulledUp()) check(g.isFree(i), 'a card pulled up at the top of a rack is not free at the start');
   check(FIRST.text.includes('as the cards pulled up at the tops of the racks are'), "the card doesn't tell the free-tile rule by the cards pulled up");
   return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
+});
+
+// The hard hat's hazards, by their tiles.
+const HAZARDS = hazardsOf(HARDHAT);
+const where = (i) => `${HARDHAT.x[i]},${HARDHAT.y[i]},${HARDHAT.z[i]}`;
+
+test('10 am is the hard hat: 92 tiles on four layers, nine across, and safety first, eight of its tiles hazards, no two in a row', () => {
+  equal(SECOND.name, '10 am', "the second hour's name");
+  equal(SECOND.title, 'The hard hat', "the second hour's title");
+  equal(laborOf(HARDHAT), SECOND, "the hard hat's hour");
+  check(Object.keys(layouts).includes('HARDHAT'), 'the hard hat plays by its address, #play/hardhat');
+  equal(HARDHAT.count, 92, 'tiles');
+  equal(HARDHAT.width / 2, 9, 'tiles across');
+  equal(HARDHAT.height / 2, 7, 'tiles down');
+  equal(HARDHAT.depth, 4, 'layers');
+  equal(JSON.stringify(dayOptions(SECOND)), JSON.stringify({ treats: false, ghostsFloat: false }), "rules beyond the hazards, which are the board's own");
+  equal(HAZARDS.length, 8, 'hazards');
+  equal(new Set(HAZARDS.map((h) => rowOf(HARDHAT, h).sort((a, b) => a - b).join())).size, 8, 'two hazards in a row');
+  check(HAZARDS.every((h) => rowOf(HARDHAT, h).length > 1), 'a hazard on its own in its row, where the rule would change nothing');
+  check(['safety first', 'hazard sign ⚠️', 'both its sides are open', 'nothing lying on it', "one side clear isn't clear enough", 'safe job', '20 points'].every((w) => SECOND.text.includes(w)), "the card doesn't tell the hazards");
+  check(['Safety first ⚠️', 'both its sides are open', 'safe job', '20 points'].every((w) => SECOND.twist.includes(w)), "the twist doesn't tell the hazards");
+  equal(POINTS.safe, 20, 'the points for a safe job');
+});
+
+test('the hard hat reads as one: its crown domed, rising in layers to the ridge raised down its middle, its brim raised across the front of it, and the brim\'s front edge curving under; its hazards four either side of the ridge', () => {
+  equal([0, 2, 4, 10, 12].map((y) => at(HARDHAT, 0, y)).join(' | '), '5,7,9,11 | 3,5,7,9,11,13 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 2,4,6,8,10,12,14', 'its crown, rounded at its top, its brim and its front edge');
+  equal([0, 2, 4, 10].map((y) => at(HARDHAT, 1, y)).join(' | '), '7,9 | 5,7,9,11 | 4,6,8,10,12 | 0,2,4,6,8,10,12,14,16', 'the crown raised in it, and the brim raised across it');
+  equal([2, 4].map((y) => at(HARDHAT, 2, y)).join(' | '), '7,9 | 6,8,10', 'the crown raised again');
+  for (const y of [2, 4, 6, 8]) equal(at(HARDHAT, 3, y), '8', `the ridge, in the middle of row ${y / 2}`);
+  for (let i = 0; i < HARDHAT.count; i++) {
+    const mirror = [...HARDHAT.x.keys()].find((j) => HARDHAT.y[j] === HARDHAT.y[i] && HARDHAT.z[j] === HARDHAT.z[i] && HARDHAT.x[j] === 16 - HARDHAT.x[i]);
+    check(mirror !== undefined, `the hard hat lopsided at ${where(i)}`);
+  }
+  const parts = {};
+  for (let i = 0; i < HARDHAT.count; i++) {
+    const p = hardHatPart(HARDHAT, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['hat-crown', 'hat-ridge', 'hat-brim', 'hat-brim-edge'].map((p) => `${p} ${parts[p]}`).join(', '), 'hat-crown 63, hat-ridge 4, hat-brim 9, hat-brim-edge 16', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), HARDHAT.count, 'every tile a part');
+  equal(SECOND.look, hardHatPart, 'the hard hat not tinted as its parts are');
+  equal(HAZARDS.map(where).join(' '), '13,2,0 2,4,0 14,8,0 10,12,0 7,0,1 12,4,1 4,8,1 6,10,1', 'the hazards, layer by layer');
+  const onParts = {};
+  for (const h of HAZARDS) onParts[hardHatPart(HARDHAT, h)] = (onParts[hardHatPart(HARDHAT, h)] || 0) + 1;
+  equal(Object.entries(onParts).map(([p, n]) => `${p} ${n}`).join(', '), 'hat-crown 6, hat-brim-edge 1, hat-brim 1', 'the hazards, by part: six on the crown and two on the brim');
+  const left = HAZARDS.filter((h) => HARDHAT.x[h] + 1 < 9).length;
+  equal(`${left} ${HAZARDS.length - left}`, '4 4', 'the hazards, left of the ridge and right of it');
+});
+
+test("the hard hat's deals can be won in their own order, each hazard taken only with both its sides open; following the hints wins, and so does a shuffle's new deal; and every hazard taken is a safe job, 20 points each", () => {
+  const options = dayOptions(SECOND);
+  const open = (g, side) => side.every((j) => !g.present[j]);
+  let free = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const g = new Game(HARDHAT, { seed, ...options });
+    free += g.freeTiles().length;
+    for (const [a, b] of g.plan) {
+      for (const t of [a, b]) if (HARDHAT.hazards[t]) check(open(g, HARDHAT.left[t]) && open(g, HARDHAT.right[t]), `seed ${seed}: a hazard taken with a side not open`);
+      check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    }
+    check(g.won && g.safeJobs === 8 && g.hazardsLeft === 0, `seed ${seed}: the deal's own order not winning, every hazard dealt with`);
+  }
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(HARDHAT, { seed, ...options });
+    while (!g.won) {
+      const pair = g.hint();
+      check(pair && g.match(...pair), `seed ${seed}: the hint with ${g.left} tiles left`);
+      if (!pair) break;
+    }
+  }
+  const g = new Game(HARDHAT, { seed: 4, ...options });
+  for (const [a, b] of g.plan.slice(0, 20)) g.match(a, b);
+  check(g.shuffle(), 'the shuffle');
+  for (const [a, b] of g.line.slice()) check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
+  check(g.won, "the shuffle's new deal not won");
+  const h = new Game(HARDHAT, { seed: 3, ...options });
+  for (const [a, b] of h.plan) {
+    if (h.safeJobs === 3) break;
+    h.match(a, b);
+  }
+  const row = scoreOf(h, 0).rows.find(([what]) => what === 'Safe jobs');
+  equal(row && row.join(' | '), 'Safe jobs | 3 of 8 hazards | 60', "the score's row for the safe jobs");
+  check(!scoreOf(new Game(TIMECLOCK, { seed: 3, ...dayOptions(FIRST) }), 0).rows.some(([what]) => what === 'Safe jobs'), 'safe jobs scored on a board with no hazards');
+  let won = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const r = new Game(HARDHAT, { seed, ...options });
+    const pick = seeded(seed * 31 + 7);
+    while (!r.won && r.pairs().length) {
+      const pairs = r.pairs();
+      r.match(...pairs[Math.floor(pick() * pairs.length)]);
+    }
+    if (r.won) won++;
+  }
+  return `${(free / 100).toFixed(0)} tiles free at the start; ${won} of 100 boards won taking pairs at random`;
 });

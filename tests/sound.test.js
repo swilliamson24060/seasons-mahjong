@@ -215,6 +215,21 @@ test("Independence Day's count, march, crack, fire engine, chains, big balloon a
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
+test("Labor Day's safe jobs are heard, and not too loud: a hazard taken on the hard hat, two raps on it and the all-clear, and the last of them dealt with, the brass", async () => {
+  const sounds = {
+    'a safe job': [0.9, (s) => s.safeJob()],
+    'every hazard dealt with, the brass': [2.2, (s) => s.safeJob(true)],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('halloween', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
+});
+
 test("Satie's first Gymnopédie keeps time: four bars of chords, then the tune's two phrases, twenty-one bars of 3/4, a bass and a chord to each", () => {
   const beats = (notes) => notes.reduce((n, [, b]) => n + b, 0);
   equal(beats(GYMNOPEDIE), 21 * 3, 'beats: twenty-one bars');

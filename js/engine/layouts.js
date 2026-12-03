@@ -1,5 +1,6 @@
 import { parseLayout, parseParts } from './layout.js';
 import { withStairs } from './stairs.js';
+import { withHazards } from './hazards.js';
 
 // The layouts, drawn as text (layout.js says how to read them).
 
@@ -4145,3 +4146,51 @@ export const TIMECLOCK = parseLayout('Time clock', [
   ....#....
   `,
 ]);
+
+// Labor Day's second board: the builder's hard hat, seen from the front,
+// its crown domed, rising in layers to the ridge raised down its middle,
+// and its brim all round, raised across the front of the crown, its front
+// edge curving under it (labor.js has their parts, for their look). Eight
+// of its tiles carry a hazard sign, each free only when both its sides
+// are open, as well as nothing lying on it (hazards.js): no two in a row,
+// four either side of the ridge, two of them at the ends of the crown's
+// rows, two on its raised rows, two at its top and two on the brim. 92
+// tiles on four layers, nine across and seven down.
+const HAZARDS = ['7,0,1', '13,2,0', '2,4,0', '12,4,1', '4,8,1', '14,8,0', '6,10,1', '10,12,0'];
+export const HARDHAT = withHazards(
+  parseLayout('Hard hat', [
+    `
+    ..>>>>...
+    .>>>>>>..
+    .#######.
+    .#######.
+    .#######.
+    #########
+    .#######.
+    `,
+    `
+    ...>>....
+    ..>>>>...
+    ..#####..
+    ..#####..
+    ..#####..
+    #########
+    .........
+    `,
+    `
+    .........
+    ...>>....
+    ...###...
+    ...###...
+    ...###...
+    `,
+    `
+    .........
+    ....#....
+    ....#....
+    ....#....
+    ....#....
+    `,
+  ]),
+  (L, i) => HAZARDS.includes(`${L.x[i]},${L.y[i]},${L.z[i]}`), // by where each is, in half tiles: across, down, and its layer
+);

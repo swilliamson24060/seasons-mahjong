@@ -1,4 +1,4 @@
-import { TIMECLOCK } from './engine/layouts.js';
+import { TIMECLOCK, HARDHAT } from './engine/layouts.js';
 
 // Labor Day: a day's work, the eight-hour day the labor movement won, eight
 // boards, an hour each from punching in at nine to quitting time, a trade
@@ -31,6 +31,20 @@ export function clockPart(L, i) {
   return 'clock-case';
 }
 
+// The hard hat's look, each tile's part by where it is, in half tiles: its
+// crown a builder's yellow, the ridge raised down its middle catching the
+// light; its brim raised across the front of the crown, a deeper yellow,
+// and the brim's front edge, curving under it, in its own shadow. A hazard
+// keeps its part's look, and carries its sign, and caution stripes down
+// both its sides (board.js).
+export function hardHatPart(L, i) {
+  const [y, z] = [L.y[i], L.z[i]];
+  if (z === 3) return 'hat-ridge';
+  if (y === 12) return 'hat-brim-edge';
+  if (y === 10) return z === 1 ? 'hat-brim' : 'hat-brim-edge';
+  return 'hat-crown';
+}
+
 export const LABOR_DAY = [
   {
     name: '9 am',
@@ -41,9 +55,19 @@ export const LABOR_DAY = [
     sky: ['#9fc2e0', '#26324a'],
     text: "Labor Day honors the work, and the eight-hour day: a board an hour, from punching in to the whistle. At nine, it's the time clock by the gate, its racks of time cards either side. A tile is free when nothing lies on it and its left or right side is open, as the cards pulled up at the tops of the racks are, out on their own: take two free tiles that match.",
   },
+  {
+    name: '10 am',
+    title: 'The hard hat',
+    layout: HARDHAT,
+    rules: { treats: false, ghostsFloat: false },
+    look: hardHatPart,
+    sky: ['#8ec5f0', '#1f4a7a'],
+    text: "By ten, the hard hats are on, out on the building site, and it's safety first. Eight tiles carry a hazard sign ⚠️, and a hazard is free only when both its sides are open, its left and its right, as well as nothing lying on it: one side clear isn't clear enough. Each hazard taken is a safe job, for 20 points.",
+    twist: 'Safety first ⚠️: a hazard is free only when both its sides are open, left and right, as well as nothing lying on it. Each hazard taken is a safe job, for 20 points.',
+  },
 ];
 
 // The hour of Labor Day a board is for, if it is one of its boards: played
-// freely, by its address (#play/timeclock), an hour's board plays by that
-// hour's rules.
+// freely, by its address (#play/timeclock, #play/hardhat), an hour's board
+// plays by that hour's rules, the hard hat's hazards its own.
 export const laborOf = (layout) => LABOR_DAY.find((d) => d.layout === layout);

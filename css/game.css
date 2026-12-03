@@ -2666,6 +2666,60 @@ body.covered #board {
   --face-2: #f4e6bc;
 }
 
+/* Labor Day's hard hat: its crown a builder's yellow, the ridge down its
+   middle catching the light, its brim a deeper yellow, and the brim's
+   front edge, curving under it, in its own shadow. */
+.tile[data-look='hat-crown'] {
+  --face-1: #ffe98f;
+  --face-2: #eca600;
+}
+
+.tile[data-look='hat-ridge'] {
+  --face-1: #fffbe2;
+  --face-2: #ffd21a;
+}
+
+.tile[data-look='hat-brim'] {
+  --face-1: #ffe07a;
+  --face-2: #d48a00;
+}
+
+.tile[data-look='hat-brim-edge'] {
+  --face-1: #f3cf6c;
+  --face-2: #985f00;
+}
+
+/* A hazard: caution stripes, black and yellow, down both its sides, the
+   two that must be open for it to be free; and its sign at its top left,
+   as the twists' badges are. */
+.tile.hazard::before {
+  --stripes: repeating-linear-gradient(135deg, #222 0 calc(var(--tile-w) * 0.06), #ffcc1a calc(var(--tile-w) * 0.06) calc(var(--tile-w) * 0.12));
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    var(--stripes) left / 12% 100% no-repeat,
+    var(--stripes) right / 12% 100% no-repeat;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.tile.hazard::after {
+  content: '⚠️';
+  position: absolute;
+  top: -12%;
+  left: 14%;
+  padding: 0.06em 0.1em;
+  border-radius: 9px;
+  background: #fffbea;
+  box-shadow:
+    0 0 5px rgba(60, 50, 10, 0.55),
+    inset 0 0 0 1px #e7c65a;
+  font: max(12px, calc(var(--tile-w) * 0.34)) / 1 system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

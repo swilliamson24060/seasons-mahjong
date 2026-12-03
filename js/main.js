@@ -857,6 +857,16 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
       else if (ropesLet.length && held + ropesLet.length === game.ropeHandlers.length) toast(`A rope's let go, its handler's tile taken: ${held} still holding the balloon. Take the top of the hat 🎈 while one does.`);
     } else sound.ropeLet(true);
   });
+  // On Labor Day's hard hat: a safe job for each hazard a pair takes, two
+  // raps on the hard hat and the all-clear, its points floating up over it,
+  // and once every hazard's dealt with, the brass.
+  game.on('safe', ({ madeSafe }) => {
+    const left = game.hazardsLeft;
+    sound.safeJob(!left);
+    madeSafe.forEach((t, k) => setTimeout(() => board.float(`+${POINTS.safe} ⚠️`, t), 450 + k * 250)); // after the pair's own points
+    if (!left) toast(`Every hazard dealt with, safely: ${game.safeJobs} safe jobs! 👷`);
+    else if (game.safeJobs === madeSafe.length) toast(madeSafe.length === 1 ? `A safe job, ${POINTS.safe} points: a hazard ⚠️ taken once both its sides were open. ${left} more on the hat.` : `Two safe jobs, ${2 * POINTS.safe} points: two hazards ⚠️ taken once both sides of each were open. ${left} more on the hat.`);
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -2086,6 +2096,14 @@ function update() {
     const left = g.chainsLeft;
     $('chains').innerHTML = left ? `⛓️ <b>${left}</b>` : '🗽 all free';
     $('chains').setAttribute('aria-label', left ? `${left} ${left === 1 ? 'tile' : 'tiles'} in chains, each set free, for points, once another pair of its kind is taken` : 'Every chain broken: all set free');
+  }
+  // On Labor Day's hard hat, the hazards still on it, and once every one's
+  // dealt with, all safe.
+  $('hazards').hidden = !g.hazards;
+  if (g.hazards) {
+    const left = g.hazardsLeft;
+    $('hazards').innerHTML = left ? `⚠️ <b>${left}</b>` : '👷 all safe';
+    $('hazards').setAttribute('aria-label', left ? `${left} ${left === 1 ? 'hazard' : 'hazards'} still on the hard hat, each free only once both its sides are open, and each taken a safe job, for points` : 'Every hazard dealt with: all safe');
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

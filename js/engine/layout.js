@@ -124,9 +124,12 @@ export function opensOf(left, right) {
   return opens;
 }
 
-// A tile is free when no tile lies on it and its left or right side is open.
+// A tile is free when no tile lies on it and its left or right side is open;
+// on Labor Day's hard hat, a hazard only when both its sides are
+// (hazards.js).
 export function isFree(L, present, i) {
   for (const j of L.above[i]) if (present[j]) return false;
+  if (L.hazards !== undefined && L.hazards[i] === 1) return open(L.left[i], present) && open(L.right[i], present);
   return open(L.left[i], present) || open(L.right[i], present);
 }
 

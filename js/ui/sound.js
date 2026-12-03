@@ -2157,6 +2157,23 @@ export class Sound {
     [[55, 1.5, 0.3], [54, 1.85, 0.3], [53, 2.2, 0.6]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.05));
   }
 
+  // On Labor Day's hard hat, a safe job, a hazard taken with both its sides
+  // open: two raps of the knuckles on a hard hat, hollow, and the all-clear,
+  // two bright notes; and once every hazard's dealt with, the brass, three
+  // notes and a long one, a job well done.
+  safeJob(all = false) {
+    if (!this.on) return;
+    const at = this.now;
+    for (const t of [0, 0.12]) {
+      this.ping(540, at + t, { type: 'triangle', gain: 0.1, attack: 0.001, fall: 0.06, into: this.master });
+      this.ping(230, at + t, { gain: 0.12, attack: 0.002, fall: 0.1, into: this.master });
+      this.rustle(at + t, 0.03, 1800, 1200, 0.05);
+    }
+    this.bell(1319, at + 0.3, 0.035, 0.5);
+    this.bell(1976, at + 0.42, 0.035, 0.7);
+    if (all) [[60, 0.8, 0.13], [64, 0.96, 0.13], [67, 1.12, 0.13], [72, 1.28, 0.6]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.055));
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's

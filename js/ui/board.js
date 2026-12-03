@@ -862,6 +862,7 @@ export class Board {
     if (sun <= 0) return `${name}, sunburnt: a pair with it is just a pair`;
     if (sun !== Infinity) return `${name}, out in the sun: it burns in ${sun} ${sun === 1 ? 'match' : 'matches'}; take it with a tile of its kind that isn't burnt, for a cool pair`;
     if (g.layout.stairs && g.layout.stairs[i]) return `${name}, on the lighthouse's stairs: free when there's no tile above it or none below it, and nothing lies on it`;
+    if (g.isHazard(i)) return `${name}, a hazard: free only when both its sides are open, left and right, as well as nothing lying on it; taking it is a safe job, for points`;
     if (g.countsNext(i)) return `${name}, the next number to count off: take a pair of it, for points`;
     if (g.crabOn(i)) return `${name}, with a sand crab on it: it can't be taken while the crab is there; take a pair right beside it to send the crab back into its burrow`;
     if (g.rules.equinox) {
@@ -1077,6 +1078,9 @@ export class Board {
       // On its lighthouse, a tile on the stairs is walled in at its left and
       // right, free by the tiles above and below it.
       el.classList.toggle('stair', here && Boolean(g.layout.stairs) && g.layout.stairs[i] === 1);
+      // On Labor Day's hard hat, a hazard carries its sign, and caution
+      // stripes down both its sides, the two that must be open.
+      el.classList.toggle('hazard', g.isHazard(i));
       // On Independence Day's flag, a tile of the number to count off next.
       el.classList.toggle('count-next', g.countsNext(i));
       // On its luck of the Irish, the tile a four-leaf clover shows on
@@ -1159,6 +1163,7 @@ export class Board {
     if (!g.isFree(i)) {
       if (g.frozen(i)) this.say(`That tile is still frozen: it ${thawWords(g.thawIn(i))}.`);
       else if (g.inChains(i)) this.say("That tile's in chains: take another pair of its kind, and its chain breaks, for points.");
+      else if (g.oneSideOpen(i)) this.say("That's a hazard ⚠️: one side clear isn't clear enough. It's free once both its sides are open, left and right.");
       if (this.sound) this.sound.blocked();
       return this.restart(this.tiles[i].el, 'shake');
     }
