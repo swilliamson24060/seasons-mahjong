@@ -61,7 +61,7 @@ test('on every board, a taller stack beside a tile may lie over its top left cor
 const BADGES = [
   ['lord'], ['piper'], ['rocket'], ['lit'], ['sweet', { sweet: '🍩' }], ['coin'], ['balloon'], ['', { confetti: 'red' }],
   ['sparkler'], ['sparkler burning', { burn: '5' }], ['pail', { fresh: '8' }], ['follows'], ['unlocked'], ['listed'],
-  ['zone-top'], ['zone-bottom'], ['buster'], ['frozen', {}, '12'],
+  ['zone-top'], ['zone-bottom'], ['buster'], ['frozen', {}, '12'], ['hat-up'], ['rope-holder'],
 ];
 
 test('no badge a twist puts on a tile covers its number, nor lies where a stack one layer taller on its left lies over it', async () => {

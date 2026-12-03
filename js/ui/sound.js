@@ -1928,6 +1928,38 @@ export class Sound {
     if (all) [[67, 0.7, 0.13], [72, 0.86, 0.13], [76, 1.02, 0.13], [79, 1.18, 0.55]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.055));
   }
 
+  // On its big balloon, a rope let go: the rope whipping up out of its
+  // handler's hands, a swish rising, and the slap of it going slack; after
+  // the balloon's down, just the swish.
+  ropeLet(after = false) {
+    if (!this.on) return;
+    const at = this.now;
+    this.rustle(at, 0.32, 500, 3200, 0.12);
+    if (!after) this.ping(160, at + 0.2, { type: 'triangle', gain: 0.1, attack: 0.002, fall: 0.12, into: this.master });
+  }
+
+  // The balloon brought down, a rope still holding it: the handlers hauling
+  // it in, and a cheer of brass, rising to its top.
+  hatDown() {
+    if (!this.on) return;
+    const at = this.now;
+    this.rustle(at, 0.45, 1800, 600, 0.07);
+    [[60, 0.1, 0.14], [64, 0.26, 0.14], [67, 0.42, 0.14], [72, 0.58, 0.5]].forEach(([note, t, length]) => {
+      this.brass(note, at + t, length, 0.06);
+      this.brass(note + 4, at + t, length, 0.04);
+    });
+  }
+
+  // The last rope let go with the balloon still up: it floats away, a slide
+  // whistle rising after it, and the brass falling, sorry to see it go.
+  hatFlies() {
+    if (!this.on) return;
+    const at = this.now;
+    this.rustle(at, 0.32, 500, 3200, 0.09);
+    this.whistle(at + 0.15, 520, 1900, 1.3, 0.045);
+    [[55, 1.5, 0.3], [54, 1.85, 0.3], [53, 2.2, 0.6]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.05));
+  }
+
   // Tiles left in the sun too long burning: a sizzle, crackling as it goes.
   sunburn() {
     if (!this.on) return;

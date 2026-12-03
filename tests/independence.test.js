@@ -1,9 +1,9 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY } from '../js/engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY, BALLOON } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { INDEPENDENCE, independenceOf, drumPart, flagPart, bandPart, bellPart, enginePart, libertyPart } from '../js/independence.js';
+import { INDEPENDENCE, independenceOf, drumPart, flagPart, bandPart, bellPart, enginePart, libertyPart, hatPart } from '../js/independence.js';
 import { sideOf } from '../js/engine/march.js';
 import { theme } from '../js/themes.js';
 
@@ -13,6 +13,7 @@ const THIRD = INDEPENDENCE[2];
 const FOURTH = INDEPENDENCE[3];
 const FIFTH = INDEPENDENCE[4];
 const SIXTH = INDEPENDENCE[5];
+const SEVENTH = INDEPENDENCE[6];
 
 // The tiles on a layer in a row, given in half tiles, by where each starts
 // across.
@@ -226,4 +227,31 @@ test('Lady Liberty reads as the statue on her float: her torch held high in her 
     'its parts, for its look',
   );
   equal(SIXTH.look, libertyPart, 'Lady Liberty not tinted as her parts are');
+});
+
+test("the seventh chapter is the big balloon, Uncle Sam's top hat: 132 tiles on four layers, nine across, held down by its handlers' ropes", () => {
+  equal(SEVENTH.name, 'The seventh chapter', "the seventh chapter's name");
+  equal(SEVENTH.title, 'The big balloon', "the seventh chapter's title");
+  equal(independenceOf(BALLOON), SEVENTH, "the big balloon's chapter");
+  check(Object.keys(layouts).includes('BALLOON'), 'the big balloon plays by its address, #play/balloon');
+  equal(BALLOON.count, 132, 'tiles');
+  equal(BALLOON.width / 2, 9, 'tiles across');
+  equal(BALLOON.height / 2, 11, 'tiles down');
+  equal(BALLOON.depth, 4, 'layers');
+  check(BALLOON.count > LIBERTY.count, 'no more tiles than Lady Liberty');
+  equal(JSON.stringify(dayOptions(SEVENTH)), JSON.stringify({ treats: false, ghostsFloat: false, ropes: true }), 'its handlers holding the ropes');
+  check(["Uncle Sam's top hat", 'handlers', 'ropes', "rope's let go", 'very top of the hat', 'while a rope still holds', '50 points', 'floats away'].every((w) => SEVENTH.text.includes(w)), "the card doesn't tell the ropes");
+});
+
+test("the big balloon reads as Uncle Sam's top hat floating over the street: its top flaring wider than the crown, the crown's stripes running up it, rounded, the band round its foot, its stars raised, and the brim, broad; the open air under it; and the handlers standing in the street", () => {
+  equal([0, 2, 14, 16, 18, 20].map((y) => at(BALLOON, 0, y)).join(' | '), '2,4,6,8,10,12,14 | 4,6,8,10,12 | 4,6,8,10,12 | 0,2,4,6,8,10,12,14,16 |  | 0,2,4,6,8,10,12,14,16', 'the top, the crown, the band, the brim, the open air and the street');
+  equal([2, 14, 16, 20].map((y) => at(BALLOON, 1, y)).join(' | '), '4,6,8,10,12 | 4,6,8,10,12 | 4,6,8,10,12 | 1,5,11,15', 'the crown, the band and the brim, raised, and the handlers');
+  equal([2, 14].map((y) => `${at(BALLOON, 2, y)} / ${at(BALLOON, 3, y)}`).join(' | '), '6,8,10 / 8 | 6,8,10 / 8', 'the crown and the band, rounded to the middle');
+  const parts = {};
+  for (let i = 0; i < BALLOON.count; i++) {
+    const p = hatPart(BALLOON, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['hat-top', 'hat-red', 'hat-white', 'hat-band', 'hat-star', 'hat-brim', 'street', 'handler'].map((p) => `${p} ${parts[p]}`).join(', '), 'hat-top 7, hat-red 48, hat-white 36, hat-band 11, hat-star 3, hat-brim 14, street 9, handler 4', 'its parts, for its look');
+  equal(SEVENTH.look, hatPart, 'the big balloon not tinted as its parts are');
 });

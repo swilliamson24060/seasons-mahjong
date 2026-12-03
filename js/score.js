@@ -53,9 +53,10 @@
 // and on Independence Day's flag, each pair counted off, the next number
 // in turn, one to nine; on its marching band, each step in step, a pair
 // from the side the band steps on next, left, right; on its Liberty Bell,
-// each crack drilled to a stop, a pair with the tile at its tip; and on its
+// each crack drilled to a stop, a pair with the tile at its tip; on its
 // Lady Liberty, each chain broken, a pair taken of the kind of a tile in
-// chains.
+// chains; and on its big balloon, the balloon brought down, the top of the
+// hat taken while a rope still held it.
 // Treats are free, and so is undo, though a pair taken back takes its points
 // with it.
 
@@ -116,6 +117,7 @@ export const POINTS = {
   step: 5, // on its marching band, each step in step: a pair from the side of the board the band steps on next, left, right
   drill: 20, // on its Liberty Bell, each crack drilled to a stop: a pair with the tile at its tip, before it climbs past the crown
   chain: 20, // on its Lady Liberty, each chain broken: a pair taken of the kind of a tile in chains, setting it free
+  hat: 50, // on its big balloon, the balloon brought down: the top of the hat taken while a rope still held it
 };
 
 // What the lucky coin is worth, found as the match given frees its tile.
@@ -224,6 +226,10 @@ export function scoreOf(game, seconds, words = TURN) {
   if (game.march) rows.push(['Steps in step', times(game.marchSteps, POINTS.step), game.marchSteps * POINTS.step]);
   if (game.bell) rows.push(['Cracks drilled', [times(game.cracksDrilled, POINTS.drill), game.cracksThrough && `${game.cracksThrough} cracked through`].filter(Boolean).join(', '), game.cracksDrilled * POINTS.drill]);
   if (game.chains) rows.push(['Chains broken', `${game.chainsBroken} of ${game.chainsBroken + game.chainsLeft}`, game.chainsBroken * POINTS.chain]);
+  if (game.ropeHandlers) {
+    const held = game.ropesHeld;
+    rows.push(['The big balloon', game.hatDown ? 'brought down' : game.hatFlewAt >= 0 ? 'floated away' : `held by ${held} ${held === 1 ? 'rope' : 'ropes'}`, game.hatDown ? POINTS.hat : 0]);
+  }
   if (game.can) rows.push(['Pours', [`${game.pours} of ${game.dropPairs}`, game.dryPours && `${game.dryPours} dry`].filter(Boolean).join(', '), game.pours * POINTS.pour]);
   if (game.chocolates) {
     const n = game.chocolatesIn('savoured');

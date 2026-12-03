@@ -51,6 +51,7 @@ import { sideOf as marchSide, pairSide, footAfter, marching } from './march.js';
 import { firstBell, crackAfter, drilling } from './crack.js';
 import { columnsOf, firstRoll, rollAfter, rollNow, toCome, arrivals, shiftOf } from './rolling.js';
 import { chainPlaces } from './chains.js';
+import { hatTopOf, handlersOf, holdingOn } from './ropes.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -67,8 +68,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // busy bees, snowballs, the robin's song, the March wind, the four-leaf
 // clover, the clean sweep, day meeting night, the tide, the sand crab, the
 // waves, the cherry on top, sunburn, counting off, left, right, the
-// Liberty Bell's crack, the fire engine rolling in and Lady Liberty's broken
-// chains. Nothing here touches
+// Liberty Bell's crack, the fire engine rolling in, Lady Liberty's broken
+// chains and the big balloon's ropes. Nothing here touches
 // the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -77,7 +78,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'arrow', 'message', 'rose', 'candlelight', 'chocolate', 'xoxo', 'rain',
 // 'splash', 'colour', 'garden', 'can', 'bee', 'snow', 'song', 'wind',
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
-// 'count', 'step', 'crack', 'roll', 'chains', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -222,7 +223,12 @@ export const TREATS = ['candle', 'key', 'cat'];
 // once with no pair left to take (rolling.js); and on its Lady Liberty,
 // chains: how many tiles start in chains, or for a board whose faces are
 // set, the tiles, a tile in chains not to be taken until another pair of
-// its kind has been, which breaks its chain (chains.js).
+// its kind has been, which breaks its chain (chains.js); and on its big
+// balloon, ropes: whether its handlers, the tiles standing in the street at
+// its foot, hold Uncle Sam's top hat down by its ropes, a handler's tile
+// taken letting its rope go, and the top of the hat, taken while a rope
+// still holds it, bringing the balloon down, for points; with the last rope
+// let go first, it floats away (ropes.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -230,7 +236,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -376,7 +382,9 @@ export class Game {
                                               ? marching(table)
                                               : crack
                                                 ? drilling(table, crack, seed)
-                                                : null;
+                                                : ropes
+                                                  ? holdingOn(hatTopOf(table), handlersOf(table))
+                                                  : null;
     // On Independence Day's fire engine, its columns, from the cab back, the
     // columns in and the matches until the next rolls in, and the columns
     // that have rolled in at once, with no pair left to take; set before the
@@ -725,6 +733,17 @@ export class Game {
     this.cherry = cherry ? cherryOf(layout) : -1;
     this.cherryAt = -1;
     this.cherrySaved = false;
+    // On Independence Day's big balloon, the balloon's own tile, the top of
+    // the hat, or -1; the handlers' tiles, each holding a rope up to its
+    // brim, or null; the match the top of the hat was taken in, or -1 while
+    // it's still on the board; whether that brought the balloon down, a rope
+    // still holding it; and the match its last rope was let go at, the
+    // balloon floating away, or -1 (ropes.js).
+    this.hatTop = ropes ? hatTopOf(layout) : -1;
+    this.ropeHandlers = ropes ? handlersOf(layout) : null;
+    this.hatTakenAt = -1;
+    this.hatDown = false;
+    this.hatFlewAt = -1;
     this.crabEvery = crab ? crab.every : 0;
     this.crab = crab ? firstCrab(layout, this.present, seed) : null;
     this.crabsStartled = 0;
@@ -1319,6 +1338,65 @@ export class Game {
         tried.push([c, v]);
         if (this.holds(tried)) return tried;
       }
+    }
+    return way;
+  }
+
+  // On Independence Day's big balloon, how many ropes still hold it: its
+  // handlers still on the board.
+  get ropesHeld() {
+    return this.ropeHandlers ? this.ropeHandlers.reduce((n, h) => n + this.present[h], 0) : 0;
+  }
+
+  // Whether a tile is a handler still holding a rope.
+  holdsRope(i) {
+    return this.ropeHandlers !== null && this.present[i] === 1 && this.ropeHandlers.includes(i);
+  }
+
+  // Whether the balloon is still up: the top of the hat still on the board,
+  // and a rope still holding it.
+  get hatUp() {
+    return this.hatTop >= 0 && this.hatTakenAt < 0 && this.hatFlewAt < 0;
+  }
+
+  // On the big balloon, the way mended to bring the balloon down while a
+  // rope still holds it, if it can be: the pair with the top of the hat
+  // moved up to before the pair that lets the last rope go, or that pair
+  // moved down to the end of the way; or else that handler's partner
+  // swapped for another tile of its kind further down the way, the handler
+  // taken with that one at the end; or else a way found afresh with a
+  // handler still holding on kept back until the top of the hat is taken.
+  holdRopes(way) {
+    const lands = (w) => {
+      const k = w.findIndex((p) => p.includes(this.hatTop));
+      let h = -1;
+      for (let j = 0; j < w.length; j++) if (w[j].some((t) => this.holdsRope(t))) h = j;
+      return k >= 0 && k <= h;
+    };
+    if (lands(way)) return way;
+    const k = way.findIndex((p) => p.includes(this.hatTop));
+    let h = -1;
+    for (let j = 0; j < way.length; j++) if (way[j].some((t) => this.holdsRope(t))) h = j;
+    if (k < 0 || h < 0) return way;
+    const tries = [
+      [...way.slice(0, h), way[k], ...way.slice(h, k), ...way.slice(k + 1)],
+      [...way.slice(0, h), ...way.slice(h + 1), way[h]],
+    ];
+    for (const tried of tries) if (lands(tried) && this.holds(tried)) return tried;
+    const handler = way[h].find((t) => this.holdsRope(t));
+    const mate = way[h][0] === handler ? way[h][1] : way[h][0];
+    for (let j = h + 1; j < way.length; j++) {
+      for (const [v, w] of [way[j], [way[j][1], way[j][0]]]) {
+        if (MATCH[this.faces[v]] !== MATCH[this.faces[handler]] || this.holdsRope(v)) continue;
+        const tried = way.map((p, i) => (i === j ? [mate, w] : p)).filter((_, i) => i !== h);
+        tried.push([handler, v]);
+        if (lands(tried) && this.holds(tried)) return tried;
+      }
+    }
+    for (const kept of this.ropeHandlers) {
+      if (!this.present[kept]) continue;
+      const { result, line } = solve(this.layout, { ...this.position(), keep: { tile: kept, until: this.hatTop } }, { budget: 20000 });
+      if (result === 'win') return line;
     }
     return way;
   }
@@ -2806,6 +2884,14 @@ export class Game {
     if (this.crab) entry.crab = this.crab; // as it was, for an undo
     const cherryTaken = this.cherry >= 0 && (a === this.cherry || b === this.cherry);
     if (cherryTaken) entry.cherry = true;
+    // On Independence Day's big balloon, a pair with a handler lets its
+    // rope go, and one with the top of the hat, while a rope still holds the
+    // balloon, brings it down, even with the last handler; with the last
+    // rope let go first, the balloon floats away.
+    const held = this.ropesHeld;
+    const ropesLet = this.ropeHandlers ? this.ropeHandlers.filter((h) => h === a || h === b) : [];
+    const hatTaken = this.hatTop >= 0 && (a === this.hatTop || b === this.hatTop);
+    if (hatTaken) entry.hat = true;
     // On its beach ball, a pair taken while neither of its tiles is burnt is
     // a cool pair.
     const coolPair = this.sunAt !== null && isCool(this.sunAt, a, b, this.matches, this.burnAfter);
@@ -2864,6 +2950,15 @@ export class Game {
     if (cherryTaken) {
       this.cherryAt = this.matches;
       this.cherrySaved = this.left === 0;
+    }
+    if (hatTaken) {
+      this.hatTakenAt = this.matches;
+      this.hatDown = held > 0;
+    }
+    const hatFlew = ropesLet.length > 0 && held === ropesLet.length && !hatTaken && this.hatTakenAt < 0;
+    if (hatFlew) {
+      this.hatFlewAt = this.matches;
+      entry.flew = true;
     }
     // On its footprints in the sand, the crab startled back into its
     // burrow by the pair, or scuttling on, or coming out.
@@ -3172,6 +3267,10 @@ export class Game {
       rolledEarly: rolled ? rolled.early : 0,
       rollTiles: rolled ? rolled.came : [],
       unchained,
+      ropesLet,
+      hatTaken,
+      hatDown: hatTaken && this.hatDown,
+      hatFlew,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3226,6 +3325,7 @@ export class Game {
     if (rang && (rang.drilled || rang.through || rang.started || rang.crept)) this.emit('crack', result);
     if (rolled && rolled.columns) this.emit('roll', result);
     if (unchained.length) this.emit('chains', result);
+    if (ropesLet.length || (hatTaken && this.hatDown)) this.emit('ropes', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -3333,6 +3433,11 @@ export class Game {
         this.rolledEarly -= last.early;
       }
       if (last.unchained) for (const t of last.unchained) this.chains[t] = 1;
+      if (last.hat) {
+        this.hatTakenAt = -1;
+        this.hatDown = false;
+      }
+      if (last.flew) this.hatFlewAt = -1;
       if (last.tideFrom !== undefined) this.tideFrom = last.tideFrom;
       if (last.crab) this.crab = last.crab;
       if (last.startled) this.crabsStartled--;
@@ -3431,6 +3536,7 @@ export class Game {
     if (this.line && this.rules.equinox) this.line = this.meetHalfway(this.line);
     if (this.line && this.crab) this.line = this.startleCrab(this.line);
     if (this.line && this.cherry >= 0 && this.present[this.cherry]) this.line = this.saveCherry(this.line);
+    if (this.line && this.hatUp) this.line = this.holdRopes(this.line);
     if (this.line && this.sunAt) this.line = this.keepCool(this.line);
     if (this.line && this.countOff) this.line = this.countAlong(this.line);
     if (this.line && this.march) this.line = this.keepStep(this.line);
@@ -3529,7 +3635,9 @@ export class Game {
                                       ? marching(this.layout, this.marchFoot)
                                       : this.bell
                                         ? drilling(this.layout, this.bellShape, this.seed, this.bell)
-                                        : this.prefer;
+                                        : this.hatUp
+                                          ? holdingOn(this.hatTop, this.ropeHandlers)
+                                          : this.prefer;
       // On the fire engine, the tiles still to come are dealt again too,
       // rolling in when they would.
       const coming = this.tilesToCome();

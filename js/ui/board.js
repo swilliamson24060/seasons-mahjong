@@ -8,6 +8,7 @@ import { WINDS } from '../engine/wind.js';
 import { sideOf } from '../engine/equinox.js';
 import { sideOf as marchSideOf } from '../engine/march.js';
 import { crackedTiles } from '../engine/crack.js';
+import { ropesOf } from '../engine/ropes.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const LIFT = 0.11; // how far each layer sits up and to the right, in tile widths
@@ -170,6 +171,7 @@ export class Board {
     game.on('sun', ({ sunburnt }) => sunburnt.length && this.sizzled(sunburnt));
     game.on('roll', ({ rollTiles }) => this.rolledIn(rollTiles));
     game.on('chains', ({ unchained }) => this.unchained(unchained));
+    game.on('ropes', ({ ropesLet }) => this.ropesLetGo(ropesLet));
     game.on('save', ({ slot }) => {
       this.selected = -1;
       this.paint(slot);
@@ -310,6 +312,27 @@ export class Board {
       this.marchSide.setAttribute('aria-hidden', 'true');
       el.append(this.marchSide);
     }
+    // On Independence Day's big balloon, its ropes, from the handlers in the
+    // street up to the hat's brim, over the tiles, each a dark rope under a
+    // light strand twisted round it.
+    this.ropeEls = null;
+    if (this.game.ropeHandlers) {
+      const svg = document.createElementNS(SVG, 'svg');
+      svg.classList.add('ropes');
+      svg.setAttribute('aria-hidden', 'true');
+      this.ropeEls = this.game.ropeHandlers.map(() => {
+        const rope = document.createElementNS(SVG, 'g');
+        rope.classList.add('rope');
+        for (const part of ['shade', 'strand']) {
+          const line = document.createElementNS(SVG, 'line');
+          line.classList.add(part);
+          rope.append(line);
+        }
+        svg.append(rope);
+        return rope;
+      });
+      el.append(svg);
+    }
     // On New Year's 8, the disco ball's beam, across the board over the
     // tiles in its light, the ball itself at its end.
     this.beam = null;
@@ -434,6 +457,7 @@ export class Board {
     this.spotOf = (x, y, z) => [1.4 * lift + (x / 2) * w + z * lift, (deep - z) * lift + (y / 2) * h]; // a tile's top left, were one there
     this.halfAt = Math.round(1.4 * lift + (L.width / 4) * w); // the board's middle, across
     this.placeBeam();
+    this.placeRopes();
     // Each gold ring goes round the middle of its ring's tiles, on the
     // bottom layer, as broad as a tile is.
     (this.game.rings || []).forEach(({ square: [left, top, across, down] }, k) => {
@@ -469,6 +493,33 @@ export class Board {
       void this.el.offsetWidth;
       s.transition = '';
     }
+  }
+
+  // On Independence Day's big balloon, its ropes, each from the top of its
+  // handler's tile, in their hands, up to the underside of the brim, tucked
+  // under it (ropes.js).
+  placeRopes() {
+    if (!this.ropeEls || !this.spotOf) return;
+    const w = this.tileWidth;
+    const { h } = sizes(w);
+    const svg = this.ropeEls[0].ownerSVGElement;
+    const [width, height] = [parseFloat(this.el.style.width), parseFloat(this.el.style.height)];
+    svg.setAttribute('width', width);
+    svg.setAttribute('height', height);
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    ropesOf(this.game.layout).forEach(([hands, brim], k) => {
+      const [x1, y1] = this.spotOf(...hands);
+      const [x2, y2] = this.spotOf(brim[0], brim[1], 0);
+      for (const line of this.ropeEls[k].children) {
+        line.setAttribute('x1', x1.toFixed(1));
+        line.setAttribute('y1', (y1 + h * 0.08).toFixed(1));
+        line.setAttribute('x2', x2.toFixed(1));
+        line.setAttribute('y2', (y2 - h * 0.05).toFixed(1));
+        const strand = line.classList.contains('strand');
+        line.setAttribute('stroke-width', (w * (strand ? 0.045 : 0.08)).toFixed(1));
+        if (strand) line.setAttribute('stroke-dasharray', `${(w * 0.07).toFixed(1)} ${(w * 0.035).toFixed(1)}`);
+      }
+    });
   }
 
   // Moves the disco ball's beam to the rows its light is on now, gliding
@@ -805,6 +856,8 @@ export class Board {
     if (g.underWater(i)) return `${name}, under the water: it can't be taken until the tide goes out`;
     if (g.waveEvery && g.layout.y[i] === g.layout.height - 2) return `${name}, along the foot of the board, where the waves roll in: the next turns these tiles round in ${g.untilWave} ${g.untilWave === 1 ? 'match' : 'matches'}`;
     if (i === g.cherry && g.cherryAt < 0) return `${name}, the cherry on top: save it for the very last pair, for points`;
+    if (g.holdsRope(i)) return `${name}, a handler holding one of the balloon's ropes: taking it lets the rope go${g.hatUp && g.ropesHeld === 1 ? ", and it's the last rope holding the balloon" : ''}`;
+    if (i === g.hatTop && g.hatUp) return `${name}, the top of the hat, the balloon's own tile: take it while a rope still holds the balloon, to bring it down, for points`;
     const sun = g.present[i] ? g.untilBurnt(i) : Infinity;
     if (sun <= 0) return `${name}, sunburnt: a pair with it is just a pair`;
     if (sun !== Infinity) return `${name}, out in the sun: it burns in ${sun} ${sun === 1 ? 'match' : 'matches'}; take it with a tile of its kind that isn't burnt, for a cool pair`;
@@ -1049,6 +1102,12 @@ export class Board {
         el.classList.toggle('chained', chained);
         if (chained) el.classList.remove('unchaining'); // back in chains, with an undo
       }
+      // On its big balloon, the top of the hat while the balloon's still
+      // up, and each handler still holding a rope.
+      if (g.ropeHandlers) {
+        el.classList.toggle('hat-up', i === g.hatTop && g.hatUp);
+        el.classList.toggle('rope-holder', g.holdsRope(i));
+      }
       el.classList.toggle('sweet', g.isSweet(i));
       el.classList.toggle('tempting', g.tempting(i));
       if (g.isSweet(i)) el.dataset.sweet = this.sweetOf.get(i);
@@ -1056,12 +1115,15 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }
     if (this.tileWidth && this.shiftShown !== g.rollShift) this.placeShift();
     this.placeBeam();
+    // On its big balloon, a rope shows while its handler's tile is on the
+    // board: let go, it's gone, and back with an undo.
+    if (this.ropeEls) g.ropeHandlers.forEach((t, k) => this.ropeEls[k].classList.toggle('gone', !g.present[t]));
   }
 
   // The tile a tap is on: with a tile chosen, a tile under the tap that
@@ -1165,6 +1227,13 @@ export class Board {
   unchained(tiles) {
     this.refresh();
     for (const t of tiles) this.restart(this.tiles[t].el, 'unchaining');
+  }
+
+  // On the big balloon, a handler's tile taken: its rope's let go, whipping
+  // up to the brim and away.
+  ropesLetGo(tiles) {
+    this.refresh();
+    for (const t of tiles) this.restart(this.ropeEls[this.game.ropeHandlers.indexOf(t)], 'letting-go');
   }
 
   shuffled() {

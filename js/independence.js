@@ -1,4 +1,4 @@
-import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY } from './engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY, BALLOON } from './engine/layouts.js';
 
 // Independence Day: the parade, eight boards from the fife and drum at its
 // head to the fireworks after dark, a float or a band of marchers each, to
@@ -15,9 +15,12 @@ import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY } from './engine/layouts.js
 // rolls in from the left, cab first, a column at a time, the first board
 // that grows as it's played (engine/rolling.js); on the sixth, Lady
 // Liberty, a few tiles start in chains, each broken by a pair of its kind
-// (engine/chains.js); the last, the fireworks,
-// is planned to turn over halfway as night falls and the fireworks begin, a
-// tile left without a partner a dud, a firecracker that fizzled. Each
+// (engine/chains.js); on the seventh, the big balloon, Uncle Sam's top hat,
+// its handlers hold it down by its ropes, and its top, taken while a rope
+// still holds it, brings it down (engine/ropes.js); the last, the
+// fireworks, is planned to turn over halfway as night falls and the
+// fireworks begin, a tile left without a partner a dud, a firecracker that
+// fizzled. Each
 // chapter is as Thanksgiving's days are (thanksgiving.js says what each
 // part is for), and PLAN.md has its boards and twists. Until Independence
 // Day's own tiles are drawn, its boards wear Halloween's.
@@ -127,6 +130,20 @@ export function libertyPart(L, i) {
   return z === 1 ? 'liberty-fold' : 'liberty-robe';
 }
 
+// The big balloon's look, each tile's part by where it is, in half tiles:
+// Uncle Sam's top hat, its top pale; its crown in red and white stripes,
+// running up it; the band round its foot blue, the stars raised on it
+// white; and its brim navy; and below, the street grey, the handlers
+// standing in it in gold.
+export function hatPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  if (y === 20) return z > 0 ? 'handler' : 'street';
+  if (y === 16) return 'hat-brim';
+  if (y === 0) return 'hat-top';
+  if (y === 14) return z === 3 || (z === 1 && (x === 4 || x === 12)) ? 'hat-star' : 'hat-band';
+  return (x / 2) % 2 ? 'hat-white' : 'hat-red';
+}
+
 export const INDEPENDENCE = [
   {
     name: 'The first chapter',
@@ -181,6 +198,15 @@ export const INDEPENDENCE = [
     look: libertyPart,
     sky: ['#76a8dc', '#102245'],
     text: "Here comes Lady Liberty on her float, her torch raised high and a broken chain at her feet! Eight tiles start in chains ⛓️, and a tile in chains can't be taken, free or not. Take another pair of its kind, and its chain breaks, for 20 points 🔓: the tile's set free, to be taken in its turn, with the last tile of its kind.",
+  },
+  {
+    name: 'The seventh chapter',
+    title: 'The big balloon',
+    layout: BALLOON,
+    rules: { treats: false, ghostsFloat: false, ropes: true },
+    look: hatPart,
+    sky: ['#72a4d8', '#0f2043'],
+    text: "Here comes the big balloon, Uncle Sam's top hat, floating high over the parade, its four handlers holding it down by its ropes 🪢. Take a handler's tile, and that rope's let go. The balloon's own tile is the very top of the hat 🎈: take it while a rope still holds the balloon, and you've brought it down, for 50 points. Let the last rope go first, and it floats away.",
   },
 ];
 

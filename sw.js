@@ -9,7 +9,7 @@
 // since other games on the same site share the browser's cache store.
 
 const PREFIX = 'seasons-';
-const CACHE = `${PREFIX}80`;
+const CACHE = `${PREFIX}81`;
 const SLOW = 3500; // ms to wait on the network before answering from the cache
 
 const FILES = [
@@ -102,6 +102,7 @@ const FILES = [
   'js/engine/crack.js',
   'js/engine/rolling.js',
   'js/engine/chains.js',
+  'js/engine/ropes.js',
   'js/engine/equinox.js',
   'js/engine/fridge.js',
   'js/engine/game.js',

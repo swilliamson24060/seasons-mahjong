@@ -2282,6 +2282,132 @@ body.covered #board {
   }
 }
 
+/* Independence Day's big balloon, Uncle Sam's top hat: its top pale; its
+   crown in red and white stripes; the band round its foot blue, the stars
+   raised on it white; and its brim navy; and below it, the street grey,
+   the handlers standing in it in gold. */
+.tile[data-look='hat-top'] {
+  --face-1: #ffffff;
+  --face-2: #cdd3de;
+}
+
+.tile[data-look='hat-red'] {
+  --face-1: #ffe0dc;
+  --face-2: #cf3a30;
+}
+
+.tile[data-look='hat-white'] {
+  --face-1: #ffffff;
+  --face-2: #e6e9ee;
+}
+
+.tile[data-look='hat-band'] {
+  --face-1: #e2ecfa;
+  --face-2: #2c5a9e;
+}
+
+.tile[data-look='hat-star'] {
+  --face-1: #ffffff;
+  --face-2: #d8e2f0;
+}
+
+.tile[data-look='hat-brim'] {
+  --face-1: #dfe6f2;
+  --face-2: #1d2f5c;
+}
+
+.tile[data-look='street'] {
+  --face-1: #ecebe8;
+  --face-2: #77736c;
+}
+
+.tile[data-look='handler'] {
+  --face-1: #fff6d8;
+  --face-2: #e2a92a;
+}
+
+/* The top of the hat, the balloon's own tile, carries a balloon while the
+   balloon's still up; each handler still holding on, a rope's knot. */
+.tile.hat-up::after,
+.tile.rope-holder::after {
+  position: absolute;
+  top: -12%;
+  left: 14%;
+  padding: 0.06em 0.1em;
+  border-radius: 9px;
+  font: calc(var(--tile-w) * 0.3) / 1 system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
+.tile.hat-up::after {
+  content: '🎈';
+  background: #fff4f4;
+  box-shadow:
+    0 0 5px rgba(212, 32, 44, 0.6),
+    inset 0 0 0 1px #f0a0a6;
+}
+
+.tile.rope-holder::after {
+  content: '🪢';
+  background: #fffaf0;
+  box-shadow:
+    0 0 5px rgba(140, 100, 40, 0.55),
+    inset 0 0 0 1px #d9bf8c;
+}
+
+/* Its ropes, from the handlers' hands up to the underside of the brim,
+   over the tiles: a dark rope under a light strand twisted round it. A
+   handler's tile taken, its rope's let go, whipping up to the brim and
+   away; with less motion it simply fades, and it's back with an undo. */
+.ropes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  z-index: 99998;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(var(--tile-w) * 0.02) calc(var(--tile-w) * 0.02) rgba(0, 0, 0, 0.35));
+}
+
+.ropes .rope {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  transition: opacity 0.4s ease;
+}
+
+.ropes .rope.gone {
+  opacity: 0;
+}
+
+.ropes .shade {
+  stroke: #5e4220;
+  stroke-linecap: round;
+}
+
+.ropes .strand {
+  stroke: #f1e3bf;
+  stroke-linecap: round;
+}
+
+.ropes .rope.letting-go {
+  animation: rope-go 0.8s cubic-bezier(0.3, 0, 0.7, 1) forwards;
+}
+
+@keyframes rope-go {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-6%) rotate(5deg);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-40%) scaleY(0.2) rotate(-8deg);
+  }
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

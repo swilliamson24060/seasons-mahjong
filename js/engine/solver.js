@@ -64,12 +64,15 @@ const BOTH = 3;
 // with the columns in and the wait for the next. And chains, on its Lady
 // Liberty: the tiles in chains, 1 for each (chains.js), each of a kind with
 // all its tiles still on the board, not to be taken until a pair of its
-// kind has gone, which the tiles left say.
+// kind has gone, which the tiles left say. And keep, on its big balloon:
+// { tile, until }, a handler kept back, not to be taken while the top of
+// the hat is still on the board (ropes.js), so that the way found brings the
+// balloon down while a rope still holds it.
 //
 // Returns { result, line, steps }, where result is 'win', 'lost', or
 // 'unknown' when the budget of steps ran out first.
 export function solve(L, position, { budget = 200000 } = {}) {
-  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null, roll = null, chains = null } = position;
+  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null, roll = null, chains = null, keep = null } = position;
   const n = L.count;
   const K = KINDS.length;
   const present = Uint8Array.from(position.present);
@@ -109,7 +112,8 @@ export function solve(L, position, { budget = 200000 } = {}) {
   full.set(count);
   if (chains) for (let i = 0; i < n; i++) if (chains[i] && present[i]) inChains[kindOf(i)].push(i);
   const chained = (i) => chains !== null && chains[i] === 1 && count[kindOf(i)] === full[kindOf(i)];
-  const free = (i) => (ice === null || ice[i] <= taken) && !wet(i) && (crabNow === null || crabNow.tile !== i) && !chained(i) && (loose(i) || windy(i) || isFree(L, present, i));
+  const kept = (i) => keep !== null && i === keep.tile && present[keep.until] === 1;
+  const free = (i) => (ice === null || ice[i] <= taken) && !wet(i) && (crabNow === null || crabNow.tile !== i) && !chained(i) && !kept(i) && (loose(i) || windy(i) || isFree(L, present, i));
   const cycle = tide ? 2 * tide.high * tide.every : 1;
   const r = seeded(7);
   const line = [];

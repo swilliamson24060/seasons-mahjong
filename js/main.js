@@ -833,6 +833,25 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     if (!left) toast('Every chain broken: all set free! 🗽');
     else if (game.chainsBroken === 1) toast(`Snap! A pair of its kind taken breaks a tile's chain, for ${POINTS.chain} points: it's set free, to be taken with the last tile of its kind. ${left} still in chains.`);
   });
+  // On its big balloon: a rope let go as its handler's tile is taken; the
+  // balloon brought down, the top of the hat taken while a rope still held
+  // it, for points; or, its last rope let go first, floating away.
+  game.on('ropes', ({ ropesLet, hatDown, hatFlew }) => {
+    if (hatDown) {
+      sound.hatDown();
+      setTimeout(() => board.float(`+${POINTS.hat} 🎈`, game.hatTop), 450); // after the pair's own points
+      toast(`You've brought the big balloon down, a rope still holding it: ${POINTS.hat} points! 🎩`);
+    } else if (hatFlew) {
+      sound.hatFlies();
+      board.float('🎈', game.hatTop);
+      toast("The last rope's let go, and the big balloon's floated away! The top of the hat is just a tile now.");
+    } else if (game.hatUp) {
+      sound.ropeLet();
+      const held = game.ropesHeld;
+      if (held === 1) toast("Only one rope's holding the balloon now 🪢: take the top of the hat 🎈 before you let it go.");
+      else if (ropesLet.length && held + ropesLet.length === game.ropeHandlers.length) toast(`A rope's let go, its handler's tile taken: ${held} still holding the balloon. Take the top of the hat 🎈 while one does.`);
+    } else sound.ropeLet(true);
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -1978,6 +1997,14 @@ function update() {
     $('roll').setAttribute('aria-label', left ? `The fire engine: ${left} ${left === 1 ? 'column' : 'columns'} still to come, the next rolling in after ${matchWords(g.untilRoll)}` : "The fire engine's all here");
   }
   // On its Lady Liberty, the tiles still in chains.
+  // On its big balloon, the ropes still holding it, and once it's brought
+  // down or has floated away, which.
+  $('ropes').hidden = !g.ropeHandlers;
+  if (g.ropeHandlers) {
+    const held = g.ropesHeld;
+    $('ropes').innerHTML = g.hatDown ? '🎩 ✓' : g.hatFlewAt >= 0 ? '🎩 ✗' : `🪢 <b>${held}</b>`;
+    $('ropes').setAttribute('aria-label', g.hatDown ? 'The big balloon, brought down' : g.hatFlewAt >= 0 ? 'The big balloon, floated away' : `The big balloon, held down by ${held} ${held === 1 ? 'rope' : 'ropes'}: take the top of the hat while one still holds it`);
+  }
   $('chains').hidden = !g.chains;
   if (g.chains) {
     const left = g.chainsLeft;
