@@ -23,6 +23,12 @@
 //   boxes of chocolates' sweet surprises;
 // - April Showers' rainbow, seedling and spring shower, the splashes of
 //   luck that rain boots splash up;
+// - the Start of Spring's kite, lamb and March gust, the robins' gifts of
+//   the spring;
+// - the beach season's lifeguard, sand crab and wave, the gifts of summer
+//   that pails and spades bring;
+// - Independence Day's Uncle Sam, fire hose and drum roll, the gifts of
+//   the Fourth that fire engines bring;
 // - and the turtle's own, from its pond: a firefly, a frog and a ripple,
 //   brought by the koi.
 //
@@ -134,6 +140,16 @@ export const GIFTS = {
     from: () => 'Each pair of pails and spades brings a gift of summer.',
     used: { candle: 'The lifeguard spots you a match from the tower, for free.', cat: 'A wave washes the tiles about: a free shuffle.', key: 'Choose a blocked tile for the sand crab to nudge free.' },
     keyName: 'crab',
+  },
+  independence: {
+    icons: { candle: '🎩', key: '🚒', cat: '🥁' },
+    names: { candle: 'Uncle Sam, to point you to a match', key: 'a fire hose, to wash a blocked tile free', cat: 'a drum roll, for a free shuffle' },
+    buttons: { key: 'Fire hose', cat: 'Drum roll' },
+    help: { candle: 'Uncle Sam points you to a match, for free.', key: 'A fire hose washes one blocked tile free.', cat: 'A drum roll marches the tiles about, for free.' },
+    came: (name) => `A gift of the Fourth: ${name}.`,
+    from: () => 'Each pair of fire engines brings a gift of the Fourth.',
+    used: { candle: 'Uncle Sam wants you for this match, and points it out, for free.', cat: 'A drum roll, and the tiles march about: a free shuffle.', key: 'Choose a blocked tile for the fire hose to wash free.' },
+    keyName: 'fire hose',
   },
 };
 
@@ -311,7 +327,7 @@ export const TURNS = {
 
 // The turning over each holiday's tiles are told in, on a board outside
 // its own that turns over.
-const TURN_OF = { halloween: 'midnight', thanksgiving: 'sundown', christmas: 'twelfth', 'new-year': 'newyear', groundhog: 'forecast', valentines: 'question', showers: 'may', turtle: 'dusk', spring: 'lamb', summer: 'sunset' };
+const TURN_OF = { halloween: 'midnight', thanksgiving: 'sundown', christmas: 'twelfth', 'new-year': 'newyear', groundhog: 'forecast', valentines: 'question', showers: 'may', turtle: 'dusk', spring: 'lamb', summer: 'sunset', independence: 'fireworks' };
 
 // The words a board outside the holidays' own is told in: those of the
 // tiles it wears, or Halloween's for tiles with none of their own.

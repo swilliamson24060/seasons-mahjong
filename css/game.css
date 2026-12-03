@@ -422,6 +422,13 @@ body.covered #board {
   --index-su-monster: #2c5f9e;
   --index-su-flower: #c2407a;
   --index-su-moon: #c9542a;
+  /* Independence Day's: the flag's blue for the stars, its red for the flags, the drums' brass, green for the parade's four, the grill's orange for the cookout and violet for the fireworks. */
+  --index-id-eyes: #24479c;
+  --index-id-bones: #c0242f;
+  --index-id-graves: #8a5a12;
+  --index-id-monster: #2f7a4a;
+  --index-id-flower: #c2560e;
+  --index-id-moon: #7a3fb0;
   position: absolute;
   width: calc(var(--tile-w) - var(--gap));
   height: calc(var(--tile-h) - var(--gap));
@@ -3204,6 +3211,12 @@ body.covered #board {
   --index-su-monster: #a8c8ff;
   --index-su-flower: #ffa6cc;
   --index-su-moon: #ffb08a;
+  --index-id-eyes: #9cbcff;
+  --index-id-bones: #ff8f98;
+  --index-id-graves: #f0c07a;
+  --index-id-monster: #93e6a8;
+  --index-id-flower: #ffb27a;
+  --index-id-moon: #d6a6ff;
 }
 
 .tile.night svg {
@@ -3221,8 +3234,9 @@ body.covered #board {
    Showers' is a wilted flower, glowing a faded rose; the Start of
    Spring's is a snowman, melted, glowing the clear blue of meltwater; the
    beach season's is a lost flip-flop, glowing the warm gold of the
-   sunset; and the turtle's is a shy turtle, tucked into his shell, glowing
-   a pond green. */
+   sunset; Independence Day's is a dud, a firecracker that fizzled,
+   glowing the red of a fuse gone out; and the turtle's is a shy turtle,
+   tucked into his shell, glowing a pond green. */
 [data-faces='christmas'] .tile.soul svg {
   filter: drop-shadow(0 0 4px rgba(255, 128, 48, 0.9));
 }
@@ -3249,6 +3263,10 @@ body.covered #board {
 
 [data-faces='summer'] .tile.soul svg {
   filter: drop-shadow(0 0 4px rgba(255, 196, 120, 0.95));
+}
+
+[data-faces='independence'] .tile.soul svg {
+  filter: drop-shadow(0 0 4px rgba(255, 96, 96, 0.95));
 }
 
 [data-faces='turtle'] .tile.soul svg {

@@ -22,8 +22,9 @@ import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY, BALLOON, FIREWORKS } from 
 // board does, as night falls and the fireworks begin, a tile left without
 // a partner a dud, a firecracker that fizzled, held down where it's left.
 // Each chapter is as Thanksgiving's days are (thanksgiving.js says what
-// each part is for), and PLAN.md has its boards and twists. Until
-// Independence Day's own tiles are drawn, its boards wear Halloween's.
+// each part is for), and PLAN.md has its boards and twists. Its boards wear
+// Independence Day's own tiles (ui/independence-faces.js) wherever they're
+// played.
 
 // The fife and drum's look, each tile's part by where it is, in half
 // tiles: the drumsticks crossed over the drum, the beads at their tips;

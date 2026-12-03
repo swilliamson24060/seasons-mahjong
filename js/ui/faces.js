@@ -9,6 +9,7 @@ import { SHOWERS_FACES } from './showers-faces.js';
 import { TURTLE_FACES } from './turtle-faces.js';
 import { SPRING_FACES } from './spring-faces.js';
 import { SUMMER_FACES } from './summer-faces.js';
+import { INDEPENDENCE_FACES } from './independence-faces.js';
 
 // The faces, drawn in code as SVG symbols on a 60 by 80 tile and gathered in
 // one hidden sprite that every tile points into. Outlines and small dark
@@ -22,10 +23,10 @@ import { SUMMER_FACES } from './summer-faces.js';
 // (thanksgiving-faces.js), Christmas's (christmas-faces.js), New Year's
 // (newyear-faces.js), Groundhog Day's (groundhog-faces.js), Valentine's
 // Day's (valentine-faces.js), April Showers' (showers-faces.js), the Start
-// of Spring's (spring-faces.js) and the Summer Beach Season's
-// (summer-faces.js); and the turtle's own, a turtle's pond
-// (turtle-faces.js), which it wears whatever holiday is chosen. A board says
-// which set its tiles wear.
+// of Spring's (spring-faces.js), the Summer Beach Season's
+// (summer-faces.js) and Independence Day's (independence-faces.js); and the
+// turtle's own, a turtle's pond (turtle-faces.js), which it wears whatever
+// holiday is chosen. A board says which set its tiles wear.
 const SETS = {
   halloween: { prefix: 'face-', draw: (f) => draw(f), index: 'index' },
   thanksgiving: { prefix: 'face-tg-', index: 'index-tg', ...THANKSGIVING },
@@ -37,6 +38,7 @@ const SETS = {
   turtle: { prefix: 'face-tt-', index: 'index-tt', ...TURTLE_FACES },
   spring: { prefix: 'face-sp-', index: 'index-sp', ...SPRING_FACES },
   summer: { prefix: 'face-su-', index: 'index-su', ...SUMMER_FACES },
+  independence: { prefix: 'face-id-', index: 'index-id', ...INDEPENDENCE_FACES },
 };
 
 // The groups with an index in a corner, in the group's colour, which the tile
@@ -114,7 +116,8 @@ function draw(f) {
 // Christmas's, --index-ny-eyes for New Year's, --index-gh-eyes for
 // Groundhog Day's, --index-vl-eyes for Valentine's, --index-sh-eyes for
 // April Showers', --index-tt-eyes for the turtle's, --index-sp-eyes for
-// the Start of Spring's and --index-su-eyes for the beach season's.
+// the Start of Spring's, --index-su-eyes for the beach season's and
+// --index-id-eyes for Independence Day's.
 function index(f, set) {
   if (!indexed(f)) return '';
   const ring = 'stroke:var(--face-1);stroke-width:4;stroke-linejoin:round;paint-order:stroke';
