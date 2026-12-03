@@ -22,14 +22,14 @@ const at = (L, z, y) => [...L.x.keys()].filter((i) => L.z[i] === z && L.y[i] ===
 // The drumsticks' tips, out on their own over the drum.
 const tips = () => [...FIFEDRUM.x.keys()].filter((i) => FIFEDRUM.y[i] === 0);
 
-test('Independence Day is told in chapters, each its own board, none more than nine tiles across, and not ready while they are being made', () => {
+test('Independence Day is told in eight chapters, each its own board, none more than nine tiles across, and ready to play, all eight made', () => {
   for (const d of INDEPENDENCE) {
     check(d.layout && d.title && d.text && d.sky, `${d.name} is not made`);
     check(d.layout.width / 2 <= 9, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
   }
   equal(new Set(INDEPENDENCE.map((d) => d.layout)).size, INDEPENDENCE.length, 'boards, one a chapter');
-  check(INDEPENDENCE.length <= 8, `${INDEPENDENCE.length} chapters, more than eight`);
-  check(!theme('independence').ready, 'Independence Day ready, with its boards still being made');
+  equal(INDEPENDENCE.length, 8, 'chapters');
+  check(theme('independence').ready, 'Independence Day not ready, with all eight of its boards made');
 });
 
 test('the first chapter is the fife and drum, the gentle start: 84 tiles on three layers, nine across, and no twist', () => {

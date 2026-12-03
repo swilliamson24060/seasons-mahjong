@@ -55,7 +55,7 @@ let game = null;
 let board = null;
 let hour = -1; // the hour of the Long Night being played, or -1
 let runDay = -1; // the day being played of a run of days, Thanksgiving week, Christmas's twelve or New Year's boards, or -1; with hour, both -1 for free play
-let runId = null; // the run that day is of: 'thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'spring', 'showers' or 'summer' (RUNS)
+let runId = null; // the run that day is of: 'thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'spring', 'showers', 'summer' or 'independence' (RUNS)
 let boardDate = null; // on Groundhog Day, the day the board in play is the board of, as its key
 let moves = []; // what has been done on this board, to play it back after a reload
 let elapsed = 0; // seconds played before the clock last started
@@ -92,6 +92,7 @@ let saved = {
   spring: { reached: 0, best: {}, scores: {}, times: {}, playing: null },
   showers: { reached: 0, best: {}, scores: {}, times: {}, playing: null },
   summer: { reached: 0, best: {}, scores: {}, times: {}, playing: null },
+  independence: { reached: 0, best: {}, scores: {}, times: {}, playing: null },
   groundhog: { reached: 0, best: {}, scores: {}, times: {}, playing: null, days: {} },
   free: null,
   name: '',
@@ -132,6 +133,9 @@ try {
 $('board').classList.toggle('dimming', dimming);
 
 const leaderboard = new Leaderboard();
+
+// The numbers the marchers count off on Independence Day's flag, in words.
+const COUNT_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 
 // ------------------------------------------------------------- the boards
 
@@ -998,14 +1002,13 @@ const dayFor = (layout) => dayOf(layout) || dayOfChristmas(layout) || newYearOf(
 // the countdown from the 10 to the 1 and then New Year's Day, Valentine's
 // love story, a chapter a board, from Cupid's bow to the ring, the Start of
 // Spring, from in like a lion to out like a lamb, April Showers, from the
-// first shower to May Day, and the Summer Beach Season, a day at the beach
-// from a pail and spade to the sunset. For each: its days; where its
-// progress is kept in saved, as the night's is; and the words its card and
-// its end are told in. New Year's also has the ball on its card, dropping a notch with
-// each board of the countdown cleared, and words for each one cleared.
-// The numbers the marchers count off on Independence Day's flag, in words.
-const COUNT_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
-
+// first shower to May Day, the Summer Beach Season, a day at the beach
+// from a pail and spade to the sunset, and Independence Day, the parade,
+// from the fife and drum at its head to the fireworks after dark. For
+// each: its days; where its progress is kept in saved, as the night's is;
+// and the words its card and its end are told in. New Year's also has the
+// ball on its card, dropping a notch with each board of the countdown
+// cleared, and words for each one cleared.
 const RUNS = {
   thanksgiving: {
     days: DAYS,
@@ -1089,6 +1092,17 @@ const RUNS = {
     meanwhile: "The beach season's chapters",
     score: 'Your beach season score',
     over: ['What a day at the beach!', 'From a pail and spade in the morning to the sun setting into the sea: you have seen the beach season through.'],
+  },
+  independence: {
+    days: INDEPENDENCE,
+    progress: () => saved.independence,
+    title: 'Independence Day: the parade',
+    intro: 'Eight boards, the Fourth of July parade going by, from the fife and drum at its head to the fireworks after dark, the sky deepening from a bright July morning to dusk. Each chapter you reach can be played again.',
+    begin: 'Begin with the fife and drum',
+    back: 'Back to the parade',
+    meanwhile: "Independence Day's chapters",
+    score: 'Your Independence Day score',
+    over: ['Happy Fourth of July!', 'From the fife and drum at the head of the parade to the fireworks over the town: you have seen the Fourth through.'],
   },
   // Groundhog Day: one board, dealt afresh each day from the date, the
   // same for everyone, and played again as often as one likes (daily).
