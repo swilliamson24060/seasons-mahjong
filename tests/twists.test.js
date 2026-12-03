@@ -9,9 +9,11 @@ import { SPRING } from '../js/spring.js';
 import { SHOWERS } from '../js/showers.js';
 import { SUMMER } from '../js/summer.js';
 import { INDEPENDENCE } from '../js/independence.js';
+import { LABOR_DAY } from '../js/labor.js';
 
-// Every holiday's boards, the Long Night's hours among them, in turn.
-const RUNS = { 'The Long Night': HOURS, 'Thanksgiving week': DAYS, "Christmas's twelve days": TWELVE_DAYS, "New Year's boards": NEW_YEAR, "Valentine's love story": LOVE_STORY, 'The Start of Spring': SPRING, 'April Showers': SHOWERS, 'The beach season': SUMMER, 'Independence Day': INDEPENDENCE };
+// Every holiday's boards, the Long Night's hours and Labor Day's among
+// them, in turn.
+const RUNS = { 'The Long Night': HOURS, 'Thanksgiving week': DAYS, "Christmas's twelve days": TWELVE_DAYS, "New Year's boards": NEW_YEAR, "Valentine's love story": LOVE_STORY, 'The Start of Spring': SPRING, 'April Showers': SHOWERS, 'The beach season': SUMMER, 'Independence Day': INDEPENDENCE, 'Labor Day': LABOR_DAY };
 
 test("every board with a twist tells it at the top in a few plain words, and the gentle starts and Groundhog Day, with none, don't", () => {
   let n = 0;

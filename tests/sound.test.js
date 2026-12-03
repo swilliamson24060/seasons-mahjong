@@ -1,5 +1,5 @@
 import { test, check, equal } from './run.js';
-import { Sound, RIVER, LAST_LINE, GATHER, TWELVE_DAYS, verse, AULD, CHORUS, LAST_TOAST, SPRING, WINTER, LIEBESTRAUM, SECOND_TIME, DREAM_LINE, DREAM_HARMONY, PRELUDE, PRELUDE_LEFT, SECOND_PHRASE, RAINDROP, GYMNOPEDIE, GYMNOPEDIE_LEFT, SPRING_SONG, SPRING_SONG_LEFT, THEME_AGAIN, BARCAROLLE, BARCAROLLE_LEFT, BARCAROLLE_FROM } from '../js/ui/sound.js';
+import { Sound, RIVER, LAST_LINE, GATHER, TWELVE_DAYS, verse, AULD, CHORUS, LAST_TOAST, SPRING, WINTER, LIEBESTRAUM, SECOND_TIME, DREAM_LINE, DREAM_HARMONY, PRELUDE, PRELUDE_LEFT, SECOND_PHRASE, RAINDROP, GYMNOPEDIE, GYMNOPEDIE_LEFT, SPRING_SONG, SPRING_SONG_LEFT, THEME_AGAIN, BARCAROLLE, BARCAROLLE_LEFT, BARCAROLLE_FROM, TRIO, TRIO_LEFT, SECOND_HALF, LAST_PHRASE } from '../js/ui/sound.js';
 
 // A Sound playing into an offline context, `seconds` long, for Thanksgiving
 // or another holiday: what it plays is rendered, to be measured as numbers.
@@ -53,11 +53,11 @@ test("We Gather Together's four voices keep time together, sixteen bars of 3/4 f
 
 test("each holiday's music goes with its tiles, every one made having its own, and Halloween's the rest until theirs come", () => {
   const s = new Sound();
-  for (const set of ['thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'spring', 'showers', 'summer', 'turtle', 'halloween']) {
+  for (const set of ['thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'spring', 'showers', 'summer', 'independence', 'turtle', 'halloween']) {
     s.use(set);
     equal(s.set, set, set);
   }
-  s.use('independence');
+  s.use('labor');
   equal(s.set, 'halloween', 'a holiday whose music is still to come');
 });
 
@@ -123,6 +123,61 @@ test("the beach season's music is all heard, and none too loud", async () => {
   const peaks = [];
   for (const [name, [seconds, play]] of Object.entries(sounds)) {
     const peak = peakOf(await render('summer', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${Math.min(...peaks).toFixed(2)} to ${Math.max(...peaks).toFixed(2)}`;
+});
+
+test("Sousa's trio keeps time: an upbeat and thirty-two bars of 2/2, its second half opening as its first does, to its close on A flat", () => {
+  const quarters = (notes) => notes.reduce((n, [, q]) => n + q, 0);
+  equal(quarters(TRIO), 2 + 32 * 4, 'quarters: an upbeat of a half note and thirty-two bars');
+  equal(TRIO_LEFT.length, 32, "the left hand's bars");
+  check(TRIO_LEFT.every((bar) => bar.length === 4), "a bar of the left hand that isn't four quarters");
+  equal(TRIO.slice(0, 8).map(([note]) => note).join(' '), '75 75 73 72 72 71 72 72', 'the opening: the upbeat on E flat, then E flat, D flat, C, and C, B, C, C');
+  equal(quarters(TRIO.slice(0, SECOND_HALF)), 2 + 15 * 4 + 2, "the second half not taken up on the sixteenth bar's third beat");
+  equal(quarters(TRIO.slice(0, LAST_PHRASE)), 2 + 23 * 4 + 2, "the last phrase not taken up on the twenty-fourth bar's third beat");
+  equal(TRIO.slice(SECOND_HALF, SECOND_HALF + 13).join(' '), TRIO.slice(0, 13).join(' '), 'the second half opening as the first does');
+  equal(TRIO[LAST_PHRASE].join(), '68,2', 'the last phrase taken up on A flat');
+  const notes = TRIO.filter(([note]) => note);
+  equal(notes.at(-1)[0] % 12, 8, 'ending on A flat');
+  check(TRIO_LEFT.at(-1)[0].every((note) => [8, 0, 3].includes(note % 12)), "the tune's last note not over A flat's chord");
+  const outside = [...new Set(notes.flatMap(([note, , under = []]) => [note, ...under]).filter((note) => ![8, 10, 0, 1, 3, 5, 7].includes(note % 12)))].sort((a, b) => a - b);
+  equal(outside.join(' '), '69 71', "the notes outside A flat major's scale: its A natural, and its B natural, or C flat");
+  equal(TRIO_LEFT.map((bar) => 'C Db D Eb E F Gb G Ab A Bb B'.split(' ')[Math.min(...[].concat(bar[0])) % 12]).join(' '), 'Ab Ab Ab Ab Ab Ab Bb Bb Bb Bb Bb Bb Ab Db Eb G Ab Ab Ab Ab G G F F E E Eb C C Ab G Ab', 'the bass, bar by bar, its F flat as E');
+});
+
+test('the calliope plays in tune, as near as a steam whistle comes: each whistle a little out its own way, but none by more than 15 cents', async () => {
+  const rate = 48000;
+  const cents = [];
+  for (const midi of [56, 63, 68, 72, 75, 80]) {
+    const expected = 440 * 2 ** ((midi - 69) / 12);
+    const data = await render('independence', 0.6, (s) => s.calliope(midi, 0, 0.5, 0.1, s.master));
+    const off = 1200 * Math.log2(pitchOf(data.subarray(rate * 0.05), rate, expected) / expected);
+    cents.push(off);
+    check(Math.abs(off) < 15, `${midi}: ${off.toFixed(1)} cents out`);
+  }
+  return `${cents.map((c) => c.toFixed(1)).join(', ')} cents`;
+});
+
+test("Independence Day's music is all heard, and none too loud", async () => {
+  const sounds = {
+    'a match': [1, (s) => s.match()],
+    "a match on the tune's chord": [1, (s) => {
+      s.next = 30;
+      s.match();
+    }],
+    'a chapter cleared': [10, (s) => s.win()],
+    'the parade seen through': [18.5, (s) => s.win({ day: 7, last: true })],
+    'a string of firecrackers, for a shuffle': [1.4, (s) => s.shuffle()],
+    "the drum major's whistle, for a hint": [0.8, (s) => s.hint()],
+    'a slice of watermelon, for a treat': [1.6, (s) => s.treat()],
+    'a dud, with no pairs left': [2.2, (s) => s.stuck()],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('independence', seconds, play));
     peaks.push(peak);
     check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
     check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);

@@ -30,11 +30,18 @@
 // off for no pairs left; the Start of Spring's a piano in a garden room
 // playing Mendelssohn's Spring Song, with a March gust for a shuffle, a
 // robin's chirp for a hint, a kite's string for a treat and the lion's
-// roar for no pairs left; and the turtle's own, played any time, a piano by
-// a pond playing Satie's first Gymnopédie, slow and steady, with the pond
-// stirred for a shuffle, a frog's croak for a hint, a koi leaping for a
-// treat and the turtle knocking into his shell for no pairs left. The
-// others play Halloween's until theirs come.
+// roar for no pairs left; the beach season's a mandolin and a guitar by
+// the sea playing Offenbach's Barcarolle, with the waves washing in for a
+// shuffle, a seagull's cry for a hint, an ice cream van's chime for a
+// treat and a wave washing a sandcastle away for no pairs left;
+// Independence Day's a steam calliope on Main Street playing the trio of
+// Sousa's The Stars and Stripes Forever, with a string of firecrackers for
+// a shuffle, the drum major's whistle for a hint, a slice of watermelon
+// for a treat and a dud firework for no pairs left; and the turtle's own,
+// played any time, a piano by a pond playing Satie's first Gymnopédie,
+// slow and steady, with the pond stirred for a shuffle, a frog's croak for
+// a hint, a koi leaping for a treat and the turtle knocking into his shell
+// for no pairs left. The others play Halloween's until theirs come.
 
 // The opening, a note for each match: the mordent on A and its run down to
 // D, three times, an octave lower each time.
@@ -416,6 +423,110 @@ const ROCKING = 45; // the A on each bar's third and sixth eighths
 const BOAT_NOTES = [];
 for (let k = 0, eighth = 0; k < BARCAROLLE.length; eighth += BARCAROLLE[k++][1]) BOAT_NOTES.push([BARCAROLLE[k][0], BARCAROLLE_LEFT[BARCAROLLE_FROM - 1 + Math.floor(eighth / 6)][0]]);
 
+// Independence Day's music, the trio of Sousa's march The Stars and Stripes
+// Forever, of 1896, in A flat major and 2/2, as his piano arrangement gives
+// it (Cincinnati: The John Church Company, 1897, public domain, as the
+// Mutopia Project typeset it): the broad tune the march is known by, from
+// the E flat it is taken up on, the upbeat, through its thirty-two bars,
+// its second half opening as its first does and closing on A flat. As
+// [note, quarters], 0 a rest, a line a bar, a note tied over a bar line on
+// the bar it starts in; and under the tune's two chords, the notes beneath
+// its top. Its B natural and its C flat are the same whistle. A note of it
+// for each match, on a steam calliope, over its bar's bass; for a chapter
+// cleared, its last phrase; and for the parade seen through, its second
+// half as the march plays it the last time, grandioso, and the march's
+// last chord.
+export const TRIO = [
+  [75, 2],
+  [75, 2], [73, 1], [72, 1],
+  [72, 2], [71, 1], [72, 1],
+  [72, 6],
+  [71, 1], [72, 1],
+  [72, 2], [71, 1], [72, 1],
+  [75, 2], [72, 1.5], [75, 0.5],
+  [73, 4],
+  [70, 2], [70, 2],
+  [70, 2], [69, 1], [70, 1],
+  [70, 2], [69, 1], [70, 1],
+  [73, 6],
+  [72, 1], [70, 1],
+  [72, 1], [75, 3],
+  [77, 3, [73, 68]], [77, 1],
+  [70, 6],
+  [75, 2],
+  [75, 2], [73, 1], [72, 1],
+  [72, 2], [71, 1], [72, 1],
+  [72, 6],
+  [71, 1], [72, 1],
+  [72, 2], [71, 1], [72, 1],
+  [73, 1], [72, 1], [70, 1.5], [79, 0.5],
+  [70, 4],
+  [68, 2], [68, 2],
+  [68, 2], [67, 1], [68, 1],
+  [71, 2], [70, 1], [68, 1],
+  [80, 5, [68]],
+  [68, 1], [70, 1], [72, 1],
+  [75, 0.5], [0, 0.5], [68, 1], [70, 1], [72, 1],
+  [75, 0.5], [0, 0.5], [63, 1], [65, 1], [72, 1],
+  [70, 4],
+  [68, 1], [0, 3],
+];
+const UPBEAT = 2; // the upbeat's quarters, before the first bar
+export const SECOND_HALF = 33; // the upbeat into the second half, its E flat
+export const LAST_PHRASE = 52; // the upbeat into the last phrase, its A flat
+
+// Its left hand, a bar each from the first, as its four quarters, a bass
+// note or a chord on each, or nothing: an oom-pah, A flat in the bass and
+// the E flat above it, and A flat's chord between, and so on through E
+// flat's seventh and back, D flat's chord and E flat's, to the second half,
+// C's seventh over G (in octaves in the score; one whistle here), F's chord
+// with the B flat over from it in place of its third, and F minor's, the F
+// flat under the darker chords of the close, and at the end the bass
+// climbing up to A flat. Its last bar, the chord the tune ends on; the
+// octaves after it lead on to the march's next strain.
+const AF_CHORD = [56, 60, 63];
+const EF_SEVENTH = [55, 61, 63];
+const DF_CHORD = [56, 61, 65];
+const EF_CHORD = [55, 58, 63];
+const C_SEVENTH = [58, 60, 64];
+const F_FOURTH = [58, 60, 65];
+const F_MINOR = [56, 60, 65];
+export const TRIO_LEFT = [
+  ...Array.from({ length: 6 }, () => [44, AF_CHORD, AF_CHORD, 51]),
+  ...Array.from({ length: 6 }, () => [46, EF_SEVENTH, EF_SEVENTH, 51]),
+  [44, AF_CHORD, AF_CHORD, AF_CHORD],
+  [49, DF_CHORD, DF_CHORD, DF_CHORD],
+  [51, EF_CHORD, 46, EF_CHORD],
+  [43, EF_CHORD, 51, EF_CHORD],
+  ...Array.from({ length: 4 }, () => [44, AF_CHORD, AF_CHORD, 51]),
+  [43, C_SEVENTH, C_SEVENTH, 48],
+  [43, C_SEVENTH, C_SEVENTH, 48],
+  [53, F_FOURTH, F_FOURTH, 48],
+  [53, F_MINOR, F_MINOR, 48],
+  [52, [56, 61], [56, 61], [56, 61]],
+  [52, [56, 59], [56, 59], [56, 59]],
+  [51, [60, 63], 44, [60, 63]],
+  [48, [60, 63], 51, [60, 63]],
+  [48, [60, 63], 51, [60, 63]],
+  [56, [60, 63], 60, [63, 68]],
+  [55, [61, 63], 51, [61, 63]],
+  [AF_CHORD, 0, 0, 0],
+];
+
+// The calliope's lowest whistle is the C below middle C: the left hand's
+// bass notes below it are played an octave up.
+const whistled = (note) => (note < 48 ? note + 12 : note);
+
+// The tune's notes, each with its bar's bass, for the matches, the
+// upbeat's the E flat the strain before it closes on: [note, bass, the
+// notes under it, quarters].
+const MARCH_NOTES = [];
+for (let k = 0, q = 0; k < TRIO.length; q += TRIO[k++][1]) {
+  const [note, quarters, under = []] = TRIO[k];
+  const bar = TRIO_LEFT[Math.floor((q - UPBEAT) / 4)];
+  if (note) MARCH_NOTES.push([note, whistled(bar ? Math.min(...[].concat(bar[0])) : 51), under, quarters]);
+}
+
 // The harp swept up, two octaves of A flat's scale, for the question
 // answered.
 const GLISSANDO = [68, 70, 72, 73, 75, 77, 79, 80, 82, 84, 85, 87, 89, 91, 92];
@@ -432,6 +543,7 @@ const MUSIC = {
   showers: { room: 'sunroom' },
   spring: { room: 'garden' },
   summer: { room: 'seaside' },
+  independence: { room: 'street' },
   turtle: { room: 'lakeside' },
 };
 
@@ -442,7 +554,9 @@ const MUSIC = {
 // a sunroom's, bright, its glass ringing a little, for the piano by the
 // rain, a garden room's, light and airy, its windows open to the spring,
 // for the Spring Song, a seaside's, open to the sky, the sound carrying out
-// over the water, for the Barcarolle, and a lakeside's, wide and soft,
+// over the water, for the Barcarolle, a Main Street's, open to the sky and
+// short, the whistles ringing back off the storefronts on either side, the
+// nearer first, for the calliope, and a lakeside's, wide and soft,
 // carrying over the water, for the turtle's.
 const ROOMS = {
   stone: { seconds: 2.8, fall: 3.2, wet: 0.35 },
@@ -454,6 +568,7 @@ const ROOMS = {
   sunroom: { seconds: 1.5, fall: 3.3, wet: 0.26 },
   garden: { seconds: 1.2, fall: 3.5, wet: 0.22 },
   seaside: { seconds: 2.4, fall: 2.8, wet: 0.24 },
+  street: { seconds: 1, fall: 3.8, wet: 0.2, slap: 0.07 },
   lakeside: { seconds: 2.2, fall: 2.9, wet: 0.3 },
 };
 
@@ -525,9 +640,9 @@ export class Sound {
   // and the bus's send to it, open while its music plays.
   room(name) {
     if (this.rooms[name]) return this.rooms[name];
-    const { seconds, fall, wet } = ROOMS[name];
+    const { seconds, fall, wet, slap } = ROOMS[name];
     const room = this.ctx.createConvolver();
-    room.buffer = this.echo(seconds, fall);
+    room.buffer = this.echo(seconds, fall, slap);
     const send = this.ctx.createGain();
     send.gain.value = 0;
     const out = this.ctx.createGain();
@@ -558,14 +673,21 @@ export class Sound {
     if (this.ctx) this.master.gain.setTargetAtTime(muted ? 0 : 0.8, this.ctx.currentTime, 0.05);
   }
 
-  // A room's echo: noise dying away, a little different in each ear.
-  echo(seconds, fall) {
+  // A room's echo: noise dying away, a little different in each ear; and
+  // with `slap`, a street's, the sound coming back off the walls on either
+  // side, the nearer `slap` seconds on in one ear and the further later in
+  // the other, a short burst each.
+  echo(seconds, fall, slap = 0) {
     const rate = this.ctx.sampleRate;
     const n = Math.floor(rate * seconds);
     const buf = this.ctx.createBuffer(2, n, rate);
     for (let c = 0; c < 2; c++) {
       const d = buf.getChannelData(c);
       for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** fall;
+      if (!slap) continue;
+      const from = Math.floor(rate * slap * (c ? 1.5 : 1));
+      const span = Math.floor(rate * 0.012);
+      for (let i = 0; i < span && from + i < n; i++) d[from + i] += (Math.random() * 2 - 1) * 4 * (1 - i / span);
     }
     return buf;
   }
@@ -789,6 +911,62 @@ export class Sound {
     }
   }
 
+  // A steam calliope's whistle, as on a parade float: the valve opening
+  // with a puff of steam, the note sliding up into pitch as the steam comes
+  // up and wavering with its pressure, hollow, as a whistle closed at its
+  // top is, its odd partials the strongest, and a little out of tune, each
+  // whistle its own way; the steam sounding about the note in the
+  // whistle's mouth and hissing past it, and dying away as the valve shuts.
+  calliope(midi, at, length, gain = 0.07, into = this.bus) {
+    length = Math.max(0.06, length);
+    const cents = (((midi * 5) % 9) - 4) * 2; // within 8 cents, each whistle its own
+    const f = hz(midi) * 2 ** (cents / 1200);
+    if (!this.steamWave) this.steamWave = this.ctx.createPeriodicWave(new Float32Array(8), Float32Array.of(0, 1, 0.08, 0.34, 0.05, 0.15, 0.03, 0.06));
+    const o = this.ctx.createOscillator();
+    o.setPeriodicWave(this.steamWave);
+    o.frequency.setValueAtTime(f * 0.97, at);
+    o.frequency.exponentialRampToValueAtTime(f * 1.004, at + 0.035);
+    o.frequency.exponentialRampToValueAtTime(f, at + 0.07);
+    const waver = this.ctx.createOscillator();
+    waver.frequency.value = 4.6 + (midi % 5) * 0.3;
+    const depth = this.ctx.createGain();
+    depth.gain.value = f * 0.0035;
+    waver.connect(depth).connect(o.frequency);
+    // silent until the valve opens: a gain keeps its own value until its
+    // first change, and the steam may start the sample before that
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.gain.setValueAtTime(0, at);
+    out.gain.linearRampToValueAtTime(gain, at + 0.03);
+    out.gain.setValueAtTime(gain, at + length);
+    out.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.08);
+    o.connect(out).connect(into);
+    const steam = this.ctx.createBufferSource();
+    steam.buffer = this.noise;
+    steam.loop = true;
+    for (const [type, freq, q, puff, hold] of [['bandpass', f, 9, 5, 1.8], ['highpass', 3500, 0.7, 0.25, 0.06]]) {
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = freq;
+      filter.Q.value = q;
+      const g = this.ctx.createGain();
+      g.gain.value = 0;
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(gain * puff, at + 0.01);
+      g.gain.exponentialRampToValueAtTime(gain * hold, at + 0.08);
+      g.gain.setValueAtTime(gain * hold, at + length);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.15);
+      steam.connect(filter).connect(g).connect(into);
+    }
+    const end = at + length + 0.2;
+    for (const osc of [o, waver]) {
+      osc.start(at);
+      osc.stop(end);
+    }
+    steam.start(at, Math.random() * 0.9); // the steam's hiss, a different stretch of it each time
+    steam.stop(end);
+  }
+
   // A bell: partials that are not quite in tune with each other, ringing long.
   bell(f, at, gain = 0.2, ring = 3, into = this.bus) {
     for (const [k, a] of [[0.5, 0.5], [1, 1], [1.19, 0.45], [1.56, 0.35], [2, 0.3], [2.51, 0.2], [2.66, 0.18], [3.01, 0.12]]) {
@@ -909,6 +1087,14 @@ export class Sound {
       const [note, bass] = BOAT_NOTES[this.next % BOAT_NOTES.length];
       this.mandolin(note, this.now, 0, 0.13);
       this.guitar(bass, this.now, 0.1);
+    } else if (this.set === 'independence') {
+      // the trio's next note on the calliope, a long one held a little
+      // longer, over its bar's bass on a low whistle
+      const [note, bass, under, quarters] = MARCH_NOTES[this.next % MARCH_NOTES.length];
+      const length = Math.min(0.5, 0.2 + quarters * 0.05);
+      this.calliope(note, this.now, length, 0.09);
+      for (const n of under) this.calliope(n, this.now, length, 0.05);
+      this.calliope(bass, this.now, 0.2, 0.045);
     } else if (this.set === 'turtle') {
       // the tune's next note on the piano, over its bar's bass
       const [note, bass] = POND_NOTES[this.next % POND_NOTES.length];
@@ -947,6 +1133,7 @@ export class Sound {
     }
     if (this.set === 'spring') return this.marchGust();
     if (this.set === 'summer') return this.washIn();
+    if (this.set === 'independence') return this.firecrackers();
     if (this.set === 'turtle') {
       // the pond stirred: the water swirled round, and its ripples
       this.rustle(this.now, 0.6, 500, 1500, 0.1);
@@ -990,6 +1177,7 @@ export class Sound {
     }
     if (this.set === 'spring') return this.chirp();
     if (this.set === 'summer') return this.gullCry();
+    if (this.set === 'independence') return this.drumMajor();
     if (this.set === 'turtle') return this.croak(this.now); // a frog by the pond: ribbit
     this.ping(1318.5, this.now, { gain: 0.06, fall: 0.5 });
     this.ping(1975.5, this.now + 0.09, { gain: 0.05, fall: 0.6 });
@@ -1031,6 +1219,7 @@ export class Sound {
     }
     if (this.set === 'spring') return this.kiteString();
     if (this.set === 'summer') return this.iceCreamVan();
+    if (this.set === 'independence') return this.watermelon();
     if (this.set === 'turtle') {
       // a koi leaping: it breaks the water and splashes back, and the piano
       // spreads D's chord
@@ -1387,6 +1576,7 @@ export class Sound {
     }
     if (this.set === 'spring') return this.roar();
     if (this.set === 'summer') return this.washedAway();
+    if (this.set === 'independence') return this.dud();
     if (this.set === 'turtle') {
       // the turtle tucks into his shell: a hollow knock, and another
       [0, 0.18].forEach((t, k) => {
@@ -2077,6 +2267,73 @@ export class Sound {
     this.ping(98, this.now + 1.4, { gain: 0.1, attack: 0.01, fall: 0.6, into: this.master });
   }
 
+  // Independence Day's shuffle, a string of firecrackers going off: bang
+  // after bang, quick and uneven, each a crack and a thump.
+  firecrackers() {
+    let at = this.now;
+    for (let k = 0; k < 16; k++) {
+      at += 0.04 + Math.random() * 0.06;
+      const gain = 0.12 + Math.random() * 0.08;
+      this.rustle(at, 0.035, 3200 + Math.random() * 1600, 1100, gain);
+      this.ping(120 + Math.random() * 80, at, { type: 'triangle', gain: gain * 0.7, attack: 0.001, fall: 0.06, into: this.master });
+    }
+  }
+
+  // Its hint, the drum major's whistle calling the band to attention: two
+  // short blasts, its pea trilling in it, stopping the air and letting it
+  // by.
+  drumMajor() {
+    [0, 0.22].forEach((t) => {
+      const at = this.now + t;
+      const o = this.ctx.createOscillator();
+      o.frequency.value = 2900;
+      const pea = this.ctx.createOscillator();
+      pea.frequency.value = 34;
+      const wobble = this.ctx.createGain();
+      wobble.gain.value = 140;
+      pea.connect(wobble).connect(o.frequency);
+      const trill = this.ctx.createGain();
+      trill.gain.value = 0.6;
+      const swing = this.ctx.createGain();
+      swing.gain.value = 0.4;
+      pea.connect(swing).connect(trill.gain);
+      const g = this.ctx.createGain();
+      g.gain.value = 0;
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(0.045, at + 0.012);
+      g.gain.setValueAtTime(0.045, at + 0.13);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 0.17);
+      o.connect(trill).connect(g).connect(this.master);
+      for (const osc of [o, pea]) {
+        osc.start(at);
+        osc.stop(at + 0.2);
+      }
+      this.rustle(at, 0.16, 2600, 3200, 0.02); // the breath through it
+    });
+  }
+
+  // Its treat, a slice of watermelon: the knife thunking into the rind, the
+  // melon cracking open, and the calliope tooting up A flat's chord.
+  watermelon() {
+    const at = this.now;
+    this.ping(130, at, { type: 'triangle', gain: 0.14, attack: 0.002, fall: 0.1, into: this.master });
+    this.rustle(at, 0.05, 1600, 700, 0.08);
+    this.rustle(at + 0.2, 0.22, 2600, 600, 0.13);
+    this.ping(90, at + 0.24, { gain: 0.08, attack: 0.003, fall: 0.18, into: this.master });
+    [68, 72, 75, 80].forEach((note, k) => this.calliope(note, at + 0.55 + k * 0.1, k === 3 ? 0.5 : 0.08, 0.07));
+  }
+
+  // With no pairs left, a dud, as the tiles left over are on Independence
+  // Day: the fuse fizzing, sputtering, and going out with a feeble pop and a
+  // wisp of smoke.
+  dud() {
+    const at = this.now;
+    this.rustle(at, 0.8, 5200, 3400, 0.07);
+    for (let k = 0; k < 6; k++) this.rustle(at + 0.75 + k * 0.1 + Math.random() * 0.04, 0.05, 4600, 2600, 0.06 * (1 - k / 7));
+    this.ping(220, at + 1.45, { type: 'triangle', gain: 0.06, attack: 0.002, fall: 0.05, into: this.master });
+    this.rustle(at + 1.45, 0.5, 900, 400, 0.025);
+  }
+
   // With no pairs left, the lion's roar: a growl swelling up from deep in
   // his chest, rough and fluttering, its pitch rising and falling away,
   // with his breath behind it.
@@ -2235,7 +2492,9 @@ export class Sound {
   // the Spring Song's theme again, and with the season seen through, out
   // like a lamb, its opening fifteen bars. The beach season's, the
   // Barcarolle's second phrase, and with the season seen through, at
-  // sunset, its opening ten bars. The turtle's, the Gymnopédie's first
+  // sunset, its opening ten bars. Independence Day's, the trio's last
+  // phrase, and with the parade seen through, its second half grandioso,
+  // to the march's last chord. The turtle's, the Gymnopédie's first
   // phrase.
   win({ day = -1, last = false, spring = false } = {}) {
     if (!this.on) return;
@@ -2249,6 +2508,7 @@ export class Sound {
     else if (this.set === 'showers') this.prelude(last ? 0 : SECOND_PHRASE, into);
     else if (this.set === 'spring') this.springSong(last ? 0 : THEME_AGAIN, into);
     else if (this.set === 'summer') this.barcarolle(last ? 1 : 11, last ? 10 : 14, into);
+    else if (this.set === 'independence') this.march(last ? SECOND_HALF : LAST_PHRASE, last, into);
     else if (this.set === 'turtle') this.gymnopedie(into);
     else {
       const beat = 0.32;
@@ -2501,6 +2761,38 @@ export class Sound {
     });
     const end = start + (last - first + 1) * 6 * eighth;
     [38, 45, 50, 54, 57, 62, 66].forEach((note, k) => this.guitar(note, end + k * 0.04, k ? 0.06 : 0.1, into));
+  }
+
+  // The trio on the calliope, from its note `from`, an upbeat, to its close,
+  // a quarter a quarter of a second, as a march goes, at a hundred and
+  // twenty steps to the minute: the tune, over the left hand's oom-pah on
+  // the low whistles, ending on A flat's chord, held; or `grand`, as the
+  // march plays it the last time, grandioso, the tune doubled an octave
+  // above, and a beat after its last note, the march's last chord.
+  march(from, grand, into) {
+    const quarter = 0.25;
+    const start = this.now + 0.1;
+    const skip = TRIO.slice(0, from).reduce((q, [, n]) => q + n, 0); // the quarters before `from`
+    const close = UPBEAT + (TRIO_LEFT.length - 1) * 4; // the last bar's first beat, where the tune ends
+    let q = skip;
+    for (const [note, quarters, under = []] of TRIO.slice(from)) {
+      const at = start + (q - skip) * quarter;
+      const held = q === close && !grand;
+      q += quarters;
+      if (!note) continue;
+      const length = held ? 1.2 : quarters * quarter * (quarters < 1 ? 0.6 : 0.9);
+      this.calliope(note, at, length, 0.07, into);
+      for (const n of under) this.calliope(n, at, length, 0.045, into);
+      if (grand) this.calliope(note + 12, at, length, 0.045, into);
+    }
+    TRIO_LEFT.forEach((bar, b) => bar.forEach((notes, beat) => {
+      const p = UPBEAT + b * 4 + beat;
+      if (!notes || p < skip) return;
+      const at = start + (p - skip) * quarter;
+      if (Array.isArray(notes)) notes.forEach((n) => this.calliope(n, at, p === close && !grand ? 1.2 : 0.14, 0.022, into));
+      else this.calliope(whistled(notes), at, 0.18, 0.04, into);
+    }));
+    if (grand) [56, 68, 72, 75, 80].forEach((n) => this.calliope(n, start + (close + 2 - skip) * quarter, 1.1, 0.04, into));
   }
 
   // We Gather Together on the reed organ, its four voices, for the week seen

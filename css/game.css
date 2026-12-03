@@ -2611,6 +2611,61 @@ body.covered #board {
   filter: drop-shadow(0 0 calc(var(--tile-w) * 0.08) rgba(230, 110, 130, 0.5));
 }
 
+/* Labor Day's time clock: its case a golden oak, darker at its crown and
+   its foot; the bezel round its dial brass, the dial a white enamel and the
+   hands on it black steel; the plate of its card slot brass; and the racks
+   either side a grey steel, the time cards standing in them manila, the
+   two pulled up at the top paler still. */
+.tile[data-look='clock-case'] {
+  --face-1: #f1dcc0;
+  --face-2: #94602c;
+}
+
+.tile[data-look='clock-crown'] {
+  --face-1: #ecd4b2;
+  --face-2: #74461e;
+}
+
+.tile[data-look='clock-foot'] {
+  --face-1: #ecd4b2;
+  --face-2: #6e421c;
+}
+
+.tile[data-look='clock-bezel'] {
+  --face-1: #fff3c4;
+  --face-2: #dba51c;
+}
+
+.tile[data-look='clock-dial'] {
+  --face-1: #ffffff;
+  --face-2: #f0eee8;
+}
+
+.tile[data-look='clock-hands'] {
+  --face-1: #d6d6d8;
+  --face-2: #1f1f22;
+}
+
+.tile[data-look='clock-slot'] {
+  --face-1: #fff0bc;
+  --face-2: #d39a1c;
+}
+
+.tile[data-look='rack'] {
+  --face-1: #e2e7ee;
+  --face-2: #6a7584;
+}
+
+.tile[data-look='time-card'] {
+  --face-1: #fffbea;
+  --face-2: #ead6a0;
+}
+
+.tile[data-look='card-up'] {
+  --face-1: #fffef8;
+  --face-2: #f4e6bc;
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

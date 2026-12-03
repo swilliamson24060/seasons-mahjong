@@ -4107,3 +4107,41 @@ export const FIREWORKS = parseLayout('Fireworks', [
   ....#....
   `,
 ]);
+
+// Labor Day's first board: punching in, the time clock on the wall by the
+// factory gate, its oak case rounded at its crown and its foot; its white
+// dial raised on its head, in its brass bezel, and its black hands raised
+// on that; the brass plate of its card slot across its case; and either
+// side of it a rack of time cards, the cards standing in its pockets, the
+// top one in each pulled up, ready to punch (labor.js has their parts, for
+// their look). 84 tiles on three layers, nine across and eleven down.
+export const TIMECLOCK = parseLayout('Time clock', [
+  `
+  ...###...
+  ..#####..
+  ..#####..
+  ..#####..
+  ..#####..
+  #########
+  #########
+  #########
+  #########
+  #########
+  ..#####..
+  `,
+  `
+  .........
+  ....#....
+  ...###...
+  ....#....
+  .........
+  #.......#
+  .........
+  ...###...
+  `,
+  `
+  .........
+  .........
+  ....#....
+  `,
+]);
