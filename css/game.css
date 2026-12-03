@@ -2408,6 +2408,127 @@ body.covered #board {
   }
 }
 
+/* Independence Day's fireworks over the town, at dusk: the burst's rays
+   red straight out and blue aslant, their tips white, round its gold
+   core; the roofs slate, the steeple paler; the houses' walls brick, white
+   clapboard and the church's stone, the windows of their top floors pale;
+   and the river deep blue, the burst's reflection warm on it. */
+
+.tile[data-look='burst-red'] {
+  --face-1: #ffe4e4;
+  --face-2: #e0484c;
+}
+
+.tile[data-look='burst-blue'] {
+  --face-1: #e4ecff;
+  --face-2: #4a6fd8;
+}
+
+.tile[data-look='burst-white'] {
+  --face-1: #ffffff;
+  --face-2: #dfe3ee;
+}
+
+.tile[data-look='burst-core'] {
+  --face-1: #fffbe6;
+  --face-2: #f5c84a;
+}
+
+.tile[data-look='roof'] {
+  --face-1: #e6e1ea;
+  --face-2: #5c5470;
+}
+
+.tile[data-look='steeple'] {
+  --face-1: #efe9f2;
+  --face-2: #7a7088;
+}
+
+.tile[data-look='brick'] {
+  --face-1: #f6e0d6;
+  --face-2: #b4573e;
+}
+
+.tile[data-look='clapboard'] {
+  --face-1: #ffffff;
+  --face-2: #d9dde6;
+}
+
+.tile[data-look='stone'] {
+  --face-1: #eeeae2;
+  --face-2: #9c958a;
+}
+
+.tile[data-look='window'] {
+  --face-1: #eef4fa;
+  --face-2: #9fb4c8;
+}
+
+.tile[data-look='river'] {
+  --face-1: #dfe8f6;
+  --face-2: #34507e;
+}
+
+.tile[data-look='reflection'] {
+  --face-1: #fff2e0;
+  --face-2: #e88a6a;
+}
+
+/* Once night falls and the fireworks begin, the town goes dark, and the
+   burst lights up, red, white and blue round its gold core: its tiles'
+   sides lit, and glowing, their faces dark, for their drawings to show as
+   on any tile at night; the windows lit too, and the burst's reflection
+   in the river. A dud, a firecracker that fizzled, stays dark, and a tile
+   chosen shows it. */
+
+.tile.night:not(.soul, .selected)[data-look='burst-red'] {
+  --face-1: #5c2a4e;
+  --face-2: #2e1530;
+  --edge: #e0505e;
+  --edge-deep: #9a2238;
+  filter: drop-shadow(0 0 calc(var(--tile-w) * 0.14) rgba(255, 90, 100, 0.75));
+}
+
+.tile.night:not(.soul, .selected)[data-look='burst-blue'] {
+  --face-1: #2e3a86;
+  --face-2: #171c4c;
+  --edge: #5a7cf0;
+  --edge-deep: #2a3c9c;
+  filter: drop-shadow(0 0 calc(var(--tile-w) * 0.14) rgba(110, 150, 255, 0.75));
+}
+
+.tile.night:not(.soul, .selected)[data-look='burst-white'] {
+  --face-1: #4c5480;
+  --face-2: #262a48;
+  --edge: #e8ecff;
+  --edge-deep: #9aa4d0;
+  filter: drop-shadow(0 0 calc(var(--tile-w) * 0.14) rgba(235, 240, 255, 0.85));
+}
+
+.tile.night:not(.soul, .selected)[data-look='burst-core'] {
+  --face-1: #6a4a1a;
+  --face-2: #38240c;
+  --edge: #f5c84a;
+  --edge-deep: #b07e14;
+  filter: drop-shadow(0 0 calc(var(--tile-w) * 0.18) rgba(255, 210, 90, 0.9));
+}
+
+.tile.night:not(.soul, .selected)[data-look='window'] {
+  --face-1: #5a4320;
+  --face-2: #2e2212;
+  --edge: #e9b44c;
+  --edge-deep: #8a5a14;
+  filter: drop-shadow(0 0 calc(var(--tile-w) * 0.08) rgba(255, 196, 110, 0.6));
+}
+
+.tile.night:not(.soul, .selected)[data-look='reflection'] {
+  --face-1: #4a2848;
+  --face-2: #241838;
+  --edge: #c05068;
+  --edge-deep: #6a2a4a;
+  filter: drop-shadow(0 0 calc(var(--tile-w) * 0.08) rgba(230, 110, 130, 0.5));
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

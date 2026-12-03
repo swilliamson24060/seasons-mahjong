@@ -1346,11 +1346,13 @@ function turned({ souls }) {
   const night = game.sideName === 'night';
   sound[turnWords.ring(night)]();
   toast(`${turnWords.turned(night)} ${turnWords.woke(woke)}`);
-  // On New Year's, fireworks over the board: as the clock finishes
-  // striking twelve, or with no sound, once the tiles have turned.
-  if (turnWords.fireworks) {
-    const wait = sound.on ? 3600 : 1000;
-    ['🎆', '🎉', '🎇', '🥳', '🎆'].forEach((s, k) => setTimeout(() => board.float(s, game.freeTiles()[k * 3] ?? -1), wait + k * 220));
+  // On New Year's and the Fourth, fireworks over the board: as the clock
+  // finishes striking twelve, or the first rocket bursts, or with no
+  // sound, once the tiles have turned.
+  const fireworks = turnWords.fireworks;
+  if (fireworks) {
+    const wait = sound.on ? fireworks.at : 1000;
+    fireworks.sparks.forEach((s, k) => setTimeout(() => board.float(s, game.freeTiles()[k * 3] ?? -1), wait + k * 220));
   }
   const earned = woke ? woke * POINTS.soul : POINTS.clean;
   setTimeout(() => board.float(signed(earned), -1, earned < 0), 900); // once the tiles have turned

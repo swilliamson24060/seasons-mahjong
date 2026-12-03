@@ -61,6 +61,10 @@ test("no holiday but Halloween speaks Halloween's words: no jack-o'-lanterns, sk
     for (const w of [...giftsSay(GIFTS[treatSet]), ...turnSays(TURNS[turnSet])]) check(!HALLOWEEN.test(w), `${set} says "${w}"`);
   }
   for (const w of giftsSay(GIFTS.potluck)) check(!HALLOWEEN.test(w), `the potluck says "${w}"`);
+  // and none of the holidays' own turning over, tiles of their own or not
+  for (const [name, w] of Object.entries(TURNS).filter(([name]) => name !== 'midnight')) {
+    for (const said of turnSays(w)) check(!HALLOWEEN.test(said), `the ${name} turn says "${said}"`);
+  }
   check(giftsSay(GIFTS.halloween).some((w) => HALLOWEEN.test(w)) && turnSays(TURNS.midnight).some((w) => HALLOWEEN.test(w)), "Halloween doesn't speak its own words");
 });
 

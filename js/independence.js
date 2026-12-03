@@ -1,4 +1,4 @@
-import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY, BALLOON } from './engine/layouts.js';
+import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY, BALLOON, FIREWORKS } from './engine/layouts.js';
 
 // Independence Day: the parade, eight boards from the fife and drum at its
 // head to the fireworks after dark, a float or a band of marchers each, to
@@ -17,13 +17,13 @@ import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY, BALLOON } from './engine/l
 // Liberty, a few tiles start in chains, each broken by a pair of its kind
 // (engine/chains.js); on the seventh, the big balloon, Uncle Sam's top hat,
 // its handlers hold it down by its ropes, and its top, taken while a rope
-// still holds it, brings it down (engine/ropes.js); the last, the
-// fireworks, is planned to turn over halfway as night falls and the
-// fireworks begin, a tile left without a partner a dud, a firecracker that
-// fizzled. Each
-// chapter is as Thanksgiving's days are (thanksgiving.js says what each
-// part is for), and PLAN.md has its boards and twists. Until Independence
-// Day's own tiles are drawn, its boards wear Halloween's.
+// still holds it, brings it down (engine/ropes.js); and the last, the
+// fireworks over the town, turns over halfway, as every holiday's last
+// board does, as night falls and the fireworks begin, a tile left without
+// a partner a dud, a firecracker that fizzled, held down where it's left.
+// Each chapter is as Thanksgiving's days are (thanksgiving.js says what
+// each part is for), and PLAN.md has its boards and twists. Until
+// Independence Day's own tiles are drawn, its boards wear Halloween's.
 
 // The fife and drum's look, each tile's part by where it is, in half
 // tiles: the drumsticks crossed over the drum, the beads at their tips;
@@ -144,6 +144,30 @@ export function hatPart(L, i) {
   return (x / 2) % 2 ? 'hat-white' : 'hat-red';
 }
 
+// The fireworks' look, each tile's part by where it is, in half tiles: the
+// burst's gold core, raised in its middle; its rays red straight out and
+// blue aslant, round the core and out from it, their tips white; the
+// roofs, and the steeple on the church at the right; the houses' walls,
+// brick, clapboard and the church's stone, the windows of their top
+// floors; and the river, the burst's reflection raised on it. Until night
+// falls they're the town at dusk, waiting for the fireworks; once it has,
+// the town goes dark, and the burst lights up, red, white and blue, with
+// its reflection in the river and the windows (game.css).
+export function fireworksPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  if (y >= 18) return z >= 2 ? 'reflection' : 'river';
+  if (y === 10 && x === 16) return 'steeple';
+  if (y === 12) return 'roof';
+  if (y >= 14) {
+    if (y === 14 && !L.above[i].length) return 'window';
+    return x <= 4 ? 'brick' : x <= 10 ? 'clapboard' : 'stone';
+  }
+  const [dx, dy] = [x - 8, y - 6];
+  if (z >= 2 && Math.abs(dx) <= 2 && Math.abs(dy) <= 2) return 'burst-core';
+  if (y === 0 || y === 10 || Math.abs(dx) === 6) return 'burst-white';
+  return dx === 0 || dy === 0 ? 'burst-red' : 'burst-blue';
+}
+
 export const INDEPENDENCE = [
   {
     name: 'The first chapter',
@@ -207,6 +231,16 @@ export const INDEPENDENCE = [
     look: hatPart,
     sky: ['#72a4d8', '#0f2043'],
     text: "Here comes the big balloon, Uncle Sam's top hat, floating high over the parade, its four handlers holding it down by its ropes 🪢. Take a handler's tile, and that rope's let go. The balloon's own tile is the very top of the hat 🎈: take it while a rope still holds the balloon, and you've brought it down, for 50 points. Let the last rope go first, and it floats away.",
+  },
+  {
+    name: 'The eighth chapter',
+    title: 'The fireworks',
+    layout: FIREWORKS,
+    rules: { treats: false, ghostsFloat: false, turn: 1 / 2 },
+    words: 'fireworks',
+    look: fireworksPart,
+    sky: ['#2c3a75', '#d98a6a'],
+    text: "The parade's gone by, and the whole town's out along the river, waiting for the fireworks. Halfway through, night falls, the fireworks begin, and every tile turns over to the night's side. Hold the moon, or Space, to see it coming, and before then, take pairs that match on both sides. A tile left without a partner is a dud 🧨, a firecracker that fizzled: duds match each other, and stay where they were left.",
   },
 ];
 

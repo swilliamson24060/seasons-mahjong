@@ -147,15 +147,20 @@ export const GIFTS = {
 // Valentine's question, on Be mine, when the ring comes out and the
 // question is popped, its lost souls broken hearts; the turtle's dusk, on
 // its pond, its lost souls shy turtles, tucked into their shells; April
-// Showers' May
-// morning, on May Day, when dawn breaks and April turns to May, its lost
-// souls flowers that wilted; and Groundhog Day's
-// forecast, on a board in its tiles turning over outside its own, when the
-// groundhog comes out to look for his shadow, its lost souls shadows. For
-// each: the clock in the top bar, before the turn and after; what its lost
-// souls are; what it says at the turn, and three matches before; the moon's
-// title; the score's words; the sound it rings, by its name in sound.js;
-// and on New Year's, fireworks over the board.
+// Showers' May morning, on May Day, when dawn breaks and April turns to
+// May, its lost souls flowers that wilted; March's lamb, as it goes out
+// like one, its lost souls snowmen that melted; the beach season's
+// sunset, its lost souls flip-flops lost on the sand; Independence Day's
+// fireworks, on its last board, when night falls over the town and the
+// fireworks begin, its lost souls duds, firecrackers that fizzled; and
+// Groundhog Day's forecast, on a board in its tiles turning over outside
+// its own, when the groundhog comes out to look for his shadow, its lost
+// souls shadows. For each: the clock in the top bar, before the turn and
+// after; what its lost souls are; what it says at the turn, and three
+// matches before; the moon's title; the score's words; the sound it
+// rings, by its name in sound.js; and on New Year's and the Fourth,
+// fireworks over the board: how long after the turn they go up, with the
+// sound on, and what goes up.
 export const TURNS = {
   midnight: {
     ahead: (n, night) => `${night ? '🕛' : '🌅'} <b>${n}</b> to ${night ? 'midnight' : 'sunrise'}`,
@@ -208,7 +213,7 @@ export const TURNS = {
     moon: "Hold to see the new year's side (or hold Space)",
     score: { night: 'Midnight', day: 'Midnight', souls: 'Sleepyheads', none: 'everyone awake' },
     ring: () => 'newYear',
-    fireworks: true,
+    fireworks: { at: 3600, sparks: ['🎆', '🎉', '🎇', '🥳', '🎆'] }, // as the clock finishes striking twelve
   },
   question: {
     ahead: (n) => `💍 <b>${n}</b> to the question`,
@@ -274,6 +279,20 @@ export const TURNS = {
     moon: "Hold to see the evening's side (or hold Space)",
     score: { night: 'Sunset', day: 'Sunset', souls: 'Lost flip-flops', none: 'no lost flip-flops' },
     ring: () => 'sunset',
+  },
+  fireworks: {
+    ahead: (n) => `🌆 <b>${n}</b> to the fireworks`,
+    after: () => '🎆 the fireworks',
+    soul: '🧨',
+    soulsAhead: 'Duds if the tiles turned over now',
+    soulsWoke: 'Duds on the board',
+    turned: () => 'Night falls, the fireworks begin, and the tiles turn over to the night.',
+    woke: (n) => (n ? `${n} ${n === 1 ? 'firecracker fizzles' : 'firecrackers fizzle'}: duds match each other.` : 'Not one dud.'),
+    prompt: "Three matches to the fireworks. Hold the moon to see the night's side coming, and take pairs that match on both sides.",
+    moon: "Hold to see the night's side (or hold Space)",
+    score: { night: 'The fireworks', day: 'The fireworks', souls: 'Duds', none: 'no duds' },
+    ring: () => 'nightfall',
+    fireworks: { at: 450, sparks: ['🎆', '🎇', '✨', '🎆', '🎇'] }, // as the first rocket bursts
   },
   forecast: {
     ahead: (n) => `⛅ <b>${n}</b> to the forecast`,

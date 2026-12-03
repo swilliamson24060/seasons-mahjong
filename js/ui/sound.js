@@ -1155,10 +1155,15 @@ export class Sound {
   // of its sparks.
   firework() {
     if (!this.on) return;
-    const at = this.now;
+    this.rocket(this.now);
+  }
+
+  // A rocket going up at `at`, its whistle rising, the higher the higher
+  // `high`, and bursting, 0.45 seconds on.
+  rocket(at, high = 1) {
     const o = this.ctx.createOscillator();
-    o.frequency.setValueAtTime(700, at);
-    o.frequency.exponentialRampToValueAtTime(2600, at + 0.42);
+    o.frequency.setValueAtTime(700 * high, at);
+    o.frequency.exponentialRampToValueAtTime(2600 * high, at + 0.42);
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(0, at);
     g.gain.linearRampToValueAtTime(0.04, at + 0.05);
@@ -1166,10 +1171,14 @@ export class Sound {
     o.connect(g).connect(this.bus);
     o.start(at);
     o.stop(at + 0.5);
-    const bang = at + 0.45;
-    this.ping(70, bang, { gain: 0.3, attack: 0.002, fall: 0.35, into: this.master });
-    this.rustle(bang, 0.3, 700, 200, 0.16);
-    for (let k = 0; k < 9; k++) this.rustle(bang + 0.12 + k * 0.05 + Math.random() * 0.03, 0.05, 5200, 3200, 0.05);
+    this.burst(at + 0.45);
+  }
+
+  // A firework bursting at `at`: a bang, and the crackle of its sparks.
+  burst(at) {
+    this.ping(70, at, { gain: 0.3, attack: 0.002, fall: 0.35, into: this.master });
+    this.rustle(at, 0.3, 700, 200, 0.16);
+    for (let k = 0; k < 9; k++) this.rustle(at + 0.12 + k * 0.05 + Math.random() * 0.03, 0.05, 5200, 3200, 0.05);
   }
 
   // A pair dancing in the disco ball's beam: a beat to dance to, its kick
@@ -1341,9 +1350,7 @@ export class Sound {
     if (!this.on) return;
     for (let k = 0; k < 12; k++) this.bell(262, this.now + k * 0.3, 0.1, 1.6);
     const at = this.now + 12 * 0.3;
-    this.ping(70, at, { gain: 0.3, attack: 0.002, fall: 0.35, into: this.master });
-    this.rustle(at, 0.3, 700, 200, 0.16);
-    for (let k = 0; k < 9; k++) this.rustle(at + 0.12 + k * 0.05 + Math.random() * 0.03, 0.05, 5200, 3200, 0.05);
+    this.burst(at);
     [[67, 0.2, 0.12], [72, 0.34, 0.12], [76, 0.48, 0.12], [79, 0.62, 0.5]].forEach(([note, t, length]) => this.brass(note, at + t, length));
   }
 
@@ -1958,6 +1965,18 @@ export class Sound {
     this.rustle(at, 0.32, 500, 3200, 0.09);
     this.whistle(at + 0.15, 520, 1900, 1.3, 0.045);
     [[55, 1.5, 0.3], [54, 1.85, 0.3], [53, 2.2, 0.6]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.05));
+  }
+
+  // Night falling over the town on the Fourth, as its tiles turn over, and
+  // the fireworks beginning: three rockets whistling up one after another,
+  // each bursting with a bang and the crackle of its sparks; and the band's
+  // brass striking up, two short notes and a long chord.
+  nightfall() {
+    if (!this.on) return;
+    const at = this.now;
+    [[0, 1], [0.55, 0.85], [1.15, 1.2]].forEach(([t, high]) => this.rocket(at + t, high));
+    [1.7, 1.82].forEach((t) => this.brass(67, at + t, 0.09, 0.05));
+    [60, 64, 67, 72].forEach((note) => this.brass(note, at + 1.95, 0.9, 0.035));
   }
 
   // Tiles left in the sun too long burning: a sizzle, crackling as it goes.

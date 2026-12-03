@@ -130,7 +130,7 @@ test("the beach season's music is all heard, and none too loud", async () => {
   return `peaks ${Math.min(...peaks).toFixed(2)} to ${Math.max(...peaks).toFixed(2)}`;
 });
 
-test("Independence Day's count, march, crack, fire engine, chains and big balloon are heard, and not too loud: a pair counted off, the nine, a full count, a step in step on each foot, the crack starting, creeping, drilled and cracking the bell through, a column of the fire engine rolling in, and the last, its bell ringing, a chain breaking, and the last, a bugle call, and a rope let go, the balloon brought down and floating away", async () => {
+test("Independence Day's count, march, crack, fire engine, chains, big balloon and fireworks are heard, and not too loud: a pair counted off, the nine, a full count, a step in step on each foot, the crack starting, creeping, drilled and cracking the bell through, a column of the fire engine rolling in, and the last, its bell ringing, a chain breaking, and the last, a bugle call, a rope let go, the balloon brought down and floating away, and night falling as the fireworks begin", async () => {
   const sounds = {
     'a pair counted off': [0.6, (s) => s.countOff(3)],
     'the nine, a full count': [2.2, (s) => s.countOff(9)],
@@ -148,6 +148,7 @@ test("Independence Day's count, march, crack, fire engine, chains and big balloo
     'a rope let go, the balloon down': [0.6, (s) => s.ropeLet(true)],
     'the balloon brought down': [1.4, (s) => s.hatDown()],
     'the balloon floating away': [3.2, (s) => s.hatFlies()],
+    'night falling, the fireworks beginning': [3.4, (s) => s.nightfall()],
   };
   const peaks = [];
   for (const [name, [seconds, play]] of Object.entries(sounds)) {
