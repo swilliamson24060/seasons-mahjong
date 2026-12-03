@@ -92,7 +92,10 @@
       <span id="time"></span>
     </div>
   </header>
-  <main id="table"><div id="board" aria-label="The board"></div></main>
+  <div class="middle">
+    <aside id="twist" aria-label="The twist" hidden><button id="twist-hide" type="button" title="Tuck it away (T)" aria-label="Tuck the twist away">✕</button><p id="twist-text"></p></aside>
+    <main id="table"><div id="board" aria-label="The board"></div></main>
+  </div>
   <footer class="bar bottom">
     <button id="undo" type="button" title="Undo (U)"><span class="icon">↶</span><span class="label">Undo</span></button>
     <button id="hint" type="button"><span class="icon">🔮</span><span class="label">Hint</span></button>

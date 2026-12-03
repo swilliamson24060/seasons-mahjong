@@ -41,6 +41,7 @@ export const TWELVE_DAYS = [
     rules: { treats: false, ghostsFloat: false, lovebirds: true },
     sky: ['#4d4058', '#16121c'],
     text: "Two turtle doves, beak to beak, make a heart. Every kind of tile comes as two pairs: take a kind's second pair straight after its first, and they're lovebirds, for 30 points.",
+    twist: "Every kind of tile comes as two pairs: take a kind's second pair straight after its first, and they're lovebirds 🕊️, for 30 points.",
   },
   {
     name: 'The third day',
@@ -49,6 +50,7 @@ export const TWELVE_DAYS = [
     rules: { treats: false, ghostsFloat: false, eggs: 12 },
     sky: ['#5b4a32', '#1a140c'],
     text: "The hens have been sitting on their eggs: a dozen tiles are still eggs, and there's no telling what's inside one until it comes free and hatches.",
+    twist: "A dozen tiles are still eggs 🥚: there's no telling what's inside one until it comes free and hatches.",
   },
   {
     name: 'The fourth day',
@@ -57,6 +59,7 @@ export const TWELVE_DAYS = [
     rules: { treats: false, ghostsFloat: false, flock: true },
     sky: ['#38506b', '#10161f'],
     text: 'The calling birds are singing on the branch, and birds of a feather flock together: take a pair whose two tiles touch, side by side or one just above the other, for 20 points.',
+    twist: 'Birds of a feather flock together 🐦: take a pair whose two tiles touch, side by side or one just above the other, for 20 points.',
   },
   {
     name: 'The fifth day',
@@ -77,6 +80,7 @@ export const TWELVE_DAYS = [
     },
     sky: ['#6b2433', '#1f0a10'],
     text: 'Five rings lie linked, the middle one through the other four. Take every tile of a ring, and it turns to gold where it lay, for 50 points.',
+    twist: 'Take every tile of a ring, and it turns to gold 💍 where it lay, for 50 points.',
   },
   {
     name: 'The sixth day',
@@ -85,6 +89,7 @@ export const TWELVE_DAYS = [
     rules: { treats: false, ghostsFloat: false, goslings: 6 },
     sky: ['#4a5a2c', '#15190c'],
     text: "The goose is sitting on her eggs, and her goslings follow her in a line. Take a pair beside or just under the pair you took before, marked with a gosling, and it follows on: six in a line score 60 points.",
+    twist: 'Take a pair beside or just under the pair you took before, marked with a gosling, and it follows on in the line 🐣: six in a line score 60 points.',
   },
   {
     name: 'The seventh day',
@@ -93,6 +98,7 @@ export const TWELVE_DAYS = [
     rules: { treats: false, ghostsFloat: false, swans: 7 },
     sky: ['#1f4f63', '#08161d'],
     text: 'A swan glides on a still lake, mirrored in it. Seven tiles match their own reflection, the tile as far below the water as they are above it: take a tile and its reflection together, a swan, for 50 points. Take either with another, and she swims off.',
+    twist: 'Seven tiles match their reflection in the lake, as far below the water as they are above it. Take a tile and its reflection together, a swan 🦢, for 50 points; take either with another, and she swims off.',
   },
   {
     name: 'The eighth day',
@@ -101,6 +107,7 @@ export const TWELVE_DAYS = [
     rules: { treats: false, ghostsFloat: false, milk: { pails: 8, keeps: 8 } },
     sky: ['#3f5a5c', '#111a1b'],
     text: "The maids have milked eight pails, each a pair of tiles marked 🥛. Once either of a pail's tiles is free, its milk keeps for eight matches, counted down on it: dig out the other, and take the two together while it's fresh, for 40 points. Take either with another tile, and it spills.",
+    twist: "Each pail is a pair marked 🥛. Once either of its tiles is free, its milk keeps for eight matches, counted down on it: take the two together while it's fresh, for 40 points. Take either with another, and it spills.",
   },
   {
     name: 'The ninth day',
@@ -109,6 +116,7 @@ export const TWELVE_DAYS = [
     rules: { treats: false, ghostsFloat: false, dance: 9 },
     sky: ['#6a3a4a', '#1e1015'],
     text: 'The ladies are dancing, and every nine matches the music changes: each free tile dances off with a tile still held down, and they change places. Take the pairs you can see before the music changes. The board can always still be won.',
+    twist: 'Every nine matches the music changes 💃, and each free tile changes places with a tile still held down: take the pairs you can see before then. The board can always still be won.',
   },
   {
     name: 'The tenth day',
@@ -117,6 +125,7 @@ export const TWELVE_DAYS = [
     rules: { treats: false, ghostsFloat: false, lords: 10 },
     sky: ['#3a2a6b', '#110c21'],
     text: "Ten lords are leaping among the tiles, each marked 👑: a lord is free wherever he is, under other tiles or hemmed in, and goes with any free tile of his kind. Take one while he's still held down, and he's leapt, for 20 points; or keep him to get you out of a tight spot.",
+    twist: "A lord 👑 is free wherever he is, under other tiles or hemmed in, and goes with any free tile of his kind. Take him while he's still held down, and he's leapt, for 20 points; or keep him for a tight spot.",
   },
   {
     name: 'The eleventh day',
@@ -125,6 +134,7 @@ export const TWELVE_DAYS = [
     rules: { treats: false, ghostsFloat: false, pipers: 11 },
     sky: ['#24443a', '#0a1511'],
     text: 'Eleven pipers are among the tiles, each marked 🎶. Take a piper with a tile of his kind, and he plays: the rest of his kind still on the board follow him out, from wherever they are, for 15 points each. Play him while they are still buried, and they dig the board open.',
+    twist: "Take a piper 🎶 with a tile of his kind, and the rest of his kind follow him out, from wherever they are, for 15 points each. Play him while they're still buried, and they dig the board open.",
   },
   {
     name: 'The twelfth day',
@@ -134,6 +144,7 @@ export const TWELVE_DAYS = [
     words: 'twelfth',
     sky: ['#262055', '#0a0818'],
     text: "It's Twelfth Night, the last of Christmas. Halfway through, the drummers drum and every tile turns over: hold the moon, or Space, to see its other side coming. Before then, take pairs that match on both sides. A tile left without a partner turns to coal, and coal matches coal.",
+    twist: 'Halfway through, the drummers drum and every tile turns over: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner turn to coal 🪨, and coal matches coal.',
   },
 ];
 

@@ -48,6 +48,7 @@ export const COUNTDOWN = [
     rules: { treats: false, ghostsFloat: false, fireworks: 9 },
     sky: ['#2b2870', '#0b0a28'],
     text: 'Nine rockets are among the tiles, each marked 🚀. Take a rocket with a tile of its kind and it bursts, lighting up every tile touching it ✨. Take two lit tiles together, a lit pair, for 30 points: a rocket is best set off where pairs are waiting.',
+    twist: 'Take a rocket 🚀 with a tile of its kind, and it bursts, lighting up every tile touching it ✨. Take two lit tiles together, a lit pair, for 30 points: set a rocket off where pairs are waiting.',
   },
   {
     name: 'Eight',
@@ -57,6 +58,7 @@ export const COUNTDOWN = [
     rules: { treats: false, ghostsFloat: false, disco: 1 },
     sky: ['#3a2466', '#100a22'],
     text: 'A disco ball hangs over the dance floor 🪩, and its beam sweeps down the board a row at a time, a row further down with every match, starting again at the top once it reaches the bottom. Take a pair with both its tiles in the light, a tile half in it counting, and they dance in the spotlight, for 30 points: set pairs up for where the beam is heading.',
+    twist: "The disco ball's beam 🪩 moves down a row with every match, and starts again at the top. Take a pair with both its tiles in the light, a tile half in it counting, and they dance in the spotlight, for 30 points.",
   },
   {
     name: 'Seven',
@@ -66,6 +68,7 @@ export const COUNTDOWN = [
     rules: { treats: false, ghostsFloat: false, coin: { hot: 1, warm: 3 } },
     sky: ['#2c3270', '#0c0e26'],
     text: "A lucky coin 🪙 is hidden in one of the 7's tiles, on its bottom layer. After every pair you take, it says how close that pair came: 🔥 hot, a tile away or less, 🌡️ warm, three or less, or 🧊 cold. The coin turns up as soon as its tile comes free, so dig where it's hot: found at once it's worth 200 points, and 5 less for every match before.",
+    twist: 'A lucky coin 🪙 hides in a bottom-layer tile. Each pair tells you how close it came: 🔥 hot, a tile away or less, 🌡️ warm, three or less, or 🧊 cold. It turns up when its tile comes free: 200 points, less 5 a match.',
   },
   {
     name: 'Six',
@@ -75,6 +78,7 @@ export const COUNTDOWN = [
     rules: { treats: false, ghostsFloat: false, balloons: { every: 6, drop: 3 } },
     sky: ['#2e2a68', '#0d0b24'],
     text: 'A net of balloons hangs over the party 🎈. As the board starts, and again every six matches, it opens and three balloons drop onto free tiles, each with no other tile of its kind free. Pop a balloon by taking its tile before the next net opens, for 15 points: dig out a tile of its kind in time. Balloons still left when the net opens again float away.',
+    twist: 'As the board starts, and every six matches, three balloons 🎈 drop onto free tiles with no partner free. Pop one by taking its tile before the net opens again, for 15 points: balloons still left then float away.',
   },
   {
     name: 'Five',
@@ -84,6 +88,7 @@ export const COUNTDOWN = [
     rules: { treats: false, ghostsFloat: false, sparklers: { count: 5, burns: 5 } },
     sky: ['#30285f', '#0e0b22'],
     text: "Five sparklers 🎇 are planted among the tiles, unlit while they're held down. Each lights as soon as its tile comes free, and burns down over five matches: take it while it still burns, for 10 points for every match it has left. So light a sparkler with a tile of its kind already free to take it with.",
+    twist: 'Each sparkler 🎇 lights as its tile comes free, and burns down over five matches: take it while it still burns, for 10 points for every match it has left. Light one with a tile of its kind already free.',
   },
   {
     name: 'Four',
@@ -93,6 +98,7 @@ export const COUNTDOWN = [
     rules: { treats: false, ghostsFloat: false, confetti: true },
     sky: ['#33285c', '#0f0b21'],
     text: 'Confetti in four colours has fallen over the board, and every tile has caught a fleck: red ♥, gold ★, silver ● or blue ◆. Of a kind with four tiles here, two caught the same colour: take that couple together for a perfect match ✨, 5 points; the other two can make none. So with three or four of a kind free, choose which go together.',
+    twist: 'Every tile has caught a fleck of confetti: red ♥, gold ★, silver ● or blue ◆. Of a kind with four tiles here, two caught the same colour: take that couple together for a perfect match ✨, 5 points.',
   },
   {
     name: 'Three',
@@ -102,6 +108,7 @@ export const COUNTDOWN = [
     rules: { treats: false, ghostsFloat: false, stars: 3 },
     sky: ['#1f2766', '#080a22'],
     text: 'As the board starts, and again every three matches, a shooting star 🌠 streaks across one row of the board, and the row glows until the next. Make a wish by taking a pair with both its tiles in that row, a tile half in it counting, before the next star comes, for 15 points: one wish to a star. Every star crosses a row where a wish can be made.',
+    twist: 'As the board starts, and every three matches, a shooting star 🌠 lights up a row until the next. Take a pair with both its tiles in that row, a tile half in it counting, to make a wish, for 15 points: one wish to a star.',
   },
   {
     name: 'Two',
@@ -122,6 +129,7 @@ export const COUNTDOWN = [
     },
     sky: ['#2a1f5c', '#0b0820'],
     text: 'Two glasses of champagne 🥂 stand at the two ends of the 2, one in its curl and one at the end of its foot. With every match, each glides one tile along the 2 toward the other, unless a tile lies in its way: the tiles in their way glow gold. Clear them, and when the glasses meet they clink, a toast worth 5 points for every pair still on the board.',
+    twist: 'With every match, each glass 🥂 glides a tile along the 2 toward the other, unless a tile lies in its way, glowing gold. Clear the way, and when the glasses meet they clink: 5 points for every pair still on the board.',
   },
   {
     name: 'One',
@@ -132,6 +140,7 @@ export const COUNTDOWN = [
     words: 'newyear',
     sky: ['#1b1446', '#050312'],
     text: "It's nearly midnight: the last board of the countdown. Halfway through, the ball lands, the clock strikes twelve and every tile turns over to the new year's side: hold the moon, or Space, to see it coming. Before midnight, take pairs that match on both sides. A tile left without a partner misses midnight, fast asleep, and sleepyheads match each other.",
+    twist: 'At midnight, halfway through, every tile turns over: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner miss it, fast asleep 😴: sleepyheads match each other.',
   },
 ];
 
@@ -143,6 +152,7 @@ export const NEW_YEARS_DAY = {
   rules: { treats: false, ghostsFloat: false, sweets: { count: 6, days: 31 } },
   sky: ['#4a6fb0', '#1a2850'],
   text: "Happy New Year! It's the first of January, and time for a resolution: no sweets. Six sweets sit on top of the calendar, free from the start, each tinted pink with its treat on it 🍩 and holding a tile down. Leave them alone through January, the first 31 matches: every match you hold out scores 5 points, and the whole month 100 more. Take one before then and the resolution is broken. After January, they're fair game.",
+  twist: "Six sweets 🍩 sit on top, free from the start. Leave them alone for January, the first 31 matches: 5 points for every match you hold out, and 100 more for the month. Take one before then, and the resolution's broken.",
 };
 
 // All of New Year's boards, in the order they are to be reached: the

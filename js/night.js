@@ -7,11 +7,17 @@ import { PUMPKIN, CAT, TOMBSTONE, WEB, BAT, COFFIN, HOUSE, CAULDRON, HAT, SKULL,
 //
 // Each hour: its name; its board; the rules for Game (turn says after what
 // share of the matches the tiles turn over); the sky behind it, top and
-// bottom, darkening hour by hour and paling toward dawn; and what to tell
-// the player before it starts.
+// bottom, darkening hour by hour and paling toward dawn; what to tell the
+// player before it starts; and from seven on, its twist, in a few plain
+// words, for the top of its board while it's played (main.js shows it).
 
 const FROM_SEVEN = { treats: true };
 const FROM_EIGHT = { treats: true, ghostsFloat: true };
+
+// The twist from nine to eleven, the night's own rules so far; and from
+// midnight, when the tiles turn over.
+const FLOATING = "Ghosts float, free even when covered or hemmed in, and a pair of jack-o'-lanterns leaves a treat: a candle 🕯️ shows you a match, a skeleton key 🗝️ frees a blocked tile, and a black cat 🐈‍⬛ shuffles the tiles for free.";
+const turning = (when) => `${when}, every tile turns over: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner wake as lost souls 👻, which match each other.`;
 
 export const HOURS = [
   {
@@ -29,6 +35,7 @@ export const HOURS = [
     sky: ['#512756', '#170c1f'],
     title: 'Treats',
     text: "A pair of jack-o'-lanterns leaves a treat: a candle shows you a match, a skeleton key frees a blocked tile, a black cat shuffles for free.",
+    twist: "A pair of jack-o'-lanterns leaves a treat: a candle 🕯️ shows you a match, a skeleton key 🗝️ frees a blocked tile, and a black cat 🐈‍⬛ shuffles the tiles for free. Tap one below to use it.",
   },
   {
     name: '8 pm',
@@ -37,6 +44,7 @@ export const HOURS = [
     sky: ['#3a2253', '#120a1b'],
     title: 'Ghosts float',
     text: 'A ghost can be taken even when it is covered or hemmed in: nothing holds a ghost down.',
+    twist: "Ghosts float: a ghost can be taken even when it's covered or hemmed in. Jack-o'-lanterns still leave treats 🕯️ 🗝️ 🐈‍⬛.",
   },
   {
     name: '9 pm',
@@ -45,6 +53,7 @@ export const HOURS = [
     sky: ['#2b2150', '#0e0918'],
     title: "The spider's web",
     text: 'The boards grow from here on. The spider sits in the middle of its web.',
+    twist: FLOATING,
   },
   {
     name: '10 pm',
@@ -53,6 +62,7 @@ export const HOURS = [
     sky: ['#221d49', '#0b0815'],
     title: 'The bat',
     text: 'Its body is stacked five tiles high.',
+    twist: FLOATING,
   },
   {
     name: '11 pm',
@@ -61,6 +71,7 @@ export const HOURS = [
     sky: ['#1b1a43', '#090712'],
     title: 'The coffin',
     text: 'One hour to midnight.',
+    twist: FLOATING,
   },
   {
     name: 'Midnight',
@@ -69,6 +80,7 @@ export const HOURS = [
     sky: ['#15153c', '#06050c'],
     title: 'The stroke of twelve',
     text: 'Halfway through, the clock strikes and every tile turns over. Hold the moon, or Space, to see the night side: before midnight, take pairs that match on both sides. A tile left without a partner wakes as a lost soul, and lost souls match each other.',
+    twist: turning('Halfway through'),
   },
   {
     name: '1 am',
@@ -77,6 +89,7 @@ export const HOURS = [
     sky: ['#11133a', '#04030a'],
     title: 'The cauldron',
     text: 'The bell tolls late this hour: two thirds of the way through.',
+    twist: turning('Two thirds of the way through'),
   },
   {
     name: '2 am',
@@ -85,6 +98,7 @@ export const HOURS = [
     sky: ['#0f1136', '#030309'],
     title: "The witch's hat",
     text: 'The bell tolls early: a third of the way through.',
+    twist: turning('A third of the way through'),
   },
   {
     name: '3 am',
@@ -93,6 +107,7 @@ export const HOURS = [
     sky: ['#0d0e31', '#020207'],
     title: 'The witching hour',
     text: 'The bell tolls halfway through.',
+    twist: turning('Halfway through'),
   },
   {
     name: '4 am',
@@ -101,6 +116,7 @@ export const HOURS = [
     sky: ['#131640', '#04040c'],
     title: 'The raven',
     text: 'A long day and a short night: the bell tolls three quarters of the way through.',
+    twist: turning('Three quarters of the way through'),
   },
   {
     name: '5 am',
@@ -109,6 +125,7 @@ export const HOURS = [
     sky: ['#1f2552', '#080a19'],
     title: 'The crypt',
     text: 'A short day and a long night: the bell tolls a quarter of the way through.',
+    twist: turning('A quarter of the way through'),
   },
   {
     name: '6 am',
@@ -118,6 +135,7 @@ export const HOURS = [
     dawn: ['#c46f6a', '#33284a'],
     title: 'Dawn',
     text: 'The tiles start on their night side, and halfway through, at sunrise, they turn back to day.',
+    twist: 'At sunrise, halfway through, the tiles turn back from night to day: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner wake as lost souls 👻, which match each other.',
   },
 ];
 

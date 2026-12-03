@@ -334,6 +334,81 @@ button.on {
   overflow: hidden;
 }
 
+/* The board's twist, in a few plain words, between the top bar and the
+   board: there as the board starts, until a tap tucks it away (main.js),
+   and then it takes no room, the board growing into its space. */
+.middle {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#twist {
+  align-self: center;
+  width: min(760px, calc(100% - 24px));
+  margin: 2px 0 6px;
+  padding: 7px 8px 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(20, 14, 32, 0.82);
+  background: color-mix(in srgb, var(--panel) 82%, transparent); /* the cards' colour, where it can be mixed */
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+#twist[hidden] {
+  display: none;
+}
+
+#twist p {
+  margin: 0;
+}
+
+#twist button {
+  float: right;
+  margin: -3px -2px 0 8px;
+  padding: 2px 6px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* On a board with a twist, the board's name in the top bar and the twist's
+   counters bring it back, glowing for a moment as it's tucked away. */
+body.twisted #where,
+body.twisted .status > span:not(#left):not(#score):not(#time) {
+  cursor: pointer;
+}
+
+#where.beckon,
+.status > span.beckon {
+  border-radius: 6px;
+  animation: beckon 0.8s ease-out 2;
+}
+
+@keyframes beckon {
+  40% {
+    background: rgba(255, 159, 28, 0.3);
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+    box-shadow: 0 0 0 4px rgba(255, 159, 28, 0.3);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #where.beckon,
+  .status > span.beckon {
+    animation-duration: 1.6s;
+    animation-iteration-count: 1;
+  }
+}
+
 /* While the clock is stopped on a board not yet cleared: paused, or a card
    up, the board is hidden, so that it cannot be studied for nothing. */
 body.covered #board {
@@ -4240,6 +4315,13 @@ body.covered #board {
     justify-content: center;
     margin: 2px 0 0;
   }
+  #twist {
+    width: calc(100% - 16px);
+    margin: 0 0 4px;
+    padding: 6px 6px 7px 10px;
+    font-size: 13px;
+    line-height: 1.35;
+  }
   button,
   select {
     padding: 6px 10px;
@@ -4255,8 +4337,13 @@ body.covered #board {
     grid-template-rows: auto 1fr;
     grid-template-areas: 'table top' 'table bottom';
   }
-  #table {
+  .middle {
     grid-area: table;
+  }
+  #twist {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.35;
   }
   .bar {
     width: 196px;

@@ -187,6 +187,7 @@ export const INDEPENDENCE = [
     look: flagPart,
     sky: ['#86b8e6', '#14284e'],
     text: "Here comes Old Glory, flying high, and the marchers behind her count off as they pass, one to nine. Take a pair of the next number, of any suit, and it counts off, for 10 points 🥁: after the nine, they start again at one. A pair of another number, or of none, leaves the count where it was, and a number with none of its tiles left is passed over.",
+    twist: 'Count off, one to nine 🥁: a pair of the next number, of any suit, scores 10 points and moves the count on, back to one after the nine. Other pairs leave it where it was, and a number with no tiles left is passed over.',
   },
   {
     name: 'The third chapter',
@@ -196,6 +197,7 @@ export const INDEPENDENCE = [
     look: bandPart,
     sky: ['#82b4e4', '#13274c'],
     text: "Here comes the marching band, the big bass drum booming, left, right! The band steps off on the left: take a pair with both its tiles on the board's left half, and it's a step in step, for 5 points 🥾, and the band steps next on the right; then on the left again. A pair from the other side, or with a tile on each, leaves the band waiting on the same foot.",
+    twist: "Left, right 🥾: a pair with both its tiles on the board's left half is a step in step, 5 points, and the band steps next on the right, then the left again. A pair from the other side, or with a tile on each, leaves it waiting.",
   },
   {
     name: 'The fourth chapter',
@@ -205,6 +207,7 @@ export const INDEPENDENCE = [
     look: bellPart,
     sky: ['#7eb0e0', '#12264a'],
     text: "Here comes the Liberty Bell on its float, the bell that rang for the Declaration of Independence. Its famous crack creeps up from the lip, a tile every three matches: take the tile at its tip, in a pair, and you drill the crack to a stop, as the bell's founders did, for 20 points 🔔. Let it climb past the crown and the bell's cracked through. Either way, a new crack starts at the lip.",
+    twist: "The crack 🔔 creeps up from the bell's lip a tile every three matches: take the tile at its tip, in a pair, to drill it to a stop, for 20 points. Past the crown, the bell's cracked through. Either way, a new crack starts at the lip.",
   },
   {
     name: 'The fifth chapter',
@@ -214,6 +217,7 @@ export const INDEPENDENCE = [
     look: enginePart,
     sky: ['#7aace0', '#112447'],
     text: "Here comes the fire engine, its ladder up, rolling in from the left, cab first! Every three matches another column of it rolls in behind, until it's all here 🚒. A column still to come isn't on the board yet, so a tile at the back edge is free with nothing beside it, until the next column rolls in and hems it in. With no pair left to take, the next column rolls in at once.",
+    twist: "The fire engine 🚒 rolls in from the left, a column every three matches, or at once when there's no pair left to take. Until the next column rolls in, a tile at the back edge is free with nothing beside it.",
   },
   {
     name: 'The sixth chapter',
@@ -223,6 +227,7 @@ export const INDEPENDENCE = [
     look: libertyPart,
     sky: ['#76a8dc', '#102245'],
     text: "Here comes Lady Liberty on her float, her torch raised high and a broken chain at her feet! Eight tiles start in chains ⛓️, and a tile in chains can't be taken, free or not. Take another pair of its kind, and its chain breaks, for 20 points 🔓: the tile's set free, to be taken in its turn, with the last tile of its kind.",
+    twist: "Eight tiles start in chains ⛓️, and a tile in chains can't be taken, free or not. Take another pair of its kind, and its chain breaks, for 20 points: it's set free, to go with the last tile of its kind.",
   },
   {
     name: 'The seventh chapter',
@@ -232,6 +237,7 @@ export const INDEPENDENCE = [
     look: hatPart,
     sky: ['#72a4d8', '#0f2043'],
     text: "Here comes the big balloon, Uncle Sam's top hat, floating high over the parade, its four handlers holding it down by its ropes 🪢. Take a handler's tile, and that rope's let go. The balloon's own tile is the very top of the hat 🎈: take it while a rope still holds the balloon, and you've brought it down, for 50 points. Let the last rope go first, and it floats away.",
+    twist: "Four handlers hold the balloon down by its ropes 🪢; taking a handler's tile lets that rope go. Take the top of the hat 🎈 while a rope still holds it, for 50 points. Let the last rope go first, and it floats away.",
   },
   {
     name: 'The eighth chapter',
@@ -242,6 +248,7 @@ export const INDEPENDENCE = [
     look: fireworksPart,
     sky: ['#2c3a75', '#d98a6a'],
     text: "The parade's gone by, and the whole town's out along the river, waiting for the fireworks. Halfway through, night falls, the fireworks begin, and every tile turns over to the night's side. Hold the moon, or Space, to see it coming, and before then, take pairs that match on both sides. A tile left without a partner is a dud 🧨, a firecracker that fizzled: duds match each other, and stay where they were left.",
+    twist: 'At nightfall, halfway through, the fireworks begin and every tile turns over: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner are duds 🧨, which match each other.',
   },
 ];
 

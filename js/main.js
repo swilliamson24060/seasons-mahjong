@@ -14,7 +14,7 @@ import { BANDS } from './engine/colours.js';
 import { WINDS } from './engine/wind.js';
 import { GIFTS, TURNS, wordsOf } from './words.js';
 import { ballDrop } from './ui/ball.js';
-import { KINDS, MATCH } from './engine/tiles.js';
+import { KINDS, MATCH, GHOST } from './engine/tiles.js';
 import { sprite, symbolId, faceName, kindName, FACE_SETS } from './ui/faces.js';
 import { Board, tileFit } from './ui/board.js';
 import { Magnifier } from './ui/magnifier.js';
@@ -142,7 +142,7 @@ const COUNT_WORDS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 
 // Sets up a board: deals it from its seed, plays back any moves already
 // made on it, and puts it on the page. The board it takes the place of is
 // kept first, with all the time played on it.
-function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDay = -1, ofRun = null, treatSet = 'halloween', treatBar = true, napAt = null, turnSet = 'midnight', faces = 'halloween', look = null }) {
+function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDay = -1, ofRun = null, treatSet = 'halloween', treatBar = true, napAt = null, turnSet = 'midnight', faces = 'halloween', look = null, twist = '' }) {
   if (game && !finished) store();
   hideCard();
   hour = at;
@@ -884,6 +884,7 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
   const turn = game.history.find((e) => e.souls);
   woke = turn ? turn.souls.length : 0;
   prompted = false;
+  setTwist(twist);
   update();
 }
 
@@ -908,7 +909,7 @@ function record(move) {
 function beginHour(at, keep = null) {
   const spec = HOURS[at];
   const seed = keep ? keep.seed : newSeed();
-  play({ layout: spec.layout, options: gameOptions(at), seed, replay: keep ? keep.moves : [], playedFor: keep ? keep.elapsed : 0, at });
+  play({ layout: spec.layout, options: gameOptions(at), seed, replay: keep ? keep.moves : [], playedFor: keep ? keep.elapsed : 0, at, twist: spec.twist || '' });
   saved.playing = { hour: at, seed, moves, elapsed };
   saved.theme = 'halloween';
   saved.table = 'halloween';
@@ -955,7 +956,7 @@ function freePlay(key = turtleKey(), seed = newSeed(), turnAt = 0, keep = null) 
   // A holiday's day's board plays by its day's rules, and gives its own
   // treats or none; any other is told in the words of the tiles it wears.
   const today = dayFor(FREE[key]);
-  const { options, ...rest } = today ? dayPlay(today) : { options: {}, faces: freeFaces(key), ...wordsOf(freeFaces(key)) };
+  const { options, ...rest } = today ? dayPlay(today) : { options: {}, faces: freeFaces(key), ...wordsOf(freeFaces(key)), twist: freeTwist(freeFaces(key), turnAt) };
   if (turnAt) options.turnAt = turnAt;
   play({ layout: FREE[key], options, seed, replay: keep ? keep.moves : [], playedFor: keep ? keep.elapsed : 0, ...rest });
   saved.free = { key, seed, turnAt, moves, elapsed };
@@ -1138,9 +1139,9 @@ const named = (d) => d.called || d.name.replace(/^The /, 'the ');
 // none, in its own words or its holiday's, its nap, the words its turning
 // over is told in, its holiday's faces: Thanksgiving's, Christmas's, New
 // Year's, Groundhog Day's, Valentine's, the Start of Spring's, April
-// Showers', the beach season's or Independence Day's; and its look, the
-// parts of a board whose tiles are tinted by them, as May Day's basket and
-// the lion are.
+// Showers', the beach season's or Independence Day's; its look, the parts
+// of a board whose tiles are tinted by them, as May Day's basket and the
+// lion are; and its twist, in a few plain words, for the top of the board.
 function dayPlay(d) {
   const options = { ...dayOptions(d) };
   const napFrom = d.nap ? Math.round((d.layout.count / 2) * d.nap.by) : 0;
@@ -1153,6 +1154,7 @@ function dayPlay(d) {
     turnSet: d.words || 'midnight',
     faces,
     look: d.look || null,
+    twist: d.twist || '',
   };
 }
 
@@ -1798,6 +1800,61 @@ function ordinal(n) {
   return `${n.toLocaleString()}${(!teen && { 1: 'st', 2: 'nd', 3: 'rd' }[n % 10]) || 'th'}`;
 }
 
+// --------------------------------------------------------------- the twist
+
+// The twist of the board in play, in a few plain words, between the top bar
+// and the board: there as the board starts, until a tap tucks it away, and
+// then it takes no room. A tap on the twist's counter in the top bar, or on
+// the board's name, or T, brings it back. A board begun again with the same
+// twist, as free play's new deals are, keeps it as it was.
+let twistWords = '';
+let tucked = false;
+
+function setTwist(words) {
+  if (words !== twistWords) tucked = false;
+  twistWords = words;
+  $('twist-text').textContent = words;
+  document.body.classList.toggle('twisted', Boolean(words));
+  $('where').title = words ? 'The twist: tap to show it or tuck it away (T)' : '';
+  $('twist').hidden = !words || tucked;
+}
+
+// Tucks the twist away, or brings it back. Tucked away, the places in the
+// top bar that bring it back glow for a moment, to show where it went.
+function tuckTwist(away = !tucked) {
+  if (!twistWords) return;
+  tucked = away;
+  $('twist').hidden = away;
+  if (!away) return;
+  const counters = twistCounters();
+  for (const el of counters.length ? counters : [$('where')]) {
+    el.classList.remove('beckon');
+    void el.offsetWidth; // so that the glow starts again
+    el.classList.add('beckon');
+  }
+}
+
+// The twist's counters showing in the top bar: all but the tiles left, the
+// score and the clock.
+const twistCounters = () => [...document.querySelectorAll('.status > span')].filter((el) => !el.hidden && !['left', 'score', 'time'].includes(el.id));
+
+// The twist of a board played freely, outside the holidays' days, in the
+// words of the tiles it wears: the treats its pairs leave, the tiles that
+// float, and its turning over, if it turns.
+function freeTwist(faces, turnAt) {
+  const { treatSet, turnSet } = wordsOf(faces);
+  const g = GIFTS[treatSet];
+  const words = [
+    `${g.from(true).replace(/\.$/, ':')} ${g.icons.candle} shows you a match, ${g.icons.key} frees a blocked tile, and ${g.icons.cat} shuffles the tiles for free.`,
+    `${faceName(GHOST, faces)} tiles float, free even when covered or hemmed in.`,
+  ];
+  if (turnAt) {
+    const t = TURNS[turnSet];
+    words.push(`After ${turnAt} matches every tile turns over: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner are ${t.score.souls.toLowerCase()} ${t.soul}, which match each other.`);
+  }
+  return words.join(' ');
+}
+
 // --------------------------------------------------------- what's showing
 
 function update() {
@@ -2407,6 +2464,15 @@ $('pause').onclick = pause;
 $('list').onclick = aboutList;
 $('deals').onclick = aboutDeals;
 $('song').onclick = aboutSong;
+// The twist: a tap anywhere on it tucks it away, and one on its counter in
+// the top bar, or on the board's name, brings it back.
+$('twist').onclick = () => tuckTwist(true);
+$('where').onclick = () => tuckTwist();
+document.querySelector('.status').onclick = (e) => {
+  const el = e.target.closest('.status > span');
+  if (el && twistCounters().includes(el)) tuckTwist();
+};
+for (const el of [$('where'), ...document.querySelectorAll('.status > span')]) el.addEventListener('animationend', () => el.classList.remove('beckon'));
 
 $('magnify').onchange = (e) => {
   magnifying = e.target.checked;
@@ -2455,6 +2521,7 @@ document.addEventListener('keydown', (e) => {
   if (act) help(act);
   else if (e.key.toLowerCase() === 'n' && hour < 0 && runDay < 0) $('new').click();
   else if (e.key.toLowerCase() === 'm') toggleSound();
+  else if (e.key.toLowerCase() === 't') tuckTwist();
   else if (e.key.toLowerCase() === 'p') {
     if (paused) {
       hideCard();

@@ -147,6 +147,7 @@ export const SPRING = [
     look: snowmanPart,
     sky: ['#5b6b6f', '#171d1f'],
     text: "The March sun is out, and the snowman is melting, but there's snow in him yet. Every five matches a snowball lands on a free tile ❄️ and snows it in, so that it can't be taken. Take a pair right beside it to knock the snow off, for 15 points, or leave it, and it melts in four matches.",
+    twist: "Every five matches a snowball ❄️ lands on a free tile and snows it in, so that it can't be taken. Take a pair right beside it to knock the snow off, for 15 points, or leave it, and it melts in four matches.",
   },
   {
     name: 'The third chapter',
@@ -156,6 +157,7 @@ export const SPRING = [
     look: robinPart,
     sky: ['#5f7487', '#182029'],
     text: "The first robin of spring is back, singing on the fence post. She sings a song of three kinds of tile 🎶, shown at the top: take a pair of each, in her order, to sing it back to her, for 30 points, and she sings another. Pairs of other kinds in between don't matter, but one of hers out of turn breaks the song, and she starts it again.",
+    twist: "The robin sings three kinds of tile 🎶, shown at the top: take a pair of each, in her order, for 30 points, and she sings another. Other kinds between don't matter, but one of hers out of turn starts it again.",
   },
   {
     name: 'The fourth chapter',
@@ -165,6 +167,7 @@ export const SPRING = [
     look: kitePart,
     sky: ['#5c7d99', '#15202a'],
     text: "The March wind is up, and so are the kites. It blows from the east 🌬️, then the south, the west and the north, turning every four matches, and the tiles on the edge of the board it blows on are loose, free to take even if something lies on them or beside them. Take a pair with one of them to catch the wind, for 5 points.",
+    twist: 'The wind 🌬️ blows from the east, then the south, west and north, turning every four matches. Tiles on the edge it blows on are loose, free even if covered or hemmed in: a pair with one catches the wind 🪁, 5 points.',
   },
   {
     name: 'The fifth chapter',
@@ -174,6 +177,7 @@ export const SPRING = [
     look: shamrockPart,
     sky: ['#4d7a5c', '#13211a'],
     text: "It's St Patrick's Day, and the shamrock is out. A four-leaf clover hides on one of its tiles that's held down 🍀, and shows once that tile comes free: take it, with a tile of its kind, within five matches, for a stroke of luck, 25 points. Found or blown away, another hides.",
+    twist: "A four-leaf clover 🍀 hides on a tile that's held down, and shows once that tile comes free: take it, with a tile of its kind, within five matches, for 25 points. Found or blown away, another hides.",
   },
   {
     name: 'The sixth chapter',
@@ -183,6 +187,7 @@ export const SPRING = [
     look: windowPart,
     sky: ['#5f7f98', '#16202b'],
     text: "The window's thrown open, the March breeze is in, and it's time for the spring cleaning, from the top down 🧹. Take every tile of a row, on every layer, to sweep it clean, for 5 points a tile, but only once every row above it is swept: clear a row before the rows above it and it scores nothing. The row to sweep next is marked.",
+    twist: 'Sweep the rows clean from the top down 🧹: take every tile of a row, on every layer, once the rows above it are swept, for 5 points a tile. A row cleared out of turn scores nothing. The next row to sweep is marked.',
   },
   {
     name: 'The seventh chapter',
@@ -192,6 +197,7 @@ export const SPRING = [
     look: scalesPart,
     sky: ['#5a6f8c', '#151c2a'],
     text: "It's the equinox, and day and night are equal, the sun and the moon in balance on the scales 🌓. The board's left half is day and its right half night: take a pair with a tile from each, day and night together, for an equinox pair, 5 points. The scales' post, down the middle, is on neither side.",
+    twist: "The board's left half is day and its right half night: take a pair with a tile from each, an equinox pair 🌓, for 5 points. The scales' post, down the middle, is on neither side.",
   },
   {
     name: 'The eighth chapter',
@@ -202,6 +208,7 @@ export const SPRING = [
     look: lambPart,
     sky: ['#79a4c4', '#1c3042'],
     text: "March came in like a lion, and it goes out like a lamb. The board starts on March's wild side, dark, and halfway through, March goes out like a lamb and every tile turns over to spring's side. Hold the moon, or Space, to see it coming, and before then, take pairs that match on both sides. A tile left without a partner is a snowman, melted ⛄: melted snowmen match each other, and stay where they melted.",
+    twist: "Halfway through, every tile turns over to spring's side: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner are melted snowmen ⛄, which match each other.",
   },
 ];
 

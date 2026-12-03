@@ -164,6 +164,7 @@ export const SUMMER = [
     look: castlePart,
     sky: ['#6fb0e0', '#13385a'],
     text: "The sandcastle's built, its flags are flying, and the tide's on its way. Every three matches it comes in a row up the beach 🌊, over the beach, the moat and the castle's foot, three rows at the most, and then goes back out a row at a time. While a row is under the water, its tiles can't be taken. With nothing left to take but what the water covers, the tide goes out at once.",
+    twist: "Every three matches the tide 🌊 comes in a row up the beach, three rows at the most, then goes back out a row at a time. A tile under the water can't be taken. With nothing else left to take, the tide goes out at once.",
   },
   {
     name: 'The third chapter',
@@ -173,6 +174,7 @@ export const SUMMER = [
     look: printPart,
     sky: ['#62acec', '#11365a'],
     text: "Two lines of footprints wind up the beach from the sea, and a sand crab's out of its burrow 🦀. It scuttles sideways along its row a tile with every match, and the tile it's on can't be taken while it's there. Take a pair right beside it, a tile touching its tile, to send it scuttling back into its burrow, for 10 points; another comes out three matches later. With nowhere left in its row to go, or nothing to take but its tile, it goes back on its own.",
+    twist: "The sand crab 🦀 scuttles along its row a tile with every match, and the tile it's on can't be taken. Take a pair touching its tile to send it back into its burrow, for 10 points; another comes out three matches later.",
   },
   {
     name: 'The fourth chapter',
@@ -182,6 +184,7 @@ export const SUMMER = [
     look: sailPart,
     sky: ['#5aa8f0', '#0f3560'],
     text: "The wind's up and the boat's out on the water, her sails full. Every six matches a wave rolls in along the foot of the board 🌊, and the tiles it reaches turn round among themselves: each takes the face of the one beside it, a place along, the end one's going round to the other end. A wave never leaves a board that can't be won: with no way to turn the tiles that would, it falls short.",
+    twist: "Every six matches a wave 🌊 rolls in along the foot of the board, and the tiles it reaches turn round a place, each taking the face of the one beside it. A wave never leaves a board that can't be won.",
   },
   {
     name: 'The fifth chapter',
@@ -191,6 +194,7 @@ export const SUMMER = [
     look: scoopPart,
     sky: ['#58a6f2', '#0e3562'],
     text: "It's a hot one, and the ice cream's three scoops high, a cherry on top 🍒. The cherry's free from the start, but save it for last: take it in the very last pair, after every other tile, for 50 points. Take it any sooner and it's just a tile.",
+    twist: "The cherry on top 🍒 is free from the start, but save it for last: take it in the very last pair, for 50 points. Any sooner, and it's just a tile.",
   },
   {
     name: 'The sixth chapter',
@@ -200,6 +204,7 @@ export const SUMMER = [
     look: ballPart,
     sky: ['#4ea2f5', '#0c3466'],
     text: "The sun's at its height, and the beach ball's out, bouncing on the sand. A tile that's free is out in the sun, and goes a little pinker with every match: left there six matches, it burns, going red. Take a pair before either of its tiles burns, a cool pair 😎, for 5 points. A sunburnt tile can still be taken, but only ever in a pair that's just a pair.",
+    twist: 'A free tile is out in the sun: left there six matches, it burns, going red. Take a pair before either tile burns, a cool pair 😎, for 5 points. A burnt tile can still be taken, but only ever in a plain pair.',
   },
   {
     name: 'The seventh chapter',
@@ -209,6 +214,7 @@ export const SUMMER = [
     look: lightPart,
     sky: ['#7ea5d4', '#1b2e57'],
     text: "The afternoon's drawing on, and the lighthouse stands on the rocks, its lamp ready for the night. In its tower the stairs run up and down: a tile in the tower, red or white, is free when there's no tile above it or none below it, and nothing lies on it, whatever's to its left and right. The lantern, the gallery, the rocks and the sea keep the usual rule.",
+    twist: "In the lighthouse's tower, a red or white tile is free when there's no tile above it or none below it, and nothing lies on it, whatever's to its left and right. The lantern, gallery, rocks and sea keep the usual rule.",
   },
   {
     name: 'The eighth chapter',
@@ -219,6 +225,7 @@ export const SUMMER = [
     look: sunsetPart,
     sky: ['#e8925c', '#5a2650'],
     text: "The day at the beach is nearly done, and the sun's going down into the sea. Halfway through, it sets, and every tile turns over to the evening's side. Hold the moon, or Space, to see it coming, and before then, take pairs that match on both sides. A tile left without a partner is a lost flip-flop 🩴: lost flip-flops match each other, and stay where they were left.",
+    twist: 'At sunset, halfway through, every tile turns over: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner are lost flip-flops 🩴, which match each other.',
   },
 ];
 
