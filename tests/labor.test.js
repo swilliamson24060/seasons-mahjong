@@ -1,13 +1,14 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL } from '../js/engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR } from '../js/engine/layouts.js';
 import { rowOf } from '../js/engine/layout.js';
 import { hazardsOf } from '../js/engine/hazards.js';
 import { UP, strike } from '../js/engine/nails.js';
+import { plowingIn } from '../js/engine/furrows.js';
 import { Game } from '../js/engine/game.js';
 import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart, lunchPailPart } from '../js/labor.js';
+import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart, lunchPailPart, tractorPart } from '../js/labor.js';
 import { theme } from '../js/themes.js';
 import { scoreOf, POINTS } from '../js/score.js';
 
@@ -15,6 +16,7 @@ const FIRST = LABOR_DAY[0];
 const SECOND = LABOR_DAY[1];
 const THIRD = LABOR_DAY[2];
 const FOURTH = LABOR_DAY[3];
+const FIFTH = LABOR_DAY[4];
 
 // Its hours, in turn, from punching in to quitting time.
 const HOURS = ['9 am', '10 am', '11 am', 'Noon', '1 pm', '2 pm', '3 pm', '4 pm'];
@@ -375,4 +377,89 @@ test("the lunch pail's deals are won in their own order, making eight sandwiches
     made += r.sandwiches;
   }
   return `${(free / 100).toFixed(0)} tiles free at the start; its own order makes ${(own / 100).toFixed(1)} sandwiches; taking pairs at random, ${won} of 100 boards won, ${(made / 100).toFixed(1)} sandwiches a board`;
+});
+
+test('1 pm is the tractor: 118 tiles on four layers, nine across and eleven down, every one in a row of its own, and straight furrows, a pair in one row plowing a furrow there and each next pair from that row plowing it on, three furrows four pairs long in the deal', () => {
+  equal(FIFTH.name, '1 pm', "the fifth hour's name");
+  equal(FIFTH.title, 'The tractor', "the fifth hour's title");
+  equal(laborOf(TRACTOR), FIFTH, "the tractor's hour");
+  check(Object.keys(layouts).includes('TRACTOR'), 'the tractor plays by its address, #play/tractor');
+  equal(TRACTOR.count, 118, 'tiles');
+  equal(TRACTOR.width / 2, 9, 'tiles across');
+  equal(TRACTOR.height / 2, 11, 'tiles down');
+  equal(TRACTOR.depth, 4, 'layers');
+  check(TRACTOR.y.every((y) => y % 2 === 0), 'a tile half a row down, between two rows');
+  equal(JSON.stringify(dayOptions(FIFTH)), JSON.stringify({ treats: false, ghostsFloat: false, furrows: 3 }), 'its rules, three furrows');
+  check(['straight furrows', 'both its tiles in one row', 'plows a furrow there', 'its row lights up', 'plows the furrow on, for 10 points', 'the one after for 20', 'starts a new furrow', 'lifts the plow'].every((w) => FIFTH.text.includes(w)), "the card doesn't tell the furrows");
+  check(['Straight furrows 🚜', 'a pair in one row plows a furrow', 'its row lit', 'plows it on, for 10 points, then 20, 30'].every((w) => FIFTH.twist.includes(w)), "the twist doesn't tell the furrows");
+  equal(POINTS.furrow, 10, "the points for a step of a furrow's");
+});
+
+test('the tractor reads as one, side on and facing right: its exhaust stack up from the hood, the seat and the steering wheel behind it; its body, the hood out over the engine to the grille at its front; its big back tire raised on it, rising in layers to its rim and its hub, and the little front tire, its hub raised; and the field under it', () => {
+  equal([0, 2, 4].map((y) => at(TRACTOR, 0, y)).join(' | '), '14 | 14 | 2,6,14', 'its exhaust stack, its seat and its steering wheel');
+  for (let y = 6; y <= 20; y += 2) equal(at(TRACTOR, 0, y), '0,2,4,6,8,10,12,14,16', `its body, and the field under it, row ${y / 2}`);
+  equal([10, 12, 14, 16, 18].map((y) => at(TRACTOR, 1, y)).join(' | '), '1,3,5,7 | 0,2,4,6,8 | 0,2,4,6,8,13,15 | 0,2,4,6,8,12,14,16 | 1,3,5,7,13,15', 'its two tires, raised on it, rounded at their tops and feet');
+  equal([12, 14, 16].map((y) => at(TRACTOR, 2, y)).join(' | '), '2,4,6 | 2,4,6 | 2,4,6,14', "the back tire's rim, raised again, and the front tire's hub");
+  equal(`${at(TRACTOR, 3, 14)} ${TRACTOR.z.filter((z) => z === 3).length}`, '4 1', "the back tire's hub, raised on its rim");
+  const parts = {};
+  for (let i = 0; i < TRACTOR.count; i++) {
+    const p = tractorPart(TRACTOR, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['tractor-stack', 'tractor-seat', 'tractor-steering', 'tractor-dash', 'tractor-hood', 'tractor-fender', 'tractor-grille', 'tractor-engine', 'tractor-frame', 'tractor-tire', 'tractor-rim', 'tractor-hub', 'tractor-field'].map((p) => `${p} ${parts[p]}`).join(', '), 'tractor-stack 3, tractor-seat 3, tractor-steering 1, tractor-dash 1, tractor-hood 8, tractor-fender 6, tractor-grille 3, tractor-engine 6, tractor-frame 28, tractor-tire 30, tractor-rim 9, tractor-hub 2, tractor-field 18', 'its parts, for its look');
+  equal([...TRACTOR.x.keys()].filter((i) => tractorPart(TRACTOR, i) === 'tractor-grille').map((i) => `${TRACTOR.x[i]},${TRACTOR.y[i]}`).join(' '), '16,8 16,10 16,12', 'the grille, at its front, the right');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), TRACTOR.count, 'every tile a part');
+  equal(FIFTH.look, tractorPart, 'the tractor not tinted as its parts are');
+});
+
+test("the tractor's deals are won in their own order, plowing three furrows four pairs long; following the hints wins, plowing on wherever it can, and so does a shuffle's new deal, plowing the furrows still to plow; and the pairs that plow a furrow on are 10 points, then 20, 30 and on", () => {
+  const options = dayOptions(FIFTH);
+  let free = 0;
+  let on = 0;
+  let steps = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const g = new Game(TRACTOR, { seed, ...options });
+    free += g.freeTiles().length;
+    for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    check(g.won && g.fullFurrows >= 3, `seed ${seed}: the deal's own order not won, plowing three furrows four pairs long: ${g.fullFurrows}`);
+    on += g.plowedOn;
+    steps += g.plowSteps;
+  }
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(TRACTOR, { seed, ...options });
+    while (!g.won) {
+      const pair = g.hint();
+      check(pair && g.match(...pair), `seed ${seed}: the hint with ${g.left} tiles left`);
+      if (!pair) break;
+    }
+    check(g.plowSteps >= 3 * (1 + 2 + 3), `seed ${seed}: the hints followed, plowing ${g.plowSteps} steps, fewer than three furrows four pairs long`);
+  }
+  const g = new Game(TRACTOR, { seed: 4, ...options });
+  for (const [a, b] of g.plan.slice(0, 6)) g.match(a, b);
+  const before = g.fullFurrows;
+  check(before < 3 && g.shuffle(), `the shuffle, with ${before} furrows plowed`);
+  check(plowingIn(TRACTOR, g.line, g.furrow).full >= 3 - before, "the shuffle's new deal not plowing the furrows still to plow");
+  for (const [a, b] of g.line.slice()) check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
+  check(g.won && g.fullFurrows >= 3, `the shuffle's new deal not won, plowing the rest of the furrows: ${g.fullFurrows} plowed`);
+  const h = new Game(TRACTOR, { seed: 2, ...options });
+  for (const [a, b] of h.plan) {
+    if (h.plowedOn === 3) break;
+    h.match(a, b);
+  }
+  const row = (game) => scoreOf(game, 0).rows.find(([what]) => what === 'Straight furrows');
+  equal(row(h) && row(h).join(' | '), 'Straight furrows | 3 pairs plowed on, the longest 4 pairs | 60', "the score's row for the furrows");
+  check(!row(new Game(TIMECLOCK, { seed: 3, ...dayOptions(FIRST) })), 'furrows scored on a board with none');
+  let won = 0;
+  let plowed = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const r = new Game(TRACTOR, { seed, ...options });
+    const pick = seeded(seed * 31 + 7);
+    while (!r.won && r.pairs().length) {
+      const pairs = r.pairs();
+      r.match(...pairs[Math.floor(pick() * pairs.length)]);
+    }
+    if (r.won) won++;
+    plowed += r.plowSteps;
+  }
+  return `${(free / 100).toFixed(0)} tiles free at the start; its own order plows ${(on / 100).toFixed(1)} pairs on, ${(steps / 100).toFixed(1)} steps; taking pairs at random, ${won} of 100 boards won, ${(plowed / 100).toFixed(1)} steps a board`;
 });

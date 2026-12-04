@@ -2214,6 +2214,28 @@ export class Sound {
     if (packed) [[67, 0.7, 0.12], [72, 0.84, 0.12], [76, 0.98, 0.12], [79, 1.12, 0.6]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.055));
   }
 
+  // On Labor Day's tractor, a pair in one row, the furrow now so many pairs
+  // long: a new furrow, the plow biting into the soil, a thump and the soil
+  // parting; plowing on, the engine pulling, a few low putts, and the soil
+  // turning over behind the plow, with a bell rung a step higher for every
+  // pair the furrow runs to; and at four pairs, the tractor's horn, two
+  // toots, for a furrow straight as a die.
+  furrow(pairs = 1) {
+    if (!this.on) return;
+    const at = this.now;
+    if (pairs <= 1) {
+      this.ping(85, at, { type: 'triangle', gain: 0.13, attack: 0.004, fall: 0.18, into: this.master });
+      this.rustle(at + 0.02, 0.28, 300, 900, 0.06);
+      return;
+    }
+    [0, 0.08, 0.16, 0.24].forEach((t, k) => this.ping(72 + k * 3, at + t, { type: 'square', gain: 0.035, attack: 0.003, fall: 0.06, into: this.master }));
+    this.rustle(at + 0.05, 0.34, 420, 1500, 0.07);
+    const scale = [72, 74, 76, 79, 81, 84]; // C D E G A C, a step up for every pair
+    const midi = scale[Math.min(pairs - 2, scale.length - 1)];
+    this.bell(440 * 2 ** ((midi - 69) / 12), at + 0.18, 0.03, 0.8);
+    if (pairs === 4) [0.5, 0.68].forEach((t) => this.horn(at + t, 392, 400, 0.13, 0.07));
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's

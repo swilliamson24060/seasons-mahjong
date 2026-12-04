@@ -1,4 +1,4 @@
-import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL } from './engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR } from './engine/layouts.js';
 
 // Labor Day: a day's work, the eight-hour day the labor movement won, eight
 // boards, an hour each from punching in at nine to quitting time, a trade
@@ -76,6 +76,27 @@ export function lunchPailPart(L, i) {
   return z === 1 ? 'lunch-panel' : 'lunch-box';
 }
 
+// The tractor's look, each tile's part by where it is, in half tiles: the
+// black exhaust stack rising from the hood; the steering wheel, and the
+// seat with its back; the red fender over the big back wheel, and the red
+// hood running forward to the grille, with the engine under it; the frame
+// between the wheels; the wheels' black tires, their cream rims and their
+// silver hubs, each raised on the one before; and the plowed field below.
+// The furrow being plowed lights its row (board.js).
+export function tractorPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  if (z === 3) return 'tractor-hub';
+  if (z === 2) return x === 14 ? 'tractor-hub' : 'tractor-rim';
+  if (z === 1) return 'tractor-tire';
+  if (y >= 18) return 'tractor-field';
+  if (y <= 4) return x === 14 ? 'tractor-stack' : x === 2 ? 'tractor-seat' : 'tractor-steering';
+  if (y === 6) return x === 0 ? 'tractor-fender' : x <= 4 ? 'tractor-seat' : x === 6 ? 'tractor-dash' : 'tractor-hood';
+  if (x === 16 && y <= 12) return 'tractor-grille';
+  if (y === 8) return x <= 8 ? 'tractor-fender' : 'tractor-hood';
+  if (y <= 12 && x >= 10) return 'tractor-engine';
+  return 'tractor-frame';
+}
+
 export const LABOR_DAY = [
   {
     name: '9 am',
@@ -116,11 +137,21 @@ export const LABOR_DAY = [
     text: "Noon, and the lunch pail's open: time to make a sandwich. Take a pair from either side of one tile, in its row, and that's a sandwich, the tile left between them its filling, for 20 points. Two tiles of a kind with one tile between them make one, once the row's cleared down to the three of them.",
     twist: 'Make a sandwich 🥪: take a pair from either side of one tile, in its row, and that\'s a sandwich, the tile between them its filling, for 20 points.',
   },
+  {
+    name: '1 pm',
+    title: 'The tractor',
+    layout: TRACTOR,
+    rules: { treats: false, ghostsFloat: false, furrows: 3 },
+    look: tractorPart,
+    sky: ['#c9e6fb', '#3f7fb5'],
+    text: "By one, the tractor's out in the field, plowing it in straight furrows. A pair with both its tiles in one row of the board plows a furrow there, and its row lights up; the next pair from that same row plows the furrow on, for 10 points, the one after for 20, and so on. A pair from another row starts a new furrow, and a pair with a tile in each of two rows lifts the plow.",
+    twist: 'Straight furrows 🚜: a pair in one row plows a furrow, its row lit. Each next pair from that row plows it on, for 10 points, then 20, 30 and on.',
+  },
 ];
 
 // The hour of Labor Day a board is for, if it is one of its boards: played
 // freely, by its address (#play/timeclock, #play/hardhat, #play/hammer,
-// #play/lunchpail), an hour's board plays by that hour's rules, the hard
-// hat's hazards its own, the hammer's nails and the lunch pail's
-// sandwiches.
+// #play/lunchpail, #play/tractor), an hour's board plays by that hour's
+// rules, the hard hat's hazards its own, the hammer's nails, the lunch
+// pail's sandwiches and the tractor's furrows.
 export const laborOf = (layout) => LABOR_DAY.find((d) => d.layout === layout);

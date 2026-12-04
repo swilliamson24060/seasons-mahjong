@@ -2843,6 +2843,111 @@ body.covered #board {
   pointer-events: none;
 }
 
+/* Labor Day's tractor, side on and facing right: its hood red, brightest
+   where the one o'clock sun catches it, its fenders a shade deeper and its
+   frame deeper still; the engine block bare steel behind the dark grille,
+   the dash a paler steel; the exhaust stack, the seat and the steering
+   wheel near black; its two tires black rubber, their rims cream and
+   their hubs chrome; and the field under it turned, brown earth. */
+.tile[data-look='tractor-hood'] {
+  --face-1: #ff9a8c;
+  --face-2: #b3261e;
+}
+
+.tile[data-look='tractor-fender'] {
+  --face-1: #f08070;
+  --face-2: #a11f18;
+}
+
+.tile[data-look='tractor-frame'] {
+  --face-1: #b5554a;
+  --face-2: #5e1d16;
+}
+
+.tile[data-look='tractor-engine'] {
+  --face-1: #c9ced4;
+  --face-2: #5c636b;
+}
+
+.tile[data-look='tractor-grille'] {
+  --face-1: #8a8f96;
+  --face-2: #2a2e33;
+}
+
+.tile[data-look='tractor-dash'] {
+  --face-1: #8a9099;
+  --face-2: #3a3f46;
+}
+
+.tile[data-look='tractor-stack'] {
+  --face-1: #6b7078;
+  --face-2: #1d2024;
+}
+
+.tile[data-look='tractor-seat'] {
+  --face-1: #5a5450;
+  --face-2: #1f1b19;
+}
+
+.tile[data-look='tractor-steering'] {
+  --face-1: #4a4f55;
+  --face-2: #15181b;
+}
+
+.tile[data-look='tractor-tire'] {
+  --face-1: #5d5d5d;
+  --face-2: #141414;
+}
+
+.tile[data-look='tractor-rim'] {
+  --face-1: #fff6d6;
+  --face-2: #d8b552;
+}
+
+.tile[data-look='tractor-hub'] {
+  --face-1: #ffffff;
+  --face-2: #9aa3ad;
+}
+
+.tile[data-look='tractor-field'] {
+  --face-1: #c8a27a;
+  --face-2: #6b4426;
+}
+
+/* On the tractor, the row of the furrow being plowed glows the gold of a
+   field in the afternoon sun, glides to a new furrow's row, and is gone
+   with the plow lifted; the longer the furrow runs, the deeper its glow. */
+.furrow-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 99999;
+  pointer-events: none;
+  border-radius: 8px;
+  background: linear-gradient(rgba(255, 214, 120, 0), rgba(255, 214, 120, 0.4) 22%, rgba(255, 190, 90, 0.4) 78%, rgba(255, 190, 90, 0));
+  mix-blend-mode: screen;
+  opacity: 0.7;
+  transition:
+    top 0.3s ease,
+    opacity 0.4s ease;
+}
+
+.furrow-band[data-pairs='2'] {
+  opacity: 0.8;
+}
+
+.furrow-band[data-pairs='3'] {
+  opacity: 0.9;
+}
+
+.furrow-band[data-pairs='4'] {
+  opacity: 1;
+}
+
+.furrow-band.lifted {
+  opacity: 0;
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {
@@ -4423,6 +4528,7 @@ body.covered #board {
   .gold-ring,
   .disco-beam,
   .star-band,
+  .furrow-band,
   .glass,
   .glass svg,
   .raindrop,

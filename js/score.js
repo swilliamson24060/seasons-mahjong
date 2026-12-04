@@ -58,8 +58,10 @@
 // chains; and on its big balloon, the balloon brought down, the top of the
 // hat taken while a rope still held it; and on Labor Day's hard hat, each
 // safe job, a hazard taken, both its sides open; on its hammer, each nail
-// hit on the head, its tile taken before the tile beside it; and on its
-// lunch pail, each sandwich, a pair taken from either side of one tile.
+// hit on the head, its tile taken before the tile beside it; on its lunch
+// pail, each sandwich, a pair taken from either side of one tile; and on
+// its tractor, each pair that plows a furrow on, taken from the furrow's
+// row, worth the more the longer the furrow runs.
 // Treats are free, and so is undo, though a pair taken back takes its points
 // with it.
 
@@ -124,6 +126,7 @@ export const POINTS = {
   safe: 20, // on Labor Day's hard hat, each safe job: a hazard taken, free only with both its sides open
   nail: 20, // on its hammer, each nail hit on the head: its tile taken before the tile beside it
   sandwich: 20, // on its lunch pail, each sandwich: a pair taken from either side of one tile, in its row
+  furrow: 10, // on its tractor, each pair that plows a furrow on, from the furrow's row: this for the furrow's second pair, twice it for the third, and so on
 };
 
 // What the lucky coin is worth, found as the match given frees its tile.
@@ -239,6 +242,7 @@ export function scoreOf(game, seconds, words = TURN) {
   if (game.hazards) rows.push(['Safe jobs', `${game.safeJobs} of ${game.hazards.length} hazards`, game.safeJobs * POINTS.safe]);
   if (game.nails) rows.push(['Nails hit on the head', [`${game.nailsHit} of ${game.nails.length}`, game.nailsBent && `${game.nailsBent} bent`].filter(Boolean).join(', '), game.nailsHit * POINTS.nail]);
   if (game.packed) rows.push(['Sandwiches made', `${game.sandwiches}`, game.sandwiches * POINTS.sandwich]);
+  if (game.furrowsDealt) rows.push(['Straight furrows', [`${game.plowedOn} ${game.plowedOn === 1 ? 'pair' : 'pairs'} plowed on`, game.longestFurrow >= 2 && `the longest ${game.longestFurrow} pairs`].filter(Boolean).join(', '), game.plowSteps * POINTS.furrow]);
   if (game.can) rows.push(['Pours', [`${game.pours} of ${game.dropPairs}`, game.dryPours && `${game.dryPours} dry`].filter(Boolean).join(', '), game.pours * POINTS.pour]);
   if (game.chocolates) {
     const n = game.chocolatesIn('savoured');

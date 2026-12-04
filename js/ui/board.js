@@ -9,6 +9,7 @@ import { sideOf } from '../engine/equinox.js';
 import { sideOf as marchSideOf } from '../engine/march.js';
 import { crackedTiles } from '../engine/crack.js';
 import { ropesOf } from '../engine/ropes.js';
+import { POINTS } from '../score.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const LIFT = 0.11; // how far each layer sits up and to the right, in tile widths
@@ -312,6 +313,15 @@ export class Board {
       this.marchSide.setAttribute('aria-hidden', 'true');
       el.append(this.marchSide);
     }
+    // On Labor Day's tractor, a light along the row of the furrow being
+    // plowed, gliding to a new furrow's row, and gone with the plow lifted.
+    this.furrowBand = null;
+    if (this.game.furrowsDealt) {
+      this.furrowBand = document.createElement('div');
+      this.furrowBand.className = 'furrow-band lifted';
+      this.furrowBand.setAttribute('aria-hidden', 'true');
+      el.append(this.furrowBand);
+    }
     // On Independence Day's big balloon, its ropes, from the handlers in the
     // street up to the hat's brim, over the tiles, each a dark rope under a
     // light strand twisted round it.
@@ -526,6 +536,7 @@ export class Board {
   // there from where it was.
   placeBeam() {
     this.placeMarch();
+    this.placeFurrow();
     this.placeStar();
     this.placeGlasses();
     this.placeDrops();
@@ -542,6 +553,19 @@ export class Board {
     if (!this.marchSide || this.halfAt === undefined) return;
     this.marchSide.style.setProperty('--half', `${this.halfAt}px`);
     this.marchSide.dataset.foot = this.game.marchFoot;
+  }
+
+  // On Labor Day's tractor, the light along the furrow's row, deeper the
+  // longer the furrow runs, or none with the plow lifted.
+  placeFurrow() {
+    if (!this.furrowBand || !this.rowTop) return;
+    const [row, pairs] = this.game.furrow;
+    this.furrowBand.classList.toggle('lifted', row < 0);
+    if (row < 0) return;
+    const s = this.furrowBand.style;
+    s.top = `${this.rowTop(row / 2)}px`;
+    s.height = `${this.rowHeight}px`;
+    this.furrowBand.dataset.pairs = String(Math.min(pairs, 4));
   }
 
   // On New Year's 3, the glow on the row the star crossed, fading once its
@@ -867,6 +891,11 @@ export class Board {
     if (g.nailBent(i)) return `${name}, its nail bent by a glancing blow: it's just a tile now`;
     if (g.besideNail(i)) return `${name}, beside a nail: taking it while the nail's still up bends the nail`;
     if (g.isFilling(i)) return `${name}, the filling of a sandwich made round it`;
+    if (g.furrowsDealt) {
+      const row = `row ${g.layout.y[i] / 2 + 1} from the top`;
+      if (g.inFurrow(i)) return `${name}, in ${row}, the furrow's row: a pair from it plows the furrow on, for ${g.furrow[1] * POINTS.furrow} points`;
+      return `${name}, in ${row}: a pair with both its tiles in one row plows a furrow there`;
+    }
     if (g.countsNext(i)) return `${name}, the next number to count off: take a pair of it, for points`;
     if (g.crabOn(i)) return `${name}, with a sand crab on it: it can't be taken while the crab is there; take a pair right beside it to send the crab back into its burrow`;
     if (g.rules.equinox) {
@@ -1129,7 +1158,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }

@@ -261,6 +261,23 @@ test("Labor Day's sandwiches are heard, and not too loud: on the lunch pail, a s
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
+test("Labor Day's furrows are heard, and not too loud: on the tractor, a furrow started, the plow biting into the soil; plowed on, the engine pulling and the soil turning over, with a bell; and at four pairs, the horn", async () => {
+  const sounds = {
+    'a furrow started': [0.6, (s) => s.furrow(1)],
+    'a furrow plowed on': [1.0, (s) => s.furrow(2)],
+    'a furrow four pairs long, the horn': [1.2, (s) => s.furrow(4)],
+    'a furrow seven pairs long': [1.0, (s) => s.furrow(7)],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('halloween', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
+});
+
 test("Satie's first Gymnopédie keeps time: four bars of chords, then the tune's two phrases, twenty-one bars of 3/4, a bass and a chord to each", () => {
   const beats = (notes) => notes.reduce((n, [, b]) => n + b, 0);
   equal(beats(GYMNOPEDIE), 21 * 3, 'beats: twenty-one bars');

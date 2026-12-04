@@ -893,6 +893,30 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     if (game.sandwiches === 1) toast(`A sandwich, ${POINTS.sandwich} points: a pair taken from either side of one tile, the tile between them its filling.`);
     else if (packed) toast(`${game.sandwiches} sandwiches made: lunch for the whole crew! 🥪`);
   });
+  // On its tractor: a pair starting a furrow, the plow biting into the
+  // soil; a pair plowing it on, the engine pulling and the soil turning
+  // over, a note higher for every pair the furrow runs to, its points
+  // floating up over its second tile; and a furrow four pairs long, a
+  // whistle. The first of each is told, and so is the first furrow ended by
+  // a pair across two rows, lifting the plow.
+  let toldFurrow = game.furrowsDealt > 0 && game.longestFurrow > 0;
+  let toldLifted = false;
+  game.on('furrow', ({ b, furrow, plowStep }) => {
+    const [row, pairs] = furrow;
+    sound.furrow(pairs);
+    if (plowStep) setTimeout(() => board.float(`+${plowStep * POINTS.furrow} 🚜`, b), 450); // after the pair's own points
+    if (pairs === 1 && !toldFurrow) {
+      toldFurrow = true;
+      toast(`A furrow, plowed in row ${row / 2 + 1}: take another pair from that row, lit up, to plow it on, for ${POINTS.furrow} points.`);
+    } else if (plowStep && game.plowedOn === 1) toast(`Straight on, ${plowStep * POINTS.furrow} points! Each next pair from the lit row plows the furrow on, for ${POINTS.furrow} more than the last.`);
+    else if (pairs === 4 && game.fullFurrows === 1) toast('A furrow four pairs long, straight as a die! 🚜');
+  });
+  game.on('match', ({ furrow }) => {
+    const was = furrow && game.lastMatch().furrow;
+    if (!furrow || furrow[0] >= 0 || was[1] < 2 || toldLifted) return;
+    toldLifted = true;
+    toast('The plow lifted: a pair with a tile in each of two rows ends the furrow. A pair in one row starts a new one.');
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -2142,6 +2166,14 @@ function update() {
   if (g.packed) {
     $('sandwiches').innerHTML = `🥪 <b>${g.sandwiches}</b>`;
     $('sandwiches').setAttribute('aria-label', `${g.sandwiches} ${g.sandwiches === 1 ? 'sandwich' : 'sandwiches'} made, each a pair taken from either side of one tile`);
+  }
+  // On its tractor, the furrow being plowed, so many pairs long, or the
+  // plow lifted.
+  $('furrow').hidden = !g.furrowsDealt;
+  if (g.furrowsDealt) {
+    const [row, pairs] = g.furrow;
+    $('furrow').innerHTML = row < 0 ? '🚜 <b>–</b>' : `🚜 <b>${pairs}</b>`;
+    $('furrow').setAttribute('aria-label', row < 0 ? 'The plow lifted: a pair with both its tiles in one row starts a furrow' : `A furrow ${pairs} ${pairs === 1 ? 'pair' : 'pairs'} long in row ${row / 2 + 1}: the next pair from that row plows it on, for ${pairs * POINTS.furrow} points`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;
