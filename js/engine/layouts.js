@@ -4250,3 +4250,43 @@ export const HAMMER = parseLayout('Hammer', [
   ...>>....
   `,
 ]);
+
+// Labor Day's fourth board: the worker's lunch pail, seen from the front,
+// in its green, its handle over it, the rubber grip on its wire; its lid
+// domed, rising in layers to its crown, catching the noon sun, the thermos
+// clipped inside it out of sight, and the lid's edge where it shuts, its
+// two latches raised on it; and the box below, its front raised in a panel
+// (labor.js has their parts, for their look). Its rows are for making
+// sandwiches, a pair taken from either side of one tile (sandwich.js): the
+// grip's three and the crown's, from the start, and the rest as they're
+// cleared down to three. 104 tiles on three layers, nine across and nine
+// down.
+export const LUNCHPAIL = parseLayout('Lunch pail', [
+  `
+  ...###...
+  ..>..>...
+  .#######.
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  `,
+  `
+  .........
+  .........
+  ..#####..
+  .#######.
+  .#.....#.
+  .#######.
+  .#######.
+  .#######.
+  .........
+  `,
+  `
+  .........
+  .........
+  ...vvv...
+  `,
+]);

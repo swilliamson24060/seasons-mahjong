@@ -1,4 +1,4 @@
-import { TIMECLOCK, HARDHAT, HAMMER } from './engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL } from './engine/layouts.js';
 
 // Labor Day: a day's work, the eight-hour day the labor movement won, eight
 // boards, an hour each from punching in at nine to quitting time, a trade
@@ -60,6 +60,22 @@ export function hammerPart(L, i) {
   return 'hammer-handle';
 }
 
+// The lunch pail's look, each tile's part by where it is, in half tiles:
+// the rubber grip of its handle, and the wire it's on; its lid's green,
+// raised in its dome catching the noon sun, brightest at its crown; the
+// lid's edge, darker, where it shuts, and the two latches raised on it,
+// chrome; and the box, its front raised in a panel. A sandwich's filling
+// keeps its tile's look, and has a sandwich at its top left (board.js).
+export function lunchPailPart(L, i) {
+  const [y, z] = [L.y[i], L.z[i]];
+  if (y === 0) return 'lunch-grip';
+  if (y === 2) return 'lunch-wire';
+  if (z === 2) return 'lunch-crown';
+  if (y <= 6) return z === 1 ? 'lunch-dome' : 'lunch-lid';
+  if (y === 8) return z === 1 ? 'lunch-latch' : 'lunch-rim';
+  return z === 1 ? 'lunch-panel' : 'lunch-box';
+}
+
 export const LABOR_DAY = [
   {
     name: '9 am',
@@ -90,10 +106,21 @@ export const LABOR_DAY = [
     text: "By eleven, the framing's going up, and it's time to hit the nail on the head. Nails stand up from eight tiles, each at the end of its row: take a nail's tile, in any pair, before the tile beside it, and that's a nail hit on the head, for 20 points. Take the tile beside it first, and it's a glancing blow: the nail bends, and its tile is just a tile.",
     twist: 'Hit the nail on the head 🔨: take a nail\'s tile before the tile beside it, for 20 points. Take the tile beside it first, and a glancing blow bends the nail.',
   },
+  {
+    name: 'Noon',
+    title: 'The lunch pail',
+    layout: LUNCHPAIL,
+    rules: { treats: false, ghostsFloat: false, sandwiches: 8 },
+    look: lunchPailPart,
+    sky: ['#b8e2ff', '#2f6fae'],
+    text: "Noon, and the lunch pail's open: time to make a sandwich. Take a pair from either side of one tile, in its row, and that's a sandwich, the tile left between them its filling, for 20 points. Two tiles of a kind with one tile between them make one, once the row's cleared down to the three of them.",
+    twist: 'Make a sandwich 🥪: take a pair from either side of one tile, in its row, and that\'s a sandwich, the tile between them its filling, for 20 points.',
+  },
 ];
 
 // The hour of Labor Day a board is for, if it is one of its boards: played
-// freely, by its address (#play/timeclock, #play/hardhat, #play/hammer), an
-// hour's board plays by that hour's rules, the hard hat's hazards its own,
-// and the hammer's nails.
+// freely, by its address (#play/timeclock, #play/hardhat, #play/hammer,
+// #play/lunchpail), an hour's board plays by that hour's rules, the hard
+// hat's hazards its own, the hammer's nails and the lunch pail's
+// sandwiches.
 export const laborOf = (layout) => LABOR_DAY.find((d) => d.layout === layout);

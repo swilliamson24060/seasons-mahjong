@@ -1,19 +1,20 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TIMECLOCK, HARDHAT, HAMMER } from '../js/engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL } from '../js/engine/layouts.js';
 import { rowOf } from '../js/engine/layout.js';
 import { hazardsOf } from '../js/engine/hazards.js';
 import { UP, strike } from '../js/engine/nails.js';
 import { Game } from '../js/engine/game.js';
 import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart } from '../js/labor.js';
+import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart, lunchPailPart } from '../js/labor.js';
 import { theme } from '../js/themes.js';
 import { scoreOf, POINTS } from '../js/score.js';
 
 const FIRST = LABOR_DAY[0];
 const SECOND = LABOR_DAY[1];
 const THIRD = LABOR_DAY[2];
+const FOURTH = LABOR_DAY[3];
 
 // Its hours, in turn, from punching in to quitting time.
 const HOURS = ['9 am', '10 am', '11 am', 'Noon', '1 pm', '2 pm', '3 pm', '4 pm'];
@@ -289,4 +290,89 @@ test("the hammer's deals can be won in their own order, every nail hit on the he
     bent += r.nailsBent;
   }
   return `${(free / 100).toFixed(0)} tiles free at the start; taking pairs at random, ${won} of 100 boards won, ${(hit / 100).toFixed(1)} nails hit and ${(bent / 100).toFixed(1)} bent a board`;
+});
+
+test('noon is the lunch pail: 104 tiles on three layers, nine across and nine down, and make a sandwich, a pair taken from either side of one tile, in its row, eight of them in the deal', () => {
+  equal(FOURTH.name, 'Noon', "the fourth hour's name");
+  equal(FOURTH.title, 'The lunch pail', "the fourth hour's title");
+  equal(laborOf(LUNCHPAIL), FOURTH, "the lunch pail's hour");
+  check(Object.keys(layouts).includes('LUNCHPAIL'), 'the lunch pail plays by its address, #play/lunchpail');
+  equal(LUNCHPAIL.count, 104, 'tiles');
+  equal(LUNCHPAIL.width / 2, 9, 'tiles across');
+  equal(LUNCHPAIL.height / 2, 9, 'tiles down');
+  equal(LUNCHPAIL.depth, 3, 'layers');
+  equal(JSON.stringify(dayOptions(FOURTH)), JSON.stringify({ treats: false, ghostsFloat: false, sandwiches: 8 }), 'its rules, eight sandwiches');
+  check(['make a sandwich', 'either side of one tile', 'in its row', 'its filling', '20 points', 'one tile between them', 'cleared down to the three of them'].every((w) => FOURTH.text.includes(w)), "the card doesn't tell the sandwiches");
+  check(['Make a sandwich 🥪', 'take a pair from either side of one tile, in its row', 'the tile between them its filling', '20 points'].every((w) => FOURTH.twist.includes(w)), "the twist doesn't tell the sandwiches");
+  equal(POINTS.sandwich, 20, 'the points for a sandwich');
+});
+
+test("the lunch pail reads as one: its handle's grip on its wire over the lid, the lid domed, rising in layers to its crown, the lid's edge with the two latches raised on it, and the box below, its front raised in a panel, the same either side of its middle", () => {
+  equal([0, 2, 4, 6, 8].map((y) => at(LUNCHPAIL, 0, y)).join(' | '), '6,8,10 | 5,11 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 0,2,4,6,8,10,12,14,16', 'its handle, its grip on its wire, and its lid, domed');
+  for (let y = 10; y <= 16; y += 2) equal(at(LUNCHPAIL, 0, y), '0,2,4,6,8,10,12,14,16', `its box, row ${y / 2}`);
+  equal([4, 6, 8].map((y) => at(LUNCHPAIL, 1, y)).join(' | '), '4,6,8,10,12 | 2,4,6,8,10,12,14 | 2,14', 'its lid raised in its dome, and its latches');
+  for (let y = 10; y <= 14; y += 2) equal(at(LUNCHPAIL, 1, y), '2,4,6,8,10,12,14', `its box's front raised in a panel, row ${y / 2}`);
+  equal(at(LUNCHPAIL, 1, 16), '', 'the foot of the box, not raised');
+  equal(`${at(LUNCHPAIL, 2, 5)} ${LUNCHPAIL.z.filter((z) => z === 2).length}`, '6,8,10 3', 'the crown of the dome, raised again');
+  for (let i = 0; i < LUNCHPAIL.count; i++) {
+    const mirror = [...LUNCHPAIL.x.keys()].find((j) => LUNCHPAIL.y[j] === LUNCHPAIL.y[i] && LUNCHPAIL.z[j] === LUNCHPAIL.z[i] && LUNCHPAIL.x[j] === 16 - LUNCHPAIL.x[i]);
+    check(mirror !== undefined, `the pail lopsided at ${LUNCHPAIL.x[i]},${LUNCHPAIL.y[i]},${LUNCHPAIL.z[i]}`);
+  }
+  const parts = {};
+  for (let i = 0; i < LUNCHPAIL.count; i++) {
+    const p = lunchPailPart(LUNCHPAIL, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['lunch-grip', 'lunch-wire', 'lunch-lid', 'lunch-dome', 'lunch-crown', 'lunch-rim', 'lunch-latch', 'lunch-box', 'lunch-panel'].map((p) => `${p} ${parts[p]}`).join(', '), 'lunch-grip 3, lunch-wire 2, lunch-lid 16, lunch-dome 12, lunch-crown 3, lunch-rim 9, lunch-latch 2, lunch-box 36, lunch-panel 21', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), LUNCHPAIL.count, 'every tile a part');
+  equal(FOURTH.look, lunchPailPart, 'the lunch pail not tinted as its parts are');
+});
+
+test("the lunch pail's deals are won in their own order, making eight sandwiches; following the hints makes them too, and a shuffle's new deal makes the rest of them; and each sandwich is 20 points", () => {
+  const options = dayOptions(FOURTH);
+  let free = 0;
+  let own = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const g = new Game(LUNCHPAIL, { seed, ...options });
+    free += g.freeTiles().length;
+    for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    check(g.won && g.sandwiches >= 8, `seed ${seed}: the deal's own order not won, making eight sandwiches: ${g.sandwiches}`);
+    own += g.sandwiches;
+  }
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(LUNCHPAIL, { seed, ...options });
+    while (!g.won) {
+      const pair = g.hint();
+      check(pair && g.match(...pair), `seed ${seed}: the hint with ${g.left} tiles left`);
+      if (!pair) break;
+    }
+    check(g.sandwiches >= 8, `seed ${seed}: the hints followed, ${g.sandwiches} sandwiches made`);
+  }
+  const g = new Game(LUNCHPAIL, { seed: 4, ...options });
+  for (const [a, b] of g.plan.slice(0, 16)) g.match(a, b);
+  const before = g.sandwiches;
+  check(before < 8 && g.shuffle(), `the shuffle, with ${before} sandwiches made`);
+  for (const [a, b] of g.line.slice()) check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
+  check(g.won && g.sandwiches >= 8, `the shuffle's new deal not won, making the rest of the sandwiches: ${g.sandwiches} made`);
+  const h = new Game(LUNCHPAIL, { seed: 2, ...options });
+  for (const [a, b] of h.plan) {
+    if (h.sandwiches === 3) break;
+    h.match(a, b);
+  }
+  const row = (game) => scoreOf(game, 0).rows.find(([what]) => what === 'Sandwiches made');
+  equal(row(h) && row(h).join(' | '), 'Sandwiches made | 3 | 60', "the score's row for the sandwiches");
+  check(!row(new Game(TIMECLOCK, { seed: 3, ...dayOptions(FIRST) })), 'sandwiches scored on a board with none');
+  let won = 0;
+  let made = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const r = new Game(LUNCHPAIL, { seed, ...options });
+    const pick = seeded(seed * 31 + 7);
+    while (!r.won && r.pairs().length) {
+      const pairs = r.pairs();
+      r.match(...pairs[Math.floor(pick() * pairs.length)]);
+    }
+    if (r.won) won++;
+    made += r.sandwiches;
+  }
+  return `${(free / 100).toFixed(0)} tiles free at the start; its own order makes ${(own / 100).toFixed(1)} sandwiches; taking pairs at random, ${won} of 100 boards won, ${(made / 100).toFixed(1)} sandwiches a board`;
 });

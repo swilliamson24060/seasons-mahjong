@@ -54,6 +54,7 @@ import { chainPlaces } from './chains.js';
 import { hatTopOf, handlersOf, holdingOn } from './ropes.js';
 import { hazardsOf, oneSideOpen } from './hazards.js';
 import { UP, HIT, BENT, chooseNails, strike, struckBy, hammering, besideOf } from './nails.js';
+import { fillingOf, sandwichesIn, making } from './sandwich.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -71,7 +72,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // clover, the clean sweep, day meeting night, the tide, the sand crab, the
 // waves, the cherry on top, sunburn, counting off, left, right, the
 // Liberty Bell's crack, the fire engine rolling in, Lady Liberty's broken
-// chains and the big balloon's ropes. Nothing here touches
+// chains, the big balloon's ropes, the hard hat's hazards, the hammer's
+// nails and the lunch pail's sandwiches. Nothing here touches
 // the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -80,7 +82,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'arrow', 'message', 'rose', 'candlelight', 'chocolate', 'xoxo', 'rain',
 // 'splash', 'colour', 'garden', 'can', 'bee', 'snow', 'song', 'wind',
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
-// 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'safe', 'nails',
+// 'sandwich', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -230,11 +233,14 @@ export const TREATS = ['candle', 'key', 'cat'];
 // its foot, hold Uncle Sam's top hat down by its ropes, a handler's tile
 // taken letting its rope go, and the top of the hat, taken while a rope
 // still holds it, bringing the balloon down, for points; with the last rope
-// let go first, it floats away (ropes.js); and on Labor Day's hammer,
-// nails: how many nails stand up from the tiles, or for a board whose
-// faces are set, their tiles, a nail hit on the head by a pair taking its
-// own tile before any tile right beside it, for points, and bent by a
-// glancing blow when one beside it goes first (nails.js).
+// let go first, it floats away (ropes.js); on Labor Day's hammer, nails:
+// how many nails stand up from the tiles, or for a board whose faces are
+// set, their tiles, a nail hit on the head by a pair taking its own tile
+// before any tile right beside it, for points, and bent by a glancing blow
+// when one beside it goes first (nails.js); and on its lunch pail,
+// sandwiches: how many the deal makes, a pair taken from either side of
+// one tile, in its row, being a sandwich, for points, the tile left
+// between them its filling (sandwich.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -242,7 +248,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0 } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0 } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -297,6 +303,12 @@ export class Game {
     // the head or bent (nails.js).
     this.nails = nails ? (Array.isArray(nails) ? nails.slice() : chooseNails(table, onTable, nails, seeded(seed ^ 0x4b2d61c7))) : null;
     this.nailState = this.nails && new Uint8Array(this.nails.length);
+    // On its lunch pail, the sandwiches the deal makes, packed for the
+    // player to make; those made so far; and the fillings of those made,
+    // 1 for each (sandwich.js).
+    this.packed = sandwiches;
+    this.sandwiches = 0;
+    this.fillings = sandwiches ? new Uint8Array(layout.count) : null;
     // On Valentine's vase of roses, the roses, in the order they open; how
     // often one opens and how long it stays in bloom; and the match each was
     // taken on, 0 while it's still on the board (roses.js).
@@ -348,8 +360,10 @@ export class Game {
     // in the can (pour.js); its flower bed making honey at every tulip
     // (bees.js); the Start of Spring's spring cleaning sweeping every row
     // from the top down (sweep.js); its day and night pairing day with night
-    // where it can (equinox.js); and Labor Day's hammer keeping the tiles
-    // beside a nail back until it's been hit on the head (nails.js).
+    // where it can (equinox.js); Labor Day's hammer keeping the tiles beside
+    // a nail back until it's been hit on the head (nails.js); and its lunch
+    // pail making a sandwich wherever it can, till it has made its own
+    // (sandwich.js).
     this.prefer = this.rings
       ? ringByRing(layout, this.rings.map((r) => r.tiles), seeded(seed ^ 0x68e31da4).shuffle(this.rings.map((_, k) => k)))
       : swans
@@ -398,7 +412,9 @@ export class Game {
                                                   ? holdingOn(hatTopOf(table), handlersOf(table))
                                                   : this.nails
                                                     ? hammering(table, this.nails)
-                                                    : null;
+                                                    : sandwiches
+                                                      ? making(table, sandwiches)
+                                                      : null;
     // On Independence Day's fire engine, its columns, from the cab back, the
     // columns in and the matches until the next rolls in, and the columns
     // that have rolled in at once, with no pair left to take; set before the
@@ -461,8 +477,9 @@ export class Game {
       // on its seed tray until its own order picks every seedling in bloom;
       // on its watering can until its own order pours every pair of drops
       // with water in the can; on its flower bed until its own order makes
-      // honey at every tulip; and on Labor Day's hammer until its own order
-      // hits every nail on the head.
+      // honey at every tulip; on Labor Day's hammer until its own order hits
+      // every nail on the head; and on its lunch pail until its own order
+      // makes its sandwiches.
       const dropPairs = this.can ? [...table.x.keys()].filter((i) => partOf(table, i, this.can) === 'drops').length / 2 : 0;
       const puddlePairs = splash ? [...table.x.keys()].filter((i) => inPuddle(table, i, splash.edge)).length / 2 : 0;
       const swansAsWanted = (faces, order) => {
@@ -490,7 +507,8 @@ export class Game {
         (!this.can || pourIn(layout, order, this.can, this.canMost).pours === dropPairs) &&
         (!this.tulips || honeyIn(this.tulips, order, onTable, seed).honey === this.tulips.length) &&
         (!this.sweepRows || sweptIn(this.sweepRows.rows, this.sweepRows.rowOf, order, onTable) === this.sweepRows.rows.length) &&
-        (!this.nails || struckBy(table, this.nails, this.nailState, onTable, order).every((s) => s === HIT));
+        (!this.nails || struckBy(table, this.nails, this.nailState, onTable, order).every((s) => s === HIT)) &&
+        (!sandwiches || sandwichesIn(table, onTable, order) >= sandwiches);
       let dealt = null;
       for (let tries = 0; ; tries++) {
         dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
@@ -1424,6 +1442,12 @@ export class Game {
     return this.nails !== null && this.present[i] === 1 && this.standingNails.some((t) => besideOf(this.layout, t).includes(i));
   }
 
+  // On its lunch pail, whether a tile still on the board is the filling of
+  // a sandwich made round it.
+  isFilling(i) {
+    return this.fillings !== null && this.present[i] === 1 && this.fillings[i] === 1;
+  }
+
   // Whether a tile is a handler still holding a rope.
   holdsRope(i) {
     return this.ropeHandlers !== null && this.present[i] === 1 && this.ropeHandlers.includes(i);
@@ -1509,6 +1533,28 @@ export class Game {
     const keep = this.standingNails.flatMap((t) => besideOf(this.layout, t).filter((u) => this.present[u]).map((u) => ({ tile: u, until: t })));
     const { result, line } = solve(this.layout, { ...this.position(), keep }, { budget: 20000 });
     return result === 'win' ? line : way;
+  }
+
+  // On its lunch pail, the way mended to make a sandwich now, if one can be
+  // made: a pair making one taken first, from further down the way, or else
+  // one of its own, put in where the way still wins.
+  makeSandwich(way) {
+    const makes = ([a, b]) => fillingOf(this.layout, this.present, a, b) >= 0;
+    if (!way.length || makes(way[0])) return way;
+    for (let k = 1; k < way.length; k++) {
+      if (!makes(way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
+      const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+      if (this.holds(tried)) return tried;
+    }
+    const free = this.freeTiles();
+    for (let i = 0; i < free.length; i++) {
+      for (let j = i + 1; j < free.length; j++) {
+        if (MATCH[this.faces[free[i]]] !== MATCH[this.faces[free[j]]] || !makes([free[i], free[j]])) continue;
+        const made = wayWith(way, [free[i], free[j]], 1, (l) => this.holds(l));
+        if (made) return made;
+      }
+    }
+    return way;
   }
 
   // On the beach season's beach ball, the tiles come free since the sun
@@ -2687,8 +2733,10 @@ export class Game {
   // tiles burnt, the tiles it left free, out in the sun, and the tiles that
   // burnt after it; and on Independence Day's fire engine, how many columns
   // rolled in after it, how many of them at once, with no pair left to
-  // take, and their tiles; and on Labor Day's hard hat, the hazards it
-  // took, each a safe job. Null if the pair cannot be taken.
+  // take, and their tiles; on Labor Day's hard hat, the hazards it took,
+  // each a safe job; on its hammer, the nails it hit on the head and those
+  // it bent, by their tiles; and on its lunch pail, the filling of the
+  // sandwich it made, or -1. Null if the pair cannot be taken.
   match(a, b) {
     if (!this.canMatch(a, b)) return null;
     const giving = this.treatFaces.includes(this.faces[a]);
@@ -2716,6 +2764,14 @@ export class Game {
     if (flocked) {
       this.flocks++;
       entry.flock = true;
+    }
+    // On Labor Day's lunch pail, a pair from either side of one tile, in its
+    // row, is a sandwich, the tile left between them its filling.
+    const filling = this.packed ? fillingOf(this.layout, this.present, a, b) : -1;
+    if (filling >= 0) {
+      this.sandwiches++;
+      this.fillings[filling] = 1;
+      entry.filling = filling;
     }
     // On the board of geese, a pair taken beside or under the pair before it
     // follows on, as goslings follow their mother: so many in a line make a
@@ -3399,6 +3455,7 @@ export class Game {
       madeSafe,
       nailsHit,
       nailsBent,
+      filling,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3456,6 +3513,7 @@ export class Game {
     if (ropesLet.length || (hatTaken && this.hatDown)) this.emit('ropes', result);
     if (madeSafe.length) this.emit('safe', result);
     if (nailsHit.length || nailsBent.length) this.emit('nails', result);
+    if (filling >= 0) this.emit('sandwich', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -3569,6 +3627,10 @@ export class Game {
       }
       if (last.flew) this.hatFlewAt = -1;
       if (last.nails) this.nailState = last.nails;
+      if (last.filling !== undefined) {
+        this.sandwiches--;
+        this.fillings[last.filling] = 0;
+      }
       if (last.tideFrom !== undefined) this.tideFrom = last.tideFrom;
       if (last.crab) this.crab = last.crab;
       if (last.startled) this.crabsStartled--;
@@ -3635,8 +3697,9 @@ export class Game {
   // robin to one that sings her song back; on its kite to one that catches
   // the wind when it can; on its luck of the Irish to one that takes the
   // four-leaf clover while it keeps; on its spring cleaning to one that
-  // sweeps from the top down; and on its day and night to one that takes an
-  // equinox pair when it can.
+  // sweeps from the top down; on its day and night to one that takes an
+  // equinox pair when it can; and on Labor Day's lunch pail to one that
+  // makes a sandwich when it can.
   wayAhead() {
     if (!this.line && this.outlook !== 'lost') {
       const { result, line } = solve(this.layout, this.position(), { budget: 20000 });
@@ -3669,6 +3732,7 @@ export class Game {
     if (this.line && this.cherry >= 0 && this.present[this.cherry]) this.line = this.saveCherry(this.line);
     if (this.line && this.hatUp) this.line = this.holdRopes(this.line);
     if (this.line && this.nailsUp) this.line = this.hitNails(this.line);
+    if (this.line && this.packed) this.line = this.makeSandwich(this.line);
     if (this.line && this.sunAt) this.line = this.keepCool(this.line);
     if (this.line && this.countOff) this.line = this.countAlong(this.line);
     if (this.line && this.march) this.line = this.keepStep(this.line);
@@ -3729,7 +3793,8 @@ export class Game {
     // bee makes honey at the tulips still standing. On the Start of Spring's
     // first robin, the faces go on the new deal's own order so that it sings
     // back her songs, from where she is in the one she's singing. On Labor
-    // Day's hammer, the new deal hits the nails still up on the head.
+    // Day's hammer, the new deal hits the nails still up on the head; and
+    // on its lunch pail, it makes what's left of the sandwiches packed.
     const january = this.resolving ? this.january - this.matches : 0;
     for (let tries = 0; ; tries++) {
       const prefer = this.mirror
@@ -3772,7 +3837,9 @@ export class Game {
                                           ? holdingOn(this.hatTop, this.ropeHandlers)
                                           : this.nails
                                             ? hammering(this.layout, this.standingNails)
-                                            : this.prefer;
+                                            : this.packed
+                                              ? making(this.layout, Math.max(0, this.packed - this.sandwiches))
+                                              : this.prefer;
       // On the fire engine, the tiles still to come are dealt again too,
       // rolling in when they would.
       const coming = this.tilesToCome();
@@ -3786,7 +3853,8 @@ export class Game {
         (!january || holdsOut(d.order, this.sweets, january)) &&
         (!this.roses || gathers(d.order, this.roses, this.bloom.every, this.bloom.lasts, this.matches)) &&
         (!this.chocolates || savoursAll(d.order, this.chocolates, this.chocolateStates, this.present)) &&
-        (!this.nails || struckBy(this.layout, this.nails, this.nailState, this.present, d.order).every((s, k) => s !== BENT || this.nailState[k] === BENT));
+        (!this.nails || struckBy(this.layout, this.nails, this.nailState, this.present, d.order).every((s, k) => s !== BENT || this.nailState[k] === BENT)) &&
+        (!this.packed || sandwichesIn(this.layout, this.present, d.order) >= this.packed - this.sandwiches);
       if (!dealt || tries >= 30 || fine(dealt)) break;
     }
     if (!dealt) return false;

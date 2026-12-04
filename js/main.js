@@ -882,6 +882,17 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     else if (nailsHit.length && game.nailsHit === nailsHit.length) toast(`${nailsHit.length === 1 ? `Hit on the head, ${POINTS.nail} points: a nail's tile taken before the tile beside it.` : `Two nails hit on the head, ${2 * POINTS.nail} points.`}${more}`);
     else if (nailsHit.length && !up) toast(`The last nail's hit: ${game.nailsHit} of ${game.nails.length} on the head.`);
   });
+  // On its lunch pail: a sandwich made round a tile, the bread pressed down
+  // on the lettuce's crunch and a ding for lunch, its points floating up
+  // over its filling; and once the pail's own sandwiches are made, the
+  // brass.
+  game.on('sandwich', ({ filling }) => {
+    const packed = game.sandwiches === game.packed;
+    sound.sandwich(packed);
+    setTimeout(() => board.float(`+${POINTS.sandwich} 🥪`, filling), 450); // after the pair's own points
+    if (game.sandwiches === 1) toast(`A sandwich, ${POINTS.sandwich} points: a pair taken from either side of one tile, the tile between them its filling.`);
+    else if (packed) toast(`${game.sandwiches} sandwiches made: lunch for the whole crew! 🥪`);
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -2125,6 +2136,12 @@ function update() {
   if (g.nails) {
     $('nails').innerHTML = `🔨 <b>${g.nailsHit}</b>/${g.nails.length}`;
     $('nails').setAttribute('aria-label', `${g.nailsHit} of ${g.nails.length} nails hit on the head; ${[`${g.nailsUp} still standing`, g.nailsBent && `${g.nailsBent} bent`].filter(Boolean).join(', ')}`);
+  }
+  // On its lunch pail, the sandwiches made.
+  $('sandwiches').hidden = !g.packed;
+  if (g.packed) {
+    $('sandwiches').innerHTML = `🥪 <b>${g.sandwiches}</b>`;
+    $('sandwiches').setAttribute('aria-label', `${g.sandwiches} ${g.sandwiches === 1 ? 'sandwich' : 'sandwiches'} made, each a pair taken from either side of one tile`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

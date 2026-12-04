@@ -2199,6 +2199,21 @@ export class Sound {
     this.whistle(at + 0.06, 760, 300, 0.32, 0.035);
   }
 
+  // A sandwich made on the lunch pail: the top slice pressed down, a soft
+  // thump on the bread, and the lettuce crunching under it; then a ding for
+  // lunch, two bright notes. Once the pail's own sandwiches are made, the
+  // brass, rising.
+  sandwich(packed = false) {
+    if (!this.on) return;
+    const at = this.now;
+    this.ping(150, at, { type: 'triangle', gain: 0.12, attack: 0.004, fall: 0.12, into: this.master });
+    this.rustle(at, 0.12, 500, 250, 0.06);
+    [0.05, 0.09, 0.14].forEach((t, k) => this.rustle(at + t, 0.04, 4200 + k * 600, 6500, 0.045));
+    this.bell(1047, at + 0.22, 0.03, 0.7);
+    this.bell(1319, at + 0.34, 0.03, 0.9);
+    if (packed) [[67, 0.7, 0.12], [72, 0.84, 0.12], [76, 0.98, 0.12], [79, 1.12, 0.6]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.055));
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's
