@@ -917,6 +917,24 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     toldLifted = true;
     toast('The plow lifted: a pair with a tile in each of two rows ends the furrow. A pair in one row starts a new one.');
   });
+  // On its gears: a pair meshing them, their teeth engaging with a clunk,
+  // its points floating up over its second tile; as the gears turn a
+  // notch, a ratchet of clicks; and with no turn of them that would leave
+  // a board that can be won, the gears sticking, a grind. The first turn
+  // is told, and the first time they stick.
+  let toldTurn = game.gearTurns > 0;
+  let toldStuck = game.gearsStuck > 0;
+  game.on('mesh', ({ b, gears, gearsStuck }) => {
+    sound.mesh(gears ? 'turned' : gearsStuck ? 'stuck' : 'meshed');
+    setTimeout(() => board.float(`+${POINTS.mesh} ⚙️`, b), 450); // after the pair's own points
+    if (gears && !toldTurn) {
+      toldTurn = true;
+      toast(`Meshed, ${POINTS.mesh} points! The gears turned a notch, the small one one way and the big one the other, carrying the tiles round their rims a place.`);
+    } else if (gearsStuck && !toldStuck) {
+      toldStuck = true;
+      toast(`Meshed, ${POINTS.mesh} points, but the gears stuck: turned either way, they'd have left a board that can't be won, so nothing moved.`);
+    }
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -2174,6 +2192,12 @@ function update() {
     const [row, pairs] = g.furrow;
     $('furrow').innerHTML = row < 0 ? '🚜 <b>–</b>' : `🚜 <b>${pairs}</b>`;
     $('furrow').setAttribute('aria-label', row < 0 ? 'The plow lifted: a pair with both its tiles in one row starts a furrow' : `A furrow ${pairs} ${pairs === 1 ? 'pair' : 'pairs'} long in row ${row / 2 + 1}: the next pair from that row plows it on, for ${pairs * POINTS.furrow} points`);
+  }
+  // On its gears, the meshes made.
+  $('gears').hidden = !g.gears;
+  if (g.gears) {
+    $('gears').innerHTML = `⚙️ <b>${g.meshes}</b>`;
+    $('gears').setAttribute('aria-label', `${g.meshes} ${g.meshes === 1 ? 'mesh' : 'meshes'}, each a pair with a tile from each gear's rim, turning the gears a notch`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

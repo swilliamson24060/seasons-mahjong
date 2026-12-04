@@ -4349,3 +4349,54 @@ export const TRACTOR = parseLayout('Tractor', [
   ..#......
   `,
 ]);
+
+// Labor Day's sixth board: the factory's gears, a small brass gear above a
+// big steel one, their teeth meshing in the row between them, the small
+// one's on its odd columns and the big one's on its even. Each gear stands
+// out from the wall on its plate: the small one's rim raised over its
+// plate, its teeth round the edge, those at its sides half a row down, and
+// its hub raised on the rim; the big one's rim raised round its spokes,
+// its teeth round the edge, and its hub raised on the spokes (labor.js has
+// their parts, for their look, and gears.js turns their rims). 128 tiles
+// on three layers, nine across and twelve down.
+export const GEARS = parseLayout('Gears', [
+  `
+  ...#.#...
+  .v#####v.
+  ..#####..
+  ..#####..
+  ..#####..
+  .#######.
+  #########
+  .#######.
+  #########
+  .#######.
+  ..#####..
+  ..#.#.#..
+  `,
+  `
+  .........
+  ..#####..
+  ..#####..
+  .........
+  ..#####..
+  .#######.
+  .#######.
+  .#######.
+  .#######.
+  .#######.
+  ..#####..
+  .........
+  `,
+  `
+  .........
+  ....v....
+  .........
+  .........
+  .........
+  .........
+  .........
+  ....#....
+  .........
+  `,
+]);

@@ -1,4 +1,4 @@
-import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR } from './engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS } from './engine/layouts.js';
 
 // Labor Day: a day's work, the eight-hour day the labor movement won, eight
 // boards, an hour each from punching in at nine to quitting time, a trade
@@ -97,6 +97,32 @@ export function tractorPart(L, i) {
   return 'tractor-frame';
 }
 
+// The gears' look, each tile's part by where it is, in half tiles: the
+// small gear brass, above the row where the gears mesh and on that row's
+// odd columns, and the big one steel, below it and on its even columns.
+// Each gear's rim, its teeth round its edge and the ring raised inside
+// them, polished bright: the rim meshes and turns (gears.js). Inside the
+// rims, darker, the plate under the small gear's ring and the big gear's,
+// under its spokes; and the hubs raised on top, dark iron, the axles the
+// gears turn on.
+export function gearsPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  if (y < 6 || (y === 6 && x % 4 === 2)) {
+    if (z === 2) return 'gear-small-hub';
+    if (z === 1) return 'gear-small-rim';
+    return y === 0 || y === 6 || x < 4 || x > 12 ? 'gear-small-tooth' : 'gear-small-plate';
+  }
+  if (z === 2) return 'gear-big-hub';
+  if (z === 1) return y === 8 || y === 20 || x === 2 || x === 14 ? 'gear-big-rim' : 'gear-big-spoke';
+  return y === 6 || y === 22 || x === 0 || x === 16 ? 'gear-big-tooth' : 'gear-big-plate';
+}
+
+// The gears, as their rules give them for meshing and turning (gears.js):
+// the small gear and then the big one, each its teeth and its rim, by
+// their tiles, as their look has them.
+const gearTiles = (part) => [...GEARS.x.keys()].filter((i) => gearsPart(GEARS, i) === part);
+export const GEAR_RIMS = ['small', 'big'].map((gear) => ({ teeth: gearTiles(`gear-${gear}-tooth`), rim: gearTiles(`gear-${gear}-rim`) }));
+
 export const LABOR_DAY = [
   {
     name: '9 am',
@@ -147,11 +173,22 @@ export const LABOR_DAY = [
     text: "By one, the tractor's out in the field, plowing it in straight furrows. A pair with both its tiles in one row of the board plows a furrow there, and its row lights up; the next pair from that same row plows the furrow on, for 10 points, the one after for 20, and so on. A pair from another row starts a new furrow, and a pair with a tile in each of two rows lifts the plow.",
     twist: 'Straight furrows 🚜: a pair in one row plows a furrow, its row lit. Each next pair from that row plows it on, for 10 points, then 20, 30 and on.',
   },
+  {
+    name: '2 pm',
+    title: 'The gears',
+    layout: GEARS,
+    rules: { treats: false, ghostsFloat: false, gears: GEAR_RIMS },
+    look: gearsPart,
+    sky: ['#cfdcd6', '#2f4a44'],
+    text: "By two, the factory's machines are running, a small brass gear driving a big steel one. Each gear's rim, its teeth and the ring raised inside them, shines bright. A pair with a tile from each gear's rim meshes the gears, for 20 points, and they turn a notch, the small one one way and the big one the other, carrying the tiles round their rims a place. The gears never leave a board that can't be won: with no way to turn that would, they stick.",
+    twist: "Mesh the gears ⚙️: a pair with a tile from each gear's bright rim meshes them, for 20 points, and they turn a notch, carrying the tiles round their rims a place.",
+  },
 ];
 
 // The hour of Labor Day a board is for, if it is one of its boards: played
 // freely, by its address (#play/timeclock, #play/hardhat, #play/hammer,
-// #play/lunchpail, #play/tractor), an hour's board plays by that hour's
-// rules, the hard hat's hazards its own, the hammer's nails, the lunch
-// pail's sandwiches and the tractor's furrows.
+// #play/lunchpail, #play/tractor, #play/gears), an hour's board plays by
+// that hour's rules, the hard hat's hazards its own, the hammer's nails,
+// the lunch pail's sandwiches, the tractor's furrows and the gears'
+// meshing.
 export const laborOf = (layout) => LABOR_DAY.find((d) => d.layout === layout);

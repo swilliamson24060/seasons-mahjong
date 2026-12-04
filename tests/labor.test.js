@@ -1,14 +1,15 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR } from '../js/engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS } from '../js/engine/layouts.js';
 import { rowOf } from '../js/engine/layout.js';
 import { hazardsOf } from '../js/engine/hazards.js';
 import { UP, strike } from '../js/engine/nails.js';
 import { plowingIn } from '../js/engine/furrows.js';
+import { gearsOf } from '../js/engine/gears.js';
 import { Game } from '../js/engine/game.js';
 import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart, lunchPailPart, tractorPart } from '../js/labor.js';
+import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart, lunchPailPart, tractorPart, gearsPart, GEAR_RIMS } from '../js/labor.js';
 import { theme } from '../js/themes.js';
 import { scoreOf, POINTS } from '../js/score.js';
 
@@ -17,6 +18,7 @@ const SECOND = LABOR_DAY[1];
 const THIRD = LABOR_DAY[2];
 const FOURTH = LABOR_DAY[3];
 const FIFTH = LABOR_DAY[4];
+const SIXTH = LABOR_DAY[5];
 
 // Its hours, in turn, from punching in to quitting time.
 const HOURS = ['9 am', '10 am', '11 am', 'Noon', '1 pm', '2 pm', '3 pm', '4 pm'];
@@ -462,4 +464,94 @@ test("the tractor's deals are won in their own order, plowing three furrows four
     plowed += r.plowSteps;
   }
   return `${(free / 100).toFixed(0)} tiles free at the start; its own order plows ${(on / 100).toFixed(1)} pairs on, ${(steps / 100).toFixed(1)} steps; taking pairs at random, ${won} of 100 boards won, ${(plowed / 100).toFixed(1)} steps a board`;
+});
+
+test("2 pm is the gears: 128 tiles on three layers, nine across and twelve down, a small brass gear above a big steel one, and meshing the gears, a pair with a tile from each gear's rim, for 20 points, turning them a notch", () => {
+  equal(SIXTH.name, '2 pm', "the sixth hour's name");
+  equal(SIXTH.title, 'The gears', "the sixth hour's title");
+  equal(laborOf(GEARS), SIXTH, "the gears' hour");
+  check(Object.keys(layouts).includes('GEARS'), 'the gears play by their address, #play/gears');
+  equal(GEARS.count, 128, 'tiles');
+  equal(GEARS.width / 2, 9, 'tiles across');
+  equal(GEARS.height / 2, 12, 'tiles down');
+  equal(GEARS.depth, 3, 'layers');
+  equal(Object.keys(dayOptions(SIXTH)).join(), 'treats,ghostsFloat,gears', 'its rules');
+  equal(dayOptions(SIXTH).gears, GEAR_RIMS, 'its gears, as their look has them');
+  check(['a small brass gear driving a big steel one', 'its teeth and the ring raised inside them', 'a tile from each gear\'s rim meshes the gears, for 20 points', 'turn a notch', 'the small one one way and the big one the other', 'carrying the tiles round their rims a place', "never leave a board that can't be won", 'they stick'].every((w) => SIXTH.text.includes(w)), "the card doesn't tell the gears");
+  check(['Mesh the gears ⚙️', "a tile from each gear's bright rim meshes them, for 20 points", 'turn a notch', 'carrying the tiles round their rims a place'].every((w) => SIXTH.twist.includes(w)), "the twist doesn't tell the gears");
+  equal(POINTS.mesh, 20, 'the points for a mesh');
+});
+
+test("the gears read as two, the small one above the big one, their teeth meshing in the row between them: the small gear's teeth round its edge, those at its sides half a row down, its rim raised over its plate and its hub raised on the rim; the big one's teeth round its edge, its rim raised round its spokes and its hub on them; and each gear's rings, its teeth and its rim, in order round it", () => {
+  equal([0, 2, 3, 4].map((y) => at(GEARS, 0, y)).join(' | '), '6,10 | 4,6,8,10,12 | 2,14 | 4,6,8,10,12', "the small gear's teeth round its plate, those at its sides half a row down");
+  equal([...GEARS.x.keys()].filter((i) => GEARS.y[i] === 6).map((i) => `${GEARS.x[i]} ${gearsPart(GEARS, i)}`).join(', '), '4 gear-big-tooth, 6 gear-small-tooth, 8 gear-big-tooth, 10 gear-small-tooth, 12 gear-big-tooth', "the gears' teeth meshing, the small one's on the odd columns and the big one's on the even");
+  equal([8, 10, 12, 14, 16, 18, 20, 22].map((y) => at(GEARS, 0, y)).join(' | '), '4,6,8,10,12 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 2,4,6,8,10,12,14 | 4,6,8,10,12 | 4,8,12', "the big gear's plate and its teeth round it");
+  equal([2, 4, 8, 10, 20].map((y) => at(GEARS, 1, y)).join(' | '), '4,6,8,10,12 | 4,6,8,10,12 | 4,6,8,10,12 | 2,4,6,8,10,12,14 | 4,6,8,10,12', 'their rims and spokes raised on them');
+  equal(`${at(GEARS, 2, 3)} ${at(GEARS, 2, 14)} ${GEARS.z.filter((z) => z === 2).length}`, '8 8 2', 'their hubs, raised on top');
+  const parts = {};
+  for (let i = 0; i < GEARS.count; i++) {
+    const p = gearsPart(GEARS, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['gear-small-tooth', 'gear-small-rim', 'gear-small-plate', 'gear-small-hub', 'gear-big-tooth', 'gear-big-rim', 'gear-big-spoke', 'gear-big-plate', 'gear-big-hub'].map((p) => `${p} ${parts[p]}`).join(', '), 'gear-small-tooth 6, gear-small-rim 10, gear-small-plate 10, gear-small-hub 1, gear-big-tooth 10, gear-big-rim 20, gear-big-spoke 25, gear-big-plate 45, gear-big-hub 1', 'their parts, for their look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), GEARS.count, 'every tile a part');
+  equal(SIXTH.look, gearsPart, 'the gears not tinted as their parts are');
+  const placed = (ring) => ring.map((t) => `${GEARS.x[t]},${GEARS.y[t]}`).join(' ');
+  const [small, big] = gearsOf(GEARS, GEAR_RIMS);
+  equal(small.map(placed).join(' / '), '10,0 14,3 10,6 6,6 2,3 6,0 / 8,2 10,2 12,2 12,4 10,4 8,4 6,4 4,4 4,2 6,2', "the small gear's teeth and its rim, each in order clockwise round it from its top");
+  equal(big.map(placed).join(' / '), '8,6 12,6 16,12 16,16 12,22 8,22 4,22 0,16 0,12 4,6 / 8,8 10,8 12,8 14,10 14,12 14,14 14,16 14,18 12,20 10,20 8,20 6,20 4,20 2,18 2,16 2,14 2,12 2,10 4,8 6,8', "the big gear's teeth and its rim, each in order clockwise round it from its top");
+});
+
+test("the gears' deals are won following the hints, which mesh them wherever they can, every turn leaving a board that can still be won, and so is a shuffle's new deal; and each mesh is 20 points", () => {
+  const options = dayOptions(SIXTH);
+  let free = 0;
+  let meshed = 0;
+  let turned = 0;
+  let stuck = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(GEARS, { seed, ...options });
+    free += g.freeTiles().length;
+    g.on('mesh', ({ gears }) => {
+      if (!gears) return;
+      check(g.outlook === 'win' && g.line && g.line.length && g.holds(g.line), `seed ${seed}: no way to win after the gears turned`);
+      check(gears.tiles.flat(2).every((t) => g.rimOf[t] >= 0), `seed ${seed}: the gears carrying a tile off their rims`);
+    });
+    while (!g.won) {
+      const pair = g.hint();
+      check(pair && g.match(...pair), `seed ${seed}: the hint with ${g.left} tiles left`);
+      if (!pair) break;
+    }
+    check(g.meshes >= 4, `seed ${seed}: the hints followed, meshing the gears ${g.meshes} times`);
+    meshed += g.meshes;
+    turned += g.gearTurns;
+    stuck += g.gearsStuck;
+  }
+  const g = new Game(GEARS, { seed: 4, ...options });
+  for (let k = 0; k < 10; k++) g.match(...g.hint());
+  const before = g.meshes;
+  check(before > 0 && g.shuffle(), `the shuffle, with ${before} meshes made`);
+  while (!g.won) {
+    const pair = g.hint();
+    check(pair && g.match(...pair), `after the shuffle, the hint with ${g.left} tiles left`);
+    if (!pair) break;
+  }
+  check(g.won && g.meshes > before, `the shuffle's new deal not won, meshing the gears: ${g.meshes} meshes`);
+  const h = new Game(GEARS, { seed: 2, ...options });
+  while (h.meshes < 2) h.match(...h.hint());
+  const row = (game) => scoreOf(game, 0).rows.find(([what]) => what === 'Gears meshed');
+  equal(row(h) && row(h).join(' | '), 'Gears meshed | 2, turning 2 notches | 40', "the score's row for the gears");
+  check(!row(new Game(TIMECLOCK, { seed: 3, ...dayOptions(FIRST) })), 'gears scored on a board with none');
+  let won = 0;
+  let random = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const r = new Game(GEARS, { seed, ...options });
+    const pick = seeded(seed * 31 + 7);
+    while (!r.won && r.pairs().length) {
+      const pairs = r.pairs();
+      r.match(...pairs[Math.floor(pick() * pairs.length)]);
+    }
+    if (r.won) won++;
+    random += r.meshes;
+  }
+  return `${(free / 12).toFixed(0)} tiles free at the start; the hints mesh the gears ${(meshed / 12).toFixed(1)} times a board, turning them ${(turned / 12).toFixed(1)} notches, stuck ${stuck} times in 12 boards; taking pairs at random, ${won} of 100 boards won, ${(random / 100).toFixed(1)} meshes a board`;
 });

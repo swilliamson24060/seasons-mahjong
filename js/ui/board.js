@@ -169,6 +169,7 @@ export class Board {
     game.on('gold', ({ gold }) => this.gild(gold));
     game.on('dance', ({ dance }) => dance && this.danced(dance));
     game.on('wave', ({ wave }) => wave && this.washed(wave));
+    game.on('mesh', ({ gears }) => gears && this.geared(gears));
     game.on('sun', ({ sunburnt }) => sunburnt.length && this.sizzled(sunburnt));
     game.on('roll', ({ rollTiles }) => this.rolledIn(rollTiles));
     game.on('chains', ({ unchained }) => this.unchained(unchained));
@@ -752,6 +753,36 @@ export class Board {
     }, tiles.length * 60 + 600);
   }
 
+  // On Labor Day's gears, meshed, the gears turn a notch, and the tiles
+  // round their rims turn with them: each gives a twist the way its gear
+  // turns, the twist running round each rim that way, and shows its new
+  // face as it comes back.
+  geared({ tiles, way, before }) {
+    const all = tiles.flat(2);
+    if (still()) {
+      for (const i of all) this.paint(i);
+      return this.refresh();
+    }
+    this.busy++;
+    tiles.forEach((rings, k) => {
+      const clockwise = (k === 0) === (way === 1);
+      for (const ring of rings) {
+        (clockwise ? ring : ring.slice().reverse()).forEach((i, j) => {
+          const el = this.tiles[i].el;
+          const delay = Math.round((j / ring.length) * 240);
+          this.paint(i, undefined, before[i]);
+          el.style.animationDelay = `${delay}ms`;
+          this.restart(el, clockwise ? 'gear-cw' : 'gear-ccw');
+          setTimeout(() => this.paint(i), delay + 220);
+        });
+      }
+    });
+    setTimeout(() => {
+      this.busy--;
+      this.refresh();
+    }, 240 + 600);
+  }
+
   // On the beach ball, tiles left in the sun too long burn: each flushes
   // red with a sizzle, one after another.
   sizzled(tiles) {
@@ -895,6 +926,10 @@ export class Board {
       const row = `row ${g.layout.y[i] / 2 + 1} from the top`;
       if (g.inFurrow(i)) return `${name}, in ${row}, the furrow's row: a pair from it plows the furrow on, for ${g.furrow[1] * POINTS.furrow} points`;
       return `${name}, in ${row}: a pair with both its tiles in one row plows a furrow there`;
+    }
+    if (g.gears) {
+      const rim = g.rimOfTile(i);
+      if (rim >= 0) return `${name}, on the ${rim ? 'big' : 'small'} gear's rim: take it with a tile of its kind from the ${rim ? 'small' : 'big'} gear's rim to mesh the gears, for ${POINTS.mesh} points, and turn them a notch`;
     }
     if (g.countsNext(i)) return `${name}, the next number to count off: take a pair of it, for points`;
     if (g.crabOn(i)) return `${name}, with a sand crab on it: it can't be taken while the crab is there; take a pair right beside it to send the crab back into its burrow`;
@@ -1158,7 +1193,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }
@@ -1252,6 +1287,7 @@ export class Board {
       if (entry.gold) for (const k of entry.gold) this.rings[k].classList.remove('won');
       if (entry.dance) for (const i of entry.dance.swaps.flat()) this.paint(i);
       if (entry.wave) for (const i of entry.wave.tiles) this.paint(i);
+      if (entry.gears) for (const i of entry.gears.tiles.flat(2)) this.paint(i);
       if (entry.followers) for (const i of entry.followers) this.paint(i);
     } else if (entry.type === 'save') this.paint(entry.tile);
     else this.shuffled();

@@ -56,6 +56,7 @@ import { hazardsOf, oneSideOpen } from './hazards.js';
 import { UP, HIT, BENT, chooseNails, strike, struckBy, hammering, besideOf } from './nails.js';
 import { fillingOf, sandwichesIn, making } from './sandwich.js';
 import { LIFTED, FURROW, rowOfPair, plowed, stepsFor, plowingIn, plowing } from './furrows.js';
+import { gearsOf, rimsOf, meshes, ringsLeft, canTurn, turnGears } from './gears.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -74,8 +75,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // waves, the cherry on top, sunburn, counting off, left, right, the
 // Liberty Bell's crack, the fire engine rolling in, Lady Liberty's broken
 // chains, the big balloon's ropes, the hard hat's hazards, the hammer's
-// nails, the lunch pail's sandwiches and the tractor's furrows. Nothing
-// here touches
+// nails, the lunch pail's sandwiches, the tractor's furrows and the gears'
+// meshing. Nothing here touches
 // the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -85,7 +86,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'splash', 'colour', 'garden', 'can', 'bee', 'snow', 'song', 'wind',
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
 // 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'safe', 'nails',
-// 'sandwich', 'furrow', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'sandwich', 'furrow', 'mesh', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -246,7 +247,11 @@ export const TREATS = ['candle', 'key', 'cat'];
 // many furrows the deal plows, four pairs long, a pair with both its tiles
 // in one row of the board plowing a furrow there, and the next pair in
 // that row plowing it on, for points, the more the longer it runs
-// (furrows.js).
+// (furrows.js); and on its gears, gears: each gear's teeth and rim, by
+// their tiles, a pair with a tile from each gear's rim meshing them, for
+// points, and the gears turning a notch, the first clockwise and the
+// second against it or the other way round, carrying the tiles round their
+// rims a place, so long as the board can still be won so (gears.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -254,7 +259,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0 } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -326,6 +331,15 @@ export class Game {
     this.plowSteps = 0;
     this.fullFurrows = 0;
     this.longestFurrow = 0;
+    // On its gears, each gear's rings, its teeth and its rim, in order
+    // clockwise round it, and which gear's rim each tile is in, or -1; the
+    // meshes made, the notches the gears turned, and the meshes they stuck
+    // at, no turn of them leaving a board that could be won (gears.js).
+    this.gears = gears ? gearsOf(layout, gears) : null;
+    this.rimOf = this.gears && rimsOf(layout.count, this.gears);
+    this.meshes = 0;
+    this.gearTurns = 0;
+    this.gearsStuck = 0;
     // On Valentine's vase of roses, the roses, in the order they open; how
     // often one opens and how long it stays in bloom; and the match each was
     // taken on, 0 while it's still on the board (roses.js).
@@ -1607,6 +1621,29 @@ export class Game {
     return way;
   }
 
+  // On its gears, the way mended to mesh them now, if it can: a pair with a
+  // tile from each gear's rim taken first, from further down the way, or
+  // else one of its own, put in where the way still wins. A turn of the
+  // gears after it leaves the way behind for one the solver finds.
+  meshFirst(way) {
+    const meshing = ([a, b]) => this.meshing(a, b);
+    if (!way.length || meshing(way[0])) return way;
+    for (let k = 1; k < way.length; k++) {
+      if (!meshing(way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
+      const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+      if (this.holds(tried)) return tried;
+    }
+    const free = this.freeTiles().filter((t) => this.rimOf[t] >= 0);
+    for (let i = 0; i < free.length; i++) {
+      for (let j = i + 1; j < free.length; j++) {
+        if (MATCH[this.faces[free[i]]] !== MATCH[this.faces[free[j]]] || !this.meshing(free[i], free[j])) continue;
+        const made = wayWith(way, [free[i], free[j]], 1, (l) => this.holds(l));
+        if (made) return made;
+      }
+    }
+    return way;
+  }
+
   // On the beach season's beach ball, the tiles come free since the sun
   // was last looked at, out in it from now on. Returns them.
   sunUp() {
@@ -2313,6 +2350,36 @@ export class Game {
     return { sides, tiles, shift: rolled.shift };
   }
 
+  // On Labor Day's gears, whether a pair meshes them: a tile from each
+  // gear's rim.
+  meshing(a, b) {
+    return this.gears !== null && meshes(this.rimOf, a, b);
+  }
+
+  // Which gear's rim a tile still on the board is in, 0 for the first, the
+  // small gear, and 1 for the second; or -1.
+  rimOfTile(i) {
+    return this.gears !== null && this.present[i] === 1 ? this.rimOf[i] : -1;
+  }
+
+  // The gears turn a notch, carrying the tiles round their rims a place,
+  // so long as the board can still be won so (gears.js). Returns { sides,
+  // tiles, way }, the faces before it, each gear's rings of tiles it
+  // carried round, each in order clockwise round the gear, and which way:
+  // 1 for the first gear clockwise and the second against it, -1 for the
+  // other way round; or null, the gears sticking, or with nothing to carry
+  // round.
+  turnTheGears() {
+    const turning = turnGears(this.layout, this.position(), this.gears);
+    if (!turning) return null;
+    const sides = this.sides;
+    this.sides = sides.map((s, k) => (k === this.side ? turning.faces : s));
+    this.line = turning.line;
+    this.outlook = 'win';
+    const tiles = ringsLeft(this.gears, this.present).map((gear) => gear.filter((ring) => ring.length >= 2));
+    return { sides, tiles, way: turning.way };
+  }
+
   // The pails taken while fresh, those that soured, and those spilt.
   pailsIn(state) {
     return this.pails ? this.pails.filter((p) => p.state === state).length : 0;
@@ -2786,9 +2853,11 @@ export class Game {
   // take, and their tiles; on Labor Day's hard hat, the hazards it took,
   // each a safe job; on its hammer, the nails it hit on the head and those
   // it bent, by their tiles; on its lunch pail, the filling of the sandwich
-  // it made, or -1; and on its tractor, the furrow after it, [row, pairs],
-  // and the steps of points it earned plowing the furrow on. Null if the
-  // pair cannot be taken.
+  // it made, or -1; on its tractor, the furrow after it, [row, pairs], and
+  // the steps of points it earned plowing the furrow on; and on its gears,
+  // whether it meshed them, and the turn they made, each gear's rings of
+  // tiles it carried round, which way and the faces before it, or whether
+  // they stuck. Null if the pair cannot be taken.
   match(a, b) {
     if (!this.canMatch(a, b)) return null;
     const giving = this.treatFaces.includes(this.faces[a]);
@@ -3377,6 +3446,24 @@ export class Game {
       this.wavesRolled++;
     }
     const waveShort = waveDue && !wave && waveTiles(this.layout, this.present).length > 1; // no turn of them would leave a board that can be won
+    // On Labor Day's gears, a pair with a tile from each gear's rim meshes
+    // them, and they turn a notch, carrying the tiles round their rims a
+    // place, so long as the board can still be won so.
+    const meshed = this.meshing(a, b);
+    const geared = meshed && this.left > 0 ? this.turnTheGears() : null;
+    const gearsStuck = meshed && !geared && this.left > 0 && canTurn(ringsLeft(this.gears, this.present)); // no turn of them would leave a board that can be won
+    if (meshed) {
+      this.meshes++;
+      entry.mesh = true;
+    }
+    if (geared) {
+      entry.gears = geared;
+      this.gearTurns++;
+    }
+    if (gearsStuck) {
+      this.gearsStuck++;
+      entry.stuck = true;
+    }
     let treat = null;
     if (giving) {
       this.treatPairs++;
@@ -3530,6 +3617,9 @@ export class Game {
       filling,
       furrow: this.furrowsDealt ? this.furrow : null,
       plowStep,
+      mesh: meshed,
+      gears: geared && { tiles: geared.tiles, way: geared.way, before: geared.sides[this.side] },
+      gearsStuck,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3589,6 +3679,7 @@ export class Game {
     if (nailsHit.length || nailsBent.length) this.emit('nails', result);
     if (filling >= 0) this.emit('sandwich', result);
     if (this.furrowsDealt && this.furrow[0] >= 0) this.emit('furrow', result);
+    if (meshed) this.emit('mesh', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -3641,6 +3732,12 @@ export class Game {
         this.sides = last.wave.sides;
         this.wavesRolled--;
       }
+      if (last.mesh) this.meshes--;
+      if (last.gears) {
+        this.sides = last.gears.sides;
+        this.gearTurns--;
+      }
+      if (last.stuck) this.gearsStuck--;
       if (last.leaps) this.leaps -= last.leaps;
       if (last.followers) {
         for (const t of last.followers) this.present[t] = 1;
@@ -3783,8 +3880,8 @@ export class Game {
   // four-leaf clover while it keeps; on its spring cleaning to one that
   // sweeps from the top down; on its day and night to one that takes an
   // equinox pair when it can; on Labor Day's lunch pail to one that makes a
-  // sandwich when it can; and on its tractor to one that plows the furrow
-  // on when it can.
+  // sandwich when it can; on its tractor to one that plows the furrow on
+  // when it can; and on its gears to one that meshes them when it can.
   wayAhead() {
     if (!this.line && this.outlook !== 'lost') {
       const { result, line } = solve(this.layout, this.position(), { budget: 20000 });
@@ -3819,6 +3916,7 @@ export class Game {
     if (this.line && this.nailsUp) this.line = this.hitNails(this.line);
     if (this.line && this.packed) this.line = this.makeSandwich(this.line);
     if (this.line && this.furrowsDealt) this.line = this.plowOn(this.line);
+    if (this.line && this.gears) this.line = this.meshFirst(this.line);
     if (this.line && this.sunAt) this.line = this.keepCool(this.line);
     if (this.line && this.countOff) this.line = this.countAlong(this.line);
     if (this.line && this.march) this.line = this.keepStep(this.line);

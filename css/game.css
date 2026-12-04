@@ -2948,6 +2948,81 @@ body.covered #board {
   opacity: 0;
 }
 
+/* Labor Day's gears: the small one brass and the big one steel, each
+   gear's rim, its teeth and the ring raised inside them, polished bright,
+   for the rim meshes and turns; inside it, darker, in its own shadow, the
+   small gear's plate and the big one's spokes, and its plate under them;
+   and the hubs dark iron, the axles they turn on. */
+.tile[data-look='gear-small-tooth'] {
+  --face-1: #ffe8a6;
+  --face-2: #c48a22;
+}
+
+.tile[data-look='gear-small-rim'] {
+  --face-1: #fff4cf;
+  --face-2: #e0ae45;
+}
+
+.tile[data-look='gear-small-plate'] {
+  --face-1: #cdb48a;
+  --face-2: #6e5222;
+}
+
+.tile[data-look='gear-small-hub'] {
+  --face-1: #a39d92;
+  --face-2: #2a2723;
+}
+
+.tile[data-look='gear-big-tooth'] {
+  --face-1: #dde3ea;
+  --face-2: #66727f;
+}
+
+.tile[data-look='gear-big-rim'] {
+  --face-1: #f4f7fa;
+  --face-2: #8a96a3;
+}
+
+.tile[data-look='gear-big-spoke'] {
+  --face-1: #aeb7c1;
+  --face-2: #3d4650;
+}
+
+.tile[data-look='gear-big-plate'] {
+  --face-1: #9aa3ad;
+  --face-2: #2f3741;
+}
+
+.tile[data-look='gear-big-hub'] {
+  --face-1: #9aa1aa;
+  --face-2: #22262b;
+}
+
+/* When the gears mesh and turn a notch, the tiles round their rims turn
+   with them: each gives a twist the way its gear turns, catching the
+   light, and comes back with its new face. */
+.tile.gear-cw {
+  animation: gear-cw 0.45s ease-in-out;
+}
+
+.tile.gear-ccw {
+  animation: gear-ccw 0.45s ease-in-out;
+}
+
+@keyframes gear-cw {
+  50% {
+    transform: rotate(16deg) scale(0.9);
+    filter: brightness(1.25);
+  }
+}
+
+@keyframes gear-ccw {
+  50% {
+    transform: rotate(-16deg) scale(0.9);
+    filter: brightness(1.25);
+  }
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

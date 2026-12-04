@@ -2236,6 +2236,27 @@ export class Sound {
     if (pairs === 4) [0.5, 0.68].forEach((t) => this.horn(at + t, 392, 400, 0.13, 0.07));
   }
 
+  // On Labor Day's gears, the gears meshing: their teeth engaging, a heavy
+  // clunk with steel ringing off brass; and turning a notch, a ratchet of
+  // clicks, a tooth at a time, falling as the big gear takes up the turn,
+  // under a low whir. With no turn that would leave a board that can be
+  // won, they stick: a jarring grind, stopping dead with a thud. With
+  // nothing left on their rims to carry round, the clunk alone.
+  mesh(turn = 'turned') {
+    if (!this.on) return;
+    const at = this.now;
+    this.ping(110, at, { type: 'triangle', gain: 0.14, attack: 0.002, fall: 0.14, into: this.master });
+    [[1760, 0.05, 0.12], [2349, 0.035, 0.09]].forEach(([f, gain, fall]) => this.ping(f, at, { gain, attack: 0.001, fall, into: this.master }));
+    this.rustle(at, 0.03, 3000, 2000, 0.05);
+    if (turn === 'turned') {
+      for (let k = 0; k < 6; k++) this.ping(1400 - k * 90, at + 0.12 + k * 0.055, { type: 'square', gain: 0.02, attack: 0.001, fall: 0.025, into: this.master });
+      this.rustle(at + 0.1, 0.4, 200, 600, 0.04);
+    } else if (turn === 'stuck') {
+      this.rustle(at + 0.1, 0.22, 900, 300, 0.09);
+      this.ping(70, at + 0.32, { type: 'triangle', gain: 0.12, attack: 0.002, fall: 0.12, into: this.master });
+    }
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's
