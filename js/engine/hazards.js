@@ -1,3 +1,5 @@
+import { rowOf } from './layout.js';
+
 // Safety first, on Labor Day's hard hat: a few tiles carry a hazard sign,
 // and a hazard is free only when both its sides are open, as well as
 // nothing lying on it, where any other tile needs only one side open.
@@ -23,14 +25,6 @@ export function withHazards(L, isHazard) {
     }
   }
   return { ...L, hazards };
-}
-
-// The tiles in a tile's row: the tiles beside it, those beside them, and
-// so on, on its layer.
-export function rowOf(L, i) {
-  const row = new Set([i]);
-  for (const t of row) for (const u of [...L.left[t], ...L.right[t]]) row.add(u);
-  return [...row];
 }
 
 // The hazards on a layout, by their tiles: none on a board without them.

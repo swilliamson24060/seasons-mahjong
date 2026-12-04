@@ -2720,6 +2720,65 @@ body.covered #board {
   pointer-events: none;
 }
 
+/* Labor Day's hammer: its head's steel, raised round the eye catching the
+   light, its striking face polished bright and its claw in its own shadow;
+   the hickory handle, the red rubber grip, and the black cap at its foot. */
+.tile[data-look='hammer-head'] {
+  --face-1: #eef2f6;
+  --face-2: #8a97a6;
+}
+
+.tile[data-look='hammer-eye'] {
+  --face-1: #fbfdff;
+  --face-2: #b2bfcc;
+}
+
+.tile[data-look='hammer-face'] {
+  --face-1: #ffffff;
+  --face-2: #a7b4c1;
+}
+
+.tile[data-look='hammer-claw'] {
+  --face-1: #dde3ea;
+  --face-2: #5e6a77;
+}
+
+.tile[data-look='hammer-handle'] {
+  --face-1: #fcebcb;
+  --face-2: #c88d4b;
+}
+
+.tile[data-look='hammer-grip'] {
+  --face-1: #ffd8d0;
+  --face-2: #c63a2b;
+}
+
+.tile[data-look='hammer-cap'] {
+  --face-1: #e2e2e2;
+  --face-2: #3c3c3c;
+}
+
+/* A nail stands up from its tile's top left corner, steel, its head
+   catching the light, casting its shadow on the tile; bent by a glancing
+   blow, it's knocked over at an angle, dull. Drawn within the tile, where
+   a tile on a higher layer above can't hide it. */
+.tile.nail-up::after,
+.tile.nail-bent::after {
+  content: '';
+  position: absolute;
+  top: 3%;
+  left: 5%;
+  width: max(13px, calc(var(--tile-w) * 0.36));
+  height: max(19px, calc(var(--tile-w) * 0.54));
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E %3Cdefs%3E%3ClinearGradient id='s'%3E%3Cstop offset='0' stop-color='%235d6670'/%3E%3Cstop offset='.42' stop-color='%23f4f6f8'/%3E%3Cstop offset='1' stop-color='%237f8994'/%3E%3C/linearGradient%3E %3ClinearGradient id='h' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%237d8894'/%3E%3C/linearGradient%3E%3C/defs%3E %3Cellipse cx='10' cy='27.6' rx='4.6' ry='1.7' fill='%231d2126' opacity='.55'/%3E %3Crect x='7.9' y='4.6' width='4.2' height='23' fill='url(%23s)' stroke='%2322272d' stroke-width='1.1'/%3E %3Crect x='1.6' y='1' width='16.8' height='4.6' rx='1.8' fill='url(%23h)' stroke='%2322272d' stroke-width='1.1'/%3E%3C/svg%3E");
+  filter: drop-shadow(1px 1px 0.5px rgba(30, 24, 16, 0.4));
+  pointer-events: none;
+}
+
+.tile.nail-bent::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E %3Cellipse cx='5.6' cy='27.6' rx='4.6' ry='1.7' fill='%231d2126' opacity='.55'/%3E %3Cpath d='M5.6 27.2V20Q5.6 14.6 10.2 13.2L15 11.8' fill='none' stroke='%2322272d' stroke-width='5.2' stroke-linecap='round'/%3E %3Cpath d='M5.6 27.2V20Q5.6 14.6 10.2 13.2L15 11.8' fill='none' stroke='%239ca5af' stroke-width='3' stroke-linecap='round'/%3E %3Cpath d='M4.9 26V20Q4.9 15.3 9.3 13.6' fill='none' stroke='%23e3e7eb' stroke-width='1' stroke-linecap='round'/%3E %3Crect x='14.6' y='5.2' width='4.4' height='13.6' rx='1.7' fill='%238d97a2' stroke='%2322272d' stroke-width='1.1' transform='rotate(-16 16.8 12)'/%3E%3C/svg%3E");
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

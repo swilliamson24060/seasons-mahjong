@@ -1,6 +1,6 @@
 import { test, check, equal } from './run.js';
-import { parseLayout, isFree } from '../js/engine/layout.js';
-import { withHazards, hazardsOf, rowOf, oneSideOpen } from '../js/engine/hazards.js';
+import { parseLayout, isFree, rowOf } from '../js/engine/layout.js';
+import { withHazards, hazardsOf, oneSideOpen } from '../js/engine/hazards.js';
 import { FACE } from '../js/engine/tiles.js';
 import { Game } from '../js/engine/game.js';
 

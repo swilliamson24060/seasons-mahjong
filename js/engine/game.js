@@ -53,6 +53,7 @@ import { columnsOf, firstRoll, rollAfter, rollNow, toCome, arrivals, shiftOf } f
 import { chainPlaces } from './chains.js';
 import { hatTopOf, handlersOf, holdingOn } from './ropes.js';
 import { hazardsOf, oneSideOpen } from './hazards.js';
+import { UP, HIT, BENT, chooseNails, strike, struckBy, hammering, besideOf } from './nails.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -229,7 +230,11 @@ export const TREATS = ['candle', 'key', 'cat'];
 // its foot, hold Uncle Sam's top hat down by its ropes, a handler's tile
 // taken letting its rope go, and the top of the hat, taken while a rope
 // still holds it, bringing the balloon down, for points; with the last rope
-// let go first, it floats away (ropes.js).
+// let go first, it floats away (ropes.js); and on Labor Day's hammer,
+// nails: how many nails stand up from the tiles, or for a board whose
+// faces are set, their tiles, a nail hit on the head by a pair taking its
+// own tile before any tile right beside it, for points, and bent by a
+// glancing blow when one beside it goes first (nails.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -237,7 +242,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0 } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -287,6 +292,11 @@ export class Game {
       for (const i of sweets.tiles || chooseSweets(table, onTable, sweets.count, seeded(seed ^ 0x7f4a7c15))) this.sweets[i] = 1;
       this.january = sweets.days;
     }
+    // On Labor Day's hammer, the nails' tiles, chosen before the deal, so
+    // that it can be made to hit every one, and how each stands: up, hit on
+    // the head or bent (nails.js).
+    this.nails = nails ? (Array.isArray(nails) ? nails.slice() : chooseNails(table, onTable, nails, seeded(seed ^ 0x4b2d61c7))) : null;
+    this.nailState = this.nails && new Uint8Array(this.nails.length);
     // On Valentine's vase of roses, the roses, in the order they open; how
     // often one opens and how long it stays in bloom; and the match each was
     // taken on, 0 while it's still on the board (roses.js).
@@ -337,8 +347,9 @@ export class Game {
     // (watering.js); its watering can pouring every pair of drops with water
     // in the can (pour.js); its flower bed making honey at every tulip
     // (bees.js); the Start of Spring's spring cleaning sweeping every row
-    // from the top down (sweep.js); and its day and night pairing day with
-    // night where it can (equinox.js).
+    // from the top down (sweep.js); its day and night pairing day with night
+    // where it can (equinox.js); and Labor Day's hammer keeping the tiles
+    // beside a nail back until it's been hit on the head (nails.js).
     this.prefer = this.rings
       ? ringByRing(layout, this.rings.map((r) => r.tiles), seeded(seed ^ 0x68e31da4).shuffle(this.rings.map((_, k) => k)))
       : swans
@@ -385,7 +396,9 @@ export class Game {
                                                 ? drilling(table, crack, seed)
                                                 : ropes
                                                   ? holdingOn(hatTopOf(table), handlersOf(table))
-                                                  : null;
+                                                  : this.nails
+                                                    ? hammering(table, this.nails)
+                                                    : null;
     // On Independence Day's fire engine, its columns, from the cab back, the
     // columns in and the matches until the next rolls in, and the columns
     // that have rolled in at once, with no pair left to take; set before the
@@ -447,8 +460,9 @@ export class Game {
       // until its own order takes the whole puddle in one run of splashes;
       // on its seed tray until its own order picks every seedling in bloom;
       // on its watering can until its own order pours every pair of drops
-      // with water in the can; and on its flower bed until its own order
-      // makes honey at every tulip.
+      // with water in the can; on its flower bed until its own order makes
+      // honey at every tulip; and on Labor Day's hammer until its own order
+      // hits every nail on the head.
       const dropPairs = this.can ? [...table.x.keys()].filter((i) => partOf(table, i, this.can) === 'drops').length / 2 : 0;
       const puddlePairs = splash ? [...table.x.keys()].filter((i) => inPuddle(table, i, splash.edge)).length / 2 : 0;
       const swansAsWanted = (faces, order) => {
@@ -475,7 +489,8 @@ export class Game {
         (!this.garden || bloomsIn(layout, order, this.garden.seedlings, this.garden.drinks) === this.garden.seedlings.length) &&
         (!this.can || pourIn(layout, order, this.can, this.canMost).pours === dropPairs) &&
         (!this.tulips || honeyIn(this.tulips, order, onTable, seed).honey === this.tulips.length) &&
-        (!this.sweepRows || sweptIn(this.sweepRows.rows, this.sweepRows.rowOf, order, onTable) === this.sweepRows.rows.length);
+        (!this.sweepRows || sweptIn(this.sweepRows.rows, this.sweepRows.rowOf, order, onTable) === this.sweepRows.rows.length) &&
+        (!this.nails || struckBy(table, this.nails, this.nailState, onTable, order).every((s) => s === HIT));
       let dealt = null;
       for (let tries = 0; ; tries++) {
         dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
@@ -1374,6 +1389,41 @@ export class Game {
     return this.isHazard(i) && oneSideOpen(this.layout, this.present, i);
   }
 
+  // On Labor Day's hammer, the nails hit on the head, those bent by a
+  // glancing blow, and those still standing up.
+  get nailsHit() {
+    return this.nailState ? this.nailState.filter((s) => s === HIT).length : 0;
+  }
+
+  get nailsBent() {
+    return this.nailState ? this.nailState.filter((s) => s === BENT).length : 0;
+  }
+
+  get nailsUp() {
+    return this.nailState ? this.nailState.filter((s) => s === UP).length : 0;
+  }
+
+  // Whether a tile still on the board has a nail standing up from it, and
+  // whether one bent by a glancing blow.
+  nailUp(i) {
+    return this.nails !== null && this.present[i] === 1 && this.nailState[this.nails.indexOf(i)] === UP;
+  }
+
+  nailBent(i) {
+    return this.nails !== null && this.present[i] === 1 && this.nailState[this.nails.indexOf(i)] === BENT;
+  }
+
+  // The nails still up, by their tiles.
+  get standingNails() {
+    return this.nails ? this.nails.filter((_, k) => this.nailState[k] === UP) : [];
+  }
+
+  // Whether a tile still on the board is right beside a nail still up, so
+  // that taking it would bend the nail.
+  besideNail(i) {
+    return this.nails !== null && this.present[i] === 1 && this.standingNails.some((t) => besideOf(this.layout, t).includes(i));
+  }
+
   // Whether a tile is a handler still holding a rope.
   holdsRope(i) {
     return this.ropeHandlers !== null && this.present[i] === 1 && this.ropeHandlers.includes(i);
@@ -1425,6 +1475,40 @@ export class Game {
       if (result === 'win') return line;
     }
     return way;
+  }
+
+  // On the hammer, the way mended to hit every nail still up on the head,
+  // where it can be: the pair with a nail's tile moved up to before the
+  // first pair to glance it, or that pair moved down to after it; or else a
+  // way found afresh with the tiles beside each nail still up kept back
+  // until it's been hit.
+  hitNails(way) {
+    const bentIn = (w) => struckBy(this.layout, this.nails, this.nailState, this.present, w).filter((s) => s === BENT).length;
+    const already = this.nailsBent;
+    let best = bentIn(way);
+    for (let mended = true; mended && best > already; ) {
+      mended = false;
+      for (const t of this.standingNails) {
+        const beside = besideOf(this.layout, t);
+        const h = way.findIndex((p) => p.includes(t));
+        const g = way.findIndex((p) => p.some((u) => beside.includes(u)));
+        if (h < 0 || g < 0 || h < g) continue;
+        const tries = [
+          [...way.slice(0, g), way[h], ...way.slice(g, h), ...way.slice(h + 1)],
+          [...way.slice(0, g), ...way.slice(g + 1, h + 1), way[g], ...way.slice(h + 1)],
+        ];
+        const tried = tries.find((w) => bentIn(w) < best && this.holds(w));
+        if (tried) {
+          way = tried;
+          best = bentIn(way);
+          mended = true;
+        }
+      }
+    }
+    if (best === already) return way;
+    const keep = this.standingNails.flatMap((t) => besideOf(this.layout, t).filter((u) => this.present[u]).map((u) => ({ tile: u, until: t })));
+    const { result, line } = solve(this.layout, { ...this.position(), keep }, { budget: 20000 });
+    return result === 'win' ? line : way;
   }
 
   // On the beach season's beach ball, the tiles come free since the sun
@@ -2922,6 +3006,17 @@ export class Game {
     // On Labor Day's hard hat, a pair with a hazard in it, each taken
     // safely, as the rule has it, is a safe job.
     const madeSafe = this.hazards ? [a, b].filter((t) => this.layout.hazards[t] === 1) : [];
+    // On its hammer, a pair with a nail's own tile, the nail still up, hits
+    // it on the head; and one with a tile right beside a nail still up, its
+    // own tile left on the board, bends it with a glancing blow.
+    const struck = this.nails ? strike(this.layout, this.nails, this.nailState, this.present, a, b) : null;
+    if (struck && (struck.hit.length || struck.bent.length)) {
+      entry.nails = Uint8Array.from(this.nailState); // as they were, for an undo
+      for (const k of struck.hit) this.nailState[k] = HIT;
+      for (const k of struck.bent) this.nailState[k] = BENT;
+    }
+    const nailsHit = struck ? struck.hit.map((k) => this.nails[k]) : [];
+    const nailsBent = struck ? struck.bent.map((k) => this.nails[k]) : [];
     // On its beach ball, a pair taken while neither of its tiles is burnt is
     // a cool pair.
     const coolPair = this.sunAt !== null && isCool(this.sunAt, a, b, this.matches, this.burnAfter);
@@ -3302,6 +3397,8 @@ export class Game {
       hatDown: hatTaken && this.hatDown,
       hatFlew,
       madeSafe,
+      nailsHit,
+      nailsBent,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3358,6 +3455,7 @@ export class Game {
     if (unchained.length) this.emit('chains', result);
     if (ropesLet.length || (hatTaken && this.hatDown)) this.emit('ropes', result);
     if (madeSafe.length) this.emit('safe', result);
+    if (nailsHit.length || nailsBent.length) this.emit('nails', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -3470,6 +3568,7 @@ export class Game {
         this.hatDown = false;
       }
       if (last.flew) this.hatFlewAt = -1;
+      if (last.nails) this.nailState = last.nails;
       if (last.tideFrom !== undefined) this.tideFrom = last.tideFrom;
       if (last.crab) this.crab = last.crab;
       if (last.startled) this.crabsStartled--;
@@ -3569,6 +3668,7 @@ export class Game {
     if (this.line && this.crab) this.line = this.startleCrab(this.line);
     if (this.line && this.cherry >= 0 && this.present[this.cherry]) this.line = this.saveCherry(this.line);
     if (this.line && this.hatUp) this.line = this.holdRopes(this.line);
+    if (this.line && this.nailsUp) this.line = this.hitNails(this.line);
     if (this.line && this.sunAt) this.line = this.keepCool(this.line);
     if (this.line && this.countOff) this.line = this.countAlong(this.line);
     if (this.line && this.march) this.line = this.keepStep(this.line);
@@ -3628,7 +3728,8 @@ export class Game {
     // are poured with water in the can; and on its flower bed, so that the
     // bee makes honey at the tulips still standing. On the Start of Spring's
     // first robin, the faces go on the new deal's own order so that it sings
-    // back her songs, from where she is in the one she's singing.
+    // back her songs, from where she is in the one she's singing. On Labor
+    // Day's hammer, the new deal hits the nails still up on the head.
     const january = this.resolving ? this.january - this.matches : 0;
     for (let tries = 0; ; tries++) {
       const prefer = this.mirror
@@ -3669,7 +3770,9 @@ export class Game {
                                         ? drilling(this.layout, this.bellShape, this.seed, this.bell)
                                         : this.hatUp
                                           ? holdingOn(this.hatTop, this.ropeHandlers)
-                                          : this.prefer;
+                                          : this.nails
+                                            ? hammering(this.layout, this.standingNails)
+                                            : this.prefer;
       // On the fire engine, the tiles still to come are dealt again too,
       // rolling in when they would.
       const coming = this.tilesToCome();
@@ -3682,7 +3785,8 @@ export class Game {
         (!this.mirror || swansIn(this.layout, this.mirror, d.sides[this.side], this.present).length === swans) &&
         (!january || holdsOut(d.order, this.sweets, january)) &&
         (!this.roses || gathers(d.order, this.roses, this.bloom.every, this.bloom.lasts, this.matches)) &&
-        (!this.chocolates || savoursAll(d.order, this.chocolates, this.chocolateStates, this.present));
+        (!this.chocolates || savoursAll(d.order, this.chocolates, this.chocolateStates, this.present)) &&
+        (!this.nails || struckBy(this.layout, this.nails, this.nailState, this.present, d.order).every((s, k) => s !== BENT || this.nailState[k] === BENT));
       if (!dealt || tries >= 30 || fine(dealt)) break;
     }
     if (!dealt) return false;

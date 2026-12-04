@@ -863,6 +863,9 @@ export class Board {
     if (sun !== Infinity) return `${name}, out in the sun: it burns in ${sun} ${sun === 1 ? 'match' : 'matches'}; take it with a tile of its kind that isn't burnt, for a cool pair`;
     if (g.layout.stairs && g.layout.stairs[i]) return `${name}, on the lighthouse's stairs: free when there's no tile above it or none below it, and nothing lies on it`;
     if (g.isHazard(i)) return `${name}, a hazard: free only when both its sides are open, left and right, as well as nothing lying on it; taking it is a safe job, for points`;
+    if (g.nailUp(i)) return `${name}, with a nail standing up from it: take it before the tile beside it, to hit the nail on the head, for points`;
+    if (g.nailBent(i)) return `${name}, its nail bent by a glancing blow: it's just a tile now`;
+    if (g.besideNail(i)) return `${name}, beside a nail: taking it while the nail's still up bends the nail`;
     if (g.countsNext(i)) return `${name}, the next number to count off: take a pair of it, for points`;
     if (g.crabOn(i)) return `${name}, with a sand crab on it: it can't be taken while the crab is there; take a pair right beside it to send the crab back into its burrow`;
     if (g.rules.equinox) {
@@ -1081,6 +1084,10 @@ export class Board {
       // On Labor Day's hard hat, a hazard carries its sign, and caution
       // stripes down both its sides, the two that must be open.
       el.classList.toggle('hazard', g.isHazard(i));
+      // On its hammer, a nail standing up from its tile, or bent over by a
+      // glancing blow.
+      el.classList.toggle('nail-up', g.nailUp(i));
+      el.classList.toggle('nail-bent', g.nailBent(i));
       // On Independence Day's flag, a tile of the number to count off next.
       el.classList.toggle('count-next', g.countsNext(i));
       // On its luck of the Irish, the tile a four-leaf clover shows on
@@ -1119,7 +1126,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }

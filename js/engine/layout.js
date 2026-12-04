@@ -124,6 +124,14 @@ export function opensOf(left, right) {
   return opens;
 }
 
+// The tiles in a tile's row: the tiles beside it, those beside them, and so
+// on, on its layer.
+export function rowOf(L, i) {
+  const row = new Set([i]);
+  for (const t of row) for (const u of [...L.left[t], ...L.right[t]]) row.add(u);
+  return [...row];
+}
+
 // A tile is free when no tile lies on it and its left or right side is open;
 // on Labor Day's hard hat, a hazard only when both its sides are
 // (hazards.js).

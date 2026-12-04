@@ -1,4 +1,4 @@
-import { TIMECLOCK, HARDHAT } from './engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER } from './engine/layouts.js';
 
 // Labor Day: a day's work, the eight-hour day the labor movement won, eight
 // boards, an hour each from punching in at nine to quitting time, a trade
@@ -45,6 +45,21 @@ export function hardHatPart(L, i) {
   return 'hat-crown';
 }
 
+// The hammer's look, each tile's part by where it is, in half tiles: its
+// head's steel, raised round the eye catching the light, its striking face
+// at the left polished bright, and the claw at the right in its own
+// shadow; the hickory handle; the rubber grip; and the cap at its foot. A
+// nail keeps its tile's look, and stands up from its top left (board.js).
+export function hammerPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  if (y <= 4 && x <= 2) return 'hammer-face';
+  if (y <= 4 && x >= 14) return 'hammer-claw';
+  if (y <= 2) return z === 2 ? 'hammer-eye' : 'hammer-head';
+  if (y === 24) return 'hammer-cap';
+  if (y >= 18) return 'hammer-grip';
+  return 'hammer-handle';
+}
+
 export const LABOR_DAY = [
   {
     name: '9 am',
@@ -65,9 +80,20 @@ export const LABOR_DAY = [
     text: "By ten, the hard hats are on, out on the building site, and it's safety first. Eight tiles carry a hazard sign ⚠️, and a hazard is free only when both its sides are open, its left and its right, as well as nothing lying on it: one side clear isn't clear enough. Each hazard taken is a safe job, for 20 points.",
     twist: 'Safety first ⚠️: a hazard is free only when both its sides are open, left and right, as well as nothing lying on it. Each hazard taken is a safe job, for 20 points.',
   },
+  {
+    name: '11 am',
+    title: 'The hammer',
+    layout: HAMMER,
+    rules: { treats: false, ghostsFloat: false, nails: 8 },
+    look: hammerPart,
+    sky: ['#f2c98a', '#5a3a1e'],
+    text: "By eleven, the framing's going up, and it's time to hit the nail on the head. Nails stand up from eight tiles, each at the end of its row: take a nail's tile, in any pair, before the tile beside it, and that's a nail hit on the head, for 20 points. Take the tile beside it first, and it's a glancing blow: the nail bends, and its tile is just a tile.",
+    twist: 'Hit the nail on the head 🔨: take a nail\'s tile before the tile beside it, for 20 points. Take the tile beside it first, and a glancing blow bends the nail.',
+  },
 ];
 
 // The hour of Labor Day a board is for, if it is one of its boards: played
-// freely, by its address (#play/timeclock, #play/hardhat), an hour's board
-// plays by that hour's rules, the hard hat's hazards its own.
+// freely, by its address (#play/timeclock, #play/hardhat, #play/hammer), an
+// hour's board plays by that hour's rules, the hard hat's hazards its own,
+// and the hammer's nails.
 export const laborOf = (layout) => LABOR_DAY.find((d) => d.layout === layout);

@@ -867,6 +867,21 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     if (!left) toast(`Every hazard dealt with, safely: ${game.safeJobs} safe jobs! 👷`);
     else if (game.safeJobs === madeSafe.length) toast(madeSafe.length === 1 ? `A safe job, ${POINTS.safe} points: a hazard ⚠️ taken once both its sides were open. ${left} more on the hat.` : `Two safe jobs, ${2 * POINTS.safe} points: two hazards ⚠️ taken once both sides of each were open. ${left} more on the hat.`);
   });
+  // On its hammer: a nail hit on the head rings out under the hammer, its
+  // points floating up over it, and with every nail hit, the brass; a
+  // glancing blow bends one, with a dull clank.
+  game.on('nails', ({ nailsHit, nailsBent }) => {
+    const all = !game.nailsUp && !game.nailsBent;
+    if (nailsHit.length) sound.nailHit(all);
+    if (nailsBent.length) setTimeout(() => sound.nailBent(), nailsHit.length ? 300 : 0);
+    nailsHit.forEach((t, k) => setTimeout(() => board.float(`+${POINTS.nail} 🔨`, t), 450 + k * 250)); // after the pair's own points
+    const up = game.nailsUp;
+    const more = up ? ` ${up} more standing.` : '';
+    if (nailsBent.length && game.nailsBent === nailsBent.length) toast(`A glancing blow: the tile beside a nail went first, and bent it. Take a nail's tile before the tile beside it, to hit it on the head.${more}`);
+    else if (nailsHit.length && all) toast(`Every nail hit on the head: ${game.nailsHit} of ${game.nails.length}! 🔨`);
+    else if (nailsHit.length && game.nailsHit === nailsHit.length) toast(`${nailsHit.length === 1 ? `Hit on the head, ${POINTS.nail} points: a nail's tile taken before the tile beside it.` : `Two nails hit on the head, ${2 * POINTS.nail} points.`}${more}`);
+    else if (nailsHit.length && !up) toast(`The last nail's hit: ${game.nailsHit} of ${game.nails.length} on the head.`);
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -2104,6 +2119,12 @@ function update() {
     const left = g.hazardsLeft;
     $('hazards').innerHTML = left ? `⚠️ <b>${left}</b>` : '👷 all safe';
     $('hazards').setAttribute('aria-label', left ? `${left} ${left === 1 ? 'hazard' : 'hazards'} still on the hard hat, each free only once both its sides are open, and each taken a safe job, for points` : 'Every hazard dealt with: all safe');
+  }
+  // On its hammer, the nails hit on the head, of all of them.
+  $('nails').hidden = !g.nails;
+  if (g.nails) {
+    $('nails').innerHTML = `🔨 <b>${g.nailsHit}</b>/${g.nails.length}`;
+    $('nails').setAttribute('aria-label', `${g.nailsHit} of ${g.nails.length} nails hit on the head; ${[`${g.nailsUp} still standing`, g.nailsBent && `${g.nailsBent} bent`].filter(Boolean).join(', ')}`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

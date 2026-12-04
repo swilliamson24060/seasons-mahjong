@@ -57,7 +57,8 @@
 // Lady Liberty, each chain broken, a pair taken of the kind of a tile in
 // chains; and on its big balloon, the balloon brought down, the top of the
 // hat taken while a rope still held it; and on Labor Day's hard hat, each
-// safe job, a hazard taken, both its sides open.
+// safe job, a hazard taken, both its sides open; and on its hammer, each
+// nail hit on the head, its tile taken before the tile beside it.
 // Treats are free, and so is undo, though a pair taken back takes its points
 // with it.
 
@@ -120,6 +121,7 @@ export const POINTS = {
   chain: 20, // on its Lady Liberty, each chain broken: a pair taken of the kind of a tile in chains, setting it free
   hat: 50, // on its big balloon, the balloon brought down: the top of the hat taken while a rope still held it
   safe: 20, // on Labor Day's hard hat, each safe job: a hazard taken, free only with both its sides open
+  nail: 20, // on its hammer, each nail hit on the head: its tile taken before the tile beside it
 };
 
 // What the lucky coin is worth, found as the match given frees its tile.
@@ -233,6 +235,7 @@ export function scoreOf(game, seconds, words = TURN) {
     rows.push(['The big balloon', game.hatDown ? 'brought down' : game.hatFlewAt >= 0 ? 'floated away' : `held by ${held} ${held === 1 ? 'rope' : 'ropes'}`, game.hatDown ? POINTS.hat : 0]);
   }
   if (game.hazards) rows.push(['Safe jobs', `${game.safeJobs} of ${game.hazards.length} hazards`, game.safeJobs * POINTS.safe]);
+  if (game.nails) rows.push(['Nails hit on the head', [`${game.nailsHit} of ${game.nails.length}`, game.nailsBent && `${game.nailsBent} bent`].filter(Boolean).join(', '), game.nailsHit * POINTS.nail]);
   if (game.can) rows.push(['Pours', [`${game.pours} of ${game.dropPairs}`, game.dryPours && `${game.dryPours} dry`].filter(Boolean).join(', '), game.pours * POINTS.pour]);
   if (game.chocolates) {
     const n = game.chocolatesIn('savoured');

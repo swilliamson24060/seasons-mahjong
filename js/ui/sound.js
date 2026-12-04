@@ -2174,6 +2174,31 @@ export class Sound {
     if (all) [[60, 0.8, 0.13], [64, 0.96, 0.13], [67, 1.12, 0.13], [72, 1.28, 0.6]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.055));
   }
 
+  // On its hammer, a nail hit on the head: the hammer's face ringing off the
+  // nail's, steel on steel, bright and clean, over the knock of the wood
+  // taking it, and a chime; and with every nail hit, the brass, as for a
+  // job well done.
+  nailHit(all = false) {
+    if (!this.on) return;
+    const at = this.now;
+    [[2637, 0.07, 0.22], [3951, 0.045, 0.16], [5588, 0.03, 0.1]].forEach(([f, gain, fall]) => this.ping(f, at, { gain, attack: 0.001, fall, into: this.master }));
+    this.ping(180, at, { gain: 0.14, attack: 0.002, fall: 0.08, into: this.master });
+    this.rustle(at, 0.02, 6000, 4000, 0.06);
+    this.bell(1568, at + 0.22, 0.03, 0.6);
+    this.bell(2093, at + 0.32, 0.03, 0.8);
+    if (all) [[60, 0.7, 0.13], [64, 0.86, 0.13], [67, 1.02, 0.13], [72, 1.18, 0.6]].forEach(([note, t, length]) => this.brass(note, at + t, length, 0.055));
+  }
+
+  // A glancing blow bending a nail: a dull clank, the hammer skidding off
+  // its side, and the nail bending over, a note sagging down.
+  nailBent() {
+    if (!this.on) return;
+    const at = this.now;
+    [420, 610, 905].forEach((f, k) => this.ping(f, at + k * 0.008, { type: 'triangle', gain: 0.06, attack: 0.002, fall: 0.18, into: this.master }));
+    this.rustle(at, 0.08, 2200, 900, 0.05);
+    this.whistle(at + 0.06, 760, 300, 0.32, 0.035);
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's

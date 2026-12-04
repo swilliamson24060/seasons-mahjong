@@ -1,16 +1,19 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TIMECLOCK, HARDHAT } from '../js/engine/layouts.js';
-import { hazardsOf, rowOf } from '../js/engine/hazards.js';
+import { TIMECLOCK, HARDHAT, HAMMER } from '../js/engine/layouts.js';
+import { rowOf } from '../js/engine/layout.js';
+import { hazardsOf } from '../js/engine/hazards.js';
+import { UP, strike } from '../js/engine/nails.js';
 import { Game } from '../js/engine/game.js';
 import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { LABOR_DAY, laborOf, clockPart, hardHatPart } from '../js/labor.js';
+import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart } from '../js/labor.js';
 import { theme } from '../js/themes.js';
 import { scoreOf, POINTS } from '../js/score.js';
 
 const FIRST = LABOR_DAY[0];
 const SECOND = LABOR_DAY[1];
+const THIRD = LABOR_DAY[2];
 
 // Its hours, in turn, from punching in to quitting time.
 const HOURS = ['9 am', '10 am', '11 am', 'Noon', '1 pm', '2 pm', '3 pm', '4 pm'];
@@ -173,4 +176,117 @@ test("the hard hat's deals can be won in their own order, each hazard taken only
     if (r.won) won++;
   }
   return `${(free / 100).toFixed(0)} tiles free at the start; ${won} of 100 boards won taking pairs at random`;
+});
+
+// Whether a pair would bend a nail of a game still up: a tile right beside
+// it, with its own tile left on the board.
+const glances = (g, a, b) => strike(g.layout, g.nails, g.nailState, g.present, a, b).bent.length > 0;
+
+test('11 am is the hammer: 98 tiles on three layers, nine across and thirteen down, and hit the nail on the head, eight nails standing up from its tiles, chosen afresh with each deal, each at the end of its row, no two in a row', () => {
+  equal(THIRD.name, '11 am', "the third hour's name");
+  equal(THIRD.title, 'The hammer', "the third hour's title");
+  equal(laborOf(HAMMER), THIRD, "the hammer's hour");
+  check(Object.keys(layouts).includes('HAMMER'), 'the hammer plays by its address, #play/hammer');
+  equal(HAMMER.count, 98, 'tiles');
+  equal(HAMMER.width / 2, 9, 'tiles across');
+  equal(HAMMER.height / 2, 13, 'tiles down');
+  equal(HAMMER.depth, 3, 'layers');
+  equal(JSON.stringify(dayOptions(THIRD)), JSON.stringify({ treats: false, ghostsFloat: false, nails: 8 }), 'its rules, eight nails');
+  const seen = new Set();
+  for (let seed = 1; seed <= 50; seed++) {
+    const g = new Game(HAMMER, { seed, ...dayOptions(THIRD) });
+    equal(g.nails.length, 8, `seed ${seed}: nails`);
+    equal(new Set(g.nails.map((t) => rowOf(HAMMER, t).sort((a, b) => a - b).join())).size, 8, `seed ${seed}: two nails in a row`);
+    for (const t of g.nails) {
+      check(HAMMER.above[t].length === 0 || HAMMER.above[t].every((j) => !g.present[j]), `seed ${seed}: a tile lying on a nail`);
+      check((HAMMER.left[t].length > 0) !== (HAMMER.right[t].length > 0), `seed ${seed}: a nail not at the end of a row, a tile beside it on one side only`);
+    }
+    seen.add(g.nails.slice().sort((a, b) => a - b).join());
+  }
+  check(seen.size > 40, `the nails not chosen afresh with each deal: ${seen.size} ways in 50 deals`);
+  check(['hit the nail on the head', 'eight tiles', 'end of its row', 'before the tile beside it', '20 points', 'glancing blow', 'the nail bends', 'just a tile'].every((w) => THIRD.text.includes(w)), "the card doesn't tell the nails");
+  check(['Hit the nail on the head 🔨', "take a nail's tile before the tile beside it", '20 points', 'a glancing blow bends the nail'].every((w) => THIRD.twist.includes(w)), "the twist doesn't tell the nails");
+  equal(POINTS.nail, 20, 'the points for a nail hit on the head');
+});
+
+test("the hammer reads as one: its steel head across the top, the striking face at its left and the claw curving down at its right, raised round the eye; its handle two tiles wide down the board, the grip at its foot, raised along its end, and the cap", () => {
+  equal([0, 2, 4].map((y) => at(HAMMER, 0, y)).join(' | '), '0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 0,2,7,9,16', 'its head, the face hanging down at its left and the claw at its right');
+  equal([0, 2].map((y) => at(HAMMER, 1, y)).join(' | '), '2,4,6,8,10,12 | 2,4,6,8,10,12,14', 'its head raised, thinning to the claw');
+  equal([0, 2].map((y) => at(HAMMER, 2, y)).join(' | '), '5,7,9,11 | 5,7,9,11', 'raised again round the eye, over the handle');
+  for (let y = 4; y <= 16; y += 2) for (const z of [0, 1]) equal(at(HAMMER, z, y).replace(/^0,2,|,16$/g, ''), '7,9', `the handle, two tiles wide, in row ${y / 2} of layer ${z}`);
+  for (let y = 18; y <= 22; y += 2) for (const z of [0, 1]) equal(at(HAMMER, z, y), '5,7,9,11', `the grip, in row ${y / 2} of layer ${z}`);
+  equal([20, 22].map((y) => at(HAMMER, 2, y)).join(' | '), '7,9 | 7,9', "the grip raised along its end");
+  equal(at(HAMMER, 0, 24), '8', 'the cap at its foot');
+  for (let i = 0; i < HAMMER.count; i++) {
+    if (HAMMER.y[i] < 6) continue;
+    const mirror = [...HAMMER.x.keys()].find((j) => HAMMER.y[j] === HAMMER.y[i] && HAMMER.z[j] === HAMMER.z[i] && HAMMER.x[j] === 16 - HAMMER.x[i]);
+    check(mirror !== undefined, `the handle lopsided at ${HAMMER.x[i]},${HAMMER.y[i]},${HAMMER.z[i]}`);
+  }
+  const parts = {};
+  for (let i = 0; i < HAMMER.count; i++) {
+    const p = hammerPart(HAMMER, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['hammer-face', 'hammer-head', 'hammer-eye', 'hammer-claw', 'hammer-handle', 'hammer-grip', 'hammer-cap'].map((p) => `${p} ${parts[p]}`).join(', '), 'hammer-face 8, hammer-head 20, hammer-eye 8, hammer-claw 5, hammer-handle 28, hammer-grip 28, hammer-cap 1', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), HAMMER.count, 'every tile a part');
+  equal(THIRD.look, hammerPart, 'the hammer not tinted as its parts are');
+});
+
+test("the hammer's deals can be won in their own order, every nail hit on the head; following the hints wins, hitting them, and so does a shuffle's new deal; and each nail hit is 20 points, and one bent none", () => {
+  const options = dayOptions(THIRD);
+  let free = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const g = new Game(HAMMER, { seed, ...options });
+    free += g.freeTiles().length;
+    for (const [a, b] of g.plan) {
+      check(!glances(g, a, b), `seed ${seed}: a pair of the deal's own order bending a nail`);
+      check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    }
+    check(g.won && g.nailsHit === 8 && g.nailsBent === 0, `seed ${seed}: the deal's own order not winning, every nail hit on the head`);
+  }
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(HAMMER, { seed, ...options });
+    while (!g.won) {
+      const pair = g.hint();
+      check(pair && g.match(...pair), `seed ${seed}: the hint with ${g.left} tiles left`);
+      if (!pair) break;
+    }
+    equal(g.nailsHit, 8, `seed ${seed}: the hints followed, nails hit on the head`);
+  }
+  const g = new Game(HAMMER, { seed: 4, ...options });
+  for (const [a, b] of g.plan.slice(0, 20)) g.match(a, b);
+  const up = g.nailsUp;
+  check(up > 0 && g.shuffle(), `the shuffle, with ${up} nails still up`);
+  for (const [a, b] of g.line.slice()) {
+    check(!glances(g, a, b), "a pair of the shuffle's new deal bending a nail");
+    check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
+  }
+  check(g.won && g.nailsHit === 8, "the shuffle's new deal not won, every nail hit");
+  const h = new Game(HAMMER, { seed: 2, ...options });
+  for (const [a, b] of h.plan) {
+    if (h.nailsHit === 3) break;
+    h.match(a, b);
+  }
+  const row = (game) => scoreOf(game, 0).rows.find(([what]) => what === 'Nails hit on the head');
+  equal(row(h) && row(h).join(' | '), 'Nails hit on the head | 3 of 8 | 60', "the score's row for the nails");
+  const pair = h.pairs().find(([a, b]) => glances(h, a, b));
+  check(pair && h.match(...pair), 'a pair beside a nail still up');
+  equal(row(h) && row(h).join(' | '), `Nails hit on the head | ${h.nailsHit} of 8, ${h.nailsBent} bent | ${h.nailsHit * 20}`, "the score's row, with a nail bent");
+  check(h.nailsBent > 0 && h.nails.filter((t, k) => h.nailState[k] !== UP && h.present[t]).every((t) => h.nailBent(t)), 'the nail bent by the glancing blow');
+  check(!row(new Game(TIMECLOCK, { seed: 3, ...dayOptions(FIRST) })), 'nails scored on a board with none');
+  let won = 0;
+  let hit = 0;
+  let bent = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const r = new Game(HAMMER, { seed, ...options });
+    const pick = seeded(seed * 31 + 7);
+    while (!r.won && r.pairs().length) {
+      const pairs = r.pairs();
+      r.match(...pairs[Math.floor(pick() * pairs.length)]);
+    }
+    if (r.won) won++;
+    hit += r.nailsHit;
+    bent += r.nailsBent;
+  }
+  return `${(free / 100).toFixed(0)} tiles free at the start; taking pairs at random, ${won} of 100 boards won, ${(hit / 100).toFixed(1)} nails hit and ${(bent / 100).toFixed(1)} bent a board`;
 });

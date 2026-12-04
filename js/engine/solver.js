@@ -67,7 +67,9 @@ const BOTH = 3;
 // kind has gone, which the tiles left say. And keep, on its big balloon:
 // { tile, until }, a handler kept back, not to be taken while the top of
 // the hat is still on the board (ropes.js), so that the way found brings the
-// balloon down while a rope still holds it.
+// balloon down while a rope still holds it; or a list of them, as on Labor
+// Day's hammer, the tiles beside each nail still up kept back until it's
+// been hit on the head (nails.js).
 //
 // Returns { result, line, steps }, where result is 'win', 'lost', or
 // 'unknown' when the budget of steps ran out first.
@@ -112,7 +114,9 @@ export function solve(L, position, { budget = 200000 } = {}) {
   full.set(count);
   if (chains) for (let i = 0; i < n; i++) if (chains[i] && present[i]) inChains[kindOf(i)].push(i);
   const chained = (i) => chains !== null && chains[i] === 1 && count[kindOf(i)] === full[kindOf(i)];
-  const kept = (i) => keep !== null && i === keep.tile && present[keep.until] === 1;
+  const keptUntil = new Int16Array(n).fill(-1);
+  for (const k of keep === null ? [] : [keep].flat()) keptUntil[k.tile] = k.until;
+  const kept = (i) => keptUntil[i] >= 0 && present[keptUntil[i]] === 1;
   const free = (i) => (ice === null || ice[i] <= taken) && !wet(i) && (crabNow === null || crabNow.tile !== i) && !chained(i) && !kept(i) && (loose(i) || windy(i) || isFree(L, present, i));
   const cycle = tide ? 2 * tide.high * tide.every : 1;
   const r = seeded(7);

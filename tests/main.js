@@ -60,6 +60,7 @@ import './sunset.test.js';
 import './independence.test.js';
 import './labor.test.js';
 import './hazards.test.js';
+import './nails.test.js';
 import './countoff.test.js';
 import './march.test.js';
 import './crack.test.js';
