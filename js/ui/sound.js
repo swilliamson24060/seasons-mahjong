@@ -2257,6 +2257,34 @@ export class Sound {
     }
   }
 
+  // On Labor Day's locomotive: a pair taken under steam, the engine's
+  // chuff, a puff of steam from the stack; a pair with coal stoking the
+  // fire, the shovel scraping into the tender and the coal thrown on, the
+  // fire roaring up, and with the steam brought just to full, the whistle,
+  // three notes together, or with some of the coal over full, a puff of it
+  // up the stack; and the steam run out, the last of it sighing away as the
+  // pressure sinks, and the iron ticking as it cools.
+  steam(what = 'chuff') {
+    if (!this.on || !what) return;
+    const at = this.now;
+    if (what === 'chuff') {
+      this.rustle(at, 0.16, 1800, 700, 0.07);
+      this.ping(70, at, { type: 'triangle', gain: 0.06, attack: 0.003, fall: 0.08, into: this.master });
+      return;
+    }
+    if (what === 'out') {
+      this.rustle(at, 0.7, 3000, 500, 0.07);
+      this.whistle(at, 330, 196, 0.55, 0.025);
+      [0.65, 0.9].forEach((t) => this.ping(2600, at + t, { gain: 0.015, attack: 0.001, fall: 0.03, into: this.master }));
+      return;
+    }
+    this.rustle(at, 0.18, 2500, 4000, 0.05);
+    this.ping(150, at + 0.2, { type: 'triangle', gain: 0.09, attack: 0.002, fall: 0.1, into: this.master });
+    this.rustle(at + 0.22, 0.6, 300, 1200, 0.08);
+    if (what === 'full') [66, 69, 73].forEach((m) => this.calliope(m, at + 0.55, 0.7, 0.035, this.master));
+    if (what === 'lost') this.rustle(at + 0.5, 0.35, 900, 250, 0.08);
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's

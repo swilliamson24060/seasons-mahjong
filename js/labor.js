@@ -1,4 +1,4 @@
-import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS } from './engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS, LOCOMOTIVE } from './engine/layouts.js';
 
 // Labor Day: a day's work, the eight-hour day the labor movement won, eight
 // boards, an hour each from punching in at nine to quitting time, a trade
@@ -123,6 +123,31 @@ export function gearsPart(L, i) {
 const gearTiles = (part) => [...GEARS.x.keys()].filter((i) => gearsPart(GEARS, i) === part);
 export const GEAR_RIMS = ['small', 'big'].map((gear) => ({ teeth: gearTiles(`gear-${gear}-tooth`), rim: gearTiles(`gear-${gear}-rim`) }));
 
+// The locomotive's look, each tile's part by where it is, in half tiles:
+// the steam rising from the stack and drifting back; the rails under it
+// all; the tender behind, the coal heaped on it, its green sides and its
+// two wheels; at the front, the headlamp, the smokebox and the cowcatcher
+// below them; the drivers' hubs, the wheels and the frame; the stack; the
+// cab, its roof, its lit window and its red sides; the domes along the
+// boiler's top; and the boiler.
+export function locoPart(L, i) {
+  const [x, y] = [L.x[i], L.y[i]];
+  if (y <= 2) return 'loco-steam';
+  if (y >= 22) return 'loco-rail';
+  if (x <= 4) return y <= 11 ? 'loco-coal' : y >= 20 ? 'loco-wheel' : 'loco-tender';
+  if (x === 16) return y === 8 ? 'loco-lamp' : y <= 14 ? 'loco-smokebox' : 'loco-pilot';
+  if (y === 19) return 'loco-hub';
+  if (y >= 18) return 'loco-wheel';
+  if (y === 16) return 'loco-frame';
+  if (x === 14 && y <= 8) return 'loco-stack';
+  if (x <= 8) return y === 4 ? 'loco-roof' : y === 6 ? 'loco-window' : 'loco-cab';
+  return y === 8 ? 'loco-dome' : 'loco-boiler';
+}
+
+// The tender's coal, as the locomotive's rules give it for stoking the
+// fire (steam.js): its tiles, as its look has them.
+export const COAL = [...LOCOMOTIVE.x.keys()].filter((i) => locoPart(LOCOMOTIVE, i) === 'loco-coal');
+
 export const LABOR_DAY = [
   {
     name: '9 am',
@@ -183,12 +208,22 @@ export const LABOR_DAY = [
     text: "By two, the factory's machines are running, a small brass gear driving a big steel one. Each gear's rim, its teeth and the ring raised inside them, shines bright. A pair with a tile from each gear's rim meshes the gears, for 20 points, and they turn a notch, the small one one way and the big one the other, carrying the tiles round their rims a place. The gears never leave a board that can't be won: with no way to turn that would, they stick.",
     twist: "Mesh the gears ⚙️: a pair with a tile from each gear's bright rim meshes them, for 20 points, and they turn a notch, carrying the tiles round their rims a place.",
   },
+  {
+    name: '3 pm',
+    title: 'The locomotive',
+    layout: LOCOMOTIVE,
+    rules: { treats: false, ghostsFloat: false, steam: { coal: COAL } },
+    look: locoPart,
+    sky: ['#f0dcb4', '#4f5d73'],
+    text: "By three, the freight's pulling out of the yard, and the fireman's keeping up steam. The boiler starts full, six notches on its gauge. A pair taken with steam up is worth 5 points more, and burns a notch of it; a pair with coal from the tender stokes the fire instead, three notches up, to full. Stoke at half or below, or the coal goes up the stack.",
+    twist: "Keep up steam ♨️: each pair burns a notch of steam, and is worth 5 points more while there's any. A pair with coal from the tender stokes it three notches instead, up to full.",
+  },
 ];
 
 // The hour of Labor Day a board is for, if it is one of its boards: played
 // freely, by its address (#play/timeclock, #play/hardhat, #play/hammer,
-// #play/lunchpail, #play/tractor, #play/gears), an hour's board plays by
-// that hour's rules, the hard hat's hazards its own, the hammer's nails,
-// the lunch pail's sandwiches, the tractor's furrows and the gears'
-// meshing.
+// #play/lunchpail, #play/tractor, #play/gears, #play/locomotive), an
+// hour's board plays by that hour's rules, the hard hat's hazards its own,
+// the hammer's nails, the lunch pail's sandwiches, the tractor's furrows,
+// the gears' meshing and the locomotive's steam.
 export const laborOf = (layout) => LABOR_DAY.find((d) => d.layout === layout);

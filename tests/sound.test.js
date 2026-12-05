@@ -294,6 +294,26 @@ test("Labor Day's gears are heard, and not too loud: meshed, their teeth engagin
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
+test("Labor Day's locomotive is heard, and not too loud: a pair under steam, the engine's chuff; a stoking, the shovel and the fire roaring up, with the whistle when it brings the steam just to full, and a puff up the stack when some coal goes over; and the steam run out, a sigh", async () => {
+  const sounds = {
+    'a pair under steam': [0.3, (s) => s.steam('chuff')],
+    'the fire stoked': [1, (s) => s.steam('stoke')],
+    'the fire stoked just to full': [1.4, (s) => s.steam('full')],
+    'the fire stoked over full': [1, (s) => s.steam('lost')],
+    'the steam run out': [1.1, (s) => s.steam('out')],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('halloween', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  const silent = peakOf(await render('halloween', 0.3, (s) => s.steam(null)));
+  check(silent === 0, `a pair with the fire out and no coal heard, at ${silent.toFixed(3)}`);
+  return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
+});
+
 test("Satie's first Gymnopédie keeps time: four bars of chords, then the tune's two phrases, twenty-one bars of 3/4, a bass and a chord to each", () => {
   const beats = (notes) => notes.reduce((n, [, b]) => n + b, 0);
   equal(beats(GYMNOPEDIE), 21 * 3, 'beats: twenty-one bars');

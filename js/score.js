@@ -61,8 +61,9 @@
 // hit on the head, its tile taken before the tile beside it; on its lunch
 // pail, each sandwich, a pair taken from either side of one tile; on its
 // tractor, each pair that plows a furrow on, taken from the furrow's row,
-// worth the more the longer the furrow runs; and on its gears, each mesh,
-// a pair with a tile from each gear's rim.
+// worth the more the longer the furrow runs; on its gears, each mesh, a
+// pair with a tile from each gear's rim; and on its locomotive, each pair
+// taken under steam, the boiler's gauge above nothing.
 // Treats are free, and so is undo, though a pair taken back takes its points
 // with it.
 
@@ -129,6 +130,7 @@ export const POINTS = {
   sandwich: 20, // on its lunch pail, each sandwich: a pair taken from either side of one tile, in its row
   furrow: 10, // on its tractor, each pair that plows a furrow on, from the furrow's row: this for the furrow's second pair, twice it for the third, and so on
   mesh: 20, // on its gears, each mesh: a pair with a tile from each gear's rim, turning the gears a notch
+  steam: 5, // on its locomotive, each pair taken under steam, the boiler's gauge above nothing
 };
 
 // What the lucky coin is worth, found as the match given frees its tile.
@@ -246,6 +248,7 @@ export function scoreOf(game, seconds, words = TURN) {
   if (game.packed) rows.push(['Sandwiches made', `${game.sandwiches}`, game.sandwiches * POINTS.sandwich]);
   if (game.furrowsDealt) rows.push(['Straight furrows', [`${game.plowedOn} ${game.plowedOn === 1 ? 'pair' : 'pairs'} plowed on`, game.longestFurrow >= 2 && `the longest ${game.longestFurrow} pairs`].filter(Boolean).join(', '), game.plowSteps * POINTS.furrow]);
   if (game.gears) rows.push(['Gears meshed', [`${game.meshes}`, game.gearTurns && `turning ${game.gearTurns} ${game.gearTurns === 1 ? 'notch' : 'notches'}`].filter(Boolean).join(', '), game.meshes * POINTS.mesh]);
+  if (game.coal) rows.push(['Under steam', [`${game.underSteam} of ${game.matches} ${game.matches === 1 ? 'pair' : 'pairs'}`, `stoked ${game.stokings} ${game.stokings === 1 ? 'time' : 'times'}`].join(', '), game.underSteam * POINTS.steam]);
   if (game.can) rows.push(['Pours', [`${game.pours} of ${game.dropPairs}`, game.dryPours && `${game.dryPours} dry`].filter(Boolean).join(', '), game.pours * POINTS.pour]);
   if (game.chocolates) {
     const n = game.chocolatesIn('savoured');

@@ -1,15 +1,16 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS } from '../js/engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS, LOCOMOTIVE } from '../js/engine/layouts.js';
 import { rowOf } from '../js/engine/layout.js';
 import { hazardsOf } from '../js/engine/hazards.js';
 import { UP, strike } from '../js/engine/nails.js';
 import { plowingIn } from '../js/engine/furrows.js';
 import { gearsOf } from '../js/engine/gears.js';
+import { FULL, STOKE } from '../js/engine/steam.js';
 import { Game } from '../js/engine/game.js';
 import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart, lunchPailPart, tractorPart, gearsPart, GEAR_RIMS } from '../js/labor.js';
+import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart, lunchPailPart, tractorPart, gearsPart, GEAR_RIMS, locoPart, COAL } from '../js/labor.js';
 import { theme } from '../js/themes.js';
 import { scoreOf, POINTS } from '../js/score.js';
 
@@ -19,6 +20,7 @@ const THIRD = LABOR_DAY[2];
 const FOURTH = LABOR_DAY[3];
 const FIFTH = LABOR_DAY[4];
 const SIXTH = LABOR_DAY[5];
+const SEVENTH = LABOR_DAY[6];
 
 // Its hours, in turn, from punching in to quitting time.
 const HOURS = ['9 am', '10 am', '11 am', 'Noon', '1 pm', '2 pm', '3 pm', '4 pm'];
@@ -554,4 +556,91 @@ test("the gears' deals are won following the hints, which mesh them wherever the
     random += r.meshes;
   }
   return `${(free / 12).toFixed(0)} tiles free at the start; the hints mesh the gears ${(meshed / 12).toFixed(1)} times a board, turning them ${(turned / 12).toFixed(1)} notches, stuck ${stuck} times in 12 boards; taking pairs at random, ${won} of 100 boards won, ${(random / 100).toFixed(1)} meshes a board`;
+});
+
+test("3 pm is the locomotive: 132 tiles on four layers, nine across and twelve down, the steam locomotive and its tender heaped with coal, and keeping up steam: each pair burns a notch of it and is worth 5 points more while there's any, and a pair with coal from the tender stokes it three notches instead", () => {
+  equal(SEVENTH.name, '3 pm', "the seventh hour's name");
+  equal(SEVENTH.title, 'The locomotive', "the seventh hour's title");
+  equal(laborOf(LOCOMOTIVE), SEVENTH, "the locomotive's hour");
+  check(Object.keys(layouts).includes('LOCOMOTIVE'), 'the locomotive plays by its address, #play/locomotive');
+  equal(LOCOMOTIVE.count, 132, 'tiles');
+  equal(LOCOMOTIVE.width / 2, 9, 'tiles across');
+  equal(LOCOMOTIVE.height / 2, 12, 'tiles down');
+  equal(LOCOMOTIVE.depth, 4, 'layers');
+  equal(Object.keys(dayOptions(SEVENTH)).join(), 'treats,ghostsFloat,steam', 'its rules');
+  equal(dayOptions(SEVENTH).steam.coal, COAL, 'its coal, as its look has it');
+  check(['keeping up steam', 'The boiler starts full, six notches on its gauge', 'worth 5 points more, and burns a notch of it', 'a pair with coal from the tender stokes the fire instead, three notches up, to full', 'Stoke at half or below, or the coal goes up the stack'].every((w) => SEVENTH.text.includes(w)), "the card doesn't tell the steam");
+  check(['Keep up steam ♨️', 'each pair burns a notch of steam', "worth 5 points more while there's any", 'A pair with coal from the tender stokes it three notches instead, up to full'].every((w) => SEVENTH.twist.includes(w)), "the twist doesn't tell the steam");
+  equal(`${FULL} ${STOKE} ${POINTS.steam}`, '6 3 5', 'the gauge full, a stoking, and the points for a pair under steam');
+});
+
+test("the locomotive reads as one, side on and facing right on the rails: the steam rising from its stack and drifting back over the cab, the cab with its roof and its lit window, the boiler, the domes, the headlamp and the smokebox, the frame, the drivers with their hubs raised on them, the leading wheel and the cowcatcher; and behind it the tender, the coal heaped on it in layers, over its two wheels", () => {
+  equal([0, 2, 4, 6, 8, 18, 20, 22].map((y) => at(LOCOMOTIVE, 0, y)).join(' | '), '8,10,12 | 6,8,10,12,14 | 6,8,14 | 6,8,14 | 0,2,6,8,10,12,14,16 | 0,2,4,6,8,10,12,16 | 0,4,6,8,10,12,14,16 | 0,2,4,6,8,10,12,14,16', 'the steam, the cab and the stack above the boiler, and the wheels and the rails below it');
+  equal([9, 11, 19].map((y) => at(LOCOMOTIVE, 1, y)).join(' | '), '0,2,4 | 0,2,4 | 7,11', 'the coal heaped on the tender, and the drivers\' hubs');
+  equal(`${at(LOCOMOTIVE, 2, 10)} ${at(LOCOMOTIVE, 2, 12)} ${at(LOCOMOTIVE, 3, 9)}`, '0,2,4 10,12,14 2', 'the coal heaped higher, the boiler rounded on top, and the top of the heap');
+  const parts = {};
+  for (let i = 0; i < LOCOMOTIVE.count; i++) {
+    const p = locoPart(LOCOMOTIVE, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['loco-steam', 'loco-stack', 'loco-roof', 'loco-window', 'loco-cab', 'loco-boiler', 'loco-dome', 'loco-lamp', 'loco-smokebox', 'loco-frame', 'loco-wheel', 'loco-hub', 'loco-pilot', 'loco-tender', 'loco-coal', 'loco-rail'].map((p) => `${p} ${parts[p]}`).join(', '), 'loco-steam 13, loco-stack 6, loco-roof 4, loco-window 2, loco-cab 14, loco-boiler 21, loco-dome 4, loco-lamp 2, loco-smokebox 6, loco-frame 5, loco-wheel 11, loco-hub 2, loco-pilot 6, loco-tender 12, loco-coal 15, loco-rail 9', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), LOCOMOTIVE.count, 'every tile a part');
+  equal(SEVENTH.look, locoPart, 'the locomotive not tinted as its parts are');
+  equal([0, 1, 2, 3].map((z) => COAL.filter((t) => LOCOMOTIVE.z[t] === z).length).join(), '5,6,3,1', 'the coal heaped in layers');
+  check(COAL.every((t) => LOCOMOTIVE.x[t] <= 4 && LOCOMOTIVE.y[t] <= 11), 'coal off the tender');
+});
+
+test("the locomotive's deals are won following the hints, which stoke the fire at half steam or below and leave the coal above it, and so is a shuffle's new deal; and each pair taken under steam is 5 points more", () => {
+  const options = dayOptions(SEVENTH);
+  let free = 0;
+  let up = 0;
+  let stoked = 0;
+  let lost = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(LOCOMOTIVE, { seed, ...options });
+    free += g.freeTiles().length;
+    while (!g.won) {
+      const pair = g.hint();
+      check(pair && g.match(...pair), `seed ${seed}: the hint with ${g.left} tiles left`);
+      if (!pair) break;
+    }
+    check(g.underSteam >= 44, `seed ${seed}: the hints followed, only ${g.underSteam} pairs taken under steam`);
+    up += g.underSteam;
+    stoked += g.stokings;
+    lost += g.coalLost;
+  }
+  const g = new Game(LOCOMOTIVE, { seed: 4, ...options });
+  for (let k = 0; k < 10; k++) g.match(...g.hint());
+  const before = g.underSteam;
+  check(g.shuffle(), 'the shuffle');
+  while (!g.won) {
+    const pair = g.hint();
+    check(pair && g.match(...pair), `after the shuffle, the hint with ${g.left} tiles left`);
+    if (!pair) break;
+  }
+  check(g.won && g.underSteam > before + 30, `the shuffle's new deal not won under steam: ${g.underSteam} pairs`);
+  const h = new Game(LOCOMOTIVE, { seed: 2, ...options });
+  for (let k = 0; k < 10; k++) h.match(...h.hint());
+  const row = (game) => scoreOf(game, 0).rows.find(([what]) => what === 'Under steam');
+  equal(row(h) && row(h).join(' | '), `Under steam | ${h.underSteam} of 10 pairs, stoked ${h.stokings} times | ${h.underSteam * 5}`, "the score's row for the steam");
+  equal(`${h.underSteam} ${h.stokings}`, '10 2', 'the hints, ten pairs taken under steam, stoking twice');
+  check(!row(new Game(TIMECLOCK, { seed: 3, ...dayOptions(FIRST) })), 'steam scored on a board with none');
+  let won = 0;
+  let random = 0;
+  let wasted = 0;
+  let matches = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const r = new Game(LOCOMOTIVE, { seed, ...options });
+    const pick = seeded(seed * 31 + 7);
+    while (!r.won && r.pairs().length) {
+      const pairs = r.pairs();
+      r.match(...pairs[Math.floor(pick() * pairs.length)]);
+    }
+    if (r.won) won++;
+    random += r.underSteam;
+    wasted += r.coalLost;
+    matches += r.matches;
+  }
+  check(lost / 12 < wasted / 100, `the hints losing as much coal up the stack as pairs taken at random: ${(lost / 12).toFixed(1)} notches a board, against ${(wasted / 100).toFixed(1)}`);
+  return `${(free / 12).toFixed(0)} tiles free at the start; the hints take ${(up / 12).toFixed(1)} of 66 pairs under steam, stoking ${(stoked / 12).toFixed(1)} times and losing ${(lost / 12).toFixed(1)} notches of coal up the stack; taking pairs at random, ${won} of 100 boards won, ${(random / 100).toFixed(1)} of ${(matches / 100).toFixed(1)} pairs under steam, ${(wasted / 100).toFixed(1)} notches lost`;
 });

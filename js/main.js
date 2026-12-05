@@ -11,6 +11,7 @@ import { SPRING, springOf } from './spring.js';
 import { SUMMER, summerOf } from './summer.js';
 import { INDEPENDENCE, independenceOf } from './independence.js';
 import { laborOf } from './labor.js';
+import { FULL, STOKE } from './engine/steam.js';
 import { BANDS } from './engine/colours.js';
 import { WINDS } from './engine/wind.js';
 import { GIFTS, TURNS, wordsOf } from './words.js';
@@ -933,6 +934,33 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     } else if (gearsStuck && !toldStuck) {
       toldStuck = true;
       toast(`Meshed, ${POINTS.mesh} points, but the gears stuck: turned either way, they'd have left a board that can't be won, so nothing moved.`);
+    }
+  });
+  // On its locomotive: a pair taken under steam, the engine's chuff, its
+  // points floating up over its second tile; a pair with coal stoking the
+  // fire, the shovel and the fire roaring up, with the whistle when it
+  // brings the steam just to full, and a puff up the stack when some of
+  // its coal goes over; and the steam run out, a sigh. The first stoking is
+  // told, the first to send coal up the stack, and the first time the
+  // steam runs out.
+  let toldStoke = game.stokings > 0;
+  let toldLost = game.coalLost > 0;
+  let toldOut = false;
+  game.on('steam', ({ b, steam }) => {
+    const { up, stoked, lost, before, after } = steam;
+    const out = before > 0 && after === 0;
+    sound.steam(stoked ? (lost ? 'lost' : after === FULL ? 'full' : 'stoke') : out ? 'out' : up ? 'chuff' : null);
+    if (up) setTimeout(() => board.float(`+${POINTS.steam} ♨️`, b), 450); // after the pair's own points
+    if (stoked && !toldStoke) {
+      toldStoke = true;
+      toast(lost ? `Stoked, but the steam was at ${before} of ${FULL}: it rose to full, and ${lost === 1 ? 'a notch' : `${COUNT_WORDS[lost]} notches`} of the coal went up the stack. Stoke at half or below, and none of it does.` : `Stoked! Coal from the tender raised the steam ${COUNT_WORDS[STOKE]} notches${after === FULL ? ', to full' : ''}. While there's steam up, each pair is worth ${POINTS.steam} points more.`);
+      if (lost) toldLost = true;
+    } else if (lost && !toldLost) {
+      toldLost = true;
+      toast(`Stoked at ${before} of ${FULL}: ${lost === 1 ? 'a notch' : `${COUNT_WORDS[lost]} notches`} of that coal went up the stack, over full. Stoke at half or below, and none of it does.`);
+    } else if (out && !toldOut) {
+      toldOut = true;
+      toast(`Out of steam: pairs are worth no more until the fire's stoked. A pair with coal from the tender stokes it ${COUNT_WORDS[STOKE]} notches.`);
     }
   });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
@@ -2198,6 +2226,13 @@ function update() {
   if (g.gears) {
     $('gears').innerHTML = `⚙️ <b>${g.meshes}</b>`;
     $('gears').setAttribute('aria-label', `${g.meshes} ${g.meshes === 1 ? 'mesh' : 'meshes'}, each a pair with a tile from each gear's rim, turning the gears a notch`);
+  }
+  // On its locomotive, the steam on the boiler's gauge, in notches.
+  $('steam').hidden = !g.coal;
+  if (g.coal) {
+    $('steam').innerHTML = `♨️ <b>${g.steam}</b>/${FULL}`;
+    $('steam').classList.toggle('out', g.steam === 0);
+    $('steam').setAttribute('aria-label', g.steam ? `Steam up, ${g.steam} of ${FULL} notches: each pair is worth ${POINTS.steam} points more while there's any, and burns a notch; a pair with coal from the tender stokes it ${COUNT_WORDS[STOKE]} notches` : `Out of steam: a pair with coal from the tender stokes the fire ${COUNT_WORDS[STOKE]} notches`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

@@ -4400,3 +4400,61 @@ export const GEARS = parseLayout('Gears', [
   .........
   `,
 ]);
+
+// Labor Day's seventh board: the railroad's steam locomotive, side on and
+// facing right, on the rails. A plume of steam rises from its smokestack
+// and drifts back over the cab; the cab, its roof and its lit window, the
+// boiler from it to the smokebox at the front, the headlamp on that, and
+// the domes and the stack along its top; its frame, the two big drivers
+// under the boiler, their hubs raised on them, the leading wheel and the
+// cowcatcher at the front; and behind it the tender, the coal heaped on it
+// in layers, over its two wheels. The cab, the boiler, the smokebox and
+// the cowcatcher stand out from the frame (labor.js has their parts, for
+// their look, and steam.js the coal). 132 tiles on four layers, nine
+// across and twelve down.
+export const LOCOMOTIVE = parseLayout('Locomotive', [
+  `
+  ....###..
+  ...#####.
+  ...##..#.
+  ...##..#.
+  ##.######
+  #########
+  #########
+  #########
+  #########
+  #######.#
+  #.#######
+  #########
+  `,
+  `
+  .........
+  ....###..
+  ...##..#.
+  .......#.
+  vvv..####
+  vvv######
+  ...######
+  ...######
+  ........#
+  ...+.+..#
+  ........#
+  .........
+  `,
+  `
+  .........
+  ....##...
+  .........
+  .........
+  .........
+  ###......
+  .....###.
+  `,
+  `
+  .........
+  .........
+  .........
+  .........
+  .v.......
+  `,
+]);

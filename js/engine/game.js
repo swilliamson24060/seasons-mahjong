@@ -57,6 +57,7 @@ import { UP, HIT, BENT, chooseNails, strike, struckBy, hammering, besideOf } fro
 import { fillingOf, sandwichesIn, making } from './sandwich.js';
 import { LIFTED, FURROW, rowOfPair, plowed, stepsFor, plowingIn, plowing } from './furrows.js';
 import { gearsOf, rimsOf, meshes, ringsLeft, canTurn, turnGears } from './gears.js';
+import { FULL, STOKE, coalOf, stokes, upTheStack, steamAfter } from './steam.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -75,8 +76,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // waves, the cherry on top, sunburn, counting off, left, right, the
 // Liberty Bell's crack, the fire engine rolling in, Lady Liberty's broken
 // chains, the big balloon's ropes, the hard hat's hazards, the hammer's
-// nails, the lunch pail's sandwiches, the tractor's furrows and the gears'
-// meshing. Nothing here touches
+// nails, the lunch pail's sandwiches, the tractor's furrows, the gears'
+// meshing and the locomotive's steam. Nothing here touches
 // the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -86,7 +87,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'splash', 'colour', 'garden', 'can', 'bee', 'snow', 'song', 'wind',
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
 // 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'safe', 'nails',
-// 'sandwich', 'furrow', 'mesh', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'sandwich', 'furrow', 'mesh', 'steam', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -251,7 +252,11 @@ export const TREATS = ['candle', 'key', 'cat'];
 // their tiles, a pair with a tile from each gear's rim meshing them, for
 // points, and the gears turning a notch, the first clockwise and the
 // second against it or the other way round, carrying the tiles round their
-// rims a place, so long as the board can still be won so (gears.js).
+// rims a place, so long as the board can still be won so (gears.js); and
+// on its locomotive, steam: { coal }, the tiles of coal heaped on its
+// tender, the boiler's steam starting full, a pair taken with steam up
+// worth more and burning a notch of it, and a pair with coal stoking it
+// instead, three notches up, to full (steam.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -259,7 +264,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -340,6 +345,16 @@ export class Game {
     this.meshes = 0;
     this.gearTurns = 0;
     this.gearsStuck = 0;
+    // On its locomotive, each tile's coal, 1 for a tile of the coal heaped
+    // on the tender; the boiler's steam, in notches, full as the board
+    // starts; the pairs taken with steam up, the pairs with coal that
+    // stoked the fire, and the notches of their coal that went up the stack,
+    // stoked over full (steam.js).
+    this.coal = steam ? coalOf(layout.count, steam.coal) : null;
+    this.steam = FULL;
+    this.underSteam = 0;
+    this.stokings = 0;
+    this.coalLost = 0;
     // On Valentine's vase of roses, the roses, in the order they open; how
     // often one opens and how long it stays in bloom; and the match each was
     // taken on, 0 while it's still on the board (roses.js).
@@ -1644,6 +1659,38 @@ export class Game {
     return way;
   }
 
+  // On its locomotive, the way mended to keep up steam: with the steam at
+  // half or below, where a stoking loses none of its coal, a pair with coal
+  // taken first, from further down the way, or else one of its own put in
+  // where the way still wins; and with the steam above half, a pair with
+  // coal at the head of the way put off for one without, from further down
+  // it, where the way still wins.
+  stokeWell(way) {
+    if (!way.length) return way;
+    const coal = ([a, b]) => this.stoking(a, b);
+    const first = (want) => {
+      for (let k = 1; k < way.length; k++) {
+        if (!want(way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
+        const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+        if (this.holds(tried)) return tried;
+      }
+      return null;
+    };
+    if (this.steam > FULL - STOKE) return coal(way[0]) ? first((p) => !coal(p)) || way : way;
+    if (coal(way[0])) return way;
+    const moved = first(coal);
+    if (moved) return moved;
+    const free = this.freeTiles();
+    for (let i = 0; i < free.length; i++) {
+      for (let j = i + 1; j < free.length; j++) {
+        if (MATCH[this.faces[free[i]]] !== MATCH[this.faces[free[j]]] || !this.stoking(free[i], free[j])) continue;
+        const made = wayWith(way, [free[i], free[j]], 1, (l) => this.holds(l));
+        if (made) return made;
+      }
+    }
+    return way;
+  }
+
   // On the beach season's beach ball, the tiles come free since the sun
   // was last looked at, out in it from now on. Returns them.
   sunUp() {
@@ -2362,6 +2409,17 @@ export class Game {
     return this.gears !== null && this.present[i] === 1 ? this.rimOf[i] : -1;
   }
 
+  // On Labor Day's locomotive, whether a tile still on the board is coal,
+  // heaped on the tender; and whether a pair stokes the fire, a tile of
+  // coal in it.
+  isCoal(i) {
+    return this.coal !== null && this.present[i] === 1 && this.coal[i] === 1;
+  }
+
+  stoking(a, b) {
+    return this.coal !== null && stokes(this.coal, a, b);
+  }
+
   // The gears turn a notch, carrying the tiles round their rims a place,
   // so long as the board can still be won so (gears.js). Returns { sides,
   // tiles, way }, the faces before it, each gear's rings of tiles it
@@ -2857,7 +2915,10 @@ export class Game {
   // the steps of points it earned plowing the furrow on; and on its gears,
   // whether it meshed them, and the turn they made, each gear's rings of
   // tiles it carried round, which way and the faces before it, or whether
-  // they stuck. Null if the pair cannot be taken.
+  // they stuck; and on its locomotive, what it did to the steam: whether it
+  // was taken with steam up, whether it stoked the fire, the notches of its
+  // coal that went up the stack, and the steam before it and after. Null if
+  // the pair cannot be taken.
   match(a, b) {
     if (!this.canMatch(a, b)) return null;
     const giving = this.treatFaces.includes(this.faces[a]);
@@ -2913,6 +2974,23 @@ export class Game {
         entry.full = true;
       }
       this.longestFurrow = Math.max(this.longestFurrow, this.furrow[1]);
+    }
+    // On its locomotive, a pair taken with steam up is worth more, and burns
+    // a notch of it; a pair with coal from the tender stokes the fire
+    // instead, three notches up, to full, any more going up the stack.
+    let steamed = null;
+    if (this.coal) {
+      const up = this.steam > 0;
+      const stoked = this.stoking(a, b);
+      const lost = stoked ? upTheStack(this.steam) : 0;
+      entry.steam = this.steam; // as it was, for an undo
+      if (up) this.underSteam++;
+      if (stoked) {
+        this.stokings++;
+        this.coalLost += lost;
+      }
+      this.steam = steamAfter(this.steam, stoked);
+      steamed = { up, stoked, lost, before: entry.steam, after: this.steam };
     }
     // On the board of geese, a pair taken beside or under the pair before it
     // follows on, as goslings follow their mother: so many in a line make a
@@ -3620,6 +3698,7 @@ export class Game {
       mesh: meshed,
       gears: geared && { tiles: geared.tiles, way: geared.way, before: geared.sides[this.side] },
       gearsStuck,
+      steam: steamed,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3680,6 +3759,7 @@ export class Game {
     if (filling >= 0) this.emit('sandwich', result);
     if (this.furrowsDealt && this.furrow[0] >= 0) this.emit('furrow', result);
     if (meshed) this.emit('mesh', result);
+    if (steamed) this.emit('steam', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -3738,6 +3818,14 @@ export class Game {
         this.gearTurns--;
       }
       if (last.stuck) this.gearsStuck--;
+      if (last.steam !== undefined) {
+        if (last.steam > 0) this.underSteam--;
+        if (stokes(this.coal, last.a, last.b)) {
+          this.stokings--;
+          this.coalLost -= upTheStack(last.steam);
+        }
+        this.steam = last.steam;
+      }
       if (last.leaps) this.leaps -= last.leaps;
       if (last.followers) {
         for (const t of last.followers) this.present[t] = 1;
@@ -3881,7 +3969,9 @@ export class Game {
   // sweeps from the top down; on its day and night to one that takes an
   // equinox pair when it can; on Labor Day's lunch pail to one that makes a
   // sandwich when it can; on its tractor to one that plows the furrow on
-  // when it can; and on its gears to one that meshes them when it can.
+  // when it can; on its gears to one that meshes them when it can; and on
+  // its locomotive to one that stokes the fire at half steam or below, and
+  // leaves the coal above it.
   wayAhead() {
     if (!this.line && this.outlook !== 'lost') {
       const { result, line } = solve(this.layout, this.position(), { budget: 20000 });
@@ -3917,6 +4007,7 @@ export class Game {
     if (this.line && this.packed) this.line = this.makeSandwich(this.line);
     if (this.line && this.furrowsDealt) this.line = this.plowOn(this.line);
     if (this.line && this.gears) this.line = this.meshFirst(this.line);
+    if (this.line && this.coal) this.line = this.stokeWell(this.line);
     if (this.line && this.sunAt) this.line = this.keepCool(this.line);
     if (this.line && this.countOff) this.line = this.countAlong(this.line);
     if (this.line && this.march) this.line = this.keepStep(this.line);

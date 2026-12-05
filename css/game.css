@@ -3023,6 +3023,86 @@ body.covered #board {
   }
 }
 
+/* Labor Day's locomotive: the plume of steam white over the stack, the
+   stack, the cab's roof and the frame iron, the cab red with its window
+   lit, the boiler and the tender green, the domes brass and the headlamp
+   lit; the coal black, glinting, heaped on the tender; the wheels red, the
+   drivers' hubs brass on them; the cowcatcher orange-red at the front;
+   and the rails on their ties. */
+.tile[data-look='loco-steam'] {
+  --face-1: #ffffff;
+  --face-2: #c3ccd6;
+}
+
+.tile[data-look='loco-stack'],
+.tile[data-look='loco-roof'],
+.tile[data-look='loco-frame'] {
+  --face-1: #8a9099;
+  --face-2: #1c1f24;
+}
+
+.tile[data-look='loco-window'] {
+  --face-1: #fff4c8;
+  --face-2: #e3a83a;
+}
+
+.tile[data-look='loco-cab'] {
+  --face-1: #ffc0b4;
+  --face-2: #a32217;
+}
+
+.tile[data-look='loco-boiler'],
+.tile[data-look='loco-tender'] {
+  --face-1: #a8dcbc;
+  --face-2: #1f5a3a;
+}
+
+.tile[data-look='loco-dome'] {
+  --face-1: #fff1b8;
+  --face-2: #c08f2c;
+}
+
+.tile[data-look='loco-lamp'] {
+  --face-1: #fffbe0;
+  --face-2: #f2c230;
+}
+
+.tile[data-look='loco-smokebox'] {
+  --face-1: #b5bac1;
+  --face-2: #3b4048;
+}
+
+.tile[data-look='loco-coal'] {
+  --face-1: #5b6470;
+  --face-2: #000000;
+}
+
+.tile[data-look='loco-wheel'] {
+  --face-1: #ffb8a8;
+  --face-2: #b8281c;
+}
+
+.tile[data-look='loco-hub'] {
+  --face-1: #ffe9a8;
+  --face-2: #b07a1e;
+}
+
+.tile[data-look='loco-pilot'] {
+  --face-1: #ffd0a0;
+  --face-2: #c0561c;
+}
+
+.tile[data-look='loco-rail'] {
+  --face-1: #e2d2bf;
+  --face-2: #5e4632;
+}
+
+/* The boiler's gauge in the top bar, gone cold with the steam out. */
+#steam.out {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {
