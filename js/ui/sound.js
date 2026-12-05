@@ -37,11 +37,16 @@
 // Independence Day's a steam calliope on Main Street playing the trio of
 // Sousa's The Stars and Stripes Forever, with a string of firecrackers for
 // a shuffle, the drum major's whistle for a hint, a slice of watermelon
-// for a treat and a dud firework for no pairs left; and the turtle's own,
-// played any time, a piano by a pond playing Satie's first Gymnopédie,
-// slow and steady, with the pond stirred for a shuffle, a frog's croak for
-// a hint, a koi leaping for a treat and the turtle knocking into his shell
-// for no pairs left. The others play Halloween's until theirs come.
+// for a treat and a dud firework for no pairs left; Labor Day's a
+// harmonica in a rail yard playing "I've Been Working on the Railroad",
+// with the next shift punching in at the time clock for a shuffle, a
+// hammer's two taps for a hint, a toolbox's latches snapping open for a
+// treat and the machines winding down for no pairs left; and the turtle's
+// own, played any time, a piano by a pond playing Satie's first
+// Gymnopédie, slow and steady, with the pond stirred for a shuffle, a
+// frog's croak for a hint, a koi leaping for a treat and the turtle
+// knocking into his shell for no pairs left. The others play Halloween's
+// until theirs come.
 
 // The opening, a note for each match: the mordent on A and its run down to
 // D, three times, an octave lower each time.
@@ -527,6 +532,57 @@ for (let k = 0, q = 0; k < TRIO.length; q += TRIO[k++][1]) {
   if (note) MARCH_NOTES.push([note, whistled(bar ? Math.min(...[].concat(bar[0])) : 51), under, quarters]);
 }
 
+// Labor Day's music, I've Been Working on the Railroad: its chorus as it
+// was first printed, as the Levee Song, for the four voices of a college
+// glee club (Carmina Princetonia, New York: Martin R. Dennis & Co., 1894,
+// as G. Schirmer reprinted it in 1898, public domain), sixteen bars of 4/4
+// in G major at written pitch: the tune, the first tenors', and under each
+// of its notes the three voices below it, the second tenors', the
+// baritones' and the basses', as they sing with it. The same bar opens its
+// first two lines, the first closing on G and the second on a half close
+// on D; the third line closes on B, and its last line, from the thirteenth
+// bar, goes from C's chord through a German sixth, E flat, G, B flat and
+// C sharp, to the close on G. As [note, quarters, the notes under it], 0 a
+// rest, a line a bar; the tune's rests are the voices' too, but for the
+// basses' D alone in the fourth bar. A note of it for each match, on a
+// harmonica, with the chord under it; for an hour cleared, its last line,
+// the harmonica chugging the chords under it like a train; and for the day
+// seen through, the whole chorus so, to its last chord.
+export const RAILROAD = [
+  [67, 1.5, [59, 55, 43]], [62, 0.5, [59, 50, 43]], [67, 0.75, [59, 55, 43]], [62, 0.25, [59, 50, 43]], [67, 0.75, [59, 55, 43]], [69, 0.25, [60, 54, 43]],
+  [71, 2, [62, 55, 43]], [67, 2, [59, 50, 43]],
+  [72, 1.5, [64, 55, 48]], [72, 0.5, [64, 55, 50]], [67, 1, [64, 60, 52]], [67, 1, [63, 60, 54]],
+  [71, 2, [62, 55]], [0, 2, [50]],
+  [67, 1.5, [59, 55, 43]], [62, 0.5, [59, 50, 43]], [67, 0.75, [59, 55, 43]], [62, 0.25, [59, 50, 43]], [67, 0.75, [59, 55, 43]], [69, 0.25, [60, 54, 43]],
+  [71, 2, [62, 55, 43]], [67, 1.5, [59, 50, 43]], [67, 0.5, [59, 52, 40]],
+  [69, 1.5, [61, 52, 45]], [69, 0.5, [61, 52, 47]], [69, 1, [61, 55, 45]], [71, 1, [61, 55, 45]],
+  [69, 2, [62, 54, 50]], [0, 2],
+  [69, 1.5, [60, 54, 50]], [69, 0.5, [60, 54, 50]], [68, 0.75, [59, 53, 50]], [69, 0.25, [60, 54, 50]], [71, 0.75, [62, 55, 50]], [69, 0.25, [60, 54, 50]],
+  [67, 2, [59, 55, 43]], [62, 2, [59, 55, 43]],
+  [72, 1, [64, 55, 48]], [72, 0.75, [64, 55, 48]], [72, 0.25, [64, 55, 48]], [67, 0.75, [64, 55, 48]], [67, 0.25, [64, 55, 48]], [69, 0.75, [64, 55, 48]], [69, 0.25, [64, 55, 48]],
+  [71, 2, [63, 54, 47]], [0, 2],
+  [64, 1.5, [60, 55, 48]], [66, 0.5, [62, 55, 48]], [67, 0.75, [64, 60, 48]], [66, 0.25, [63, 60, 48]], [67, 0.75, [64, 60, 48]], [64, 0.25, [60, 55, 48]],
+  [62, 2, [59, 55, 50]], [67, 2, [61, 58, 51]],
+  [71, 1.5, [62, 55, 50]], [72, 0.5, [64, 55, 50]], [71, 1, [62, 54, 50]], [69, 1, [60, 54, 50]],
+  [67, 2, [59, 50, 43]], [0, 2],
+];
+export const LAST_LEG = 46; // the thirteenth bar, where its last line begins, on E over C's chord
+
+// The harmonica is a harp in G, as the tune is, its lowest note the G
+// below middle C: a chord is the voices' notes on its low holes, those
+// below that G an octave or two up, and a note two voices sing is one
+// reed.
+const harpChord = (voices) => [...new Set(voices.map((note) => note + 12 * Math.ceil(Math.max(0, 55 - note) / 12)))].sort((a, b) => a - b);
+
+// How the harp plays a note of the tune: G, B and D blown, the rest drawn,
+// and E and G sharp, which it hasn't, bent down from the F sharp and the A
+// drawn in their holes.
+const hole = (note) => ({ draw: ![2, 7, 11].includes(note % 12), bend: { 4: 2, 8: 1 }[note % 12] || 0 });
+
+// The tune's notes, for the matches, each with the chord under it:
+// [note, chord, quarters].
+const RAILROAD_NOTES = RAILROAD.filter(([note]) => note).map(([note, quarters, under]) => [note, harpChord(under), quarters]);
+
 // The harp swept up, two octaves of A flat's scale, for the question
 // answered.
 const GLISSANDO = [68, 70, 72, 73, 75, 77, 79, 80, 82, 84, 85, 87, 89, 91, 92];
@@ -544,6 +600,7 @@ const MUSIC = {
   spring: { room: 'garden' },
   summer: { room: 'seaside' },
   independence: { room: 'street' },
+  labor: { room: 'railyard' },
   turtle: { room: 'lakeside' },
 };
 
@@ -556,8 +613,10 @@ const MUSIC = {
 // for the Spring Song, a seaside's, open to the sky, the sound carrying out
 // over the water, for the Barcarolle, a Main Street's, open to the sky and
 // short, the whistles ringing back off the storefronts on either side, the
-// nearer first, for the calliope, and a lakeside's, wide and soft,
-// carrying over the water, for the turtle's.
+// nearer first, for the calliope, a rail yard's, open to the evening, the
+// harp coming back off the freight sheds across the tracks, for the
+// harmonica, and a lakeside's, wide and soft, carrying over the water, for
+// the turtle's.
 const ROOMS = {
   stone: { seconds: 2.8, fall: 3.2, wet: 0.35 },
   farmhouse: { seconds: 0.8, fall: 3.6, wet: 0.22 },
@@ -569,6 +628,7 @@ const ROOMS = {
   garden: { seconds: 1.2, fall: 3.5, wet: 0.22 },
   seaside: { seconds: 2.4, fall: 2.8, wet: 0.24 },
   street: { seconds: 1, fall: 3.8, wet: 0.2, slap: 0.07 },
+  railyard: { seconds: 1.6, fall: 3.6, wet: 0.16, slap: 0.15 },
   lakeside: { seconds: 2.2, fall: 2.9, wet: 0.3 },
 };
 
@@ -967,6 +1027,82 @@ export class Sound {
     steam.stop(end);
   }
 
+  // A harmonica, the railroad man's mouth harp: a brass reed in each hole
+  // set going by the breath, blown or drawn (`draw`), buzzing bright and
+  // reedy, made nasal by the hands cupped round it, the drawn notes a
+  // little darker; the breath heard as a note starts (`breath`, the more
+  // the huffier) and faintly behind it, and on a long note the hands
+  // fluttering. A note bent (`bend`, in half steps) slides down into place
+  // from the note above. Several notes at once are a chord, the reeds in
+  // the same hands.
+  harmonica(notes, at, length, gain = 0.08, into = this.bus, { draw = false, bend = 0, breath = 0.5 } = {}) {
+    notes = [].concat(notes);
+    length = Math.max(0.05, length);
+    if (!this.reedWave) this.reedWave = this.ctx.createPeriodicWave(new Float32Array(12), Float32Array.of(0, 1, 0.8, 0.62, 0.5, 0.38, 0.27, 0.2, 0.14, 0.1, 0.07, 0.05));
+    const end = at + length + 0.12;
+    const hands = this.ctx.createBiquadFilter();
+    hands.type = 'peaking';
+    hands.frequency.value = draw ? 1150 : 1450;
+    hands.Q.value = 1.4;
+    hands.gain.value = 9;
+    const tone = this.ctx.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.value = draw ? 3600 : 4400;
+    tone.Q.value = 0.6;
+    const flutter = this.ctx.createGain();
+    // silent until the breath comes: every gain starts at nothing before
+    // its first ramp
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    const level = gain / Math.sqrt(notes.length);
+    out.gain.setValueAtTime(0, at);
+    out.gain.linearRampToValueAtTime(level, at + 0.02);
+    out.gain.setValueAtTime(level, at + length);
+    out.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.08);
+    hands.connect(tone).connect(flutter).connect(out).connect(into);
+    const oscs = notes.map((midi) => {
+      const f = hz(midi);
+      const o = this.ctx.createOscillator();
+      o.setPeriodicWave(this.reedWave);
+      o.frequency.setValueAtTime(f * 2 ** (bend / 12), at);
+      if (bend) o.frequency.exponentialRampToValueAtTime(f, at + 0.04);
+      o.connect(hands);
+      return o;
+    });
+    if (length > 0.4) {
+      // the hands fluttering, from a quarter of a second in
+      const hand = this.ctx.createOscillator();
+      hand.frequency.value = 5.3;
+      const depth = this.ctx.createGain();
+      depth.gain.value = 0;
+      depth.gain.setValueAtTime(0, at + 0.22);
+      depth.gain.linearRampToValueAtTime(0.25, at + 0.45);
+      hand.connect(depth).connect(flutter.gain);
+      oscs.push(hand);
+    }
+    for (const o of oscs) {
+      o.start(at);
+      o.stop(end);
+    }
+    const air = this.ctx.createBufferSource();
+    air.buffer = this.noise;
+    air.loop = true;
+    const band = this.ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = draw ? 1500 : 2200;
+    band.Q.value = 0.9;
+    const puff = this.ctx.createGain();
+    puff.gain.value = 0;
+    puff.gain.setValueAtTime(0, at);
+    puff.gain.linearRampToValueAtTime(gain * breath, at + 0.01);
+    puff.gain.exponentialRampToValueAtTime(gain * breath * 0.16, at + 0.07);
+    puff.gain.setValueAtTime(gain * breath * 0.16, at + length);
+    puff.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.08);
+    air.connect(band).connect(puff).connect(into);
+    air.start(at, Math.random() * 0.9); // a different stretch of breath each time
+    air.stop(end);
+  }
+
   // A bell: partials that are not quite in tune with each other, ringing long.
   bell(f, at, gain = 0.2, ring = 3, into = this.bus) {
     for (const [k, a] of [[0.5, 0.5], [1, 1], [1.19, 0.45], [1.56, 0.35], [2, 0.3], [2.51, 0.2], [2.66, 0.18], [3.01, 0.12]]) {
@@ -1095,6 +1231,13 @@ export class Sound {
       this.calliope(note, this.now, length, 0.09);
       for (const n of under) this.calliope(n, this.now, length, 0.05);
       this.calliope(bass, this.now, 0.2, 0.045);
+    } else if (this.set === 'labor') {
+      // the tune's next note on the harmonica, a long one held a little
+      // longer, over the chord the voices sing under it
+      const [note, chord, quarters] = RAILROAD_NOTES[this.next % RAILROAD_NOTES.length];
+      const length = Math.min(0.55, 0.2 + quarters * 0.12);
+      this.harmonica(note, this.now, length, 0.1, this.bus, hole(note));
+      this.harmonica(chord, this.now, length, 0.045, this.bus, { draw: hole(note).draw, breath: 0.2 });
     } else if (this.set === 'turtle') {
       // the tune's next note on the piano, over its bar's bass
       const [note, bass] = POND_NOTES[this.next % POND_NOTES.length];
@@ -1134,6 +1277,7 @@ export class Sound {
     if (this.set === 'spring') return this.marchGust();
     if (this.set === 'summer') return this.washIn();
     if (this.set === 'independence') return this.firecrackers();
+    if (this.set === 'labor') return this.punchIn();
     if (this.set === 'turtle') {
       // the pond stirred: the water swirled round, and its ripples
       this.rustle(this.now, 0.6, 500, 1500, 0.1);
@@ -1178,6 +1322,7 @@ export class Sound {
     if (this.set === 'spring') return this.chirp();
     if (this.set === 'summer') return this.gullCry();
     if (this.set === 'independence') return this.drumMajor();
+    if (this.set === 'labor') return this.hammerTaps();
     if (this.set === 'turtle') return this.croak(this.now); // a frog by the pond: ribbit
     this.ping(1318.5, this.now, { gain: 0.06, fall: 0.5 });
     this.ping(1975.5, this.now + 0.09, { gain: 0.05, fall: 0.6 });
@@ -1220,6 +1365,7 @@ export class Sound {
     if (this.set === 'spring') return this.kiteString();
     if (this.set === 'summer') return this.iceCreamVan();
     if (this.set === 'independence') return this.watermelon();
+    if (this.set === 'labor') return this.toolbox();
     if (this.set === 'turtle') {
       // a koi leaping: it breaks the water and splashes back, and the piano
       // spreads D's chord
@@ -1577,6 +1723,7 @@ export class Sound {
     if (this.set === 'spring') return this.roar();
     if (this.set === 'summer') return this.washedAway();
     if (this.set === 'independence') return this.dud();
+    if (this.set === 'labor') return this.windDown();
     if (this.set === 'turtle') {
       // the turtle tucks into his shell: a hollow knock, and another
       [0, 0.18].forEach((t, k) => {
@@ -2474,6 +2621,74 @@ export class Sound {
     this.rustle(at + 1.45, 0.5, 900, 400, 0.025);
   }
 
+  // Labor Day's shuffle, the next shift punching in at the time clock, one
+  // after another: a card dropped into the slot, the lever's click, the
+  // stamp coming down on it, ka-chunk, and the clock's bell.
+  punchIn() {
+    for (let k = 0; k < 4; k++) {
+      const at = this.now + k * 0.36 + Math.random() * 0.04;
+      this.rustle(at, 0.06, 2400, 3600, 0.05);
+      this.ping(1100, at + 0.1, { type: 'square', gain: 0.025, attack: 0.001, fall: 0.02, into: this.master });
+      this.ping(140, at + 0.13, { type: 'triangle', gain: 0.13, attack: 0.002, fall: 0.08, into: this.master });
+      this.rustle(at + 0.13, 0.04, 1500, 800, 0.07);
+      this.bell(1568, at + 0.15, 0.022, 0.45);
+    }
+  }
+
+  // Its hint, a hammer's two taps setting a nail: steel on steel, light and
+  // bright, over the wood's knock.
+  hammerTaps() {
+    for (const t of [0, 0.2]) {
+      const at = this.now + t;
+      [[3136, 0.05, 0.14], [4699, 0.03, 0.09], [6272, 0.015, 0.05]].forEach(([f, gain, fall]) => this.ping(f, at, { gain, attack: 0.001, fall, into: this.master }));
+      this.ping(240, at, { type: 'triangle', gain: 0.07, attack: 0.002, fall: 0.05, into: this.master });
+    }
+  }
+
+  // Its treat, the toolbox opened: its two latches snapping open, one and
+  // then the other, the lid lifted, and on the harmonica G's chord, blown.
+  toolbox() {
+    const at = this.now;
+    for (const t of [0, 0.2]) {
+      this.ping(2200, at + t, { type: 'square', gain: 0.04, attack: 0.001, fall: 0.025, into: this.master });
+      this.ping(620, at + t + 0.01, { type: 'triangle', gain: 0.08, attack: 0.001, fall: 0.06, into: this.master });
+      this.rustle(at + t, 0.03, 3500, 2500, 0.06);
+    }
+    this.rustle(at + 0.42, 0.25, 600, 1400, 0.05);
+    this.harmonica([67, 71, 74], at + 0.75, 0.6, 0.07);
+  }
+
+  // With no pairs left, the machines winding down: the motor's hum sinking
+  // and fading, the belts' clatter slowing, and the flywheel's last turn
+  // stopping with a clunk.
+  windDown() {
+    const at = this.now;
+    const motor = this.ctx.createOscillator();
+    motor.type = 'sawtooth';
+    motor.frequency.setValueAtTime(110, at);
+    motor.frequency.exponentialRampToValueAtTime(28, at + 2);
+    const muffle = this.ctx.createBiquadFilter();
+    muffle.type = 'lowpass';
+    muffle.frequency.value = 700;
+    muffle.Q.value = 0.7;
+    const g = this.ctx.createGain();
+    g.gain.value = 0;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(0.09, at + 0.03);
+    g.gain.setValueAtTime(0.09, at + 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 2.1);
+    motor.connect(muffle).connect(g).connect(this.master);
+    motor.start(at);
+    motor.stop(at + 2.2);
+    let t = 0;
+    for (let k = 0; k < 7; k++) {
+      t += 0.08 * 1.33 ** k;
+      this.ping(800 - k * 50, at + t, { type: 'square', gain: 0.03 * (1 - k / 9), attack: 0.001, fall: 0.03, into: this.master });
+      this.rustle(at + t, 0.03, 2000, 1200, 0.04 * (1 - k / 9));
+    }
+    this.ping(65, at + 2.05, { type: 'triangle', gain: 0.12, attack: 0.002, fall: 0.15, into: this.master });
+  }
+
   // With no pairs left, the lion's roar: a growl swelling up from deep in
   // his chest, rough and fluttering, its pitch rising and falling away,
   // with his breath behind it.
@@ -2634,8 +2849,10 @@ export class Sound {
   // Barcarolle's second phrase, and with the season seen through, at
   // sunset, its opening ten bars. Independence Day's, the trio's last
   // phrase, and with the parade seen through, its second half grandioso,
-  // to the march's last chord. The turtle's, the Gymnopédie's first
-  // phrase.
+  // to the march's last chord. Labor Day's, the Railroad's last line, the
+  // harmonica chugging like a train under it, and with the day seen
+  // through, its whole chorus so, to its last chord. The turtle's, the
+  // Gymnopédie's first phrase.
   win({ day = -1, last = false, spring = false } = {}) {
     if (!this.on) return;
     const into = this.newSong();
@@ -2649,6 +2866,7 @@ export class Sound {
     else if (this.set === 'spring') this.springSong(last ? 0 : THEME_AGAIN, into);
     else if (this.set === 'summer') this.barcarolle(last ? 1 : 11, last ? 10 : 14, into);
     else if (this.set === 'independence') this.march(last ? SECOND_HALF : LAST_PHRASE, last, into);
+    else if (this.set === 'labor') this.railroad(last ? 0 : LAST_LEG, into);
     else if (this.set === 'turtle') this.gymnopedie(into);
     else {
       const beat = 0.32;
@@ -2933,6 +3151,36 @@ export class Sound {
       else this.calliope(whistled(notes), at, 0.18, 0.04, into);
     }));
     if (grand) [56, 68, 72, 75, 80].forEach((n) => this.calliope(n, start + (close + 2 - skip) * quarter, 1.1, 0.04, into));
+  }
+
+  // The Railroad's chorus on the harmonica, from its note `from` to its
+  // close, at a hundred and thirty quarters to the minute: the tune, and
+  // under it the chords the voices sing, chugged like a train an eighth at
+  // a time, a breath drawn on each beat, hardest on the first and the
+  // third, and blown between, the chord kept chugging through the tune's
+  // rests; and the tune's last note held over its chord, the train come
+  // in.
+  railroad(from, into) {
+    const quarter = 0.46;
+    const start = this.now + 0.1;
+    const skip = RAILROAD.slice(0, from).reduce((q, [, n]) => q + n, 0); // the quarters before `from`
+    const close = 15 * 4; // the last bar's first beat, where the tune ends
+    let q = skip;
+    let voices = [];
+    for (const [note, quarters, under = []] of RAILROAD.slice(from)) {
+      voices = note ? under : [...voices, ...under];
+      const chord = harpChord(voices);
+      if (note && q === close) {
+        this.harmonica(note, start + (q - skip) * quarter, 1.8, 0.09, into, hole(note));
+        this.harmonica(chord, start + (q - skip) * quarter, 1.8, 0.05, into, { breath: 0.3 });
+      } else if (note) this.harmonica(note, start + (q - skip) * quarter, quarters * quarter * (quarters < 1 ? 0.7 : 0.92), 0.09, into, hole(note));
+      for (let e = Math.ceil(q * 2) / 2; q < close && e < q + quarters; e += 0.5) {
+        const beat = e % 4;
+        const accent = beat === 0 || beat === 2 ? 1 : Number.isInteger(beat) ? 0.8 : 0.55;
+        this.harmonica(chord, start + (e - skip) * quarter, 0.13, 0.045 * accent, into, { draw: Number.isInteger(beat), breath: 1.2 });
+      }
+      q += quarters;
+    }
   }
 
   // We Gather Together on the reed organ, its four voices, for the week seen

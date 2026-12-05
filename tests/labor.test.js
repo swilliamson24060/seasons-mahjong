@@ -36,16 +36,14 @@ const at = (L, z, y) => [...L.x.keys()].filter((i) => L.z[i] === z && L.y[i] ===
 // The time cards pulled up at the tops of the racks, out on their own.
 const pulledUp = () => [...TIMECLOCK.x.keys()].filter((i) => clockPart(TIMECLOCK, i) === 'card-up');
 
-test('Labor Day is told by the hour from 9 am, each hour its own board, none more than nine tiles across, and not ready until all eight are made', () => {
+test('Labor Day is told by the hour from 9 am, an eight-hour day, each hour its own board, none more than nine tiles across, and ready to play, all eight made', () => {
   for (const d of LABOR_DAY) {
     check(d.layout && d.title && d.text && d.sky, `${d.name} is not made`);
     check(d.layout.width / 2 <= 9, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
   }
   equal(new Set(LABOR_DAY.map((d) => d.layout)).size, LABOR_DAY.length, 'boards, one an hour');
-  check(LABOR_DAY.length <= HOURS.length, 'more hours than an eight-hour day');
-  equal(LABOR_DAY.map((d) => d.name).join(', '), HOURS.slice(0, LABOR_DAY.length).join(', '), 'its hours, in turn');
-  check(LABOR_DAY.length === HOURS.length || !theme('labor').ready, 'Labor Day ready before all eight of its boards are made');
-  return `${LABOR_DAY.length} of 8 made`;
+  equal(LABOR_DAY.map((d) => d.name).join(', '), HOURS.join(', '), 'its hours, in turn');
+  check(theme('labor').ready, 'Labor Day not ready, with all eight of its boards made');
 });
 
 test('9 am is punching in, the gentle start: the time clock, 84 tiles on three layers, nine across, and no twist', () => {

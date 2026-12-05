@@ -1,5 +1,5 @@
 import { test, check, equal } from './run.js';
-import { Sound, RIVER, LAST_LINE, GATHER, TWELVE_DAYS, verse, AULD, CHORUS, LAST_TOAST, SPRING, WINTER, LIEBESTRAUM, SECOND_TIME, DREAM_LINE, DREAM_HARMONY, PRELUDE, PRELUDE_LEFT, SECOND_PHRASE, RAINDROP, GYMNOPEDIE, GYMNOPEDIE_LEFT, SPRING_SONG, SPRING_SONG_LEFT, THEME_AGAIN, BARCAROLLE, BARCAROLLE_LEFT, BARCAROLLE_FROM, TRIO, TRIO_LEFT, SECOND_HALF, LAST_PHRASE } from '../js/ui/sound.js';
+import { Sound, RIVER, LAST_LINE, GATHER, TWELVE_DAYS, verse, AULD, CHORUS, LAST_TOAST, SPRING, WINTER, LIEBESTRAUM, SECOND_TIME, DREAM_LINE, DREAM_HARMONY, PRELUDE, PRELUDE_LEFT, SECOND_PHRASE, RAINDROP, GYMNOPEDIE, GYMNOPEDIE_LEFT, SPRING_SONG, SPRING_SONG_LEFT, THEME_AGAIN, BARCAROLLE, BARCAROLLE_LEFT, BARCAROLLE_FROM, TRIO, TRIO_LEFT, SECOND_HALF, LAST_PHRASE, RAILROAD, LAST_LEG } from '../js/ui/sound.js';
 
 // A Sound playing into an offline context, `seconds` long, for Thanksgiving
 // or another holiday: what it plays is rendered, to be measured as numbers.
@@ -53,11 +53,11 @@ test("We Gather Together's four voices keep time together, sixteen bars of 3/4 f
 
 test("each holiday's music goes with its tiles, every one made having its own, and Halloween's the rest until theirs come", () => {
   const s = new Sound();
-  for (const set of ['thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'spring', 'showers', 'summer', 'independence', 'turtle', 'halloween']) {
+  for (const set of ['thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'spring', 'showers', 'summer', 'independence', 'labor', 'turtle', 'halloween']) {
     s.use(set);
     equal(s.set, set, set);
   }
-  s.use('labor');
+  s.use('fall');
   equal(s.set, 'halloween', 'a holiday whose music is still to come');
 });
 
@@ -213,6 +213,64 @@ test("Independence Day's count, march, crack, fire engine, chains, big balloon a
     check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
   }
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
+});
+
+test("I've Been Working on the Railroad keeps time: sixteen bars of 4/4, the same bar opening its first two lines, its last line from the thirteenth bar, through the German sixth to its close on G, the voices under the tune throughout", () => {
+  const quarters = (notes) => notes.reduce((n, [, q]) => n + q, 0);
+  equal(quarters(RAILROAD), 16 * 4, 'quarters: sixteen bars');
+  const starts = [];
+  for (let k = 0, q = 0; k < RAILROAD.length; q += RAILROAD[k++][1]) if (q === starts.length * 4) starts.push(k);
+  equal(starts.length, 16, 'the tune starting each of its bars on a note or a rest, none tied over');
+  equal(RAILROAD.slice(0, 6).map(([note]) => note).join(' '), '67 62 67 62 67 69', 'the opening: G, D, G, D, G, A');
+  equal(RAILROAD.slice(starts[4], starts[5]).join(' '), RAILROAD.slice(0, starts[1]).join(' '), 'the second line opening as the first does');
+  equal(LAST_LEG, starts[12], 'the last line not from the thirteenth bar');
+  equal(RAILROAD[LAST_LEG].join(), '64,1.5,60,55,48', "the last line taken up on E over C's chord");
+  equal(RAILROAD[starts[13] + 1].join(), '67,2,61,58,51', 'the German sixth, E flat, G, B flat and C sharp, not before the close');
+  const notes = RAILROAD.filter(([note]) => note);
+  equal(notes.at(-1)[0], 67, 'ending on G');
+  check(notes.at(-1)[2].every((note) => [7, 11, 2].includes(note % 12)), "the tune's last note not over G's chord");
+  check(RAILROAD.every(([note, , under = []]) => !note || (under.length >= 2 && under.every((n) => n < note))), 'a note of the tune without the voices under it');
+  const outside = [...new Set(RAILROAD.flatMap(([note, , under = []]) => [note, ...under]).filter((note) => note && ![7, 9, 11, 0, 2, 4, 6].includes(note % 12)))].sort((a, b) => a - b);
+  equal(outside.join(' '), '51 53 58 61 63 68', "the notes outside G major's scale: the German sixth's E flat and B flat, the F under the tune's G sharp, A's C sharp, and B's D sharp");
+  equal(starts.map((k) => 'C C# D D# E F F# G G# A A# B'.split(' ')[Math.min(...RAILROAD[k][2]) % 12]).join(' '), 'G G C G G G A D D G C B C D D G', "the bass, bar by bar, the baritones' G where the basses wait");
+});
+
+test('the harmonica plays in tune, a bent note sliding down into it', async () => {
+  const rate = 48000;
+  const cents = [];
+  for (const [midi, bend] of [[55, 0], [62, 0], [67, 0], [71, 0], [72, 0], [64, 2], [68, 1]]) {
+    const expected = 440 * 2 ** ((midi - 69) / 12);
+    const data = await render('labor', 0.7, (s) => s.harmonica(midi, 0, 0.6, 0.1, s.master, { draw: Boolean(bend), bend }));
+    const off = 1200 * Math.log2(pitchOf(data.subarray(rate * 0.05), rate, expected) / expected);
+    cents.push(off);
+    check(Math.abs(off) < 5, `${midi}${bend ? ', bent' : ''}: ${off.toFixed(1)} cents out`);
+  }
+  return `${cents.map((c) => c.toFixed(1)).join(', ')} cents`;
+});
+
+test("Labor Day's music is all heard, and none too loud", async () => {
+  const bent = RAILROAD.slice(0, RAILROAD.findIndex(([note]) => note === 68)).filter(([note]) => note).length;
+  const sounds = {
+    'a match': [1, (s) => s.match()],
+    'a match on the bent G sharp': [1, (s) => {
+      s.next = bent;
+      s.match();
+    }],
+    'an hour cleared': [8, (s) => s.win()],
+    'the day seen through': [30.5, (s) => s.win({ day: 7, last: true })],
+    'the next shift punching in, for a shuffle': [1.8, (s) => s.shuffle()],
+    "a hammer's two taps, for a hint": [0.6, (s) => s.hint()],
+    "the toolbox's latches snapping open, for a treat": [1.6, (s) => s.treat()],
+    'the machines winding down, with no pairs left': [2.4, (s) => s.stuck()],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('labor', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${Math.min(...peaks).toFixed(2)} to ${Math.max(...peaks).toFixed(2)}`;
 });
 
 test("Labor Day's safe jobs are heard, and not too loud: a hazard taken on the hard hat, two raps on it and the all-clear, and the last of them dealt with, the brass", async () => {
