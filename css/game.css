@@ -3224,6 +3224,80 @@ body.covered #board {
   filter: drop-shadow(0 0 calc(var(--tile-w) * 0.18) rgba(255, 210, 90, 0.9));
 }
 
+/* The Start of Fall's school bus: its body a school bus yellow, the hood
+   raised over its front brighter, catching the morning sun; the lights
+   across its roof red at the corners and amber inside them, and the sign
+   between them a paler yellow; its windshield's panes catching the sky,
+   their post black; the mirrors, the fenders, the grille, the bumper and
+   the tires black, the bumper glossy; the stop arm's sign red; the
+   headlights white; and under the bumper its shadow. */
+.tile[data-look='bus-body'] {
+  --face-1: #ffe48a;
+  --face-2: #eea600;
+}
+
+.tile[data-look='bus-hood'] {
+  --face-1: #fff2b8;
+  --face-2: #f5b400;
+}
+
+.tile[data-look='bus-sign'] {
+  --face-1: #fffbe8;
+  --face-2: #f2cc4a;
+}
+
+.tile[data-look='bus-light-red'] {
+  --face-1: #ffc2b8;
+  --face-2: #d0281a;
+}
+
+.tile[data-look='bus-light-amber'] {
+  --face-1: #ffe8b0;
+  --face-2: #ee8a00;
+}
+
+.tile[data-look='bus-glass'] {
+  --face-1: #eef8ff;
+  --face-2: #6f9cc4;
+}
+
+.tile[data-look='bus-post'],
+.tile[data-look='bus-mirror'],
+.tile[data-look='bus-fender'] {
+  --face-1: #8a8a8a;
+  --face-2: #1a1a1a;
+}
+
+.tile[data-look='bus-stop'] {
+  --face-1: #ffb0a6;
+  --face-2: #c4161c;
+}
+
+.tile[data-look='bus-headlight'] {
+  --face-1: #ffffff;
+  --face-2: #f3e6b4;
+}
+
+.tile[data-look='bus-grille'] {
+  --face-1: #b4b8bc;
+  --face-2: #202224;
+}
+
+.tile[data-look='bus-bumper'] {
+  --face-1: #9a9a9a;
+  --face-2: #121212;
+}
+
+.tile[data-look='bus-shadow'] {
+  --face-1: #6a5e4c;
+  --face-2: #221c14;
+}
+
+.tile[data-look='bus-tire'] {
+  --face-1: #5d5d5d;
+  --face-2: #141414;
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

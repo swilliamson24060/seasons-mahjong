@@ -11,6 +11,7 @@ import { SPRING, springOf } from './spring.js';
 import { SUMMER, summerOf } from './summer.js';
 import { INDEPENDENCE, independenceOf } from './independence.js';
 import { LABOR_DAY, laborOf } from './labor.js';
+import { fallOf } from './fall.js';
 import { FULL, STOKE } from './engine/steam.js';
 import { BANDS } from './engine/colours.js';
 import { WINDS } from './engine/wind.js';
@@ -1082,8 +1083,8 @@ function freePlay(key = turtleKey(), seed = newSeed(), turnAt = 0, keep = null) 
 // the night's are Halloween's, the week's Thanksgiving's, the twelve days'
 // Christmas's, the countdown's and New Year's Day's New Year's, the love
 // story's Valentine's Day's, the Start of Spring's, April Showers', the
-// beach season's, Independence Day's and Labor Day's their own, and the
-// turtle is no one's.
+// beach season's, Independence Day's, Labor Day's and the Start of Fall's
+// their own, and the turtle is no one's.
 function holidayOf(layout) {
   if (HOURS.some((h) => h.layout === layout)) return theme('halloween');
   if (dayOf(layout)) return theme('thanksgiving');
@@ -1095,15 +1096,17 @@ function holidayOf(layout) {
   if (summerOf(layout)) return theme('summer');
   if (independenceOf(layout)) return theme('independence');
   if (laborOf(layout)) return theme('labor');
+  if (fallOf(layout)) return theme('fall');
   return newYearOf(layout) ? theme('new-year') : null;
 }
 
 // The day a board is for, if it is one of Thanksgiving week's, one of
 // Christmas's twelve, one of New Year's, its countdown's or New Year's
 // Day's, a chapter of Valentine's love story, of the Start of Spring's, of
-// April Showers', of the beach season's or of Independence Day's, or an
-// hour of Labor Day's: played freely, it plays by that day's rules.
-const dayFor = (layout) => dayOf(layout) || dayOfChristmas(layout) || newYearOf(layout) || groundhogOf(layout) || chapterOf(layout) || springOf(layout) || showerOf(layout) || summerOf(layout) || independenceOf(layout) || laborOf(layout);
+// April Showers', of the beach season's, of Independence Day's or of the
+// Start of Fall's, or an hour of Labor Day's: played freely, it plays by
+// that day's rules.
+const dayFor = (layout) => dayOf(layout) || dayOfChristmas(layout) || newYearOf(layout) || groundhogOf(layout) || chapterOf(layout) || springOf(layout) || showerOf(layout) || summerOf(layout) || independenceOf(layout) || laborOf(layout) || fallOf(layout);
 
 // ------------- Thanksgiving week, Christmas's twelve days, and New Year's boards
 

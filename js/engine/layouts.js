@@ -4516,3 +4516,45 @@ export const FACTORY = parseLayout('Factory', [
   ..#...#..
   `,
 ]);
+
+// The Start of Fall's first board: back to school, the school bus pulling
+// up for the first day of school, seen from the front. Across its roof
+// its lights, red at the corners and amber inside them, and the sign
+// between them; its windshield, two panes either side of its post; the
+// mirrors out on their arms either side of it; the stop arm swung out at
+// its side, the driver's; its hood raised over the front, the grille
+// raised on that and the headlights either side of it; and the bumper
+// raised across its foot, over its tires (fall.js has their parts, for
+// their look). 84 tiles on three layers, nine across and nine down.
+export const SCHOOLBUS = parseLayout('School bus', [
+  `
+  .#######.
+  .#######.
+  #########
+  .#######.
+  .########
+  .#######.
+  .#######.
+  .#######.
+  .##...##.
+  `,
+  `
+  .........
+  .........
+  .........
+  .........
+  ...###...
+  ..#####..
+  ...###...
+  .#######.
+  `,
+  `
+  .........
+  .........
+  .........
+  .........
+  ....#....
+  ....#....
+  ....#....
+  `,
+]);
