@@ -2297,6 +2297,18 @@ export class Sound {
     [60, 64, 67, 72].forEach((note) => this.brass(note, at + 1.95, 0.9, 0.035));
   }
 
+  // Quitting time at Labor Day's factory, as its tiles turn over: the
+  // whistle on its roof blowing the end of the shift, the valve opening
+  // with a hiss and one long blast of steam, three deep notes together,
+  // and after it the steam let go, hissing away.
+  quittingTime() {
+    if (!this.on) return;
+    const at = this.now;
+    this.rustle(at, 0.25, 2500, 4500, 0.05);
+    [55, 59, 62].forEach((m) => this.calliope(m, at + 0.12, 1.9, 0.045, this.master));
+    this.rustle(at + 2, 0.9, 3500, 500, 0.06);
+  }
+
   // Tiles left in the sun too long burning: a sizzle, crackling as it goes.
   sunburn() {
     if (!this.on) return;

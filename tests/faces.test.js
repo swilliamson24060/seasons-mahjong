@@ -8,14 +8,15 @@ import { SHOWERS } from '../js/showers.js';
 import { SPRING } from '../js/spring.js';
 import { SUMMER } from '../js/summer.js';
 import { INDEPENDENCE } from '../js/independence.js';
+import { LABOR_DAY } from '../js/labor.js';
 import { Game } from '../js/engine/game.js';
 import { TURTLE } from '../js/engine/layouts.js';
 import { Board } from '../js/ui/board.js';
 
 const INDEXED = ['eyes', 'bones', 'graves', 'monster', 'flower', 'moon'];
 
-test("there are Halloween's faces, Thanksgiving's, Christmas's, New Year's, Groundhog Day's, Valentine's, April Showers', the turtle's own, the Start of Spring's, the beach season's and Independence Day's, each a drawing of every face", () => {
-  equal(FACE_SETS.join(' '), 'halloween thanksgiving christmas new-year groundhog valentines showers turtle spring summer independence', 'the sets');
+test("there are Halloween's faces, Thanksgiving's, Christmas's, New Year's, Groundhog Day's, Valentine's, April Showers', the turtle's own, the Start of Spring's, the beach season's, Independence Day's and Labor Day's, each a drawing of every face", () => {
+  equal(FACE_SETS.join(' '), 'halloween thanksgiving christmas new-year groundhog valentines showers turtle spring summer independence labor', 'the sets');
   const svg = sprite();
   const ids = [...svg.querySelectorAll('symbol')].map((s) => s.id);
   equal(ids.length, FACES.length * FACE_SETS.length + 1, 'symbols, and the egg'); // the egg a tile hides in, on the hens' board
@@ -31,10 +32,10 @@ test("there are Halloween's faces, Thanksgiving's, Christmas's, New Year's, Grou
   return `${ids.length} faces`;
 });
 
-test("Halloween's faces keep their names, and Thanksgiving's, Christmas's, New Year's, Groundhog Day's, Valentine's, April Showers', the turtle's, the Start of Spring's, the beach season's and Independence Day's have names of their own", () => {
+test("Halloween's faces keep their names, and Thanksgiving's, Christmas's, New Year's, Groundhog Day's, Valentine's, April Showers', the turtle's, the Start of Spring's, the beach season's, Independence Day's and Labor Day's have names of their own", () => {
   for (const f of FACES) equal(faceName(f.id), f.name, f.key);
   for (const k of KINDS) equal(kindName(k.id), k.name, k.key);
-  for (const set of ['thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'showers', 'turtle', 'spring', 'summer', 'independence']) {
+  for (const set of ['thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'showers', 'turtle', 'spring', 'summer', 'independence', 'labor']) {
     const names = new Map();
     for (const f of FACES) {
       const name = faceName(f.id, set);
@@ -131,6 +132,15 @@ test("Halloween's faces keep their names, and Thanksgiving's, Christmas's, New Y
   equal(['nightshade', 'foxglove', 'hemlock', 'wolfsbane'].map((k) => faceName(FACE[k], 'independence')).join(', '), 'Hot dog, Burger, Corn on the cob, Slice of apple pie', 'the cookout');
   equal(kindName(MATCH[FACE['full-moon']], 'independence'), 'Firework', "Independence Day's moons");
   equal(['new-moon', 'waxing-moon', 'full-moon', 'waning-moon'].map((k) => faceName(FACE[k], 'independence')).join(', '), 'Peony, Willow, Ring, Chrysanthemum', "the fireworks' bursts");
+  equal(faceName(FACE['eyes-3'], 'labor'), 'Three of Hex Nuts', "Labor Day's three of eyes");
+  equal(faceName(FACE['bones-9'], 'labor'), 'Nine of Nails', "Labor Day's nine of bones");
+  equal(faceName(FACE['graves-1'], 'labor'), 'One of Time Cards', "Labor Day's one of graves");
+  equal(['vampire', 'werewolf', 'mummy', 'zombie'].map((k) => faceName(FACE[k], 'labor')).join(', '), 'Builder, Farmer, Railroad engineer, Riveter', 'four at work, for the monsters');
+  equal(['lantern', 'brew', 'ghost'].map((k) => faceName(FACE[k], 'labor')).join(', '), 'Toolbox, Tractor, Work glove', 'the red, the green and the white');
+  equal(kindName(MATCH[FACE.nightshade], 'labor'), 'Tool', "Labor Day's flowers");
+  equal(['nightshade', 'foxglove', 'hemlock', 'wolfsbane'].map((k) => faceName(FACE[k], 'labor')).join(', '), 'Wrench, Saw, Screwdriver, Pliers', 'the tools');
+  equal(kindName(MATCH[FACE['full-moon']], 'labor'), 'Lunch', "Labor Day's moons");
+  equal(['new-moon', 'waxing-moon', 'full-moon', 'waning-moon'].map((k) => faceName(FACE[k], 'labor')).join(', '), 'Sandwich, Apple, Thermos, Cookie', 'lunch from the pail');
 });
 
 test("on Twelfth Night a tile left without a partner turns to coal, as Christmas's lost soul is drawn", () => {
@@ -163,9 +173,14 @@ test("at the fireworks a tile left without a partner is a dud, as Independence D
   check(INDEPENDENCE.at(-1).text.includes('a dud'), "the fireworks' card says what a tile left without a partner becomes");
 });
 
+test("at quitting time a tile left without a partner is kept on overtime, as Labor Day's lost soul is drawn", () => {
+  equal(faceName(FACE['lost-soul'], 'labor'), 'Overtime', "Labor Day's lost soul");
+  check(LABOR_DAY.at(-1).text.includes('kept on overtime'), "quitting time's card says what a tile left without a partner becomes");
+});
+
 test("each set's corner numbers have a colour by day and by night", async () => {
   const css = await (await fetch('css/game.css')).text();
-  for (const prefix of ['index', 'index-tg', 'index-xm', 'index-ny', 'index-gh', 'index-vl', 'index-sh', 'index-tt', 'index-sp', 'index-su', 'index-id']) {
+  for (const prefix of ['index', 'index-tg', 'index-xm', 'index-ny', 'index-gh', 'index-vl', 'index-sh', 'index-tt', 'index-sp', 'index-su', 'index-id', 'index-lb']) {
     for (const group of INDEXED) {
       const found = css.match(new RegExp(`--${prefix}-${group}:\\s*#[0-9a-f]{6};`, 'g')) || [];
       equal(found.length, 2, `--${prefix}-${group}, by day and by night`);
@@ -222,6 +237,8 @@ test("a board's tiles can change to another set's faces, each tile the same face
   wears('summer');
   board.setFaces('independence');
   wears('independence');
+  board.setFaces('labor');
+  wears('labor');
   board.setFaces('halloween');
   wears('halloween');
 });

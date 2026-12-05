@@ -1,17 +1,19 @@
-import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS, LOCOMOTIVE } from './engine/layouts.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS, LOCOMOTIVE, FACTORY } from './engine/layouts.js';
 
 // Labor Day: a day's work, the eight-hour day the labor movement won, eight
 // boards, an hour each from punching in at nine to quitting time, a trade
 // at work in each, to be reached in turn as the beach season's chapters
 // are. Its hours are named as the Long Night's are, a working day's where
-// the Long Night's are a night's. The boards are to grow from 84 tiles to
-// the full set of 144, nine across. The first, punching in, the time clock
+// the Long Night's are a night's. The boards grow from 84 tiles to the
+// full set of 144, nine across. The first, punching in, the time clock
 // between its racks of time cards, is the gentle start, with no twist; and
-// the last, quitting time, is to turn over halfway, as every holiday's last
-// board does, as the whistle blows, a tile left without a partner kept on
-// overtime. Each hour is as Thanksgiving's days are (thanksgiving.js says
-// what each part is for), and PLAN.md has its boards and twists. Until
-// Labor Day's own tiles are drawn, its boards wear Halloween's.
+// the last, quitting time, the factory at the end of the day, turns over
+// halfway, as every holiday's last board does, as the whistle blows, a
+// tile left without a partner kept on overtime. Each hour is as
+// Thanksgiving's days are (thanksgiving.js says what each part is for),
+// and PLAN.md has its boards and twists. Its boards wear Labor Day's own
+// tiles (ui/labor-faces.js), hex nuts, nails and time cards, four at work
+// and the tools of their trades, and lunch from the pail.
 
 // The time clock's look, each tile's part by where it is, in half tiles:
 // its oak case, rounded at its crown and its foot; the brass bezel round
@@ -148,6 +150,31 @@ export function locoPart(L, i) {
 // fire (steam.js): its tiles, as its look has them.
 export const COAL = [...LOCOMOTIVE.x.keys()].filter((i) => locoPart(LOCOMOTIVE, i) === 'loco-coal');
 
+// The factory's look, each tile's part by where it is, in half tiles: the
+// chimney, its cap raised on its top; the smoke drifting from it and the
+// whistle's steam going up; the whistle; the glass under each peak of the
+// sawtooth roof, and the roof, its two teeth rising in half steps to their
+// peaks; the cornice, the clock raised on it; along the foot of the board
+// the yard, the fence raised on it and a lamp raised on each of its
+// posts; the factory's sign; the piers standing out from the front, and
+// the arch over the gate in the band between the floors; under them, the
+// brick, the gate between the lower windows, and the tall windows.
+export function factoryPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  if (x === 0 && y <= 8) return z === 2 ? 'factory-cap' : 'factory-chimney';
+  if (y <= 2) return x === 8 ? 'factory-steam' : 'factory-smoke';
+  if (y === 4) return 'factory-whistle';
+  if (y === 8 && z === 0 && x % 8 === 0) return 'factory-glass';
+  if (y < 10 || (y === 10 && z === 0)) return 'factory-roof';
+  if (y === 10) return z === 2 ? 'factory-clock' : 'factory-cornice';
+  if (y === 22) return ['factory-yard', 'factory-fence', 'factory-lamp'][z];
+  if (z === 2) return 'factory-sign';
+  const gate = x >= 6 && x <= 10;
+  if (z === 1) return y === 16 && gate ? 'factory-arch' : 'factory-pier';
+  if (y >= 18 && gate) return 'factory-gate';
+  return y !== 16 && x % 4 === 2 ? 'factory-window' : 'factory-brick';
+}
+
 export const LABOR_DAY = [
   {
     name: '9 am',
@@ -218,12 +245,24 @@ export const LABOR_DAY = [
     text: "By three, the freight's pulling out of the yard, and the fireman's keeping up steam. The boiler starts full, six notches on its gauge. A pair taken with steam up is worth 5 points more, and burns a notch of it; a pair with coal from the tender stokes the fire instead, three notches up, to full. Stoke at half or below, or the coal goes up the stack.",
     twist: "Keep up steam ♨️: each pair burns a notch of steam, and is worth 5 points more while there's any. A pair with coal from the tender stokes it three notches instead, up to full.",
   },
+  {
+    name: '4 pm',
+    title: 'Quitting time',
+    layout: FACTORY,
+    rules: { treats: false, ghostsFloat: false, turn: 1 / 2 },
+    words: 'quitting',
+    look: factoryPart,
+    sky: ['#f4c072', '#6a4658'],
+    text: "By four, the shift's nearly done, and the whole factory's watching the clock. Halfway through, the whistle blows for quitting time, and every tile turns over to the evening's side. Hold the moon, or Space, to see it coming, and before then, take pairs that match on both sides. A tile left without a partner is kept on overtime ⏰: tiles on overtime match each other, and stay where they were left.",
+    twist: 'Quitting time 🏭: halfway through, the whistle blows and every tile turns over: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner are kept on overtime ⏰, and match each other.',
+  },
 ];
 
 // The hour of Labor Day a board is for, if it is one of its boards: played
 // freely, by its address (#play/timeclock, #play/hardhat, #play/hammer,
-// #play/lunchpail, #play/tractor, #play/gears, #play/locomotive), an
-// hour's board plays by that hour's rules, the hard hat's hazards its own,
-// the hammer's nails, the lunch pail's sandwiches, the tractor's furrows,
-// the gears' meshing and the locomotive's steam.
+// #play/lunchpail, #play/tractor, #play/gears, #play/locomotive,
+// #play/factory), an hour's board plays by that hour's rules, the hard
+// hat's hazards its own, the hammer's nails, the lunch pail's sandwiches,
+// the tractor's furrows, the gears' meshing, the locomotive's steam and
+// the factory's whistle at quitting time.
 export const laborOf = (layout) => LABOR_DAY.find((d) => d.layout === layout);

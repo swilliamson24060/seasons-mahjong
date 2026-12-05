@@ -10,7 +10,7 @@ import { SHOWERS, showerOf } from './showers.js';
 import { SPRING, springOf } from './spring.js';
 import { SUMMER, summerOf } from './summer.js';
 import { INDEPENDENCE, independenceOf } from './independence.js';
-import { laborOf } from './labor.js';
+import { LABOR_DAY, laborOf } from './labor.js';
 import { FULL, STOKE } from './engine/steam.js';
 import { BANDS } from './engine/colours.js';
 import { WINDS } from './engine/wind.js';
@@ -1247,13 +1247,14 @@ const named = (d) => d.called || d.name.replace(/^The /, 'the ');
 // none, in its own words or its holiday's, its nap, the words its turning
 // over is told in, its holiday's faces: Thanksgiving's, Christmas's, New
 // Year's, Groundhog Day's, Valentine's, the Start of Spring's, April
-// Showers', the beach season's or Independence Day's; its look, the parts
-// of a board whose tiles are tinted by them, as May Day's basket and the
-// lion are; and its twist, in a few plain words, for the top of the board.
+// Showers', the beach season's, Independence Day's or Labor Day's; its
+// look, the parts of a board whose tiles are tinted by them, as May Day's
+// basket and the lion are; and its twist, in a few plain words, for the
+// top of the board.
 function dayPlay(d) {
   const options = { ...dayOptions(d) };
   const napFrom = d.nap ? Math.round((d.layout.count / 2) * d.nap.by) : 0;
-  const faces = DAYS.includes(d) ? 'thanksgiving' : TWELVE_DAYS.includes(d) ? 'christmas' : NEW_YEAR.includes(d) ? 'new-year' : d === GROUNDHOG_DAY ? 'groundhog' : LOVE_STORY.includes(d) ? 'valentines' : SHOWERS.includes(d) ? 'showers' : SPRING.includes(d) ? 'spring' : SUMMER.includes(d) ? 'summer' : INDEPENDENCE.includes(d) ? 'independence' : 'halloween';
+  const faces = DAYS.includes(d) ? 'thanksgiving' : TWELVE_DAYS.includes(d) ? 'christmas' : NEW_YEAR.includes(d) ? 'new-year' : d === GROUNDHOG_DAY ? 'groundhog' : LOVE_STORY.includes(d) ? 'valentines' : SHOWERS.includes(d) ? 'showers' : SPRING.includes(d) ? 'spring' : SUMMER.includes(d) ? 'summer' : INDEPENDENCE.includes(d) ? 'independence' : LABOR_DAY.includes(d) ? 'labor' : 'halloween';
   return {
     options,
     treatSet: d.gifts || wordsOf(faces).treatSet,

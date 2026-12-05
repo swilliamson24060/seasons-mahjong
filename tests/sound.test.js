@@ -314,6 +314,13 @@ test("Labor Day's locomotive is heard, and not too loud: a pair under steam, the
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
+test("Labor Day's quitting time is heard, and not too loud: the factory's whistle blowing the end of the shift, one long blast of steam, three notes together, and the steam let go after it", async () => {
+  const peak = peakOf(await render('halloween', 3, (s) => s.quittingTime()));
+  check(peak > 0.02, `the whistle: too quiet, at ${peak.toFixed(3)}`);
+  check(peak < 0.95, `the whistle: too loud, at ${peak.toFixed(2)}`);
+  return `peak ${peak.toFixed(2)}`;
+});
+
 test("Satie's first Gymnopédie keeps time: four bars of chords, then the tune's two phrases, twenty-one bars of 3/4, a bass and a chord to each", () => {
   const beats = (notes) => notes.reduce((n, [, b]) => n + b, 0);
   equal(beats(GYMNOPEDIE), 21 * 3, 'beats: twenty-one bars');

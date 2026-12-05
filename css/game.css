@@ -504,6 +504,13 @@ body.covered #board {
   --index-id-monster: #2f7a4a;
   --index-id-flower: #c2560e;
   --index-id-moon: #7a3fb0;
+  /* Labor Day's: steel for the hex nuts, copper for the nails, the time clock's violet for the time cards, denim for the four at work, a tool handle's red for the tools and an apple leaf's green for lunch. */
+  --index-lb-eyes: #4f5f72;
+  --index-lb-bones: #b0541e;
+  --index-lb-graves: #6a3aa0;
+  --index-lb-monster: #2c5f9e;
+  --index-lb-flower: #c0392b;
+  --index-lb-moon: #3f7d27;
   position: absolute;
   width: calc(var(--tile-w) - var(--gap));
   height: calc(var(--tile-h) - var(--gap));
@@ -3103,6 +3110,120 @@ body.covered #board {
   filter: grayscale(1);
 }
 
+/* Labor Day's factory at the end of the day, under the late afternoon's
+   gold: its chimney a dark brick, its cap iron, the smoke from it sooty
+   and the whistle's steam white; the whistle brass; the sawtooth roof
+   slate, the glass under its peaks catching the sky; the cornice and the
+   arch over the gate stone, the clock's face white on the cornice; the
+   front brick, its piers a deeper brick, standing out, and its tall
+   windows' panes catching the sky; the sign over the gate a dark green;
+   the gate and the yard's fence iron, the lamps on the fence's posts not
+   yet lit; and the yard's cobbles. */
+.tile[data-look='factory-chimney'] {
+  --face-1: #f3cfc0;
+  --face-2: #8e3a26;
+}
+
+.tile[data-look='factory-cap'],
+.tile[data-look='factory-gate'],
+.tile[data-look='factory-fence'] {
+  --face-1: #c9ced6;
+  --face-2: #2a2f37;
+}
+
+.tile[data-look='factory-smoke'] {
+  --face-1: #dcd8d3;
+  --face-2: #5f5a55;
+}
+
+.tile[data-look='factory-steam'] {
+  --face-1: #ffffff;
+  --face-2: #c9d6e2;
+}
+
+.tile[data-look='factory-whistle'] {
+  --face-1: #fff1b8;
+  --face-2: #c08f2c;
+}
+
+.tile[data-look='factory-roof'] {
+  --face-1: #b9c0ca;
+  --face-2: #3a4250;
+}
+
+.tile[data-look='factory-glass'],
+.tile[data-look='factory-window'] {
+  --face-1: #eef6fb;
+  --face-2: #8aa6c0;
+}
+
+.tile[data-look='factory-cornice'],
+.tile[data-look='factory-arch'] {
+  --face-1: #eeeae2;
+  --face-2: #9c958a;
+}
+
+.tile[data-look='factory-clock'] {
+  --face-1: #ffffff;
+  --face-2: #d9d2c0;
+}
+
+.tile[data-look='factory-brick'] {
+  --face-1: #f6dccf;
+  --face-2: #a9472f;
+}
+
+.tile[data-look='factory-pier'] {
+  --face-1: #f0cdbd;
+  --face-2: #7f2f1e;
+}
+
+.tile[data-look='factory-sign'] {
+  --face-1: #e6ecd8;
+  --face-2: #2f4a3a;
+}
+
+.tile[data-look='factory-lamp'] {
+  --face-1: #f7f3e6;
+  --face-2: #b8a878;
+}
+
+.tile[data-look='factory-yard'] {
+  --face-1: #ece4d6;
+  --face-2: #7a6a55;
+}
+
+/* Once the whistle blows, it's evening, and the factory goes dark, as any
+   board does on its night side (.tile.night, below), but for the lights
+   left on for the overtime: the tall windows and the glass under the
+   roof's peaks glowing amber, the clock's face lit, and the lamps on the
+   fence's posts. A tile kept on overtime keeps its own glow, and a tile
+   chosen shows it. */
+.tile.night:not(.soul, .selected)[data-look='factory-window'],
+.tile.night:not(.soul, .selected)[data-look='factory-glass'] {
+  --face-1: #5a4320;
+  --face-2: #2e2212;
+  --edge: #e9b44c;
+  --edge-deep: #8a5a14;
+  filter: drop-shadow(0 0 calc(var(--tile-w) * 0.08) rgba(255, 196, 110, 0.6));
+}
+
+.tile.night:not(.soul, .selected)[data-look='factory-clock'] {
+  --face-1: #6a5a34;
+  --face-2: #3a2e16;
+  --edge: #fff1c4;
+  --edge-deep: #c9a24a;
+  filter: drop-shadow(0 0 calc(var(--tile-w) * 0.12) rgba(255, 236, 170, 0.75));
+}
+
+.tile.night:not(.soul, .selected)[data-look='factory-lamp'] {
+  --face-1: #6a4a1a;
+  --face-2: #38240c;
+  --edge: #f5c84a;
+  --edge-deep: #b07e14;
+  filter: drop-shadow(0 0 calc(var(--tile-w) * 0.18) rgba(255, 210, 90, 0.9));
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {
@@ -3784,6 +3905,12 @@ body.covered #board {
   --index-id-monster: #93e6a8;
   --index-id-flower: #ffb27a;
   --index-id-moon: #d6a6ff;
+  --index-lb-eyes: #c3d0de;
+  --index-lb-bones: #ffb487;
+  --index-lb-graves: #d2b0ff;
+  --index-lb-monster: #a8c8ff;
+  --index-lb-flower: #ff9a8a;
+  --index-lb-moon: #9ee68a;
 }
 
 .tile.night svg {
@@ -3802,8 +3929,10 @@ body.covered #board {
    Spring's is a snowman, melted, glowing the clear blue of meltwater; the
    beach season's is a lost flip-flop, glowing the warm gold of the
    sunset; Independence Day's is a dud, a firecracker that fizzled,
-   glowing the red of a fuse gone out; and the turtle's is a shy turtle,
-   tucked into his shell, glowing a pond green. */
+   glowing the red of a fuse gone out; Labor Day's is overtime, a time
+   card punched late, glowing the amber of a lamp left on; and the
+   turtle's is a shy turtle, tucked into his shell, glowing a pond
+   green. */
 [data-faces='christmas'] .tile.soul svg {
   filter: drop-shadow(0 0 4px rgba(255, 128, 48, 0.9));
 }
@@ -3834,6 +3963,10 @@ body.covered #board {
 
 [data-faces='independence'] .tile.soul svg {
   filter: drop-shadow(0 0 4px rgba(255, 96, 96, 0.95));
+}
+
+[data-faces='labor'] .tile.soul svg {
+  filter: drop-shadow(0 0 4px rgba(255, 186, 76, 0.95));
 }
 
 [data-faces='turtle'] .tile.soul svg {

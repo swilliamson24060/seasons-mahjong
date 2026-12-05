@@ -29,6 +29,7 @@
 //   that pails and spades bring;
 // - Independence Day's Uncle Sam, fire hose and drum roll, the gifts of
 //   the Fourth that fire engines bring;
+// - Labor Day's foreman, claw hammer and coffee break, from its toolboxes;
 // - and the turtle's own, from its pond: a firefly, a frog and a ripple,
 //   brought by the koi.
 //
@@ -151,6 +152,16 @@ export const GIFTS = {
     used: { candle: 'Uncle Sam wants you for this match, and points it out, for free.', cat: 'A drum roll, and the tiles march about: a free shuffle.', key: 'Choose a blocked tile for the fire hose to wash free.' },
     keyName: 'fire hose',
   },
+  labor: {
+    icons: { candle: '👷', key: '🔨', cat: '☕' },
+    names: { candle: 'the foreman, to point you to a match', key: 'a claw hammer, to pry a blocked tile free', cat: 'a coffee break, for a free shuffle' },
+    buttons: { key: 'Claw hammer', cat: 'Coffee break' },
+    help: { candle: 'The foreman points you to a match, for free.', key: 'A claw hammer pries one blocked tile free.', cat: 'A coffee break shuffles the tiles for free.' },
+    came: (name) => `On the job: ${name}.`,
+    from: () => 'Each pair of toolboxes has something for the job.',
+    used: { candle: 'The foreman points out a match, for free.', cat: 'Coffee break! Everyone downs tools, and the tiles get moved about: a free shuffle.', key: 'Choose a blocked tile for the claw hammer to pry free.' },
+    keyName: 'claw hammer',
+  },
 };
 
 // How a board's turning over is told: Halloween's midnight, or its sunrise
@@ -168,7 +179,9 @@ export const GIFTS = {
 // like one, its lost souls snowmen that melted; the beach season's
 // sunset, its lost souls flip-flops lost on the sand; Independence Day's
 // fireworks, on its last board, when night falls over the town and the
-// fireworks begin, its lost souls duds, firecrackers that fizzled; and
+// fireworks begin, its lost souls duds, firecrackers that fizzled; Labor
+// Day's quitting time, on its last board, when the factory's whistle
+// blows at the end of the day, its lost souls tiles kept on overtime; and
 // Groundhog Day's forecast, on a board in its tiles turning over outside
 // its own, when the groundhog comes out to look for his shadow, its lost
 // souls shadows. For each: the clock in the top bar, before the turn and
@@ -310,6 +323,19 @@ export const TURNS = {
     ring: () => 'nightfall',
     fireworks: { at: 450, sparks: ['🎆', '🎇', '✨', '🎆', '🎇'] }, // as the first rocket bursts
   },
+  quitting: {
+    ahead: (n) => `🕓 <b>${n}</b> to the whistle`,
+    after: () => '🏭 quitting time',
+    soul: '⏰',
+    soulsAhead: 'Tiles kept on overtime if the whistle blew now',
+    soulsWoke: 'Tiles kept on overtime',
+    turned: () => "The whistle blows! It's quitting time, and the tiles turn over to the evening.",
+    woke: (n) => (n ? `${n} ${n === 1 ? 'tile is' : 'tiles are'} kept on overtime: tiles on overtime match each other.` : 'Everyone clocks out on time.'),
+    prompt: "Three matches to the whistle. Hold the moon to see the evening's side coming, and take pairs that match on both sides.",
+    moon: "Hold to see the evening's side (or hold Space)",
+    score: { night: 'Quitting time', day: 'Quitting time', souls: 'Overtime', none: 'no overtime' },
+    ring: () => 'quittingTime',
+  },
   forecast: {
     ahead: (n) => `⛅ <b>${n}</b> to the forecast`,
     after: () => '⛅ the forecast',
@@ -327,7 +353,7 @@ export const TURNS = {
 
 // The turning over each holiday's tiles are told in, on a board outside
 // its own that turns over.
-const TURN_OF = { halloween: 'midnight', thanksgiving: 'sundown', christmas: 'twelfth', 'new-year': 'newyear', groundhog: 'forecast', valentines: 'question', showers: 'may', turtle: 'dusk', spring: 'lamb', summer: 'sunset', independence: 'fireworks' };
+const TURN_OF = { halloween: 'midnight', thanksgiving: 'sundown', christmas: 'twelfth', 'new-year': 'newyear', groundhog: 'forecast', valentines: 'question', showers: 'may', turtle: 'dusk', spring: 'lamb', summer: 'sunset', independence: 'fireworks', labor: 'quitting' };
 
 // The words a board outside the holidays' own is told in: those of the
 // tiles it wears, or Halloween's for tiles with none of their own.

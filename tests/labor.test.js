@@ -1,7 +1,8 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS, LOCOMOTIVE } from '../js/engine/layouts.js';
-import { rowOf } from '../js/engine/layout.js';
+import { TIMECLOCK, HARDHAT, HAMMER, LUNCHPAIL, TRACTOR, GEARS, LOCOMOTIVE, FACTORY } from '../js/engine/layouts.js';
+import { rowOf, isFree } from '../js/engine/layout.js';
+import { MATCH, LOST } from '../js/engine/tiles.js';
 import { hazardsOf } from '../js/engine/hazards.js';
 import { UP, strike } from '../js/engine/nails.js';
 import { plowingIn } from '../js/engine/furrows.js';
@@ -10,9 +11,11 @@ import { FULL, STOKE } from '../js/engine/steam.js';
 import { Game } from '../js/engine/game.js';
 import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart, lunchPailPart, tractorPart, gearsPart, GEAR_RIMS, locoPart, COAL } from '../js/labor.js';
+import { LABOR_DAY, laborOf, clockPart, hardHatPart, hammerPart, lunchPailPart, tractorPart, gearsPart, GEAR_RIMS, locoPart, COAL, factoryPart } from '../js/labor.js';
 import { theme } from '../js/themes.js';
 import { scoreOf, POINTS } from '../js/score.js';
+import { TURNS } from '../js/words.js';
+import { Sound } from '../js/ui/sound.js';
 
 const FIRST = LABOR_DAY[0];
 const SECOND = LABOR_DAY[1];
@@ -21,6 +24,7 @@ const FOURTH = LABOR_DAY[3];
 const FIFTH = LABOR_DAY[4];
 const SIXTH = LABOR_DAY[5];
 const SEVENTH = LABOR_DAY[6];
+const EIGHTH = LABOR_DAY[7];
 
 // Its hours, in turn, from punching in to quitting time.
 const HOURS = ['9 am', '10 am', '11 am', 'Noon', '1 pm', '2 pm', '3 pm', '4 pm'];
@@ -643,4 +647,129 @@ test("the locomotive's deals are won following the hints, which stoke the fire a
   }
   check(lost / 12 < wasted / 100, `the hints losing as much coal up the stack as pairs taken at random: ${(lost / 12).toFixed(1)} notches a board, against ${(wasted / 100).toFixed(1)}`);
   return `${(free / 12).toFixed(0)} tiles free at the start; the hints take ${(up / 12).toFixed(1)} of 66 pairs under steam, stoking ${(stoked / 12).toFixed(1)} times and losing ${(lost / 12).toFixed(1)} notches of coal up the stack; taking pairs at random, ${won} of 100 boards won, ${(random / 100).toFixed(1)} of ${(matches / 100).toFixed(1)} pairs under steam, ${(wasted / 100).toFixed(1)} notches lost`;
+});
+
+test("4 pm is quitting time: the factory at the end of the day, the full set of 144 tiles on three layers, nine across and twelve down, the most of the eight, turning over halfway as the whistle blows, a tile left without a partner kept on overtime", () => {
+  equal(EIGHTH.name, '4 pm', "the eighth hour's name");
+  equal(EIGHTH.title, 'Quitting time', "the eighth hour's title");
+  equal(laborOf(FACTORY), EIGHTH, "the factory's hour");
+  check(Object.keys(layouts).includes('FACTORY'), 'the factory plays by its address, #play/factory');
+  equal(FACTORY.count, 144, 'tiles');
+  equal(FACTORY.width / 2, 9, 'tiles across');
+  equal(FACTORY.height / 2, 12, 'tiles down');
+  equal(FACTORY.depth, 3, 'layers');
+  const options = dayOptions(EIGHTH);
+  equal(Object.keys(options).join(), 'treats,ghostsFloat,turnAt', 'its rules');
+  equal(options.turnAt, 36, 'the matches before the whistle blows');
+  equal(new Game(FACTORY, { seed: 1, ...options }).sideName, 'day', 'the side it starts on, the day');
+  equal(EIGHTH.words, 'quitting', 'told as the whistle blowing at quitting time');
+  check(LABOR_DAY.every((d, k) => k === 0 || d.layout.count > LABOR_DAY[k - 1].layout.count), 'the boards not growing through the day');
+  check(['the whistle blows for quitting time', 'turns over', 'match on both sides', 'kept on overtime', 'stay where they were left'].every((w) => EIGHTH.text.includes(w)), "the card doesn't tell the whistle, or what a tile left alone becomes");
+  check(['Quitting time 🏭', 'the whistle blows', 'match on both sides', 'kept on overtime ⏰'].every((w) => EIGHTH.twist.includes(w)), "the twist doesn't tell the whistle");
+});
+
+test("the factory reads as one: its tall chimney at the left, its cap raised, the smoke drifting from it; the sawtooth roof's two teeth rising in half steps to their peaks, the glass under each; the whistle on the first peak, in the middle of the board, its steam going up; the cornice, the clock raised on it; the brick front, two floors of tall windows between its piers standing out, the band between the floors with the arch over the gate and the sign raised on it; the gate; and the yard along its foot, the fence raised on it, open at the gate, a lamp on each of its posts", () => {
+  equal([0, 2, 4, 6, 7, 8, 9, 10].map((y) => at(FACTORY, 0, y)).join(' | '), '0,2,4,8 | 0,2,8 | 0,8 | 0,8,16 | 6,14 | 0,4,8,12,16 | 2,6,10,14 | 0,4,8,12,16', 'the chimney, its smoke, the whistle and its steam, and the two teeth rising in half steps to their peaks');
+  check([12, 14, 16, 18, 20, 22].every((y) => at(FACTORY, 0, y) === '0,2,4,6,8,10,12,14,16'), 'the front, and the yard, not across the board');
+  equal([10, 12, 16, 18, 22].map((y) => at(FACTORY, 1, y)).join(' | '), '0,2,4,6,8,10,12,14,16 | 0,4,8,12,16 | 0,2,4,6,8,10,12,14,16 | 0,4,12,16 | 0,2,4,12,14,16', 'the cornice, the piers standing out between the windows, the band between the floors, the piers either side of the gate, and the fence, open at the gate');
+  equal([0, 10, 16, 22].map((y) => at(FACTORY, 2, y)).join(' | '), '0 | 8 | 6,8,10 | 4,12', "the chimney's cap, the clock, the sign and the lamps");
+  const parts = {};
+  for (let i = 0; i < FACTORY.count; i++) {
+    const p = factoryPart(FACTORY, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['chimney', 'cap', 'smoke', 'steam', 'whistle', 'roof', 'glass', 'cornice', 'clock', 'pier', 'brick', 'window', 'arch', 'sign', 'gate', 'fence', 'lamp', 'yard'].map((p) => `${p} ${parts[`factory-${p}`]}`).join(', '), 'chimney 10, cap 1, smoke 4, steam 4, whistle 2, roof 19, glass 2, cornice 9, clock 1, pier 24, brick 27, window 12, arch 3, sign 3, gate 6, fence 6, lamp 2, yard 9', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), FACTORY.count, 'every tile a part');
+  equal(EIGHTH.look, factoryPart, 'the factory not tinted as its parts are');
+});
+
+test("the factory's deals can be won through the turn, and a player who takes pairs that match on both sides keeps no tile on overtime", () => {
+  const options = dayOptions(EIGHTH);
+  for (let seed = 1; seed <= 100; seed++) {
+    const g = new Game(FACTORY, { seed, ...options });
+    let late = null;
+    for (const [a, b] of g.plan) {
+      const m = g.match(a, b);
+      check(m, `seed ${seed}: a pair of the deal's own order cannot be taken`);
+      if (!m) break;
+      if (m.turned) late = m.souls.length;
+    }
+    check(g.won, `seed ${seed}: not cleared`);
+    equal(`${late} ${g.sideName}`, '0 night', `seed ${seed}: the tiles kept on overtime as the whistle blew, and the side it ended on`);
+  }
+  let free = 0;
+  let won = 0;
+  let late = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const r = new Game(FACTORY, { seed, ...options });
+    free += r.freeTiles().length;
+    const pick = seeded(seed * 31 + 7);
+    while (!r.won && r.pairs().length) {
+      const pairs = r.pairs();
+      const m = r.match(...pairs[Math.floor(pick() * pairs.length)]);
+      if (m.turned) late += m.souls.length;
+    }
+    if (r.won) won++;
+  }
+  return `100 deals; ${(free / 100).toFixed(0)} tiles free at the start; taking pairs at random, ${won} of 100 boards won, ${(late / 100).toFixed(1)} tiles kept on overtime a board`;
+});
+
+test('a tile kept on overtime stays where it was left, held down as any tile is, and matches only another; and the score counts them', () => {
+  const options = dayOptions(EIGHTH);
+  let late = 0;
+  let held = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(FACTORY, { seed, ...options });
+    // Pairs that don't match on the evening's side, taken before the
+    // whistle blows, leave their partners alone there.
+    while (g.turnAhead && g.pairs().length) {
+      const pairs = g.pairs();
+      g.match(...(pairs.find(([a, b]) => MATCH[g.sides[1][a]] !== MATCH[g.sides[1][b]]) || pairs[0]));
+    }
+    if (g.turnAhead) continue; // stuck before the whistle blew
+    const kept = [...FACTORY.x.keys()].filter((i) => g.present[i] && g.faces[i] === LOST);
+    late += kept.length;
+    const down = kept.filter((i) => !isFree(FACTORY, g.present, i));
+    held += down.length;
+    for (const t of down) check(!g.isFree(t), `seed ${seed}: a tile on overtime held down, free`);
+    check(g.pairs().every(([a, b]) => (g.faces[a] === LOST) === (g.faces[b] === LOST)), `seed ${seed}: a tile on overtime paired with a tile of another kind`);
+    const row = scoreOf(g, 0, TURNS.quitting.score).rows.find(([what]) => what === 'Overtime');
+    equal(row && `${row[1]} | ${row[2]}`, `${kept.length} × 10 | ${kept.length * POINTS.soul}`, `seed ${seed}: the score's row for the tiles kept on overtime`);
+  }
+  check(late > 0 && held > 0, `${late} kept on overtime, ${held} of them held down: none to show held`);
+  return `12 deals: ${late} tiles kept on overtime, ${held} of them covered or hemmed in`;
+});
+
+// Tiles kept on overtime held down, a careless pair before the whistle can
+// leave one under its partner, and the board lost.
+test('the hints find a way through quitting time, from a move of your own, wherever one is still there', () => {
+  const options = dayOptions(EIGHTH);
+  let tried = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    const g = new Game(FACTORY, { seed, ...options });
+    const own = g.pairs().find(([a, b]) => MATCH[g.sides[1][a]] !== MATCH[g.sides[1][b]]) || g.pairs()[0];
+    g.match(...own);
+    g.suggest();
+    if (g.outlook !== 'win') continue;
+    tried++;
+    while (!g.won) {
+      const pair = g.hint();
+      check(pair && g.match(...pair), `seed ${seed}: the hint with ${g.left} tiles left`);
+      if (!pair) break;
+    }
+  }
+  check(tried >= 6, `only ${tried} of 10 boards stayed winnable`);
+  return `${tried} of 10 boards stayed winnable, and the hints won them all`;
+});
+
+test("quitting time's score is told in its own words, quitting time with no overtime, and the whistle blowing rings out", () => {
+  const g = new Game(FACTORY, { seed: 4, ...dayOptions(EIGHTH) });
+  for (const [a, b] of g.plan) g.match(a, b);
+  const rows = scoreOf(g, 0, TURNS.quitting.score).rows.map((r) => r[0]);
+  check(rows.includes('Quitting time with no overtime'), `the rows: ${rows.join(', ')}`);
+  const w = TURNS.quitting;
+  equal(`${w.ahead(3)} | ${w.after()} | ${w.soul}`, '🕓 <b>3</b> to the whistle | 🏭 quitting time | ⏰', 'the top bar, before and after');
+  check(w.woke(2).includes('2 tiles are kept on overtime') && w.woke(1).includes('1 tile is kept on overtime') && w.woke(0) === 'Everyone clocks out on time.', 'the turn, told');
+  equal(w.ring(), 'quittingTime', 'the sound of the turn');
+  check(typeof Sound.prototype.quittingTime === 'function', 'no sound of the whistle blowing');
 });
