@@ -372,6 +372,38 @@ test("Labor Day's locomotive is heard, and not too loud: a pair under steam, the
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
+test("the Start of Fall's apple picking is heard, and not too loud: a pair weighed in, two apples into the basket and the scale's spring; a peck, the scale's bell rung twice; and a spill, the apples tumbling out of the basket and rolling away", async () => {
+  const sounds = {
+    'a pair weighed in': [0.4, (s) => s.weigh('weigh')],
+    'a peck weighed in': [1.2, (s) => s.weigh('peck')],
+    'the basket spilled': [1, (s) => s.weigh('spill')],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('halloween', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
+});
+
+test("the Start of Fall's county fair is heard, and not too loud: dusk, the switch thrown, the power humming up, the bulbs popping on round the wheel and the band organ's chord; and a ride in lights, the organ's two bright notes, three for a pair of cars", async () => {
+  const sounds = {
+    'dusk falling': [2, (s) => s.dusk()],
+    'a ride in lights': [0.8, (s) => s.ride(1)],
+    'a pair of cars': [0.9, (s) => s.ride(2)],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('halloween', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
+});
+
 test("Labor Day's quitting time is heard, and not too loud: the factory's whistle blowing the end of the shift, one long blast of steam, three notes together, and the steam let go after it", async () => {
   const peak = peakOf(await render('halloween', 3, (s) => s.quittingTime()));
   check(peak > 0.02, `the whistle: too quiet, at ${peak.toFixed(3)}`);

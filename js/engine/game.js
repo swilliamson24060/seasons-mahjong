@@ -58,6 +58,8 @@ import { fillingOf, sandwichesIn, making } from './sandwich.js';
 import { LIFTED, FURROW, rowOfPair, plowed, stepsFor, plowingIn, plowing } from './furrows.js';
 import { gearsOf, rimsOf, meshes, ringsLeft, canTurn, turnGears } from './gears.js';
 import { FULL, STOKE, coalOf, stokes, upTheStack, steamAfter } from './steam.js';
+import { PECK, weightOf, weighed, layPecks } from './weigh.js';
+import { duskAfter, carsOf, carsIn } from './dusk.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -256,7 +258,14 @@ export const TREATS = ['candle', 'key', 'cat'];
 // on its locomotive, steam: { coal }, the tiles of coal heaped on its
 // tender, the boiler's steam starting full, a pair taken with steam up
 // worth more and burning a notch of it, and a pair with coal stoking it
-// instead, three notches up, to full (steam.js).
+// instead, three notches up, to full (steam.js); and on the Start of
+// Fall's apple picking, weighIn: whether the apples picked are weighed in,
+// a pair of a numbered suit weighing its number in pounds, a basket of
+// exactly ten a peck, for points, and one taken over ten spilling
+// (weigh.js); and on its county fair, dusk: { cars, at }, the cars round
+// its Ferris wheel, hanging free, and the matches after which dusk falls,
+// half the board's pairs unless at says, a car's tile taken after dark a
+// ride in lights, for points, and one taken by day just a pair (dusk.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -264,7 +273,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -355,6 +364,21 @@ export class Game {
     this.underSteam = 0;
     this.stokings = 0;
     this.coalLost = 0;
+    // On the Start of Fall's apple picking, whether the apples picked are
+    // weighed in; the basket's weight, in pounds; and the pecks filled and
+    // the times the basket spilled (weigh.js).
+    this.weighIn = weighIn;
+    this.basket = 0;
+    this.pecks = 0;
+    this.spills = 0;
+    // On its county fair, the cars round the Ferris wheel, 1 for a tile
+    // that is one; the matches after which dusk falls, the wheel's lights
+    // coming on; and the cars taken after dark, the rides in lights, and
+    // those taken by day (dusk.js).
+    this.cars = dusk ? carsOf(layout.count, dusk.cars) : null;
+    this.duskAt = dusk ? (dusk.at ?? duskAfter(pairs)) : Infinity;
+    this.rides = 0;
+    this.carsByDay = 0;
     // On Valentine's vase of roses, the roses, in the order they open; how
     // often one opens and how long it stays in bloom; and the match each was
     // taken on, 0 while it's still on the board (roses.js).
@@ -409,7 +433,9 @@ export class Game {
     // where it can (equinox.js); Labor Day's hammer keeping the tiles beside
     // a nail back until it's been hit on the head (nails.js); its lunch pail
     // making a sandwich wherever it can, till it has made its own
-    // (sandwich.js); and its tractor plowing its furrows (furrows.js).
+    // (sandwich.js); its tractor plowing its furrows (furrows.js); and the
+    // Start of Fall's county fair keeping the cars round its Ferris wheel
+    // till after dark (dusk.js).
     this.prefer = this.rings
       ? ringByRing(layout, this.rings.map((r) => r.tiles), seeded(seed ^ 0x68e31da4).shuffle(this.rings.map((_, k) => k)))
       : swans
@@ -462,7 +488,9 @@ export class Game {
                                                       ? making(table, sandwiches)
                                                       : furrows
                                                         ? plowing(table, furrows)
-                                                        : null;
+                                                        : this.cars
+                                                          ? resisting(this.cars, this.duskAt)
+                                                          : null;
     // On Independence Day's fire engine, its columns, from the cab back, the
     // columns in and the matches until the next rolls in, and the columns
     // that have rolled in at once, with no pair left to take; set before the
@@ -527,8 +555,9 @@ export class Game {
       // with water in the can; on its flower bed until its own order makes
       // honey at every tulip; on Labor Day's hammer until its own order hits
       // every nail on the head; on its lunch pail until its own order makes
-      // its sandwiches; and on its tractor until its own order plows its
-      // furrows.
+      // its sandwiches; on its tractor until its own order plows its
+      // furrows; and on the Start of Fall's county fair until its own order
+      // keeps every car round the Ferris wheel till after dark.
       const dropPairs = this.can ? [...table.x.keys()].filter((i) => partOf(table, i, this.can) === 'drops').length / 2 : 0;
       const puddlePairs = splash ? [...table.x.keys()].filter((i) => inPuddle(table, i, splash.edge)).length / 2 : 0;
       const swansAsWanted = (faces, order) => {
@@ -558,7 +587,8 @@ export class Game {
         (!this.sweepRows || sweptIn(this.sweepRows.rows, this.sweepRows.rowOf, order, onTable) === this.sweepRows.rows.length) &&
         (!this.nails || struckBy(table, this.nails, this.nailState, onTable, order).every((s) => s === HIT)) &&
         (!sandwiches || sandwichesIn(table, onTable, order) >= sandwiches) &&
-        (!furrows || plowingIn(table, order).full >= furrows);
+        (!furrows || plowingIn(table, order).full >= furrows) &&
+        (!this.cars || holdsOut(order, this.cars, this.duskAt));
       let dealt = null;
       for (let tries = 0; ; tries++) {
         dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
@@ -575,6 +605,10 @@ export class Game {
       // On Independence Day's flag, the faces are laid along the deal's own
       // order so that it counts off as its numbers allow (countoff.js).
       if (countOff && !turns) dealt.sides[0] = layCount(dealt.order, dealt.sides[0], 1, seeded(seed ^ 0x5a3c9e1d));
+      // On the Start of Fall's apple picking, the faces are laid along the
+      // deal's own order so that it fills as many pecks as it can
+      // (weigh.js).
+      if (weighIn && !turns) dealt.sides[0] = layPecks(dealt.order, dealt.sides[0], 0, seeded(seed ^ 0x6c8e9cf5));
       this.sides = dealt.sides;
       this.plan = dealt.order; // the order the deal was made in, which wins
     }
@@ -1689,6 +1723,115 @@ export class Game {
       }
     }
     return way;
+  }
+
+  // On the Start of Fall's apple picking, whether a tile still on the board
+  // would fill the basket to a peck, taken with its partner now.
+  fillsPeck(i) {
+    return this.weighIn && this.present[i] === 1 && weightOf(this.faces[i]) === PECK - this.basket;
+  }
+
+  // On its apple picking, the way mended to weigh in well: a pair that
+  // fills the basket to a peck taken first, from further down the way, or
+  // else one of its own put in where the way still wins; and with none to
+  // be had, a pair at the head of the way that would spill the basket put
+  // off for one that wouldn't, from further down it, where the way still
+  // wins.
+  weighWell(way) {
+    if (!way.length) return way;
+    const room = PECK - this.basket;
+    const weight = ([a]) => weightOf(this.faces[a]);
+    const first = (want) => {
+      for (let k = 1; k < way.length; k++) {
+        if (!want(way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
+        const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+        if (this.holds(tried)) return tried;
+      }
+      return null;
+    };
+    if (weight(way[0]) === room) return way;
+    const filled = first((p) => weight(p) === room);
+    if (filled) return filled;
+    const free = this.freeTiles().filter((t) => this.fillsPeck(t));
+    for (let i = 0; i < free.length; i++) {
+      for (let j = i + 1; j < free.length; j++) {
+        if (MATCH[this.faces[free[i]]] !== MATCH[this.faces[free[j]]]) continue;
+        const made = wayWith(way, [free[i], free[j]], 1, (l) => this.holds(l));
+        if (made) return made;
+      }
+    }
+    if (weight(way[0]) > room) return first((p) => weight(p) < room) || way;
+    return way;
+  }
+
+  // On the Start of Fall's county fair, whether dusk has fallen, the
+  // Ferris wheel's lights on.
+  get dark() {
+    return this.cars !== null && this.matches >= this.duskAt;
+  }
+
+  // The matches still to make before dusk falls, or 0 once it has.
+  get untilDusk() {
+    return this.cars === null ? 0 : Math.max(0, this.duskAt - this.matches);
+  }
+
+  // Whether a tile still on the board is one of the wheel's cars.
+  isCar(i) {
+    return this.cars !== null && this.cars[i] === 1 && this.present[i] === 1;
+  }
+
+  // On its county fair, the way mended to keep the cars till after dark:
+  // its first pairs with no car in them taken by day, as many as the day
+  // has left, and the rest after dusk, in the order the way had them,
+  // where the way still wins so; or else a pair at a time, each pair with
+  // a car in it that the way takes by day changing places with a pair with
+  // none from after dusk, or else the car's partner taken by day with the
+  // car's other partner of its kind, from after dusk, and the car taken
+  // then in its place; and failing those, a new way, if the solver finds
+  // one that keeps them.
+  keepForDark(way) {
+    const day = this.untilDusk;
+    const carFree = ([a, b]) => !this.cars[a] && !this.cars[b];
+    if (way.length <= day || way.slice(0, day).every(carFree)) return way;
+    const early = [];
+    const late = [];
+    for (const p of way) (early.length < day && carFree(p) ? early : late).push(p);
+    if (this.holds([...early, ...late])) return [...early, ...late];
+    for (let k = 0; k < day; k++) {
+      if (carFree(way[k])) continue;
+      let mended = null;
+      for (let j = day; j < way.length && !mended; j++) {
+        if (!carFree(way[j])) continue;
+        const tried = way.map((p, i) => (i === k ? way[j] : i === j ? way[k] : p));
+        if (this.holds(tried)) mended = tried;
+      }
+      const [a, b] = way[k];
+      if (!mended && !(this.cars[a] && this.cars[b])) {
+        const [car, mate] = this.cars[a] ? [a, b] : [b, a];
+        for (let j = day; j < way.length && !mended; j++) {
+          const found = [way[j], [way[j][1], way[j][0]]].find(([v]) => !this.cars[v] && MATCH[this.faces[v]] === MATCH[this.faces[car]]);
+          if (!found) continue;
+          const [v, w] = found;
+          const tried = way.map((p, i) => (i === k ? [mate, v] : i === j ? [car, w] : p));
+          if (this.holds(tried)) mended = tried;
+        }
+      }
+      if (mended) way = mended;
+    }
+    if (way.slice(0, day).every(carFree)) return way;
+    const dark = this.solveForDark();
+    return dark.result === 'win' ? dark.line : way;
+  }
+
+  // On its county fair, a way to win from here that keeps the cars till
+  // after dark, if the solver finds one: the cars taken as if frozen over
+  // till dusk, so that the solver takes none of them by day. Returns the
+  // solver's { result, line }.
+  solveForDark() {
+    const position = this.position();
+    const ice = position.ice ? Int16Array.from(position.ice) : new Int16Array(this.layout.count);
+    for (let i = 0; i < ice.length; i++) if (this.cars[i] && this.present[i]) ice[i] = Math.max(ice[i], this.untilDusk);
+    return solve(this.layout, { ...position, ice }, { budget: 20000 });
   }
 
   // On the beach season's beach ball, the tiles come free since the sun
@@ -2917,8 +3060,10 @@ export class Game {
   // tiles it carried round, which way and the faces before it, or whether
   // they stuck; and on its locomotive, what it did to the steam: whether it
   // was taken with steam up, whether it stoked the fire, the notches of its
-  // coal that went up the stack, and the steam before it and after. Null if
-  // the pair cannot be taken.
+  // coal that went up the stack, and the steam before it and after; and on
+  // the Start of Fall's apple picking, what it weighed in: its weight in
+  // pounds, whether it filled a peck or spilled the basket, and the
+  // basket's weight before it and after. Null if the pair cannot be taken.
   match(a, b) {
     if (!this.canMatch(a, b)) return null;
     const giving = this.treatFaces.includes(this.faces[a]);
@@ -2991,6 +3136,41 @@ export class Game {
       }
       this.steam = steamAfter(this.steam, stoked);
       steamed = { up, stoked, lost, before: entry.steam, after: this.steam };
+    }
+    // On the Start of Fall's apple picking, a pair of a numbered suit goes
+    // into the basket, weighing its number in pounds: exactly ten is a
+    // peck, and the basket is emptied for the next; over ten, the apples
+    // in it spill, and the pair starts the next.
+    let weighing = null;
+    if (this.weighIn) {
+      const w = weighed(this.basket, this.faces[a]);
+      entry.basket = this.basket; // as it was, for an undo
+      if (w.peck) {
+        this.pecks++;
+        entry.peck = true;
+      }
+      if (w.spilled) {
+        this.spills++;
+        entry.spill = true;
+      }
+      weighing = { n: w.n, peck: w.peck, spilled: w.spilled, before: this.basket, after: w.lb };
+      this.basket = w.lb;
+    }
+    // On its county fair, a car's tile taken after dark is a ride in
+    // lights, and one taken by day just a pair; and the pair that sees the
+    // day out brings dusk, the Ferris wheel's lights coming on.
+    let riding = null;
+    if (this.cars) {
+      const cars = carsIn(this.cars, a, b);
+      const lit = this.matches >= this.duskAt;
+      if (cars && lit) {
+        this.rides += cars;
+        entry.rides = cars; // for an undo
+      } else if (cars) {
+        this.carsByDay += cars;
+        entry.byDay = cars;
+      }
+      riding = { cars, lit: cars > 0 && lit, dusk: this.matches + 1 === this.duskAt };
     }
     // On the board of geese, a pair taken beside or under the pair before it
     // follows on, as goslings follow their mother: so many in a line make a
@@ -3699,6 +3879,8 @@ export class Game {
       gears: geared && { tiles: geared.tiles, way: geared.way, before: geared.sides[this.side] },
       gearsStuck,
       steam: steamed,
+      weigh: weighing,
+      ride: riding,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3760,6 +3942,9 @@ export class Game {
     if (this.furrowsDealt && this.furrow[0] >= 0) this.emit('furrow', result);
     if (meshed) this.emit('mesh', result);
     if (steamed) this.emit('steam', result);
+    if (weighing && weighing.n) this.emit('weigh', result);
+    if (riding && riding.cars) this.emit('ride', result);
+    if (riding && riding.dusk) this.emit('dusk', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -3826,6 +4011,13 @@ export class Game {
         }
         this.steam = last.steam;
       }
+      if (last.basket !== undefined) {
+        if (last.peck) this.pecks--;
+        if (last.spill) this.spills--;
+        this.basket = last.basket;
+      }
+      if (last.rides) this.rides -= last.rides;
+      if (last.byDay) this.carsByDay -= last.byDay;
       if (last.leaps) this.leaps -= last.leaps;
       if (last.followers) {
         for (const t of last.followers) this.present[t] = 1;
@@ -3971,10 +4163,13 @@ export class Game {
   // sandwich when it can; on its tractor to one that plows the furrow on
   // when it can; on its gears to one that meshes them when it can; and on
   // its locomotive to one that stokes the fire at half steam or below, and
-  // leaves the coal above it.
+  // leaves the coal above it; on the Start of Fall's apple picking to one
+  // that fills a peck when it can, and keeps from spilling; and on its
+  // county fair to one that keeps the cars till after dark.
   wayAhead() {
     if (!this.line && this.outlook !== 'lost') {
-      const { result, line } = solve(this.layout, this.position(), { budget: 20000 });
+      const dark = this.cars && this.untilDusk ? this.solveForDark() : null;
+      const { result, line } = dark && dark.result === 'win' ? dark : solve(this.layout, this.position(), { budget: 20000 });
       this.outlook = result;
       this.line = result === 'win' ? line : null;
     }
@@ -4008,6 +4203,8 @@ export class Game {
     if (this.line && this.furrowsDealt) this.line = this.plowOn(this.line);
     if (this.line && this.gears) this.line = this.meshFirst(this.line);
     if (this.line && this.coal) this.line = this.stokeWell(this.line);
+    if (this.line && this.weighIn) this.line = this.weighWell(this.line);
+    if (this.line && this.cars) this.line = this.keepForDark(this.line);
     if (this.line && this.sunAt) this.line = this.keepCool(this.line);
     if (this.line && this.countOff) this.line = this.countAlong(this.line);
     if (this.line && this.march) this.line = this.keepStep(this.line);
@@ -4071,7 +4268,8 @@ export class Game {
     // Day's hammer, the new deal hits the nails still up on the head; on its
     // lunch pail, it makes what's left of the sandwiches packed; and on its
     // tractor, it plows the furrows still to plow, from the furrow being
-    // plowed.
+    // plowed. On the Start of Fall's county fair, a shuffle by day keeps the
+    // cars till after dark, as the deal does.
     const january = this.resolving ? this.january - this.matches : 0;
     for (let tries = 0; ; tries++) {
       const prefer = this.mirror
@@ -4118,7 +4316,11 @@ export class Game {
                                               ? making(this.layout, Math.max(0, this.packed - this.sandwiches))
                                               : this.furrowsDealt
                                                 ? plowing(this.layout, Math.max(0, this.furrowsDealt - this.fullFurrows), this.furrow)
-                                                : this.prefer;
+                                                : this.cars
+                                                  ? this.untilDusk
+                                                    ? resisting(this.cars, this.untilDusk)
+                                                    : null
+                                                  : this.prefer;
       // On the fire engine, the tiles still to come are dealt again too,
       // rolling in when they would.
       const coming = this.tilesToCome();
@@ -4134,12 +4336,14 @@ export class Game {
         (!this.chocolates || savoursAll(d.order, this.chocolates, this.chocolateStates, this.present)) &&
         (!this.nails || struckBy(this.layout, this.nails, this.nailState, this.present, d.order).every((s, k) => s !== BENT || this.nailState[k] === BENT)) &&
         (!this.packed || sandwichesIn(this.layout, this.present, d.order) >= this.packed - this.sandwiches) &&
-        (!this.furrowsDealt || plowingIn(this.layout, d.order, this.furrow).full >= this.furrowsDealt - this.fullFurrows);
+        (!this.furrowsDealt || plowingIn(this.layout, d.order, this.furrow).full >= this.furrowsDealt - this.fullFurrows) &&
+        (!this.cars || holdsOut(d.order, this.cars, this.untilDusk));
       if (!dealt || tries >= 30 || fine(dealt)) break;
     }
     if (!dealt) return false;
     if (this.robin && this.sides.length === 1) dealt.sides[this.side] = compose(dealt.order, dealt.sides[this.side], (f) => MATCH[f], this.robin, this.seed, this.r);
     if (this.countOff && this.sides.length === 1) dealt.sides[this.side] = layCount(dealt.order, dealt.sides[this.side], this.countNext, this.r);
+    if (this.weighIn && this.sides.length === 1) dealt.sides[this.side] = layPecks(dealt.order, dealt.sides[this.side], this.basket, this.r);
     const busterTiles = this.busters && this.busters.map((d) => d.tiles.slice());
     const pails = this.pails && this.pails.map((p) => ({ ...p, tiles: p.tiles.slice() }));
     this.history.push({ type: 'shuffle', sides: this.sides, line: this.line && this.line.slice(), outlook: this.outlook, busterTiles, swans: this.swans, pails, confetti: this.confetti, couple: this.couple, messages: this.messages, tideFrom: this.tideFrom, crab: this.crab });

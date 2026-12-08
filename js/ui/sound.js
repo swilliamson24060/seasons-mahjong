@@ -2432,6 +2432,58 @@ export class Sound {
     if (what === 'lost') this.rustle(at + 0.5, 0.35, 900, 250, 0.08);
   }
 
+  // On the Start of Fall's apple picking, a pair weighed in: two apples
+  // dropped into the basket, a soft thump on the wicker and another just
+  // after it, and the scale's spring sinking under them; a peck, the scale
+  // settling at ten pounds, its bell rung twice, a step up; and a spill,
+  // the basket tipping over, its apples tumbling out onto the grass one
+  // after another, each a little lower and softer, and rolling away.
+  weigh(what = 'weigh') {
+    if (!this.on) return;
+    const at = this.now;
+    if (what === 'spill') {
+      [0, 0.06, 0.13, 0.18, 0.26, 0.33, 0.43].forEach((t, k) => {
+        this.ping(150 - k * 8 + (k % 2) * 18, at + t, { type: 'triangle', gain: 0.11 - k * 0.012, attack: 0.003, fall: 0.07, into: this.master });
+        this.rustle(at + t, 0.05, 1200, 600, 0.03);
+      });
+      this.rustle(at + 0.3, 0.55, 500, 250, 0.03);
+      return;
+    }
+    [0, 0.09].forEach((t, k) => {
+      this.ping(150 - k * 12, at + t, { type: 'triangle', gain: 0.11, attack: 0.003, fall: 0.08, into: this.master });
+      this.rustle(at + t, 0.06, 1600, 800, 0.04);
+    });
+    this.whistle(at + 0.1, 440, 350, 0.2, 0.012);
+    if (what === 'peck') {
+      this.bell(1175, at + 0.26, 0.03, 0.8);
+      this.bell(1568, at + 0.38, 0.03, 1);
+    }
+  }
+
+  // On its county fair, dusk falling and the Ferris wheel's lights coming
+  // on: the big switch thrown with a clack, the power humming up, the
+  // bulbs popping on round the rim one after another, climbing, and the
+  // fairground's band organ striking up a warm chord.
+  dusk() {
+    if (!this.on) return;
+    const at = this.now;
+    this.ping(110, at, { type: 'triangle', gain: 0.12, attack: 0.002, fall: 0.12, into: this.master });
+    this.rustle(at, 0.05, 2500, 1500, 0.06);
+    this.whistle(at + 0.08, 90, 240, 0.7, 0.015);
+    [72, 76, 79, 84, 88, 91, 96].forEach((m, k) => this.ping(hz(m), at + 0.3 + k * 0.07, { type: 'triangle', gain: 0.04, attack: 0.002, fall: 0.08, into: this.master }));
+    [60, 64, 67, 72].forEach((m) => this.calliope(m, at + 0.85, 0.9, 0.03, this.master));
+  }
+
+  // A ride in lights, a car taken after dark: the band organ's two bright
+  // notes, a step up, three for a pair of cars, and the bulbs twinkling.
+  ride(cars = 1) {
+    if (!this.on) return;
+    const at = this.now;
+    const notes = cars > 1 ? [72, 76, 79] : [72, 79];
+    notes.forEach((m, k) => this.calliope(m, at + k * 0.11, k === notes.length - 1 ? 0.35 : 0.08, 0.035, this.master));
+    [2093, 2637].forEach((f, k) => this.bell(f, at + 0.05 + k * 0.07, 0.012, 0.6, this.master));
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's

@@ -4558,3 +4558,93 @@ export const SCHOOLBUS = parseLayout('School bus', [
   ....#....
   `,
 ]);
+
+// The Start of Fall's second board: apple picking, an apple hanging from
+// its branch in the orchard, ripe for picking. The branch along the top,
+// the stem hanging from its end into the dip between the apple's
+// shoulders, a leaf out beside the stem and another raised on it; the
+// apple round below, nine across at its widest and narrowing to its foot,
+// its skin raised in a dome over the middle and its top on that (fall.js
+// has their parts, for their look). 92 tiles on three layers, nine across
+// and ten down.
+export const APPLE = parseLayout('Apple', [
+  `
+  #####....
+  ....###..
+  .###.###.
+  #########
+  #########
+  #########
+  #########
+  #########
+  .#######.
+  ..#####..
+  `,
+  `
+  .........
+  .....>...
+  .........
+  .........
+  .++++++..
+  .++++++..
+  ..++++...
+  `,
+  `
+  .........
+  .........
+  .........
+  .........
+  .........
+  ..>>>>...
+  `,
+]);
+
+// The Start of Fall's third board: the county fair, its Ferris wheel. Its
+// eight cars hang round the wheel's rim, each on its own, a half tile out
+// from the rim or a row from the next, so that nothing lies on a car or
+// sits beside it and a car lies on nothing: the top car over the rim, the
+// side cars out level with the hub, the bottom one over the platform, and
+// one at each corner between. The wheel's lattice, two layers deep, the rim
+// raised round its edge, the spokes raised across it from the hub to the
+// rim, and the hub raised in the middle, its cap on that; under the wheel
+// its two legs, splayed to the ground, the platform under the bottom car,
+// its deck raised, and the fairground along the foot (fall.js has their
+// parts, for their look). 98 tiles on four layers, nine across and nine
+// down.
+export const FAIR = parseLayout('Fair', [
+  `
+  ....#....
+  .#>>>>.#.
+  .>>>>>>..
+  #>>>>>>.#
+  .>>>>>>..
+  .#>>>>.#.
+  ..#.#.#..
+  .#.###.#.
+  #########
+  `,
+  `
+  .........
+  ..>>>>...
+  .>>>>>>..
+  .>>>>>>..
+  .>>>>>>..
+  ..>>>>...
+  .........
+  ...>>....
+  `,
+  `
+  .........
+  ..>>>>...
+  .>..#.>..
+  .>>.#>>..
+  .>..#.>..
+  ..>>>>...
+  `,
+  `
+  .........
+  .........
+  .........
+  ....#....
+  `,
+]);

@@ -1,12 +1,14 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { SCHOOLBUS } from '../js/engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { FALL, fallOf, busPart } from '../js/fall.js';
+import { FALL, fallOf, busPart, applePart, fairPart, CARS } from '../js/fall.js';
 import { theme } from '../js/themes.js';
 
 const FIRST = FALL[0];
+const SECOND = FALL[1];
+const THIRD = FALL[2];
 
 // Its chapters, in turn, from back to school to the leaves turning.
 const CHAPTERS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'].map((n) => `The ${n} chapter`);
@@ -17,6 +19,12 @@ const at = (L, z, y) => [...L.x.keys()].filter((i) => L.z[i] === z && L.y[i] ===
 
 // The school bus's tiles of a part.
 const partOf = (part) => [...SCHOOLBUS.x.keys()].filter((i) => busPart(SCHOOLBUS, i) === part);
+
+// The apple's tiles of a part.
+const applePartOf = (part) => [...APPLE.x.keys()].filter((i) => applePart(APPLE, i) === part);
+
+// The Ferris wheel's tiles of a part.
+const fairPartOf = (part) => [...FAIR.x.keys()].filter((i) => fairPart(FAIR, i) === part);
 
 test('the Start of Fall is told in chapters, each its own board, none more than nine tiles across, and not ready until all eight are made', () => {
   for (const d of FALL) {
@@ -75,5 +83,102 @@ test("the school bus's deals can be won in the order they were dealt, with the s
   for (const i of out) check(g.isFree(i), `${busPart(SCHOOLBUS, i)} is not free at the start`);
   check(FIRST.text.includes("as the stop arm swung out at the bus's side is, and the mirrors out on their arms"), "the card doesn't tell the free-tile rule by the stop arm and the mirrors");
   check(free / 200 >= 26 && free / 200 <= 35, `${(free / 200).toFixed(0)} tiles free at the start, where the gentle starts have 26 to 35`);
+  return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
+});
+
+test('the second chapter is apple picking: the apple on its branch, 92 tiles on three layers, nine across and ten down, its apples weighed in', () => {
+  equal(SECOND.name, 'The second chapter', "the second chapter's name");
+  equal(SECOND.title, 'Apple picking', "the second chapter's title");
+  equal(fallOf(APPLE), SECOND, "the apple's chapter");
+  check(Object.keys(layouts).includes('APPLE'), 'the apple plays by its address, #play/apple');
+  equal(APPLE.count, 92, 'tiles');
+  equal(APPLE.width / 2, 9, 'tiles across');
+  equal(APPLE.height / 2, 10, 'tiles down');
+  equal(APPLE.depth, 3, 'layers');
+  equal(JSON.stringify(dayOptions(SECOND)), JSON.stringify({ treats: false, ghostsFloat: false, weighIn: true }), 'its apples weighed in');
+  check(SECOND.twist.startsWith('Weigh them in 🧺') && SECOND.text.includes('exactly ten pounds'), 'the weigh-in not told');
+});
+
+test('the apple reads as one, hanging from its branch: the branch along the top, the stem from its end, a leaf beside it and another raised on it, and the apple round below, its dome raised over its middle, its top on that and the shine at its upper left', () => {
+  equal([0, 2, 4].map((y) => at(APPLE, 0, y)).join(' | '), '0,2,4,6,8 | 8,10,12 | 2,4,6,10,12,14', "the branch, the stem and the leaf beside it, and the apple's shoulders, the stem between them");
+  for (let y = 6; y <= 14; y += 2) equal(at(APPLE, 0, y), '0,2,4,6,8,10,12,14,16', `the apple's row ${y / 2}, at its widest`);
+  equal([16, 18].map((y) => at(APPLE, 0, y)).join(' | '), '2,4,6,8,10,12,14 | 4,6,8,10,12', 'its foot, narrowing');
+  equal([2, 9, 11, 13].map((y) => at(APPLE, 1, y)).join(' | '), '11 | 3,5,7,9,11,13 | 3,5,7,9,11,13 | 5,7,9,11', 'the leaf raised on the leaf, and the dome');
+  equal(at(APPLE, 2, 10), '5,7,9,11', 'its top, raised on the dome');
+  const parts = {};
+  for (let i = 0; i < APPLE.count; i++) {
+    const p = applePart(APPLE, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['apple-branch', 'apple-stem', 'apple-leaf', 'apple-skin', 'apple-round', 'apple-top', 'apple-shine'].map((p) => `${p} ${parts[p]}`).join(', '), 'apple-branch 5, apple-stem 1, apple-leaf 3, apple-skin 63, apple-round 15, apple-top 3, apple-shine 2', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), APPLE.count, 'every tile a part');
+  equal(applePartOf('apple-shine').map((i) => `${APPLE.x[i]},${APPLE.y[i]},${APPLE.z[i]}`).join(' '), '3,9,1 5,10,2', 'the shine, at the upper left of the dome and of its top');
+  equal(SECOND.look, applePart, 'the apple not tinted as its parts are');
+});
+
+test("the apple's deals can be won in the order they were dealt, with the branch's ends, the stem and the raised leaf free from the start", () => {
+  let free = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const g = new Game(APPLE, { seed, ...dayOptions(SECOND) });
+    free += g.freeTiles().length;
+    for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    check(g.won, `seed ${seed}: not cleared`);
+  }
+  const g = new Game(APPLE, { seed: 1, ...dayOptions(SECOND) });
+  const out = [...applePartOf('apple-branch').filter((i) => APPLE.x[i] === 0 || APPLE.x[i] === 8), ...applePartOf('apple-stem'), ...applePartOf('apple-leaf').filter((i) => APPLE.z[i] === 1)];
+  equal(out.length, 4, "the branch's ends, the stem and the raised leaf");
+  for (const i of out) check(g.isFree(i), `${applePart(APPLE, i)} at ${APPLE.x[i]},${APPLE.y[i]} is not free at the start`);
+  check(free / 200 >= 26 && free / 200 <= 35, `${(free / 200).toFixed(0)} tiles free at the start`);
+  return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
+});
+
+test('the third chapter is the county fair: the Ferris wheel, 98 tiles on four layers, nine across and nine down, its cars kept for after dark', () => {
+  equal(THIRD.name, 'The third chapter', "the third chapter's name");
+  equal(THIRD.title, 'The county fair', "the third chapter's title");
+  equal(fallOf(FAIR), THIRD, "the Ferris wheel's chapter");
+  check(Object.keys(layouts).includes('FAIR'), 'the Ferris wheel plays by its address, #play/fair');
+  equal(FAIR.count, 98, 'tiles');
+  equal(FAIR.width / 2, 9, 'tiles across');
+  equal(FAIR.height / 2, 9, 'tiles down');
+  equal(FAIR.depth, 4, 'layers');
+  equal(JSON.stringify(dayOptions(THIRD)), JSON.stringify({ treats: false, ghostsFloat: false, dusk: { cars: CARS } }), 'its cars kept for after dark');
+  equal(CARS.length, 8, 'the cars');
+  check(THIRD.twist.startsWith('After dark 🎡') && THIRD.text.includes('a ride in lights, for 20 points'), 'after dark not told');
+  check(THIRD.nightSky && THIRD.nightSky.length === 2, 'no night sky for after dark');
+});
+
+test('the Ferris wheel reads as one: its eight cars round it, its lattice two layers deep, its rim raised round its edge and its spokes across it, the hub raised in the middle and its cap on that, over its legs, the platform under the bottom car and the fairground', () => {
+  equal([0, 2, 4, 6, 8, 10].map((y) => at(FAIR, 0, y)).join(' | '), '8 | 2,5,7,9,11,14 | 3,5,7,9,11,13 | 0,3,5,7,9,11,13,16 | 3,5,7,9,11,13 | 2,5,7,9,11,14', 'the top car, the wheel, and the cars round it');
+  equal([12, 14, 16].map((y) => at(FAIR, 0, y)).join(' | '), '4,8,12 | 2,6,8,10,14 | 0,2,4,6,8,10,12,14,16', 'the legs, the bottom car, the platform and the fairground');
+  equal([2, 4, 6, 8, 10, 14].map((y) => at(FAIR, 1, y)).join(' | '), '5,7,9,11 | 3,5,7,9,11,13 | 3,5,7,9,11,13 | 3,5,7,9,11,13 | 5,7,9,11 | 7,9', "the lattice's second layer, and the platform's deck");
+  equal([2, 4, 6, 8, 10].map((y) => at(FAIR, 2, y)).join(' | '), '5,7,9,11 | 3,8,13 | 3,5,8,11,13 | 3,8,13 | 5,7,9,11', 'the rim, the spokes and the hub, raised');
+  equal(at(FAIR, 3, 6), '8', "the hub's cap");
+  const parts = {};
+  for (let i = 0; i < FAIR.count; i++) {
+    const p = fairPart(FAIR, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['fair-car-red', 'fair-car-gold', 'fair-car-blue', 'fair-car-green', 'fair-rim', 'fair-spoke', 'fair-lattice', 'fair-hub', 'fair-cap', 'fair-leg', 'fair-platform', 'fair-deck', 'fair-ground'].map((p) => `${p} ${parts[p]}`).join(', '), 'fair-car-red 2, fair-car-gold 2, fair-car-blue 2, fair-car-green 2, fair-rim 14, fair-spoke 4, fair-lattice 52, fair-hub 1, fair-cap 1, fair-leg 4, fair-platform 3, fair-deck 2, fair-ground 9', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), FAIR.count, 'every tile a part');
+  const round = (i) => (Math.atan2(FAIR.x[i] - 8, 6 - FAIR.y[i]) + 2 * Math.PI) % (2 * Math.PI);
+  equal(CARS.slice().sort((a, b) => round(a) - round(b)).map((i) => `${FAIR.x[i]},${FAIR.y[i]} ${fairPart(FAIR, i).slice(9)}`).join(', '), '8,0 red, 14,2 gold, 16,6 blue, 14,10 green, 8,12 red, 2,10 gold, 0,6 blue, 2,2 green', 'the cars, round the wheel from its top, red, gold, blue and green in turn');
+  equal(THIRD.look, fairPart, 'the Ferris wheel not tinted as its parts are');
+});
+
+test("the Ferris wheel's cars hang free, nothing on them, beside them or under them, free from the start and holding nothing down; and its deals can be won in the order they were dealt", () => {
+  for (const c of CARS) {
+    const where = `${FAIR.x[c]},${FAIR.y[c]}`;
+    check(!FAIR.above[c].length && !FAIR.below[c].length, `the car at ${where} lies on a tile or under one`);
+    check(!FAIR.left[c].length && !FAIR.right[c].length && !FAIR.opens[c].length, `the car at ${where} sits beside a tile`);
+  }
+  let free = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const g = new Game(FAIR, { seed, ...dayOptions(THIRD) });
+    free += g.freeTiles().length;
+    for (const c of CARS) check(g.isFree(c), `seed ${seed}: a car not free at the start`);
+    for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    check(g.won, `seed ${seed}: not cleared`);
+  }
+  check(free / 200 >= 26 && free / 200 <= 35, `${(free / 200).toFixed(0)} tiles free at the start`);
   return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
 });

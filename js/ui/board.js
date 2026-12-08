@@ -10,6 +10,7 @@ import { sideOf as marchSideOf } from '../engine/march.js';
 import { crackedTiles } from '../engine/crack.js';
 import { ropesOf } from '../engine/ropes.js';
 import { FULL, STOKE } from '../engine/steam.js';
+import { PECK, weightOf } from '../engine/weigh.js';
 import { POINTS } from '../score.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -934,6 +935,14 @@ export class Board {
     }
     if (g.isCoal(i)) return `${name}, coal heaped on the tender: a pair with it stokes the fire ${['no', 'one', 'two', 'three', 'four', 'five', 'six'][STOKE]} notches, up to full${g.steam > FULL - STOKE ? `; with the steam at ${g.steam} of ${FULL}, some of it would go up the stack` : ''}`;
     if (g.countsNext(i)) return `${name}, the next number to count off: take a pair of it, for points`;
+    if (g.weighIn) {
+      const n = weightOf(g.faces[i]);
+      if (!n) return `${name}, weighing nothing: a pair of it leaves the basket as it is`;
+      const lb = `${n} ${n === 1 ? 'pound' : 'pounds'}`;
+      if (g.fillsPeck(i)) return `${name}, weighing ${lb}: a pair of it fills the basket to a peck, for points`;
+      return g.basket + n > PECK ? `${name}, weighing ${lb}: with ${g.basket} in the basket, a pair of it would spill it` : `${name}, weighing ${lb}: a pair of it takes the basket to ${g.basket + n}`;
+    }
+    if (g.isCar(i)) return g.dark ? `${name}, a car on the Ferris wheel, its lights on: taken now, it's a ride in lights, for ${POINTS.ride} points` : `${name}, a car on the Ferris wheel: taken by day it's just a pair; keep it till dusk, ${g.untilDusk} ${g.untilDusk === 1 ? 'match' : 'matches'} away, and it's a ride in lights, for ${POINTS.ride} points`;
     if (g.crabOn(i)) return `${name}, with a sand crab on it: it can't be taken while the crab is there; take a pair right beside it to send the crab back into its burrow`;
     if (g.rules.equinox) {
       const side = sideOf(g.layout, i);
@@ -1021,6 +1030,9 @@ export class Board {
     const cracked = new Set(g.bell ? crackedTiles(g.layout, g.present, g.bell.crack) : []);
     // On its fire engine, the tiles still to come, off the board.
     const coming = g.tilesToCome();
+    // On the Start of Fall's county fair, after dark, the Ferris wheel's
+    // lights are on.
+    this.el.classList.toggle('after-dark', g.dark);
     for (let i = 0; i < g.layout.count; i++) {
       const t = this.tiles[i];
       const el = t.el;
@@ -1159,6 +1171,11 @@ export class Board {
       el.classList.toggle('filling', g.isFilling(i));
       // On Independence Day's flag, a tile of the number to count off next.
       el.classList.toggle('count-next', g.countsNext(i));
+      // On the Start of Fall's apple picking, a tile of the weight that would
+      // fill the basket to a peck.
+      el.classList.toggle('fills-peck', g.fillsPeck(i));
+      // On its county fair, a car round the Ferris wheel, lit after dark.
+      el.classList.toggle('car-lit', g.dark && g.isCar(i));
       // On its luck of the Irish, the tile a four-leaf clover shows on
       // carries it, with the matches it keeps for, deeper at the last.
       const lucky = g.hasClover(i);
@@ -1195,7 +1212,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }

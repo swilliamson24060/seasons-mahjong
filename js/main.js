@@ -13,6 +13,7 @@ import { INDEPENDENCE, independenceOf } from './independence.js';
 import { LABOR_DAY, laborOf } from './labor.js';
 import { fallOf } from './fall.js';
 import { FULL, STOKE } from './engine/steam.js';
+import { PECK } from './engine/weigh.js';
 import { BANDS } from './engine/colours.js';
 import { WINDS } from './engine/wind.js';
 import { GIFTS, TURNS, wordsOf } from './words.js';
@@ -964,6 +965,48 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
       toldOut = true;
       toast(`Out of steam: pairs are worth no more until the fire's stoked. A pair with coal from the tender stokes it ${COUNT_WORDS[STOKE]} notches.`);
     }
+  });
+  // On the Start of Fall's apple picking: a pair of a numbered suit weighed
+  // in, two apples into the basket; a peck, exactly ten pounds, the scale's
+  // bell, its points floating up over its second tile; and the basket
+  // taken over ten, the apples spilling. The first pair weighed is told,
+  // the first peck and the first spill.
+  let toldWeigh = game.basket > 0 || game.pecks > 0 || game.spills > 0;
+  let toldPeck = game.pecks > 0;
+  let toldSpill = game.spills > 0;
+  game.on('weigh', ({ b, weigh }) => {
+    const { n, peck, spilled, before, after } = weigh;
+    sound.weigh(peck ? 'peck' : spilled ? 'spill' : 'weigh');
+    if (peck) setTimeout(() => board.float(`+${POINTS.peck} 🧺`, b), 450); // after the pair's own points
+    const lb = (w) => `${w} ${w === 1 ? 'pound' : 'pounds'}`;
+    if (peck && !toldPeck) {
+      toldPeck = toldWeigh = true;
+      toast(`A peck, ${POINTS.peck} points! Exactly ten pounds in the basket, and it's emptied for the next.`);
+    } else if (spilled && !toldSpill) {
+      toldSpill = toldWeigh = true;
+      toast(`Spilled! ${lb(before)} and a pair weighing ${n} is over ten: the apples tumbled out, and that pair starts the next basket. Fill it to exactly ten for a peck.`);
+    } else if (!toldWeigh) {
+      toldWeigh = true;
+      toast(`Into the basket: ${lb(after)}. A pair of numbered tiles weighs its number in pounds; fill the basket to exactly ten for a peck, ${POINTS.peck} points. Over ten, the apples spill.`);
+    }
+  });
+  // On its county fair: a car taken after dark, a ride in lights, the
+  // calliope's flourish, its points floating up over its second tile; and
+  // at dusk, the Ferris wheel's lights coming on. The first car taken by
+  // day is told, and dusk.
+  let toldByDay = game.carsByDay > 0 || game.dark;
+  game.on('ride', ({ b, ride }) => {
+    if (ride.lit) {
+      sound.ride(ride.cars);
+      setTimeout(() => board.float(`+${ride.cars * POINTS.ride} 🎡`, b), 450); // after the pair's own points
+    } else if (!toldByDay && !ride.dusk) {
+      toldByDay = true;
+      toast(`Just a pair by day: the Ferris wheel's lights come on at dusk, in ${game.untilDusk} ${game.untilDusk === 1 ? 'match' : 'matches'}. Keep the cars till then, and each is a ride in lights, ${POINTS.ride} points.`);
+    }
+  });
+  game.on('dusk', () => {
+    sound.dusk();
+    toast(`Dusk 🌆, and the Ferris wheel's lights are on! Every car taken from now on is a ride in lights, ${POINTS.ride} points.`);
   });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
@@ -2251,6 +2294,21 @@ function update() {
     $('steam').classList.toggle('out', g.steam === 0);
     $('steam').setAttribute('aria-label', g.steam ? `Steam up, ${g.steam} of ${FULL} notches: each pair is worth ${POINTS.steam} points more while there's any, and burns a notch; a pair with coal from the tender stokes it ${COUNT_WORDS[STOKE]} notches` : `Out of steam: a pair with coal from the tender stokes the fire ${COUNT_WORDS[STOKE]} notches`);
   }
+  // On the Start of Fall's apple picking, the basket's weight, and the
+  // pecks weighed in.
+  $('basket').hidden = !g.weighIn;
+  if (g.weighIn) {
+    $('basket').innerHTML = `🧺 <b>${g.basket}</b> lb · ${g.pecks} ${g.pecks === 1 ? 'peck' : 'pecks'}`;
+    $('basket').setAttribute('aria-label', `${g.basket ? `The basket at ${g.basket} of ${PECK} pounds` : 'The basket empty'}; ${g.pecks} ${g.pecks === 1 ? 'peck' : 'pecks'} weighed in`);
+  }
+  // On its county fair, the matches until dusk, and after dark the rides
+  // in lights.
+  $('dusk').hidden = !g.cars;
+  if (g.cars) {
+    const rides = `${g.rides} ${g.rides === 1 ? 'ride' : 'rides'}`;
+    $('dusk').innerHTML = g.dark ? `🎡 <b>${g.rides}</b> ${g.rides === 1 ? 'ride' : 'rides'}` : `🌆 in <b>${g.untilDusk}</b>`;
+    $('dusk').setAttribute('aria-label', g.dark ? `After dark, the Ferris wheel lit: ${rides} in lights; every car taken now is a ride in lights, for points` : `Dusk in ${g.untilDusk} ${g.untilDusk === 1 ? 'match' : 'matches'}: then the Ferris wheel's lights come on, and every car taken after is a ride in lights, for points`);
+  }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;
   if (g.can) $('can').innerHTML = `💧 <b>${g.canLevel}</b>/${g.canMost} · 🌼 <b>${g.pours}</b>`;
@@ -2293,16 +2351,20 @@ function update() {
 }
 
 // The sky behind the board: the hour's own, or the dawn once the sun is up;
-// on a day of a run, the day's; and outside them, the sky of the holiday
-// chosen last; but for the night sky of the page's styles once the tiles
-// turn over.
+// on a day of a run, the day's, or its night sky once dusk has fallen, as
+// at the county fair; and outside them, the sky of the holiday chosen
+// last; but for the night sky of the page's styles once the tiles turn
+// over.
 function sky() {
   const s = document.body.style;
   let colours = null;
   if (hour >= 0) {
     const spec = HOURS[hour];
     colours = spec.dawn && game.sideName === 'day' ? spec.dawn : spec.sky;
-  } else if (game.sideName !== 'night') colours = runDay >= 0 ? RUNS[runId].days[runDay].sky : (theme(saved.theme) || theme('halloween')).sky;
+  } else if (game.sideName !== 'night') {
+    const day = runDay >= 0 ? RUNS[runId].days[runDay] : null;
+    colours = day ? (game.dark && day.nightSky) || day.sky : (theme(saved.theme) || theme('halloween')).sky;
+  }
   if (colours) {
     s.setProperty('--sky-top', colours[0]);
     s.setProperty('--sky-low', colours[1]);
