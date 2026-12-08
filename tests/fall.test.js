@@ -1,14 +1,15 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { SCHOOLBUS, APPLE, FAIR } from '../js/engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { FALL, fallOf, busPart, applePart, fairPart, CARS } from '../js/fall.js';
+import { FALL, fallOf, busPart, applePart, fairPart, CARS, mazePart, WAY } from '../js/fall.js';
 import { theme } from '../js/themes.js';
 
 const FIRST = FALL[0];
 const SECOND = FALL[1];
 const THIRD = FALL[2];
+const FOURTH = FALL[3];
 
 // Its chapters, in turn, from back to school to the leaves turning.
 const CHAPTERS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'].map((n) => `The ${n} chapter`);
@@ -178,6 +179,54 @@ test("the Ferris wheel's cars hang free, nothing on them, beside them or under t
     for (const c of CARS) check(g.isFree(c), `seed ${seed}: a car not free at the start`);
     for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
     check(g.won, `seed ${seed}: not cleared`);
+  }
+  check(free / 200 >= 26 && free / 200 <= 35, `${(free / 200).toFixed(0)} tiles free at the start`);
+  return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
+});
+
+test('the fourth chapter is the corn maze: 108 tiles on two layers, nine across and ten down, its way through marked from the gate to the middle', () => {
+  equal(FOURTH.name, 'The fourth chapter', "the fourth chapter's name");
+  equal(FOURTH.title, 'The corn maze', "the fourth chapter's title");
+  equal(fallOf(MAZE), FOURTH, "the corn maze's chapter");
+  check(Object.keys(layouts).includes('MAZE'), 'the corn maze plays by its address, #play/maze');
+  equal(MAZE.count, 108, 'tiles');
+  equal(MAZE.width / 2, 9, 'tiles across');
+  equal(MAZE.height / 2, 10, 'tiles down');
+  equal(MAZE.depth, 2, 'layers');
+  equal(JSON.stringify(dayOptions(FOURTH)), JSON.stringify({ treats: false, ghostsFloat: false, maze: { way: WAY } }), 'its way through');
+  equal(WAY.length, 13, "the way's tiles");
+  check(FOURTH.twist.startsWith('The way through 🌽') && FOURTH.text.includes('for 10 points') && FOURTH.text.includes('50 more'), 'the way through not told');
+});
+
+test('the corn maze reads as one, seen from above: its fence round it, the gate at its foot and the hay bales stacked at the way in, its paths between the rows of corn and through the gaps in them, and the middle in a clearing of its own; and the way through runs from the gate along the paths to the middle', () => {
+  const across = '0,2,4,6,8,10,12,14,16';
+  check([0, 2, 4, 6, 8, 10, 12, 14, 16].every((y) => at(MAZE, 0, y) === across), 'the field not nine tiles across, inside its fence');
+  equal(at(MAZE, 0, 18), '0,2,4,6,10,12,14,16', 'the hay bales, and the way in between them');
+  equal([4, 8, 10, 12, 18].map((y) => at(MAZE, 1, y)).join(' | '), '2,6,8,10,12,14 | 2,4,6,10,12 | 8 | 4,6,8,10,12 | 6,10', 'the corn raised in its rows, and the hay bales stacked');
+  const parts = {};
+  for (let i = 0; i < MAZE.count; i++) {
+    const p = mazePart(MAZE, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['maze-fence', 'maze-gate', 'maze-hay', 'maze-corn', 'maze-stalk', 'maze-path', 'maze-middle'].map((p) => `${p} ${parts[p]}`).join(', '), 'maze-fence 31, maze-gate 1, maze-hay 10, maze-corn 17, maze-stalk 17, maze-path 31, maze-middle 1', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), MAZE.count, 'every tile a part');
+  equal(WAY.map((i) => `${MAZE.x[i]},${MAZE.y[i]}`).join(' '), '8,16 8,14 10,14 12,14 14,14 14,12 14,10 14,8 14,6 12,6 10,6 8,6 8,8', 'the way, from the gate right along the bottom path, up the right-hand side and left along the second path from the top, down into the middle');
+  equal(WAY.map((i) => mazePart(MAZE, i)).join(), ['maze-gate', ...Array(11).fill('maze-path'), 'maze-middle'].join(), 'the way through the gate, along the paths, to the middle');
+  for (let k = 1; k < WAY.length; k++) {
+    const [a, b] = [WAY[k - 1], WAY[k]];
+    equal(Math.abs(MAZE.x[a] - MAZE.x[b]) + Math.abs(MAZE.y[a] - MAZE.y[b]), 2, `the way's step ${k} beside the one before it`);
+  }
+  check(WAY.every((i) => MAZE.z[i] === 0 && !MAZE.above[i].length), 'a tile of the way under the corn');
+  equal(FOURTH.look, mazePart, 'the corn maze not tinted as its parts are');
+});
+
+test("the corn maze's deals can be won in the order they were dealt, taking the way through in turn", () => {
+  let free = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const g = new Game(MAZE, { seed, ...dayOptions(FOURTH) });
+    free += g.freeTiles().length;
+    for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    check(g.won && g.steps === 13 && g.wrongTurns === 0, `seed ${seed}: not cleared, taking the way through in turn`);
   }
   check(free / 200 >= 26 && free / 200 <= 35, `${(free / 200).toFixed(0)} tiles free at the start`);
   return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;

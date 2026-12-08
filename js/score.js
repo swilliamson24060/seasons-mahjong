@@ -133,6 +133,8 @@ export const POINTS = {
   steam: 5, // on its locomotive, each pair taken under steam, the boiler's gauge above nothing
   peck: 20, // on the Start of Fall's apple picking, each peck weighed in: pairs of the numbered suits making exactly ten pounds in the basket
   ride: 20, // on its county fair, each car round the Ferris wheel taken after dark: a ride in lights
+  footstep: 10, // on its corn maze, each step along the way through: a pair with the next of the way's tiles, from the gate
+  middle: 50, // and the step onto the middle, the way through found
 };
 
 // What the lucky coin is worth, found as the match given frees its tile.
@@ -252,6 +254,7 @@ export function scoreOf(game, seconds, words = TURN) {
   if (game.gears) rows.push(['Gears meshed', [`${game.meshes}`, game.gearTurns && `turning ${game.gearTurns} ${game.gearTurns === 1 ? 'notch' : 'notches'}`].filter(Boolean).join(', '), game.meshes * POINTS.mesh]);
   if (game.coal) rows.push(['Under steam', [`${game.underSteam} of ${game.matches} ${game.matches === 1 ? 'pair' : 'pairs'}`, `stoked ${game.stokings} ${game.stokings === 1 ? 'time' : 'times'}`].join(', '), game.underSteam * POINTS.steam]);
   if (game.weighIn) rows.push(['Weighed in', [`${game.pecks} ${game.pecks === 1 ? 'peck' : 'pecks'}`, game.spills && `spilled ${game.spills} ${game.spills === 1 ? 'time' : 'times'}`].filter(Boolean).join(', '), game.pecks * POINTS.peck]);
+  if (game.way) rows.push(['The way through', [`${game.steps} of ${game.way.length} steps`, game.wayFound && 'the middle reached', game.wrongTurns && `${game.wrongTurns} wrong ${game.wrongTurns === 1 ? 'turn' : 'turns'}`].filter(Boolean).join(', '), game.steps * POINTS.footstep + (game.wayFound ? POINTS.middle : 0)]);
   if (game.cars) rows.push(['Rides in lights', [`${game.rides} ${game.rides === 1 ? 'ride' : 'rides'}`, game.carsByDay && `${game.carsByDay} ${game.carsByDay === 1 ? 'car' : 'cars'} taken by day`].filter(Boolean).join(', '), game.rides * POINTS.ride]);
   if (game.can) rows.push(['Pours', [`${game.pours} of ${game.dropPairs}`, game.dryPours && `${game.dryPours} dry`].filter(Boolean).join(', '), game.pours * POINTS.pour]);
   if (game.chocolates) {

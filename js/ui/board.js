@@ -943,6 +943,13 @@ export class Board {
       return g.basket + n > PECK ? `${name}, weighing ${lb}: with ${g.basket} in the basket, a pair of it would spill it` : `${name}, weighing ${lb}: a pair of it takes the basket to ${g.basket + n}`;
     }
     if (g.isCar(i)) return g.dark ? `${name}, a car on the Ferris wheel, its lights on: taken now, it's a ride in lights, for ${POINTS.ride} points` : `${name}, a car on the Ferris wheel: taken by day it's just a pair; keep it till dusk, ${g.untilDusk} ${g.untilDusk === 1 ? 'match' : 'matches'} away, and it's a ride in lights, for ${POINTS.ride} points`;
+    if (g.onWay(i)) {
+      const before = g.way.slice(0, g.wayAt[i]).filter((t) => g.present[t]).length;
+      const middle = g.wayAt[i] === g.way.length - 1;
+      if (!before) return middle ? `${name}, the middle of the maze, the next step: take it to find the way through, for ${POINTS.footstep + POINTS.middle} points` : `${name}, the next step along the way through: take it, for ${POINTS.footstep} points`;
+      const on = `${before} ${before === 1 ? 'step' : 'steps'} on`;
+      return `${name}, ${middle ? "the middle of the maze, the way through's end" : 'on the way through'}, ${on}: take it in turn, for points; taken sooner, it's a wrong turn, just a pair`;
+    }
     if (g.crabOn(i)) return `${name}, with a sand crab on it: it can't be taken while the crab is there; take a pair right beside it to send the crab back into its burrow`;
     if (g.rules.equinox) {
       const side = sideOf(g.layout, i);
@@ -1176,6 +1183,9 @@ export class Board {
       el.classList.toggle('fills-peck', g.fillsPeck(i));
       // On its county fair, a car round the Ferris wheel, lit after dark.
       el.classList.toggle('car-lit', g.dark && g.isCar(i));
+      // On its corn maze, a tile of the way through, and the next step.
+      el.classList.toggle('on-way', g.onWay(i));
+      el.classList.toggle('way-next', g.isNextStep(i));
       // On its luck of the Irish, the tile a four-leaf clover shows on
       // carries it, with the matches it keeps for, deeper at the last.
       const lucky = g.hasClover(i);
@@ -1212,7 +1222,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars || g.way) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }

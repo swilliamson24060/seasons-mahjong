@@ -1,4 +1,4 @@
-import { SCHOOLBUS, APPLE, FAIR } from './engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE } from './engine/layouts.js';
 
 // The Start of Fall: from green to gold, September's turn from summer into
 // fall, from the first day of school to the equinox on the 22nd, its signs
@@ -9,10 +9,11 @@ import { SCHOOLBUS, APPLE, FAIR } from './engine/layouts.js';
 // start, with no twist; the second, apple picking, weighs the apples in, a
 // basket of exactly ten pounds a peck (engine/weigh.js); the third, the
 // county fair, keeps the Ferris wheel's cars for after dark, when its
-// lights come on (engine/dusk.js); and the last, the leaves turn, a maple,
-// is to turn over halfway, as every holiday's last board does, from
-// summer's green to fall's gold, a tile left without a partner still
-// green. Each chapter is
+// lights come on (engine/dusk.js); the fourth, the corn maze, has the way
+// through it marked, from the gate to the middle, its steps taken in turn
+// (engine/maze.js); and the last, the leaves turn, a maple, is to turn
+// over halfway, as every holiday's last board does, from summer's green to
+// fall's gold, a tile left without a partner still green. Each chapter is
 // as Thanksgiving's days are (thanksgiving.js says what each part is for),
 // and PLAN.md has its boards and twists. Until the Start of Fall's own
 // tiles are drawn, its boards wear Halloween's.
@@ -84,6 +85,29 @@ export function fairPart(L, i) {
 // dark.
 export const CARS = [...FAIR.x.keys()].filter((i) => fairPart(FAIR, i).startsWith('fair-car'));
 
+// The corn maze's look, each tile's part by where it is, in half tiles: the
+// fence round the field, weathered wood, and the gate in it at the foot,
+// painted red; the stacked hay bales either side of the way in; the tall
+// corn raised in its rows, its leaves and tassels green going gold, and
+// the stalks under them; the paths between, bare earth; and the middle, a
+// clearing of straw.
+export function mazePart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  if (y === 18) return 'maze-hay';
+  if (y === 16) return x === 8 ? 'maze-gate' : 'maze-fence';
+  if (y === 0 || x === 0 || x === 16) return 'maze-fence';
+  if (z === 1) return 'maze-corn';
+  if (L.above[i].length) return 'maze-stalk';
+  return x === 8 && y === 8 ? 'maze-middle' : 'maze-path';
+}
+
+// The way through the corn maze, from the gate to the middle, a tile at
+// each place along it, in half tiles: through the gate, right along the
+// bottom path, up the right-hand side through the gaps in the rows of
+// corn, left along the second path from the top, and down into the middle.
+const WAY_PLACES = [[8, 16], [8, 14], [10, 14], [12, 14], [14, 14], [14, 12], [14, 10], [14, 8], [14, 6], [12, 6], [10, 6], [8, 6], [8, 8]];
+export const WAY = WAY_PLACES.map(([x, y]) => [...MAZE.x.keys()].find((i) => MAZE.x[i] === x && MAZE.y[i] === y && MAZE.z[i] === 0));
+
 export const FALL = [
   {
     name: 'The first chapter',
@@ -115,9 +139,20 @@ export const FALL = [
     text: "Then the county fair, and the Ferris wheel turning over the fairground, its cars hanging free round its rim. By day a car's tile is just a pair, but halfway through dusk falls 🌆, and the wheel's lights come on: from then on every car taken is a ride in lights, for 20 points 🎡. The cars hold nothing down, so keep them for after dark.",
     twist: "After dark 🎡: the Ferris wheel's lights come on at dusk, halfway through. A car's tile taken by day is just a pair; after dark, each car is a ride in lights, 20 points. The cars hang free, so keep them for later.",
   },
+  {
+    name: 'The fourth chapter',
+    title: 'The corn maze',
+    layout: MAZE,
+    rules: { treats: false, ghostsFloat: false, maze: { way: WAY } },
+    look: mazePart,
+    sky: ['#c2e0f2', '#b8923e'],
+    text: 'Then the corn maze, cut through a field of tall corn 🌽, with footprints marking the way through it, from the gate to the middle. Take the way\'s tiles in turn, from the gate: each one taken with its partner is a step along the way, for 10 points, the next one ringed, and the step onto the middle finds the way through, 50 more 🚩. A tile of the way taken out of turn is a wrong turn, just a pair.',
+    twist: 'The way through 🌽: footprints mark the way from the gate to the middle. Take its tiles in turn: each is a step, 10 points, the next one ringed, and the middle 50 more. One taken out of turn is a wrong turn, just a pair.',
+  },
 ];
 
 // The chapter of the Start of Fall a board is for, if it is one of its
 // boards: played freely, by its address (#play/schoolbus, #play/apple,
-// #play/fair), a chapter's board plays by that chapter's rules.
+// #play/fair, #play/maze), a chapter's board plays by that chapter's
+// rules.
 export const fallOf = (layout) => FALL.find((d) => d.layout === layout);

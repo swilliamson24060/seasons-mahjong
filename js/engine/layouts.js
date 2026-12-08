@@ -4648,3 +4648,40 @@ export const FAIR = parseLayout('Fair', [
   ....#....
   `,
 ]);
+
+// The Start of Fall's fourth board: the corn maze, seen from above, cut
+// through a field of tall corn inside its fence. Its paths run between the
+// rows of corn, one tile wide, the corn raised beside them, and through
+// the gaps between the rows; the gate in the fence at the foot, the way in
+// between stacked hay bales, and the middle, where the way ends, in a
+// clearing of its own. From the gate the way runs right along the bottom
+// path, up the right-hand side and left along the second path from the
+// top, to the middle under it; every other turning is a dead end (fall.js
+// has the way, and the parts, for their look). 108 tiles on two layers,
+// nine across and ten down.
+export const MAZE = parseLayout('Maze', [
+  `
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  ####.####
+  `,
+  `
+  .........
+  .........
+  .#.#####.
+  .........
+  .###.##..
+  ....#....
+  ..#####..
+  .........
+  .........
+  ...#.#...
+  `,
+]);

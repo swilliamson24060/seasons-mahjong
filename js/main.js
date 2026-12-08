@@ -1008,6 +1008,28 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     sound.dusk();
     toast(`Dusk 🌆, and the Ferris wheel's lights are on! Every car taken from now on is a ride in lights, ${POINTS.ride} points.`);
   });
+  // On its corn maze: a step along the way through, footsteps on the straw,
+  // its points floating up over its second tile; the middle reached, the
+  // hand bell rung there, and more; and a wrong turn, footsteps stopping
+  // short. The first step and the first wrong turn are told, and the way
+  // through found.
+  let toldWay = game.steps > 0 || game.wrongTurns > 0;
+  let toldWrong = game.wrongTurns > 0;
+  game.on('walk', ({ b, walk }) => {
+    const { steps, wrong, found } = walk;
+    sound.walk(found ? 'found' : steps ? 'step' : 'wrong');
+    if (steps) setTimeout(() => board.float(`+${steps * POINTS.footstep + (found ? POINTS.middle : 0)} ${found ? '🚩' : '👣'}`, b), 450); // after the pair's own points
+    if (found) {
+      toldWay = true;
+      toast(`The way through, found 🚩! The middle of the maze, ${POINTS.middle} points more.`);
+    } else if (wrong && !toldWrong) {
+      toldWrong = toldWay = true;
+      toast(`A wrong turn: a tile of the way taken out of turn is just a pair. The way goes on from the next of its tiles, ringed.`);
+    } else if (steps && !toldWay) {
+      toldWay = true;
+      toast(`A step along the way through 🌽, ${POINTS.footstep} points! Take the way's tiles in turn from the gate, the next one ringed, to reach the middle.`);
+    }
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -2308,6 +2330,14 @@ function update() {
     const rides = `${g.rides} ${g.rides === 1 ? 'ride' : 'rides'}`;
     $('dusk').innerHTML = g.dark ? `🎡 <b>${g.rides}</b> ${g.rides === 1 ? 'ride' : 'rides'}` : `🌆 in <b>${g.untilDusk}</b>`;
     $('dusk').setAttribute('aria-label', g.dark ? `After dark, the Ferris wheel lit: ${rides} in lights; every car taken now is a ride in lights, for points` : `Dusk in ${g.untilDusk} ${g.untilDusk === 1 ? 'match' : 'matches'}: then the Ferris wheel's lights come on, and every car taken after is a ride in lights, for points`);
+  }
+  // On its corn maze, the steps taken along the way through, of all its
+  // tiles, and the flag at the middle once it's reached.
+  $('maze').hidden = !g.way;
+  if (g.way) {
+    const wrong = g.wrongTurns ? `, ${g.wrongTurns} wrong ${g.wrongTurns === 1 ? 'turn' : 'turns'}` : '';
+    $('maze').innerHTML = `<span class="way-prints">${g.wayFound ? '🚩' : '👣'}</span> <b>${g.steps}</b>/${g.way.length}`;
+    $('maze').setAttribute('aria-label', `${g.steps} of ${g.way.length} steps taken along the way through${wrong}${g.wayFound ? '; the middle reached' : ''}`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

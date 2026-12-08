@@ -15,6 +15,8 @@ const MATES = 6;
 const NOISE = 10;
 const UNIT = 500;
 const BOTH = 3;
+// And how far down the moves a kept tile taken anyway goes: below the rest.
+const WRONG = 1000;
 
 // Finds a way to win from a position: the pairs to take, in order.
 //
@@ -69,12 +71,18 @@ const BOTH = 3;
 // the hat is still on the board (ropes.js), so that the way found brings the
 // balloon down while a rope still holds it; or a list of them, as on Labor
 // Day's hammer, the tiles beside each nail still up kept back until it's
-// been hit on the head (nails.js).
+// been hit on the head (nails.js). Its until may be a list, the tile kept
+// back while any of them is still on the board, and along lets it be taken
+// with the last of them, as its partner: on the Start of Fall's corn maze,
+// each tile of the way kept back while one before it is still there, but
+// for the one just before it, the two taken together two steps (maze.js).
+// And slack, there: so many kept tiles that may be taken anyway, a wrong
+// turn each, the search trying them last.
 //
 // Returns { result, line, steps }, where result is 'win', 'lost', or
 // 'unknown' when the budget of steps ran out first.
 export function solve(L, position, { budget = 200000 } = {}) {
-  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null, roll = null, chains = null, keep = null } = position;
+  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null, roll = null, chains = null, keep = null, slack = 0 } = position;
   const n = L.count;
   const K = KINDS.length;
   const present = Uint8Array.from(position.present);
@@ -114,14 +122,31 @@ export function solve(L, position, { budget = 200000 } = {}) {
   full.set(count);
   if (chains) for (let i = 0; i < n; i++) if (chains[i] && present[i]) inChains[kindOf(i)].push(i);
   const chained = (i) => chains !== null && chains[i] === 1 && count[kindOf(i)] === full[kindOf(i)];
-  const keptUntil = new Int16Array(n).fill(-1);
-  for (const k of keep === null ? [] : [keep].flat()) keptUntil[k.tile] = k.until;
-  const kept = (i) => keptUntil[i] >= 0 && present[keptUntil[i]] === 1;
-  const free = (i) => (ice === null || ice[i] <= taken) && !wet(i) && (crabNow === null || crabNow.tile !== i) && !chained(i) && !kept(i) && (loose(i) || windy(i) || isFree(L, present, i));
+  // The tiles each tile is kept back for, and whether it may go along with
+  // the last of them; and the kept tiles taken anyway so far.
+  const keptFor = new Array(n).fill(null);
+  const along = new Uint8Array(n);
+  const keptTiles = [];
+  for (const k of keep === null ? [] : [keep].flat()) {
+    if (keptFor[k.tile] === null) keptTiles.push(k.tile);
+    keptFor[k.tile] = [k.until].flat();
+    along[k.tile] = k.along ? 1 : 0;
+  }
+  const keeps = new Array(n).fill(null); // the tiles each tile keeps back
+  for (const t of keptTiles) for (const u of keptFor[t]) (keeps[u] ??= []).push(t);
+  let used = 0;
+  // Whether a tile is kept back by any but the tile taken with it.
+  const keptBut = (i, other) => keptFor[i] !== null && keptFor[i].some((u) => u !== other && present[u] === 1);
+  const kept = (i) => keptBut(i, -1);
+  const unblocked = (i) => (ice === null || ice[i] <= taken) && !wet(i) && (crabNow === null || crabNow.tile !== i) && !chained(i) && (loose(i) || windy(i) || isFree(L, present, i));
+  const free = (i) => !kept(i) && unblocked(i);
+  // What taking a kept tile with another costs: nothing if it goes along
+  // with the last it's kept for, or else a wrong turn.
+  const cost = (i, other) => (freeNow[i] || (along[i] && !keptBut(i, other)) ? 0 : 1);
   const cycle = tide ? 2 * tide.high * tide.every : 1;
   const r = seeded(7);
   const line = [];
-  const dead = new Set();
+  const dead = new Map(); // a lost position, and the slack used when it was
   const freeNow = new Uint8Array(n);
   const seen = new Int32Array(n);
   const rest = new Uint8Array(n);
@@ -130,9 +155,10 @@ export function solve(L, position, { budget = 200000 } = {}) {
   let limit = 0;
   let cut = false; // this go ran out of steps
 
-  // Remembers a lost position, unless this go was cut short.
+  // Remembers a lost position, unless this go was cut short: lost too with
+  // as much slack used or more.
   const lost = (key) => {
-    if (!cut) dead.add(key);
+    if (!cut && !(dead.get(key) <= used)) dead.set(key, used);
     return false;
   };
 
@@ -156,29 +182,35 @@ export function solve(L, position, { budget = 200000 } = {}) {
 
   // Plays on as if a kind with more than two tiles left could be taken a tile
   // at a time, and a kind down to its last two only as a pair, as if any
-  // ice had thawed, and as if the wind blew from every side at once. If even
-  // that cannot clear the board, nothing can. Taking tiles only ever frees
-  // others, so the order this plays in makes no difference.
+  // ice had thawed, and as if the wind blew from every side at once; a kept
+  // tile waiting as it must once there's no slack left. If even that cannot
+  // clear the board, nothing can. Taking tiles only ever frees others, so
+  // the order this plays in makes no difference.
   const across = wind ? acrossOf(L) : null; // the tiles a tile's going may put in the wind
   const hopeless = (tiles, left) => {
     rest.set(present);
     const queue = [];
     for (let i = 0; i < n; i++) if (rest[i]) queue.push(i);
+    const strict = used >= slack;
     const take = (t) => {
       rest[t] = 0;
       left--;
       for (const near of [L.below[t], L.opens[t]]) for (const u of near) if (rest[u]) queue.push(u);
       if (across) for (const u of across[t]) if (rest[u]) queue.push(u);
+      if (strict && keeps[t] !== null) for (const u of keeps[t]) if (rest[u]) queue.push(u);
     };
+    // Kept back by a tile still there, but for a partner it may go along with.
+    const held = (t, mate) => strict && keptFor[t] !== null && keptFor[t].some((u) => rest[u] === 1 && !(along[t] && u === mate));
     const freeRest = (t) => loose(t) || isFree(L, rest, t) || (wind !== null && WINDS.some((_, w) => inWind(wind.upwind, w, rest, t)));
     while (queue.length && left > 0) {
       const t = queue.pop();
       if (!rest[t] || !freeRest(t)) continue;
       const own = tiles[kindOf(t)];
-      if (own.length !== 2) take(t);
-      else {
+      if (own.length !== 2) {
+        if (!held(t, -1)) take(t);
+      } else {
         const mate = own[0] === t ? own[1] : own[0];
-        if (rest[mate] && freeRest(mate)) {
+        if (rest[mate] && freeRest(mate) && !held(t, mate) && !held(mate, t)) {
           take(t);
           take(mate);
         }
@@ -236,7 +268,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
       return false;
     }
     const key = keyOf(present) + souls + (tide ? `~${(taken - ebbed) % cycle}` : '') + (crabNow ? `^${crabNow.tile},${crabNow.dir},${crabNow.outIn},${crabNow.count}` : '') + (roll ? `#${rolledIn},${rollWait}` : '');
-    if (dead.has(key)) return false;
+    if (dead.get(key) <= used) return false;
 
     const tiles = [];
     const open = [];
@@ -279,6 +311,19 @@ export function solve(L, position, { budget = 200000 } = {}) {
         }
       }
     }
+    // A kept tile free but for being kept, taken with a partner free or
+    // kept too: along with the last it's kept for, or else anyway while
+    // there's slack, as a wrong turn, tried last.
+    for (const i of keptTiles) {
+      if (!present[i] || freeNow[i] || (!along[i] && used >= slack) || !unblocked(i)) continue;
+      for (const j of tiles[kindOf(i)]) {
+        if (j === i || (!freeNow[j] && (j < i || keptFor[j] === null || !unblocked(j)))) continue;
+        const paid = cost(i, j) + cost(j, i);
+        if (used + paid > slack) continue;
+        const both = !settled && MATCH[next[i]] === MATCH[next[j]] ? BOTH : 0;
+        moves.push({ a: j, b: i, paid, score: frees(j, i, open) + both + L.z[i] + L.z[j] + r() * NOISE - WRONG * paid });
+      }
+    }
     // With nothing to take but what the water covers, the tide goes out at
     // once, and the same tiles are looked at again, dry.
     if (!moves.length && level() > 0) {
@@ -301,9 +346,10 @@ export function solve(L, position, { budget = 200000 } = {}) {
       return false;
     }
     moves.sort((m1, m2) => m2.score - m1.score);
-    for (const { a, b } of moves) {
+    for (const { a, b, paid = 0 } of moves) {
       present[a] = present[b] = 0;
       count[kindOf(a)] -= 2;
+      used += paid;
       line.push([a, b]);
       const crabHere = crabNow;
       if (crabNow) crabNow = afterPair(L, present, crabNow, a, b, crab.every, crab.seed, () => freeTiles(L, present)).crab;
@@ -320,6 +366,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
       else rollWait = wait;
       crabNow = crabHere;
       line.pop();
+      used -= paid;
       count[kindOf(a)] += 2;
       present[a] = present[b] = 1;
       if (cut) return false;

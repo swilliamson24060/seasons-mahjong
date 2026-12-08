@@ -60,6 +60,7 @@ import { gearsOf, rimsOf, meshes, ringsLeft, canTurn, turnGears } from './gears.
 import { FULL, STOKE, coalOf, stokes, upTheStack, steamAfter } from './steam.js';
 import { PECK, weightOf, weighed, layPecks } from './weigh.js';
 import { duskAfter, carsOf, carsIn } from './dusk.js';
+import { wayPlaces, nextStep, walk, stepsIn, following, keptInTurn } from './maze.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -79,8 +80,9 @@ export const TREATS = ['candle', 'key', 'cat'];
 // Liberty Bell's crack, the fire engine rolling in, Lady Liberty's broken
 // chains, the big balloon's ropes, the hard hat's hazards, the hammer's
 // nails, the lunch pail's sandwiches, the tractor's furrows, the gears'
-// meshing and the locomotive's steam. Nothing here touches
-// the page; the board listens with on() for what happens: 'match', 'thaw',
+// meshing, the locomotive's steam, the apple picking's pecks, the county
+// fair's rides after dark and the corn maze's way through. Nothing here
+// touches the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
 // 'gosling', 'swan', 'milk', 'dance', 'leap', 'pipe', 'firework',
@@ -89,7 +91,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'splash', 'colour', 'garden', 'can', 'bee', 'snow', 'song', 'wind',
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
 // 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'safe', 'nails',
-// 'sandwich', 'furrow', 'mesh', 'steam', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'sandwich', 'furrow', 'mesh', 'steam', 'weigh', 'ride', 'dusk', 'walk',
+// 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -262,10 +265,14 @@ export const TREATS = ['candle', 'key', 'cat'];
 // Fall's apple picking, weighIn: whether the apples picked are weighed in,
 // a pair of a numbered suit weighing its number in pounds, a basket of
 // exactly ten a peck, for points, and one taken over ten spilling
-// (weigh.js); and on its county fair, dusk: { cars, at }, the cars round
-// its Ferris wheel, hanging free, and the matches after which dusk falls,
-// half the board's pairs unless at says, a car's tile taken after dark a
-// ride in lights, for points, and one taken by day just a pair (dusk.js).
+// (weigh.js); on its county fair, dusk: { cars, at }, the cars round its
+// Ferris wheel, hanging free, and the matches after which dusk falls, half
+// the board's pairs unless at says, a car's tile taken after dark a ride
+// in lights, for points, and one taken by day just a pair (dusk.js); and
+// on its corn maze, maze: { way }, the way through it, from the gate to
+// the middle, a tile at each place along it, a pair with the next of them
+// a step along it, for points, and one taken out of turn a wrong turn
+// (maze.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -273,7 +280,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -379,6 +386,17 @@ export class Game {
     this.duskAt = dusk ? (dusk.at ?? duskAfter(pairs)) : Infinity;
     this.rides = 0;
     this.carsByDay = 0;
+    // On its corn maze, the way through, from the gate to the middle, a tile
+    // at each place along it, and each tile's place along it; the steps
+    // taken in turn and the wrong turns; whether the way has been found,
+    // the step onto the middle taken (maze.js); and the wrong turns in all
+    // that the hints' way keeps to, none for the deal's own.
+    this.way = maze ? maze.way.slice() : null;
+    this.wayAt = maze ? wayPlaces(layout.count, this.way) : null;
+    this.steps = 0;
+    this.wrongTurns = 0;
+    this.wayFound = false;
+    this.wrongAim = 0;
     // On Valentine's vase of roses, the roses, in the order they open; how
     // often one opens and how long it stays in bloom; and the match each was
     // taken on, 0 while it's still on the board (roses.js).
@@ -435,7 +453,8 @@ export class Game {
     // making a sandwich wherever it can, till it has made its own
     // (sandwich.js); its tractor plowing its furrows (furrows.js); and the
     // Start of Fall's county fair keeping the cars round its Ferris wheel
-    // till after dark (dusk.js).
+    // till after dark (dusk.js), and its corn maze taking the way through it
+    // in turn, clearing the row each step lies in to reach it (maze.js).
     this.prefer = this.rings
       ? ringByRing(layout, this.rings.map((r) => r.tiles), seeded(seed ^ 0x68e31da4).shuffle(this.rings.map((_, k) => k)))
       : swans
@@ -490,7 +509,9 @@ export class Game {
                                                         ? plowing(table, furrows)
                                                         : this.cars
                                                           ? resisting(this.cars, this.duskAt)
-                                                          : null;
+                                                          : this.way
+                                                            ? following(layout, this.way, this.wayAt)
+                                                            : null;
     // On Independence Day's fire engine, its columns, from the cab back, the
     // columns in and the matches until the next rolls in, and the columns
     // that have rolled in at once, with no pair left to take; set before the
@@ -557,7 +578,8 @@ export class Game {
       // every nail on the head; on its lunch pail until its own order makes
       // its sandwiches; on its tractor until its own order plows its
       // furrows; and on the Start of Fall's county fair until its own order
-      // keeps every car round the Ferris wheel till after dark.
+      // keeps every car round the Ferris wheel till after dark, and on its
+      // corn maze until its own order takes the way through in turn.
       const dropPairs = this.can ? [...table.x.keys()].filter((i) => partOf(table, i, this.can) === 'drops').length / 2 : 0;
       const puddlePairs = splash ? [...table.x.keys()].filter((i) => inPuddle(table, i, splash.edge)).length / 2 : 0;
       const swansAsWanted = (faces, order) => {
@@ -588,7 +610,8 @@ export class Game {
         (!this.nails || struckBy(table, this.nails, this.nailState, onTable, order).every((s) => s === HIT)) &&
         (!sandwiches || sandwichesIn(table, onTable, order) >= sandwiches) &&
         (!furrows || plowingIn(table, order).full >= furrows) &&
-        (!this.cars || holdsOut(order, this.cars, this.duskAt));
+        (!this.cars || holdsOut(order, this.cars, this.duskAt)) &&
+        (!this.way || stepsIn(this.way, this.wayAt, order, onTable).wrong === 0);
       let dealt = null;
       for (let tries = 0; ; tries++) {
         dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
@@ -1832,6 +1855,64 @@ export class Game {
     const ice = position.ice ? Int16Array.from(position.ice) : new Int16Array(this.layout.count);
     for (let i = 0; i < ice.length; i++) if (this.cars[i] && this.present[i]) ice[i] = Math.max(ice[i], this.untilDusk);
     return solve(this.layout, { ...position, ice }, { budget: 20000 });
+  }
+
+  // On its corn maze, the place along the way of its next step: the first
+  // of the way's tiles still on the board, or the way's length once none
+  // is.
+  get wayNext() {
+    return this.way ? nextStep(this.way, this.present) : 0;
+  }
+
+  // Whether a tile still on the board is on the way through, and whether
+  // it's the next step along it.
+  onWay(i) {
+    return this.way !== null && this.present[i] === 1 && this.wayAt[i] >= 0;
+  }
+
+  isNextStep(i) {
+    return this.onWay(i) && this.wayAt[i] === this.wayNext;
+  }
+
+  // On its corn maze, the way mended to take the way's tiles in turn, or
+  // with as few wrong turns as can be: kept while it makes no more wrong
+  // turns in all than the way last found would, or else found again.
+  walkOn(way) {
+    if (this.wayNext >= this.way.length) return way;
+    if (this.wrongTurns + stepsIn(this.way, this.wayAt, way, this.present).wrong <= this.wrongAim) return way;
+    const found = this.solveForWay();
+    const line = found.result === 'win' ? found.line : way;
+    this.aimAlong(line);
+    return line;
+  }
+
+  // The wrong turns in all that a way found for the hints will have made by
+  // the end, those made already counted, to keep to.
+  aimAlong(line) {
+    this.wrongAim = this.wrongTurns + stepsIn(this.way, this.wayAt, line, this.present).wrong;
+  }
+
+  // On its corn maze, a way to win from here that takes the way's tiles in
+  // turn, if the solver finds one: each held back while one before it is
+  // still there (maze.js). Or else one with a wrong turn, one kept tile the
+  // solver may take anyway, its slack; or else any way at all, the solver
+  // taking kept tiles last, and then ways with fewer wrong turns than the
+  // last, till none is found. Returns the solver's { result, line }.
+  solveForWay() {
+    const position = { ...this.position(), keep: keptInTurn(this.way, this.present) };
+    const within = (slack) => solve(this.layout, { ...position, slack }, { budget: 20000 });
+    const wrongIn = (line) => stepsIn(this.way, this.wayAt, line, this.present).wrong;
+    for (const slack of [0, 1]) {
+      const found = within(slack);
+      if (found.result === 'win') return found;
+    }
+    let best = within(position.keep.length);
+    for (let w = best.result === 'win' ? wrongIn(best.line) : 0; w > 2; w = wrongIn(best.line)) {
+      const found = within(w - 1);
+      if (found.result !== 'win') break;
+      best = found;
+    }
+    return best;
   }
 
   // On the beach season's beach ball, the tiles come free since the sun
@@ -3172,6 +3253,25 @@ export class Game {
       }
       riding = { cars, lit: cars > 0 && lit, dusk: this.matches + 1 === this.duskAt };
     }
+    // On its corn maze, a pair with the next tile of the way is a step along
+    // it, and the step onto the middle finds the way through; a tile of the
+    // way taken out of turn is a wrong turn, just a pair.
+    let walking = null;
+    if (this.way) {
+      walking = walk(this.way, this.wayAt, this.present, this.wayNext, a, b);
+      if (walking.steps) {
+        this.steps += walking.steps;
+        entry.steps = walking.steps; // for an undo
+      }
+      if (walking.wrong) {
+        this.wrongTurns += walking.wrong;
+        entry.wrong = walking.wrong;
+      }
+      if (walking.found) {
+        this.wayFound = true;
+        entry.found = true;
+      }
+    }
     // On the board of geese, a pair taken beside or under the pair before it
     // follows on, as goslings follow their mother: so many in a line make a
     // brood, and a new line starts from the pair that made it.
@@ -3881,6 +3981,7 @@ export class Game {
       steam: steamed,
       weigh: weighing,
       ride: riding,
+      walk: walking,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -3945,6 +4046,7 @@ export class Game {
     if (weighing && weighing.n) this.emit('weigh', result);
     if (riding && riding.cars) this.emit('ride', result);
     if (riding && riding.dusk) this.emit('dusk', result);
+    if (walking && (walking.steps || walking.wrong)) this.emit('walk', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -4018,6 +4120,9 @@ export class Game {
       }
       if (last.rides) this.rides -= last.rides;
       if (last.byDay) this.carsByDay -= last.byDay;
+      if (last.steps) this.steps -= last.steps;
+      if (last.wrong) this.wrongTurns -= last.wrong;
+      if (last.found) this.wayFound = false;
       if (last.leaps) this.leaps -= last.leaps;
       if (last.followers) {
         for (const t of last.followers) this.present[t] = 1;
@@ -4164,14 +4269,16 @@ export class Game {
   // when it can; on its gears to one that meshes them when it can; and on
   // its locomotive to one that stokes the fire at half steam or below, and
   // leaves the coal above it; on the Start of Fall's apple picking to one
-  // that fills a peck when it can, and keeps from spilling; and on its
-  // county fair to one that keeps the cars till after dark.
+  // that fills a peck when it can, and keeps from spilling; on its county
+  // fair to one that keeps the cars till after dark; and on its corn maze to
+  // one that takes the way through in turn.
   wayAhead() {
     if (!this.line && this.outlook !== 'lost') {
-      const dark = this.cars && this.untilDusk ? this.solveForDark() : null;
-      const { result, line } = dark && dark.result === 'win' ? dark : solve(this.layout, this.position(), { budget: 20000 });
+      const first = this.cars && this.untilDusk ? this.solveForDark() : this.way && this.wayNext < this.way.length ? this.solveForWay() : null;
+      const { result, line } = first && first.result === 'win' ? first : solve(this.layout, this.position(), { budget: 20000 });
       this.outlook = result;
       this.line = result === 'win' ? line : null;
+      if (this.line && this.way) this.aimAlong(this.line);
     }
     if (this.line && this.messages) {
       const free = (p, t) => p[t] === 1 && (this.loose(t) || isFree(this.layout, p, t));
@@ -4205,6 +4312,7 @@ export class Game {
     if (this.line && this.coal) this.line = this.stokeWell(this.line);
     if (this.line && this.weighIn) this.line = this.weighWell(this.line);
     if (this.line && this.cars) this.line = this.keepForDark(this.line);
+    if (this.line && this.way) this.line = this.walkOn(this.line);
     if (this.line && this.sunAt) this.line = this.keepCool(this.line);
     if (this.line && this.countOff) this.line = this.countAlong(this.line);
     if (this.line && this.march) this.line = this.keepStep(this.line);
@@ -4269,7 +4377,8 @@ export class Game {
     // lunch pail, it makes what's left of the sandwiches packed; and on its
     // tractor, it plows the furrows still to plow, from the furrow being
     // plowed. On the Start of Fall's county fair, a shuffle by day keeps the
-    // cars till after dark, as the deal does.
+    // cars till after dark, as the deal does; and on its corn maze, a
+    // shuffle deals what's left of the way through in turn.
     const january = this.resolving ? this.january - this.matches : 0;
     for (let tries = 0; ; tries++) {
       const prefer = this.mirror
@@ -4320,7 +4429,9 @@ export class Game {
                                                   ? this.untilDusk
                                                     ? resisting(this.cars, this.untilDusk)
                                                     : null
-                                                  : this.prefer;
+                                                  : this.way
+                                                    ? following(this.layout, this.way, this.wayAt)
+                                                    : this.prefer;
       // On the fire engine, the tiles still to come are dealt again too,
       // rolling in when they would.
       const coming = this.tilesToCome();
@@ -4337,7 +4448,8 @@ export class Game {
         (!this.nails || struckBy(this.layout, this.nails, this.nailState, this.present, d.order).every((s, k) => s !== BENT || this.nailState[k] === BENT)) &&
         (!this.packed || sandwichesIn(this.layout, this.present, d.order) >= this.packed - this.sandwiches) &&
         (!this.furrowsDealt || plowingIn(this.layout, d.order, this.furrow).full >= this.furrowsDealt - this.fullFurrows) &&
-        (!this.cars || holdsOut(d.order, this.cars, this.untilDusk));
+        (!this.cars || holdsOut(d.order, this.cars, this.untilDusk)) &&
+        (!this.way || stepsIn(this.way, this.wayAt, d.order, this.present).wrong === 0);
       if (!dealt || tries >= 30 || fine(dealt)) break;
     }
     if (!dealt) return false;

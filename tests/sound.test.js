@@ -404,6 +404,22 @@ test("the Start of Fall's county fair is heard, and not too loud: dusk, the swit
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
+test("the Start of Fall's corn maze is heard, and not too loud: a step along the way, two footsteps on the straw and the corn rustling; the middle reached, a hand bell rung there; and a wrong turn, footsteps stopping short and the corn closing in", async () => {
+  const sounds = {
+    'a step along the way': [0.8, (s) => s.walk('step')],
+    'the middle reached': [2.6, (s) => s.walk('found')],
+    'a wrong turn': [1.1, (s) => s.walk('wrong')],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('halloween', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
+});
+
 test("Labor Day's quitting time is heard, and not too loud: the factory's whistle blowing the end of the shift, one long blast of steam, three notes together, and the steam let go after it", async () => {
   const peak = peakOf(await render('halloween', 3, (s) => s.quittingTime()));
   check(peak > 0.02, `the whistle: too quiet, at ${peak.toFixed(3)}`);

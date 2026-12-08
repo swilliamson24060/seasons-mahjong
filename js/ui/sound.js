@@ -2484,6 +2484,32 @@ export class Sound {
     [2093, 2637].forEach((f, k) => this.bell(f, at + 0.05 + k * 0.07, 0.012, 0.6, this.master));
   }
 
+  // On its corn maze, a step along the way through: two footsteps on the
+  // straw of its path, a soft crunch each, left and right, and the corn
+  // rustling beside it; the step onto the middle, the way through found, a
+  // hand bell rung there three times, climbing, and a last long ring; and
+  // a wrong turn, footsteps stopping short, a shuffle, and the corn
+  // closing in with a rustle.
+  walk(what = 'step') {
+    if (!this.on) return;
+    const at = this.now;
+    const wrong = what === 'wrong';
+    [0, wrong ? 0.16 : 0.2].forEach((t, k) => {
+      this.rustle(at + t, 0.07, 2400 - k * 300, 900, 0.05);
+      this.ping(125 + k * 15, at + t, { type: 'triangle', gain: 0.08, attack: 0.003, fall: 0.07, into: this.master });
+    });
+    if (wrong) {
+      this.rustle(at + 0.3, 0.22, 1400, 700, 0.04);
+      this.rustle(at + 0.5, 0.5, 3200, 1600, 0.03);
+      return;
+    }
+    this.rustle(at + 0.32, 0.35, 3500, 2200, 0.02);
+    if (what === 'found') {
+      [1047, 1319, 1568].forEach((f, k) => this.bell(f, at + 0.45 + k * 0.16, 0.03, 0.8));
+      this.bell(2093, at + 0.95, 0.03, 1.6);
+    }
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's
