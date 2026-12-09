@@ -13,6 +13,10 @@ import { FULL, STOKE } from '../engine/steam.js';
 import { PECK, weightOf } from '../engine/weigh.js';
 import { POINTS } from '../score.js';
 
+// The geese's places back from the point of their V, in words, on the
+// Start of Fall's flying south.
+const BACK = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+
 const SVG = 'http://www.w3.org/2000/svg';
 const LIFT = 0.11; // how far each layer sits up and to the right, in tile widths
 const MARGIN = 2; // the room left round the board, in px, so that on a phone its tiles are as big as they can be
@@ -987,6 +991,15 @@ export class Board {
       }
       if (crow) return `${name}${crow}: taken, the crow hops on to another tile`;
     }
+    if (g.places) {
+      const k = g.places[i];
+      if (k) {
+        const [arm, other] = k < 0 ? ['left', 'right'] : ['right', 'left'];
+        const back = BACK[Math.abs(k)];
+        return `${name}, of the ${back} goose back from the point, on the V's ${arm} arm: take it with a tile of its wingmate, the ${back} goose back on the ${other} arm, and the pair flies in formation, for ${POINTS.formation} points`;
+      }
+      if (g.isLead(i)) return `${name}, of the lead goose, at the V's point, on neither arm`;
+    }
     if (g.crabOn(i)) return `${name}, with a sand crab on it: it can't be taken while the crab is there; take a pair right beside it to send the crab back into its burrow`;
     if (g.rules.equinox) {
       const side = sideOf(g.layout, i);
@@ -1073,6 +1086,9 @@ export class Board {
     // tile at its tip.
     const cracked = new Set(g.bell ? crackedTiles(g.layout, g.present, g.bell.crack) : []);
     const scaring = new Set(g.flockWhole ? g.flapTiles() : []);
+    // On flying south, with a goose's tile chosen, the free tiles of its
+    // wingmate that would fly in formation with it.
+    const wingmates = new Set(this.selected >= 0 ? g.wingmatesOf(this.selected) : []);
     // On its fire engine, the tiles still to come, off the board.
     const coming = g.tilesToCome();
     // On the Start of Fall's county fair, after dark, the Ferris wheel's
@@ -1114,6 +1130,7 @@ export class Board {
       }
       if (!here) el.classList.remove('hint');
       el.classList.toggle('selected', i === this.selected);
+      el.classList.toggle('wingmate', wingmates.has(i));
       el.classList.toggle('unlocked', here && g.unlocked[i] === 1);
       el.classList.toggle('lord', g.isLord(i)); // on the crown: a lord, free wherever he is
       el.classList.toggle('piper', g.isPiper(i)); // on the bagpipes: a piper, whom his kind follow out
@@ -1264,7 +1281,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars || g.way || g.him) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars || g.way || g.him || g.places) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }

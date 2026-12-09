@@ -9,7 +9,7 @@
 // since other games on the same site share the browser's cache store.
 
 const PREFIX = 'seasons-';
-const CACHE = `${PREFIX}99`;
+const CACHE = `${PREFIX}100`;
 const SLOW = 3500; // ms to wait on the network before answering from the cache
 
 const FILES = [
@@ -111,6 +111,7 @@ const FILES = [
   'js/engine/dusk.js',
   'js/engine/maze.js',
   'js/engine/crows.js',
+  'js/engine/formation.js',
   'js/engine/countoff.js',
   'js/engine/march.js',
   'js/engine/crack.js',

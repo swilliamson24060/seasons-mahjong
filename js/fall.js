@@ -1,4 +1,4 @@
-import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW } from './engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE } from './engine/layouts.js';
 
 // The Start of Fall: from green to gold, September's turn from summer into
 // fall, from the first day of school to the equinox on the 22nd, its signs
@@ -13,7 +13,10 @@ import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW } from './engine/layouts.js';
 // through it marked, from the gate to the middle, its steps taken in turn
 // (engine/maze.js); the fifth, the scarecrow, has crows landing in the
 // corn, scattered by a pair from the scarecrow himself (engine/crows.js);
-// and the last, the leaves turn, a maple, is to turn
+// the sixth, flying south, has the geese in their V, a pair from the two
+// geese the same place back from the point, one on each arm, flying in
+// formation (engine/formation.js); and the last, the leaves turn, a maple,
+// is to turn
 // over halfway, as every holiday's last board does, from summer's green to
 // fall's gold, a tile left without a partner still green. Each chapter is
 // as Thanksgiving's days are (thanksgiving.js says what each part is for),
@@ -145,6 +148,46 @@ export function scarecrowPart(L, i) {
 const HIMSELF = ['hat', 'brim', 'band', 'head', 'face', 'straw', 'sleeve', 'shirt', 'patch', 'trousers'].map((p) => `scarecrow-${p}`);
 export const HIM = [...SCARECROW.x.keys()].filter((i) => HIMSELF.includes(scarecrowPart(SCARECROW, i)));
 
+// Whether a tile is a goose's, in the V: the lead goose at its point, over
+// the middle of the horizon, and the rest back along its arms, a row higher
+// and a tile further out each, in whole tiles.
+const isGoose = (col, row) => row >= 1 && row <= 5 && Math.abs(col - 4) === 5 - row;
+
+// The geese's look, each tile's part by where it is, in half tiles: the
+// geese in their V, each its wings spread in the sky, its body raised on
+// them and its head on that; the sky, deepest at the top and hazy over the
+// horizon, a cloud or two in it; along the horizon the far hills, the
+// woodlot raised on them in its fall colours, maples and aspens by turns,
+// and the farm, its silo and the cap on it, and its red barn, its roof on
+// it; and the fields, green pasture, then plowed, then the stubble, its
+// hay bales raised on it.
+export function geesePart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  const [col, row] = [x / 2, y / 2];
+  if (isGoose(col, row)) return z === 2 ? 'geese-head' : z === 1 ? 'geese-body' : 'geese-wings';
+  if (row === 0) return col >= 5 && col <= 7 ? 'geese-cloud' : 'geese-high';
+  if (row < 6) return (row === 3 && col === 0) || (row === 4 && col === 7) ? 'geese-cloud' : row >= 4 ? 'geese-haze' : 'geese-sky';
+  if (z === 2) return row === 6 ? 'geese-cap' : 'geese-roof';
+  if (z === 1) {
+    if (row === 6 && col < 4) return col % 2 ? 'geese-aspen' : 'geese-maple';
+    if (col === 8) return 'geese-silo';
+    return row === 9 ? 'geese-bale' : 'geese-barn';
+  }
+  return row === 6 ? 'geese-hills' : row === 7 ? 'geese-pasture' : row === 8 ? 'geese-plowed' : 'geese-stubble';
+}
+
+// The geese's places in the V, tile by tile: -k for a tile of the kth goose
+// back from the point on the left arm, k for one of the kth on the right,
+// and 0 for the lead goose, at the point, and every tile not a goose's
+// (engine/formation.js).
+export const PLACES = [...GEESE.x.keys()].map((i) => {
+  const [col, row] = [GEESE.x[i] / 2, GEESE.y[i] / 2];
+  return isGoose(col, row) ? Math.sign(col - 4) * (5 - row) : 0;
+});
+
+// The lead goose's tiles, at the V's point, on neither arm.
+export const LEAD = [...GEESE.x.keys()].filter((i) => GEESE.x[i] === 8 && GEESE.y[i] === 10);
+
 export const FALL = [
   {
     name: 'The first chapter',
@@ -196,10 +239,20 @@ export const FALL = [
     text: "Then the scarecrow 👒, out on his post in the cornfield with his arms out, and the crows come for the corn: one lands on a free tile every two matches, and stays. Only he can scare them: a pair from the scarecrow himself, both its tiles in him, flaps his arms and scatters every crow at once, 10 points a crow, and a whole flock of six 30 more. Let a seventh land, and they've eaten their fill and fly off, for nothing.",
     twist: 'Scatter the crows 👒: a crow lands in the corn every two matches. A pair from the scarecrow, both its tiles in him, scatters them all, 10 points a crow, and a whole flock of six 30 more. A seventh, and they eat their fill and fly off.',
   },
+  {
+    name: 'The sixth chapter',
+    title: 'Flying south',
+    layout: GEESE,
+    rules: { treats: false, ghostsFloat: false, formation: { places: PLACES, lead: LEAD } },
+    look: geesePart,
+    sky: ['#a9cbe8', '#8e6c36'],
+    text: "Then the geese 🪿, honking high over the fields as they fly south in their V: the lead goose at its point, and four more back along each arm. The two the same place back, one on each arm, are wingmates: take a pair with a tile from each arm, both from wingmates, and it flies in formation, for 20 points. Choose a goose's tile, and its wingmate's tiles that match it are ringed. The lead goose is on neither arm.",
+    twist: 'In formation 🪿: the geese fly south in a V. A pair with a tile from each arm, both from the two geese the same place back from the point, flies in formation, 20 points. The lead goose, at the point, is on neither arm.',
+  },
 ];
 
 // The chapter of the Start of Fall a board is for, if it is one of its
 // boards: played freely, by its address (#play/schoolbus, #play/apple,
-// #play/fair, #play/maze, #play/scarecrow), a chapter's board plays by that
-// chapter's rules.
+// #play/fair, #play/maze, #play/scarecrow, #play/geese), a chapter's board
+// plays by that chapter's rules.
 export const fallOf = (layout) => FALL.find((d) => d.layout === layout);

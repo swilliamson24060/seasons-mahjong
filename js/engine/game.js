@@ -62,6 +62,7 @@ import { PECK, weightOf, weighed, layPecks } from './weigh.js';
 import { duskAfter, carsOf, carsIn } from './dusk.js';
 import { wayPlaces, nextStep, walk, stepsIn, following, keptInTurn } from './maze.js';
 import { EVERY, FLOCK, himOf, flaps, crowsAfter, scattersAll, scaring, wayWithAt, perchOf } from './crows.js';
+import { inFormation, outOfFormation, formationIn, mostInFormation, flying, layFormation } from './formation.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -82,8 +83,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // chains, the big balloon's ropes, the hard hat's hazards, the hammer's
 // nails, the lunch pail's sandwiches, the tractor's furrows, the gears'
 // meshing, the locomotive's steam, the apple picking's pecks, the county
-// fair's rides after dark, the corn maze's way through and the scarecrow's
-// crows. Nothing here
+// fair's rides after dark, the corn maze's way through, the scarecrow's
+// crows and the geese flying in formation. Nothing here
 // touches the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -94,7 +95,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
 // 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'safe', 'nails',
 // 'sandwich', 'furrow', 'mesh', 'steam', 'weigh', 'ride', 'dusk', 'walk',
-// 'crows', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'crows', 'formation', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -278,7 +279,11 @@ export const TREATS = ['candle', 'key', 'cat'];
 // scarecrow himself, a crow landing in the corn every two matches, a pair
 // from him, both its tiles in him, scattering every crow at once, for
 // points, a whole flock of six more, and a seventh landing meaning
-// they've eaten their fill, flying off for nothing (crows.js).
+// they've eaten their fill, flying off for nothing (crows.js); and on its
+// flying south, formation: { places, lead }, the geese's places in their
+// V, tile by tile, and the lead goose's tiles, at its point, a pair with a
+// tile from each arm, from the two geese the same place back from the
+// point, flying in formation, for points (formation.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -286,7 +291,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null, formation = null } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -414,6 +419,15 @@ export class Game {
     this.crowsScattered = 0;
     this.wholeFlocks = 0;
     this.crowsFed = 0;
+    // On its flying south, the geese's places in their V, tile by tile:
+    // -k for a tile of the kth goose back from the point on the left arm, k
+    // on the right, and 0 for the rest; the lead goose's tiles, at the
+    // point; and the pairs that flew in formation, and those that took a
+    // goose's tile out of it (formation.js).
+    this.places = formation ? Int8Array.from({ length: layout.count }, (_, i) => formation.places[i] || 0) : null;
+    this.lead = formation ? (formation.lead || []).slice() : null;
+    this.formations = 0;
+    this.strays = 0;
     // On Valentine's vase of roses, the roses, in the order they open; how
     // often one opens and how long it stays in bloom; and the match each was
     // taken on, 0 while it's still on the board (roses.js).
@@ -472,8 +486,9 @@ export class Game {
     // Start of Fall's county fair keeping the cars round its Ferris wheel
     // till after dark (dusk.js), its corn maze taking the way through it
     // in turn, clearing the row each step lies in to reach it (maze.js),
-    // and its scarecrow keeping his pairs till the flock is whole
-    // (crows.js).
+    // its scarecrow keeping his pairs till the flock is whole (crows.js),
+    // and its flying south flying the geese in formation where it can
+    // (formation.js).
     this.prefer = this.rings
       ? ringByRing(layout, this.rings.map((r) => r.tiles), seeded(seed ^ 0x68e31da4).shuffle(this.rings.map((_, k) => k)))
       : swans
@@ -532,7 +547,9 @@ export class Game {
                                                             ? following(layout, this.way, this.wayAt)
                                                             : this.him
                                                               ? scaring(this.him)
-                                                              : null;
+                                                              : this.places
+                                                                ? flying(this.places)
+                                                                : null;
     // On Independence Day's fire engine, its columns, from the cab back, the
     // columns in and the matches until the next rolls in, and the columns
     // that have rolled in at once, with no pair left to take; set before the
@@ -600,8 +617,10 @@ export class Game {
       // its sandwiches; on its tractor until its own order plows its
       // furrows; and on the Start of Fall's county fair until its own order
       // keeps every car round the Ferris wheel till after dark, on its corn
-      // maze until its own order takes the way through in turn, and on its
-      // scarecrow until its own order scatters every whole flock it can.
+      // maze until its own order takes the way through in turn, on its
+      // scarecrow until its own order scatters every whole flock it can,
+      // and on its flying south until its own order flies as many pairs in
+      // formation as the geese's tiles allow.
       const dropPairs = this.can ? [...table.x.keys()].filter((i) => partOf(table, i, this.can) === 'drops').length / 2 : 0;
       const puddlePairs = splash ? [...table.x.keys()].filter((i) => inPuddle(table, i, splash.edge)).length / 2 : 0;
       const swansAsWanted = (faces, order) => {
@@ -634,7 +653,8 @@ export class Game {
         (!furrows || plowingIn(table, order).full >= furrows) &&
         (!this.cars || holdsOut(order, this.cars, this.duskAt)) &&
         (!this.way || stepsIn(this.way, this.wayAt, order, onTable).wrong === 0) &&
-        (!this.him || scattersAll(order, this.him));
+        (!this.him || scattersAll(order, this.him)) &&
+        (!this.places || formationIn(this.places, order) === mostInFormation(this.places, onTable));
       let dealt = null;
       for (let tries = 0; ; tries++) {
         dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
@@ -655,6 +675,11 @@ export class Game {
       // deal's own order so that it fills as many pecks as it can
       // (weigh.js).
       if (weighIn && !turns) dealt.sides[0] = layPecks(dealt.order, dealt.sides[0], 0, seeded(seed ^ 0x6c8e9cf5));
+      // On its flying south, the faces are laid along the deal's own order
+      // so that each pair of it that flies in formation has the other pair
+      // of its kind free as it's taken, the player's to pair across the V
+      // or not (formation.js).
+      if (this.places && !turns) dealt.sides[0] = layFormation(layout, dealt.order, dealt.sides[0], this.places, onTable, seeded(seed ^ 0x4b1d7e23));
       this.sides = dealt.sides;
       this.plan = dealt.order; // the order the deal was made in, which wins
     }
@@ -1967,6 +1992,19 @@ export class Game {
     return free.filter((t) => free.some((u) => u !== t && MATCH[this.faces[u]] === MATCH[this.faces[t]]));
   }
 
+  // On the Start of Fall's flying south, whether a tile still on the board
+  // is the lead goose's, at the V's point, on neither arm; and the free
+  // tiles that would fly in formation with a goose's tile still on the
+  // board: its wingmate's, of its kind.
+  isLead(i) {
+    return this.lead !== null && this.present[i] === 1 && this.lead.includes(i);
+  }
+
+  wingmatesOf(i) {
+    if (this.places === null || this.places[i] === 0 || this.present[i] !== 1) return [];
+    return this.freeTiles().filter((t) => this.places[t] === -this.places[i] && MATCH[this.faces[t]] === MATCH[this.faces[i]]);
+  }
+
   // On its scarecrow, where a crow lands or hops to: a free tile of the
   // corn, or of his post, with no crow on it; or failing that any such
   // tile still on the board; or one of his, or any; chosen from the board's
@@ -2440,6 +2478,51 @@ export class Game {
       }
     }
     return way;
+  }
+
+  // On the Start of Fall's flying south, the hints' way flying in formation
+  // when it can: the way given, if its next pair flies in formation
+  // already; or else one of its pairs further along that does, free now,
+  // taken first, if the way still holds then; or else two free tiles of a
+  // kind from wingmates, the two geese the same place back, made into a
+  // pair to take first, as Cupid's couples are (cupid.js). Failing those, a
+  // next pair that would take a goose's tile out of formation, while its
+  // wingmate still has a tile of its kind on the board, is put off: the
+  // first pair further along, free now, that takes no goose's tile out of
+  // formation, taken first instead, if the way still holds then. Or the
+  // way given.
+  flyInFormation(way) {
+    if (!way.length || inFormation(this.places, ...way[0])) return way;
+    for (let k = 1; k < way.length; k++) {
+      if (!inFormation(this.places, ...way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
+      const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+      if (this.holds(tried)) return tried;
+    }
+    const free = this.freeTiles();
+    for (let i = 0; i < free.length; i++) {
+      for (let j = i + 1; j < free.length; j++) {
+        if (MATCH[this.faces[free[i]]] !== MATCH[this.faces[free[j]]] || !inFormation(this.places, free[i], free[j])) continue;
+        const made = wayWith(way, [free[i], free[j]], 1, (l) => this.holds(l));
+        if (made) return made;
+      }
+    }
+    if (this.couldFly(...way[0])) {
+      for (let k = 1; k < way.length; k++) {
+        if (outOfFormation(this.places, ...way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
+        const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+        if (this.holds(tried)) return tried;
+      }
+    }
+    return way;
+  }
+
+  // On the Start of Fall's flying south, whether a pair would take a
+  // goose's tile out of formation that could still fly: its wingmate has a
+  // tile of its kind still on the board.
+  couldFly(a, b) {
+    if (!outOfFormation(this.places, a, b)) return false;
+    const could = (t) => this.places[t] !== 0 && this.places.some((k, u) => k === -this.places[t] && this.present[u] === 1 && MATCH[this.faces[u]] === MATCH[this.faces[t]]);
+    return could(a) || could(b);
   }
 
   // On April Showers' watering can, which part of it a tile still on the
@@ -3315,6 +3398,20 @@ export class Game {
       this.equinoxPairs++;
       entry.equinox = true;
     }
+    // On the Start of Fall's flying south, a pair with a tile from each arm
+    // of the V, from the two geese the same place back from the point,
+    // flies in formation; a goose's tile on an arm taken with any other is
+    // out of formation.
+    const formed = this.places !== null && inFormation(this.places, a, b);
+    const strayed = this.places !== null && outOfFormation(this.places, a, b);
+    if (formed) {
+      this.formations++;
+      entry.formation = true;
+    }
+    if (strayed) {
+      this.strays++;
+      entry.strayed = true;
+    }
     // On a board of songbirds, a pair whose two tiles touch flocks together.
     const flocked = this.rules.flock && touching(this.layout, a, b);
     if (flocked) {
@@ -4157,6 +4254,8 @@ export class Game {
       ride: riding,
       walk: walking,
       crows: crowing,
+      formation: formed,
+      outOfFormation: strayed,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -4223,6 +4322,7 @@ export class Game {
     if (riding && riding.dusk) this.emit('dusk', result);
     if (walking && (walking.steps || walking.wrong)) this.emit('walk', result);
     if (crowing && (crowing.scattered || crowing.landed >= 0 || crowing.fed || crowing.hopped.length)) this.emit('crows', result);
+    if (formed || strayed) this.emit('formation', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -4306,6 +4406,8 @@ export class Game {
         this.wholeFlocks = last.crows.whole;
         this.crowsFed = last.crows.fed;
       }
+      if (last.formation) this.formations--;
+      if (last.strayed) this.strays--;
       if (last.leaps) this.leaps -= last.leaps;
       if (last.followers) {
         for (const t of last.followers) this.present[t] = 1;
@@ -4454,8 +4556,9 @@ export class Game {
   // leaves the coal above it; on the Start of Fall's apple picking to one
   // that fills a peck when it can, and keeps from spilling; on its county
   // fair to one that keeps the cars till after dark; on its corn maze to
-  // one that takes the way through in turn; and on its scarecrow to one
-  // that keeps his pairs till the flock is whole, and then scatters it.
+  // one that takes the way through in turn; on its scarecrow to one that
+  // keeps his pairs till the flock is whole, and then scatters it; and on
+  // its flying south to one that flies in formation when it can.
   wayAhead() {
     if (!this.line && this.outlook !== 'lost') {
       const first = this.cars && this.untilDusk ? this.solveForDark() : this.way && this.wayNext < this.way.length ? this.solveForWay() : this.him && !this.flockWhole ? this.solveForCrows() : null;
@@ -4486,6 +4589,7 @@ export class Game {
     if (this.line && this.cloverWithin) this.line = this.pickClover(this.line);
     if (this.line && this.sweepRows) this.line = this.sweepDown(this.line);
     if (this.line && this.rules.equinox) this.line = this.meetHalfway(this.line);
+    if (this.line && this.places) this.line = this.flyInFormation(this.line);
     if (this.line && this.crab) this.line = this.startleCrab(this.line);
     if (this.line && this.cherry >= 0 && this.present[this.cherry]) this.line = this.saveCherry(this.line);
     if (this.line && this.hatUp) this.line = this.holdRopes(this.line);
@@ -4563,9 +4667,12 @@ export class Game {
     // tractor, it plows the furrows still to plow, from the furrow being
     // plowed. On the Start of Fall's county fair, a shuffle by day keeps the
     // cars till after dark, as the deal does; on its corn maze, a shuffle
-    // deals what's left of the way through in turn; and on its scarecrow, a
+    // deals what's left of the way through in turn; on its scarecrow, a
     // shuffle keeps his pairs till the flock is whole, from the crows in the
-    // corn now.
+    // corn now; and on its flying south, a shuffle flies the geese still on
+    // the board in formation, as many pairs as their tiles allow, its faces
+    // laid as the deal's are, the other pair of each one's kind free beside
+    // it.
     const january = this.resolving ? this.january - this.matches : 0;
     for (let tries = 0; ; tries++) {
       const prefer = this.mirror
@@ -4639,13 +4746,15 @@ export class Game {
         (!this.furrowsDealt || plowingIn(this.layout, d.order, this.furrow).full >= this.furrowsDealt - this.fullFurrows) &&
         (!this.cars || holdsOut(d.order, this.cars, this.untilDusk)) &&
         (!this.way || stepsIn(this.way, this.wayAt, d.order, this.present).wrong === 0) &&
-        (!this.him || scattersAll(d.order, this.him, this.perches.length, this.matches));
+        (!this.him || scattersAll(d.order, this.him, this.perches.length, this.matches)) &&
+        (!this.places || formationIn(this.places, d.order) === mostInFormation(this.places, this.present));
       if (!dealt || tries >= 30 || fine(dealt)) break;
     }
     if (!dealt) return false;
     if (this.robin && this.sides.length === 1) dealt.sides[this.side] = compose(dealt.order, dealt.sides[this.side], (f) => MATCH[f], this.robin, this.seed, this.r);
     if (this.countOff && this.sides.length === 1) dealt.sides[this.side] = layCount(dealt.order, dealt.sides[this.side], this.countNext, this.r);
     if (this.weighIn && this.sides.length === 1) dealt.sides[this.side] = layPecks(dealt.order, dealt.sides[this.side], this.basket, this.r);
+    if (this.places && this.sides.length === 1) dealt.sides[this.side] = layFormation(this.layout, dealt.order, dealt.sides[this.side], this.places, this.present, this.r);
     const busterTiles = this.busters && this.busters.map((d) => d.tiles.slice());
     const pails = this.pails && this.pails.map((p) => ({ ...p, tiles: p.tiles.slice() }));
     this.history.push({ type: 'shuffle', sides: this.sides, line: this.line && this.line.slice(), outlook: this.outlook, busterTiles, swans: this.swans, pails, confetti: this.confetti, couple: this.couple, messages: this.messages, tideFrom: this.tideFrom, crab: this.crab });

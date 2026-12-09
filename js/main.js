@@ -1066,6 +1066,24 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
       toast(`A crow lands in the corn, and another will every ${COUNT_WORDS[EVERY]} matches. A pair from the scarecrow himself, both its tiles in him, scatters them all, ${POINTS.crow} points a crow.`);
     }
   });
+  // On its flying south: a pair flown in formation, two geese honking back
+  // and forth and their wings beating together, its points floating up
+  // over its second tile; and a goose's tile taken out of formation, a
+  // lone goose's honk. The first pair in formation is told, and the first
+  // out of it.
+  let toldFormation = game.formations > 0;
+  let toldStray = game.strays > 0;
+  game.on('formation', ({ b, formation }) => {
+    sound.formation(formation);
+    if (formation) setTimeout(() => board.float(`+${POINTS.formation} 🪿`, b), 450); // after the pair's own points
+    if (formation && !toldFormation) {
+      toldFormation = true;
+      toast(`In formation 🪿! A pair with a tile from each arm of the V, from the two geese the same place back from the point: ${POINTS.formation} points.`);
+    } else if (!formation && !toldStray) {
+      toldStray = true;
+      toast(`Out of formation: a goose's tile flies in formation only with a tile of its wingmate, the goose the same place back on the other arm. Taken with any other, it's just a pair.`);
+    }
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -2383,6 +2401,12 @@ function update() {
     $('crows').innerHTML = `<span class="crow-count">🐦‍⬛</span> <b>${n}</b>/${FLOCK}`;
     $('crows').classList.toggle('whole', g.flockWhole);
     $('crows').setAttribute('aria-label', `${n ? `${n} ${n === 1 ? 'crow' : 'crows'} in the corn` : 'No crows in the corn'}${g.flockWhole ? ': a whole flock, to scatter with a pair from the scarecrow before a seventh lands' : `, of a whole flock of ${COUNT_WORDS[FLOCK]}`}; ${g.crowsScattered} scattered`);
+  }
+  // On its flying south, the pairs flown in formation.
+  $('formation').hidden = !g.places;
+  if (g.places) {
+    $('formation').innerHTML = `🪿 <b>${g.formations}</b>`;
+    $('formation').setAttribute('aria-label', `${g.formations} ${g.formations === 1 ? 'pair' : 'pairs'} flown in formation`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

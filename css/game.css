@@ -3780,6 +3780,117 @@ body.covered #board {
   }
 }
 
+/* The Start of Fall's flying south: the geese in their V, Canada geese,
+   their heads black, their bodies a soft brown and their wings a deeper
+   one; the sky deepest blue at the top and hazy over the horizon, a cloud
+   or two in it; the far hills blue-green, the woodlot on them red maples
+   and gold aspens; the farm's silo galvanized grey, its cap brighter, and
+   its barn red under a dark roof; and the fields green pasture, plowed
+   brown and gold stubble, the hay bales gold on it. */
+.tile[data-look='geese-head'] {
+  --face-1: #dcd8d2;
+  --face-2: #26231f;
+}
+
+.tile[data-look='geese-body'] {
+  --face-1: #ece2d2;
+  --face-2: #7a6650;
+}
+
+.tile[data-look='geese-wings'] {
+  --face-1: #e2d8c8;
+  --face-2: #5e5042;
+}
+
+.tile[data-look='geese-high'] {
+  --face-1: #d6e8f7;
+  --face-2: #4f86bf;
+}
+
+.tile[data-look='geese-sky'] {
+  --face-1: #e4f0fa;
+  --face-2: #6c9fd0;
+}
+
+.tile[data-look='geese-haze'] {
+  --face-1: #eef5fa;
+  --face-2: #93b9da;
+}
+
+.tile[data-look='geese-cloud'] {
+  --face-1: #ffffff;
+  --face-2: #c3d3e2;
+}
+
+.tile[data-look='geese-hills'] {
+  --face-1: #e0e8da;
+  --face-2: #6f8a6a;
+}
+
+.tile[data-look='geese-maple'] {
+  --face-1: #fbd8c0;
+  --face-2: #c2421e;
+}
+
+.tile[data-look='geese-aspen'] {
+  --face-1: #fbefb8;
+  --face-2: #d9a21c;
+}
+
+.tile[data-look='geese-silo'] {
+  --face-1: #e8ecef;
+  --face-2: #8a96a0;
+}
+
+.tile[data-look='geese-cap'] {
+  --face-1: #f4f6f8;
+  --face-2: #a8b4be;
+}
+
+.tile[data-look='geese-barn'] {
+  --face-1: #f7d2c8;
+  --face-2: #a8322a;
+}
+
+.tile[data-look='geese-roof'] {
+  --face-1: #e2dcd6;
+  --face-2: #5c4e48;
+}
+
+.tile[data-look='geese-pasture'] {
+  --face-1: #e6f0c8;
+  --face-2: #6e9a3c;
+}
+
+.tile[data-look='geese-plowed'] {
+  --face-1: #ecdcc6;
+  --face-2: #85603e;
+}
+
+.tile[data-look='geese-stubble'] {
+  --face-1: #f6ecc4;
+  --face-2: #c09a48;
+}
+
+.tile[data-look='geese-bale'] {
+  --face-1: #fbefc8;
+  --face-2: #c8a050;
+}
+
+/* With a goose's tile chosen, the free tiles of its wingmate, the goose the
+   same place back on the other arm, that would fly in formation with it,
+   ringed in the chosen tile's gold. */
+.tile.wingmate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 calc(var(--tile-w) * 0.07) rgba(232, 168, 30, 0.95),
+    inset 0 0 calc(var(--tile-w) * 0.2) rgba(255, 220, 130, 0.75);
+  pointer-events: none;
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

@@ -4727,3 +4727,53 @@ export const SCARECROW = parseLayout('Scarecrow', [
   ....v....
   `,
 ]);
+
+// The Start of Fall's sixth board: flying south, the geese in their V high
+// over the fields, seen from the ground as they fly away south, the lead
+// goose lowest, at the V's point over the horizon, and four more back
+// along each arm, a row higher each, out to the corners of the sky. Each
+// goose is three tiles high, its wings in the sky and its body and head
+// raised on them; the sky is blue behind them, a whole row of it over the
+// last two. Along the horizon, a woodlot in its fall colours raised on the
+// far hills, and the farm at the right, its silo raised from the horizon
+// to the fields, its cap on that, and the barn beside it, its roof raised
+// on it; the fields nearer, green, then plowed, then the stubble, two hay
+// bales raised on it (fall.js has the geese's places in the V, and their
+// parts, for their look). 124 tiles on three layers, nine across and ten
+// down.
+export const GEESE = parseLayout('Geese', [
+  `
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  `,
+  `
+  .........
+  #.......#
+  .#.....#.
+  ..#...#..
+  ...#.#...
+  ....#....
+  ####....#
+  ......###
+  ......###
+  .#.#.....
+  `,
+  `
+  .........
+  #.......#
+  .#.....#.
+  ..#...#..
+  ...#.#...
+  ....#....
+  ........#
+  ......##.
+  `,
+]);

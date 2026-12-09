@@ -2556,6 +2556,43 @@ export class Sound {
     this.rustle(at, 0.2, 2200, 1500, gain * 0.5);
   }
 
+  // On its flying south, the geese: a pair flown in formation, two geese
+  // honking back and forth, a minor third apart, and their wings beating
+  // together, steady; and a goose's tile taken out of formation, a lone
+  // honk, lower, falling away.
+  formation(flew = true) {
+    if (!this.on) return;
+    const at = this.now;
+    if (!flew) {
+      this.goose(at, 330, 0.04, 0.8);
+      return;
+    }
+    [[0, 440], [0.2, 523], [0.46, 440], [0.62, 523]].forEach(([t, f]) => this.goose(at + t, f, 0.05));
+    for (let k = 0; k < 4; k++) this.rustle(at + 0.1 + k * 0.26, 0.16, 500, 1100, 0.05);
+  }
+
+  // A Canada goose's honk: a nasal note lifting to its height and falling
+  // away, reedy in its throat, falling further for a goose on its own.
+  goose(at, f = 440, gain = 0.04, fall = 0.88) {
+    const o = this.ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f * 0.8, at);
+    o.frequency.exponentialRampToValueAtTime(f, at + 0.05);
+    o.frequency.exponentialRampToValueAtTime(f * fall, at + 0.24);
+    const nose = this.ctx.createBiquadFilter();
+    nose.type = 'bandpass';
+    nose.Q.value = 3;
+    nose.frequency.value = 1000;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(gain * 2.5, at + 0.03);
+    g.gain.setValueAtTime(gain * 2.5, at + 0.12);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.26);
+    o.connect(nose).connect(g).connect(this.master);
+    o.start(at);
+    o.stop(at + 0.3);
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's

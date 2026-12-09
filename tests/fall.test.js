@@ -1,9 +1,10 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW } from '../js/engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { FALL, fallOf, busPart, applePart, fairPart, CARS, mazePart, WAY, scarecrowPart, HIM } from '../js/fall.js';
+import { FALL, fallOf, busPart, applePart, fairPart, CARS, mazePart, WAY, scarecrowPart, HIM, geesePart, PLACES, LEAD } from '../js/fall.js';
+import { formationIn } from '../js/engine/formation.js';
 import { theme } from '../js/themes.js';
 
 const FIRST = FALL[0];
@@ -11,6 +12,7 @@ const SECOND = FALL[1];
 const THIRD = FALL[2];
 const FOURTH = FALL[3];
 const FIFTH = FALL[4];
+const SIXTH = FALL[5];
 
 // Its chapters, in turn, from back to school to the leaves turning.
 const CHAPTERS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'].map((n) => `The ${n} chapter`);
@@ -274,6 +276,57 @@ test("the scarecrow's deals can be won in the order they were dealt, scattering 
     free += g.freeTiles().length;
     for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
     check(g.won && g.wholeFlocks === 4 && g.crowsFed === 0, `seed ${seed}: not cleared, scattering ${g.wholeFlocks} whole flocks and ${g.crowsFed} crows eating their fill`);
+  }
+  equal(free / 200, 33, 'tiles free at the start');
+  return '200 deals; 33 tiles free at the start';
+});
+
+test('the sixth chapter is flying south: 124 tiles on three layers, nine across and ten down, the geese in their V over the fields, four back along each arm from the lead goose at its point', () => {
+  equal(SIXTH.name, 'The sixth chapter', "the sixth chapter's name");
+  equal(SIXTH.title, 'Flying south', "the sixth chapter's title");
+  equal(fallOf(GEESE), SIXTH, "the geese's chapter");
+  check(Object.keys(layouts).includes('GEESE'), 'the geese play by their address, #play/geese');
+  equal(GEESE.count, 124, 'tiles');
+  equal(GEESE.width / 2, 9, 'tiles across');
+  equal(GEESE.height / 2, 10, 'tiles down');
+  equal(GEESE.depth, 3, 'layers');
+  equal(JSON.stringify(dayOptions(SIXTH)), JSON.stringify({ treats: false, ghostsFloat: false, formation: { places: PLACES, lead: LEAD } }), 'the geese in their V');
+  const places = {};
+  PLACES.forEach((k) => (places[k] = (places[k] || 0) + 1));
+  equal([-4, -3, -2, -1, 1, 2, 3, 4].map((k) => places[k]).join(), '3,3,3,3,3,3,3,3', 'three tiles to each goose on the arms, four back each side');
+  equal(LEAD.map((i) => `${GEESE.x[i]},${GEESE.y[i]},${GEESE.z[i]}`).join(' '), '8,10,0 8,10,1 8,10,2', "the lead goose at the V's point, three tiles high");
+  check(LEAD.every((i) => PLACES[i] === 0), 'the lead goose on an arm');
+  check(SIXTH.twist.startsWith('In formation 🪿') && ['each arm', 'same place back from the point', '20 points', 'neither arm'].every((w) => SIXTH.twist.includes(w)), 'the twist not told');
+  check(['wingmates', 'flies in formation', '20 points', 'neither arm'].every((w) => SIXTH.text.includes(w)), 'the card not telling the geese in formation');
+});
+
+test("the geese read as one, flying south over the fields: their V across the sky from the corners down to the lead goose over the middle of the horizon, each goose its wings, its body raised on them and its head on that; the woodlot along the horizon, the farm's silo and barn, and the fields, the hay bales on the stubble", () => {
+  const across = '0,2,4,6,8,10,12,14,16';
+  check([0, 2, 4, 6, 8, 10, 12, 14, 16, 18].every((y) => at(GEESE, 0, y) === across), 'the sky and the fields not nine tiles across');
+  equal([2, 4, 6, 8, 10].map((y) => at(GEESE, 1, y)).join(' | '), '0,16 | 2,14 | 4,12 | 6,10 | 8', "the geese's bodies in their V");
+  equal([2, 4, 6, 8, 10].map((y) => at(GEESE, 2, y)).join(' | '), '0,16 | 2,14 | 4,12 | 6,10 | 8', "and their heads");
+  equal([12, 14, 16, 18].map((y) => at(GEESE, 1, y)).join(' | '), '0,2,4,6,16 | 12,14,16 | 12,14,16 | 2,6', 'the woodlot and the silo, the barn and the hay bales');
+  equal(`${at(GEESE, 2, 12)} | ${at(GEESE, 2, 14)}`, '16 | 12,14', "the silo's cap and the barn's roof");
+  const parts = {};
+  for (let i = 0; i < GEESE.count; i++) {
+    const p = geesePart(GEESE, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  const names = ['head', 'body', 'wings', 'high', 'sky', 'haze', 'cloud', 'hills', 'maple', 'aspen', 'silo', 'cap', 'barn', 'roof', 'pasture', 'plowed', 'stubble', 'bale'];
+  equal(names.map((p) => `${p} ${parts[`geese-${p}`]}`).join(', '), 'head 9, body 9, wings 9, high 6, sky 20, haze 14, cloud 5, hills 9, maple 2, aspen 2, silo 3, cap 1, barn 4, roof 2, pasture 9, plowed 9, stubble 9, bale 2', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), GEESE.count, 'every tile a part');
+  check([...GEESE.x.keys()].every((i) => (PLACES[i] !== 0 || LEAD.includes(i)) === ['geese-head', 'geese-body', 'geese-wings'].includes(geesePart(GEESE, i))), 'the geese not the tiles of their places and the lead');
+  equal(SIXTH.look, geesePart, 'the geese not tinted as their parts are');
+});
+
+test("the geese's deals can be won in the order they were dealt, flying every goose's tile in formation with its wingmate's", () => {
+  let free = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const g = new Game(GEESE, { seed, ...dayOptions(SIXTH) });
+    free += g.freeTiles().length;
+    equal(formationIn(g.places, g.plan), 12, `seed ${seed}: pairs of the deal's own order in formation`);
+    for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    check(g.won && g.formations === 12 && g.strays === 0, `seed ${seed}: not cleared, flying ${g.formations} pairs in formation and ${g.strays} out of it`);
   }
   equal(free / 200, 33, 'tiles free at the start');
   return '200 deals; 33 tiles free at the start';
