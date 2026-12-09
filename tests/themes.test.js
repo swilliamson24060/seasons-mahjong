@@ -4,14 +4,14 @@ import { THEMES, theme, when, calendar, isOpen, opensOn, today, menuList, daysTo
 const day = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 const ids = (list) => list.map((e) => e.theme.id).join(' ');
 
-test("there are the twelve holidays and seasons, each once, with Halloween, Thanksgiving, Christmas, New Year's, Groundhog Day, Valentine's Day, the Start of Spring, April Showers, the Summer Beach Season, Independence Day and Labor Day ready to play", () => {
+test("there are the twelve holidays and seasons, each once, all twelve ready to play: Halloween, Thanksgiving, Christmas, New Year's, Groundhog Day, Valentine's Day, the Start of Spring, April Showers, the Summer Beach Season, Independence Day, Labor Day and the Start of Fall", () => {
   equal(THEMES.length, 12, 'themes');
   equal(new Set(THEMES.map((t) => t.id)).size, 12, 'different themes');
   const names = THEMES.map((t) => t.name);
   for (const name of ['Thanksgiving', 'Christmas', "New Year's", 'Groundhog Day', "Valentine's Day", 'Start of Spring', 'April Showers', 'Summer Beach Season', 'Independence Day', 'Labor Day', 'Start of Fall', 'Halloween']) {
     check(names.includes(name), `${name} is missing`);
   }
-  equal(THEMES.filter((t) => t.ready).map((t) => t.id).join(), 'new-year,groundhog,valentines,spring,showers,summer,independence,labor,halloween,thanksgiving,christmas', 'the ones ready');
+  equal(THEMES.filter((t) => t.ready).map((t) => t.id).join(), 'new-year,groundhog,valentines,spring,showers,summer,independence,labor,fall,halloween,thanksgiving,christmas', 'the ones ready');
 });
 
 test('the holidays that move fall on their weekdays', () => {
@@ -52,8 +52,8 @@ test('the menu lists every holiday, those open first, then the rest, each saying
   const ids = (list) => list.map((e) => e.theme.id).join(' ');
   const november = menuList(new Date(2026, 10, 18, 12));
   equal(november.length, THEMES.length, 'the holidays listed');
-  equal(ids(november.filter((e) => e.open)), 'thanksgiving halloween groundhog valentines spring showers summer independence labor', 'open on the 18th of November: Thanksgiving, counting down to its day, then Halloween, just past, then the rest in the order they come round');
-  equal(ids(november.slice(0, 9)), 'thanksgiving halloween groundhog valentines spring showers summer independence labor', 'listed first');
+  equal(ids(november.filter((e) => e.open)), 'thanksgiving halloween groundhog valentines spring showers summer independence labor fall', 'open on the 18th of November: Thanksgiving, counting down to its day, then Halloween, just past, then the rest in the order they come round');
+  equal(ids(november.slice(0, 10)), 'thanksgiving halloween groundhog valentines spring showers summer independence labor fall', 'listed first');
   const note = (id) => november.find((e) => e.theme.id === id).note;
   equal(note('thanksgiving'), 'Nov 26\n8 days left to play', "an open holiday's day, and the days left to play up to it");
   equal(note('christmas'), 'opens Dec 1', 'a holiday whose boards are made, not yet open');
@@ -61,17 +61,26 @@ test('the menu lists every holiday, those open first, then the rest, each saying
   equal(note('spring'), 'playable now', 'the Start of Spring, likewise');
   equal(note('independence'), 'playable now', 'Independence Day, likewise');
   equal(note('labor'), 'playable now', 'Labor Day, likewise');
-  equal(note('fall'), 'Sep 22 · soon', 'the one whose boards are still to come');
+  equal(note('fall'), 'playable now', 'the Start of Fall, likewise');
   equal(note('showers'), 'playable now', 'a season, open, over for the year');
   equal(note('summer'), 'playable now', 'the beach season, likewise');
   equal(note('groundhog'), 'Feb 2', 'Groundhog Day, open all year, its day');
-  equal(ids(menuList(new Date(2026, 11, 10, 12)).filter((e) => e.open)), 'christmas new-year thanksgiving groundhog valentines spring showers summer independence labor halloween', 'open on the 10th of December, Thanksgiving, just past, after the two counting down');
+  // With every holiday's boards made, none says soon now; one whose boards
+  // were still to come would, as each did while its boards were being made.
+  const fall = theme('fall');
+  fall.ready = false;
+  try {
+    equal(menuList(new Date(2026, 10, 18, 12)).find((e) => e.theme.id === 'fall').note, 'Sep 22 · soon', 'a holiday whose boards are still to come');
+  } finally {
+    fall.ready = true;
+  }
+  equal(ids(menuList(new Date(2026, 11, 10, 12)).filter((e) => e.open)), 'christmas new-year thanksgiving groundhog valentines spring showers summer independence labor fall halloween', 'open on the 10th of December, Thanksgiving, just past, after the two counting down');
   equal(ids(menuList(new Date(2027, 0, 10, 12)).filter((e) => e.open)), 'groundhog', 'with the new year, Groundhog Day alone');
   equal(ids(menuList(new Date(2027, 1, 5, 12)).filter((e) => e.open)), 'valentines groundhog', "from the 1st of February, Valentine's Day too");
   equal(ids(menuList(new Date(2027, 2, 5, 12)).filter((e) => e.open)), 'spring showers valentines groundhog', 'from the 1st of March, the Start of Spring and April Showers too, weeks ahead');
   equal(ids(menuList(new Date(2027, 4, 5, 12)).filter((e) => e.open)), 'showers summer spring groundhog valentines', 'from the 1st of May, the beach season too, weeks ahead');
   equal(ids(menuList(new Date(2027, 5, 5, 12)).filter((e) => e.open)), 'summer independence showers groundhog valentines spring', 'from the 1st of June, Independence Day too, a month ahead, after the beach season, on now');
-  equal(ids(menuList(new Date(2027, 7, 5, 12)).filter((e) => e.open)), 'summer labor independence groundhog valentines spring showers', 'from the 1st of August, Labor Day too, a month ahead, after the beach season, on now, and before Independence Day, just past');
+  equal(ids(menuList(new Date(2027, 7, 5, 12)).filter((e) => e.open)), 'summer labor fall independence groundhog valentines spring showers', 'from the 1st of August, Labor Day and the Start of Fall too, weeks ahead, after the beach season, on now, and before Independence Day, just past');
 });
 
 test('an open holiday counts down to its day through its run-up, from the day it opens to the day before it, and once its day has come and gone, it is playable now', () => {
@@ -95,11 +104,12 @@ test('an open holiday counts down to its day through its run-up, from the day it
 
 test('the holiday just past, the open one whose day came and went last, leads the open holidays, after any on now or counting down to its day', () => {
   const open = (date) => ids(menuList(date).filter((e) => e.open));
-  equal(open(new Date(2026, 10, 28, 12)), 'thanksgiving groundhog valentines spring showers summer independence labor halloween', 'Thanksgiving, the days after it');
-  equal(open(new Date(2026, 11, 26, 12)), 'new-year christmas groundhog valentines spring showers summer independence labor halloween thanksgiving', "Christmas, the day after, after New Year's, counting down");
+  equal(open(new Date(2026, 10, 28, 12)), 'thanksgiving groundhog valentines spring showers summer independence labor fall halloween', 'Thanksgiving, the days after it');
+  equal(open(new Date(2026, 11, 26, 12)), 'new-year christmas groundhog valentines spring showers summer independence labor fall halloween thanksgiving', "Christmas, the day after, after New Year's, counting down");
   equal(open(new Date(2027, 1, 20, 12)), 'valentines groundhog', "Valentine's Day, the week after");
-  equal(open(new Date(2027, 9, 12, 12)), 'halloween summer groundhog valentines spring showers independence labor', 'the beach season, over, after Halloween, counting down, and Labor Day, over the same day, among the rest');
-  equal(open(new Date(2027, 8, 6, 12)), 'summer labor independence groundhog valentines spring showers', "on Labor Day, the beach season's last day, both on now");
+  equal(open(new Date(2027, 9, 12, 12)), 'halloween fall groundhog valentines spring showers summer independence labor', 'the Start of Fall, just past, after Halloween, counting down, and the beach season and Labor Day, over before it, among the rest');
+  equal(open(new Date(2027, 8, 6, 12)), 'summer labor fall independence groundhog valentines spring showers', "on Labor Day, the beach season's last day, both on now, then the Start of Fall, counting down to the equinox");
+  equal(open(new Date(2027, 8, 25, 12)), 'fall groundhog valentines spring showers summer independence labor', 'the Start of Fall, the days after the equinox');
   equal(open(new Date(2027, 6, 10, 12)), 'summer independence groundhog valentines spring showers', 'Independence Day, the week after, after the beach season, on now');
   equal(day(lastGone(theme('thanksgiving'), new Date(2026, 10, 28, 12))), '2026-11-26', "Thanksgiving's day");
   equal(day(lastGone(theme('summer'), new Date(2026, 10, 28, 12))), '2026-9-7', "a season's last day, Labor Day");

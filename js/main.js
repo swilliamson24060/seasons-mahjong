@@ -60,7 +60,7 @@ let game = null;
 let board = null;
 let hour = -1; // the hour of the Long Night being played, or -1
 let runDay = -1; // the day being played of a run of days, Thanksgiving week, Christmas's twelve or New Year's boards, or -1; with hour, both -1 for free play
-let runId = null; // the run that day is of: 'thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'spring', 'showers', 'summer', 'independence' or 'labor' (RUNS)
+let runId = null; // the run that day is of: 'thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'spring', 'showers', 'summer', 'independence', 'labor' or 'fall' (RUNS)
 let boardDate = null; // on Groundhog Day, the day the board in play is the board of, as its key
 let moves = []; // what has been done on this board, to play it back after a reload
 let elapsed = 0; // seconds played before the clock last started
@@ -99,6 +99,7 @@ let saved = {
   summer: { reached: 0, best: {}, scores: {}, times: {}, playing: null },
   independence: { reached: 0, best: {}, scores: {}, times: {}, playing: null },
   labor: { reached: 0, best: {}, scores: {}, times: {}, playing: null },
+  fall: { reached: 0, best: {}, scores: {}, times: {}, playing: null },
   groundhog: { reached: 0, best: {}, scores: {}, times: {}, playing: null, days: {} },
   free: null,
   name: '',
@@ -1266,12 +1267,14 @@ const dayFor = (layout) => dayOf(layout) || dayOfChristmas(layout) || newYearOf(
 // Spring, from in like a lion to out like a lamb, April Showers, from the
 // first shower to May Day, the Summer Beach Season, a day at the beach
 // from a pail and spade to the sunset, Independence Day, the parade, from
-// the fife and drum at its head to the fireworks after dark, and Labor
-// Day, a day's work, an hour a board, from punching in at nine to the
-// whistle at quitting time. For each: its days; where its progress is
-// kept in saved, as the night's is; and the words its card and its end are
-// told in. New Year's also has the ball on its card, dropping a notch with
-// each board of the countdown cleared, and words for each one cleared.
+// the fife and drum at its head to the fireworks after dark, Labor Day, a
+// day's work, an hour a board, from punching in at nine to the whistle at
+// quitting time, and the Start of Fall, from green to gold, a sign of fall
+// a board, from the school bus to the leaves turning. For each: its days;
+// where its progress is kept in saved, as the night's is; and the words
+// its card and its end are told in. New Year's also has the ball on its
+// card, dropping a notch with each board of the countdown cleared, and
+// words for each one cleared.
 const RUNS = {
   thanksgiving: {
     days: DAYS,
@@ -1377,6 +1380,17 @@ const RUNS = {
     meanwhile: "Labor Day's hours",
     score: 'Your Labor Day score',
     over: ['Happy Labor Day!', "From punching in at nine to the whistle at quitting time: you have put in a full day's work."],
+  },
+  fall: {
+    days: FALL,
+    progress: () => saved.fall,
+    title: 'The Start of Fall: from green to gold',
+    intro: "Eight boards, a sign of fall each, from the school bus on the first day of school to the maple turning at the equinox, the sky going from a clear September morning to fall's gold. Each chapter you reach can be played again.",
+    begin: 'Begin with the school bus',
+    back: 'Back to the Start of Fall',
+    meanwhile: "The Start of Fall's chapters",
+    score: 'Your Start of Fall score',
+    over: ['Fall is here!', 'From the school bus on the first day of school to the maple turning gold: you have seen summer turn to fall.'],
   },
   // Groundhog Day: one board, dealt afresh each day from the date, the
   // same for everyone, and played again as often as one likes (daily).

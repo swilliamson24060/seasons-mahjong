@@ -41,12 +41,16 @@
 // harmonica in a rail yard playing "I've Been Working on the Railroad",
 // with the next shift punching in at the time clock for a shuffle, a
 // hammer's two taps for a hint, a toolbox's latches snapping open for a
-// treat and the machines winding down for no pairs left; and the turtle's
-// own, played any time, a piano by a pond playing Satie's first
-// Gymnopédie, slow and steady, with the pond stirred for a shuffle, a
-// frog's croak for a hint, a koi leaping for a treat and the turtle
-// knocking into his shell for no pairs left. The others play Halloween's
-// until theirs come.
+// treat and the machines winding down for no pairs left; the Start of
+// Fall's a cello in a one-room schoolhouse playing October, the Autumn
+// Song from Tchaikovsky's The Seasons, the piano's left hand under it,
+// with the apple cart upset for a shuffle, an owl's hoot for a hint, the
+// barn door rolled open for a treat and the crows cawing for no pairs
+// left; and the turtle's own, played any time, a piano by a pond playing
+// Satie's first Gymnopédie, slow and steady, with the pond stirred for a
+// shuffle, a frog's croak for a hint, a koi leaping for a treat and the
+// turtle knocking into his shell for no pairs left. Any tiles without
+// music of their own play Halloween's.
 
 // The opening, a note for each match: the mordent on A and its run down to
 // D, three times, an octave lower each time.
@@ -583,6 +587,82 @@ const hole = (note) => ({ draw: ![2, 7, 11].includes(note % 12), bend: { 4: 2, 8
 // [note, chord, quarters].
 const RAILROAD_NOTES = RAILROAD.filter(([note]) => note).map(([note, quarters, under]) => [note, harpChord(under), quarters]);
 
+// The Start of Fall's music, October, the Autumn Song from Tchaikovsky's
+// The Seasons, Op. 37a, of 1876, in D minor and 4/4, Andante doloroso e
+// molto cantabile, as G. Schirmer's edition of 1909 gives it (Schirmer's
+// Library vol. 909, edited by Louis Oesterle, public domain): its first
+// period, eight bars and the close. Its first phrase sighs down from F to
+// E and on, to a half close on A in the fourth bar; its second runs up to
+// its high A, and again, and comes down from it, falling by half steps
+// from D to A in the eighth bar, to the close on D. As [note, quarters],
+// 0 a rest, a line a bar, a note tied over a bar line listed in the bar it
+// begins in, a triplet's notes a third of a quarter each, and a note's
+// grace notes, where it has them, third. A note of it for each match, on a
+// cello, an octave down, over the left hand's notes sounding with it on
+// the piano; for a board cleared, its second phrase, from the run up; and
+// for the Fall seen through, the whole period.
+const THIRD = 1 / 3;
+export const OCTOBER = [
+  [0, 1], [77, 2], [76, 1.5],
+  [74, 0.5], [68, 0.5], [69, 0.5], [74, 1.5], [72, 0.5],
+  [70, 1], [70, 2], [66, 1],
+  [65, 0.5], [67, 0.5], [76, 0.5], [74, 0.5], [74, 1], [73, 1],
+  [0, THIRD], [69, THIRD], [71, THIRD], [73, THIRD], [74, THIRD], [76, THIRD], [81, 2 + THIRD],
+  [69, THIRD], [71, THIRD], [73, THIRD], [74, THIRD], [76, THIRD], [81, 1.5], [74, 0.5],
+  [79, THIRD], [77, THIRD], [76, THIRD], [74, THIRD, [74, 76]], [73, THIRD], [74, THIRD], [77, 1 + THIRD], [76, THIRD], [74, 2 * THIRD],
+  [73, THIRD], [72, 2 * THIRD], [71, THIRD], [70, 2 * THIRD], [69, THIRD], [65, THIRD + 0.5], [64, 0.5, [64, 65]],
+  [62, 2],
+];
+export const RUN_UP = 17; // the fifth bar, where the second phrase runs up to A
+
+// Its left hand, a bar each, as [beat, notes, quarters held], notes held
+// for different lengths struck together on a beat: under the first
+// phrase, D minor's chord, and A's over D still in the bass; D minor's
+// again, turning to D's seventh; G minor's, and D's seventh over A; and B
+// flat's chord, then A's, for the half close. Under the second, a bass on
+// the first and third beats and a chord on the second and fourth, the bass
+// stepping down from G to D, then climbing from G by half steps to A; and
+// the close on D minor's chord.
+export const OCTOBER_LEFT = [
+  [[0, [50, 57, 62], 2], [2, [50, 57, 61], 2]],
+  [[0, [50, 57, 62], 1], [2, [53], 1], [2, [57], 2], [3, [54], 1]],
+  [[0, [55], 1], [2, [45, 50], 2]],
+  [[0, [46, 50], 2], [1, [58], 1], [2, [45, 52, 57], 2]],
+  [[0, [55], 2], [1, [57, 61, 64], 1], [2, [53], 2], [3, [57, 62, 65], 1]],
+  [[0, [52], 2], [1, [57, 61, 67], 1], [2, [50], 2], [3, [57, 60, 66], 1]],
+  [[0, [43], 1], [1, [55, 58, 62, 67], 1], [2, [44], 1], [3, [56, 59, 62, 65], 1]],
+  [[0, [45], 1], [1, [57, 62, 65], 1], [2, [45], 1], [3, [55, 57, 61], 1]],
+  [[0, [50, 53, 57], 2]],
+];
+
+// The tune's notes, for the matches, each with the left hand's notes
+// sounding as it begins, none where the left hand rests: [note, the notes
+// under it, quarters, grace notes].
+const OCTOBER_NOTES = [];
+for (let k = 0, q = 0; k < OCTOBER.length; q += OCTOBER[k++][1]) {
+  const [note, quarters, graces = []] = OCTOBER[k];
+  if (!note) continue;
+  const under = OCTOBER_LEFT.flatMap((bar, b) => bar.filter(([beat, , held]) => b * 4 + beat < q + 1e-6 && q < b * 4 + beat + held - 1e-6).flatMap(([, notes]) => notes));
+  OCTOBER_NOTES.push([note, under.sort((a, b) => a - b), quarters, graces]);
+}
+
+// The cello sings out the higher the tune climbs.
+const sung = (note) => 0.085 + (note - 62) * 0.002;
+
+// A cello's body: the resonances of its wood and of the air inside it,
+// some pitches ringing out and some held back, and its top taken away, as
+// [filter, frequency, Q, gain].
+const CELLO_BODY = [
+  ['highpass', 65, 0.7, 0],
+  ['peaking', 200, 2, 6],
+  ['peaking', 400, 3, 3],
+  ['peaking', 620, 3, -3],
+  ['peaking', 900, 3, 3],
+  ['peaking', 1350, 3, -2],
+  ['peaking', 2100, 2.5, 3],
+  ['lowpass', 3400, 0.6, 0],
+];
+
 // The harp swept up, two octaves of A flat's scale, for the question
 // answered.
 const GLISSANDO = [68, 70, 72, 73, 75, 77, 79, 80, 82, 84, 85, 87, 89, 91, 92];
@@ -601,6 +681,7 @@ const MUSIC = {
   summer: { room: 'seaside' },
   independence: { room: 'street' },
   labor: { room: 'railyard' },
+  fall: { room: 'schoolhouse' },
   turtle: { room: 'lakeside' },
 };
 
@@ -615,8 +696,9 @@ const MUSIC = {
 // short, the whistles ringing back off the storefronts on either side, the
 // nearer first, for the calliope, a rail yard's, open to the evening, the
 // harp coming back off the freight sheds across the tracks, for the
-// harmonica, and a lakeside's, wide and soft, carrying over the water, for
-// the turtle's.
+// harmonica, a one-room schoolhouse's, its wooden walls warm, for the
+// cello, and a lakeside's, wide and soft, carrying over the water, for the
+// turtle's.
 const ROOMS = {
   stone: { seconds: 2.8, fall: 3.2, wet: 0.35 },
   farmhouse: { seconds: 0.8, fall: 3.6, wet: 0.22 },
@@ -629,6 +711,7 @@ const ROOMS = {
   seaside: { seconds: 2.4, fall: 2.8, wet: 0.24 },
   street: { seconds: 1, fall: 3.8, wet: 0.2, slap: 0.07 },
   railyard: { seconds: 1.6, fall: 3.6, wet: 0.16, slap: 0.15 },
+  schoolhouse: { seconds: 1.2, fall: 3.3, wet: 0.24 },
   lakeside: { seconds: 2.2, fall: 2.9, wet: 0.3 },
 };
 
@@ -681,8 +764,8 @@ export class Sound {
   }
 
   // The holiday whose music plays, as its tiles are worn: Thanksgiving's on
-  // its week, and on the turtle wearing its tiles; Halloween's for the rest,
-  // until theirs come. A new tune begins at its first note, in its own room,
+  // its week, and on the turtle wearing its tiles; Halloween's for any
+  // without their own. A new tune begins at its first note, in its own room,
   // the last one's echo dying away.
   use(set) {
     const next = MUSIC[set] ? set : 'halloween';
@@ -1103,6 +1186,72 @@ export class Sound {
     air.stop(end);
   }
 
+  // A cello: a string bowed, the bow's hair catching it and letting it
+  // slip, over and over, so that it swings in the sawtooth a bowed string
+  // makes, warmed by the wooden body. The bow is heard on the string as a
+  // note starts, and faintly all through it; the note settles into pitch
+  // and swells a little as the bow draws on, and on a long note the
+  // vibrato comes in after it starts, the left hand rocking on the string,
+  // a little slower on the low strings. Then, `length` on, the bow is
+  // lifted, and the string rings on a moment.
+  cello(midi, at, length, gain = 0.1, into = this.bus) {
+    length = Math.max(0.06, length);
+    const f = hz(midi);
+    const end = at + length + 0.4;
+    const o = this.ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f * 0.996, at);
+    o.frequency.exponentialRampToValueAtTime(f, at + 0.06);
+    const hand = this.ctx.createOscillator();
+    hand.frequency.value = midi < 55 ? 5 : 5.5;
+    const depth = this.ctx.createGain();
+    depth.gain.value = 0;
+    depth.gain.setValueAtTime(0, at + 0.2);
+    depth.gain.linearRampToValueAtTime(f * 0.009, at + 0.55);
+    hand.connect(depth).connect(o.frequency);
+    let tone = o;
+    for (const [type, freq, q, boost] of CELLO_BODY) {
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = freq;
+      filter.Q.value = q;
+      filter.gain.value = boost;
+      tone = tone.connect(filter);
+    }
+    // silent until the bow touches the string: every gain starts at
+    // nothing before its first ramp
+    const attack = Math.min(0.09, length * 0.4);
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.gain.setValueAtTime(0, at);
+    out.gain.linearRampToValueAtTime(gain * 0.8, at + attack);
+    out.gain.linearRampToValueAtTime(gain, at + Math.max(attack + 0.02, length * 0.6));
+    out.gain.setValueAtTime(gain, at + length);
+    out.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.3);
+    tone.connect(out).connect(into);
+    const bow = this.ctx.createBufferSource();
+    bow.buffer = this.noise;
+    bow.loop = true;
+    const hair = this.ctx.createBiquadFilter();
+    hair.type = 'bandpass';
+    hair.frequency.value = 2400;
+    hair.Q.value = 0.7;
+    const scrape = this.ctx.createGain();
+    scrape.gain.value = 0;
+    scrape.gain.setValueAtTime(0, at);
+    scrape.gain.linearRampToValueAtTime(gain * 0.4, at + 0.015);
+    scrape.gain.exponentialRampToValueAtTime(gain * 0.05, at + Math.min(0.12, length * 0.8));
+    scrape.gain.setValueAtTime(gain * 0.05, at + length);
+    scrape.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.06);
+    bow.connect(hair).connect(scrape).connect(into);
+    for (const osc of [o, hand]) {
+      osc.start(at);
+      osc.stop(end);
+    }
+    bow.start(at, Math.random() * 0.9); // a different stretch of the bow each time
+    bow.stop(end);
+  }
+
   // A bell: partials that are not quite in tune with each other, ringing long.
   bell(f, at, gain = 0.2, ring = 3, into = this.bus) {
     for (const [k, a] of [[0.5, 0.5], [1, 1], [1.19, 0.45], [1.56, 0.35], [2, 0.3], [2.51, 0.2], [2.66, 0.18], [3.01, 0.12]]) {
@@ -1238,6 +1387,15 @@ export class Sound {
       const length = Math.min(0.55, 0.2 + quarters * 0.12);
       this.harmonica(note, this.now, length, 0.1, this.bus, hole(note));
       this.harmonica(chord, this.now, length, 0.045, this.bus, { draw: hole(note).draw, breath: 0.2 });
+    } else if (this.set === 'fall') {
+      // the tune's next note on the cello, an octave down, a long one held a
+      // little longer, its grace notes just before it, over the left hand's
+      // notes sounding with it on the piano, quietly
+      const [note, under, quarters, graces] = OCTOBER_NOTES[this.next % OCTOBER_NOTES.length];
+      const at = this.now + graces.length * 0.075;
+      graces.forEach((grace, k) => this.cello(grace - 12, this.now + k * 0.075, 0.07, sung(grace) * 0.7));
+      this.cello(note - 12, at, Math.min(0.75, 0.3 + quarters * 0.15), sung(note) + 0.015);
+      under.forEach((n, k) => this.piano(n, at + k * 0.015, k ? 0.035 : 0.05));
     } else if (this.set === 'turtle') {
       // the tune's next note on the piano, over its bar's bass
       const [note, bass] = POND_NOTES[this.next % POND_NOTES.length];
@@ -1278,6 +1436,7 @@ export class Sound {
     if (this.set === 'summer') return this.washIn();
     if (this.set === 'independence') return this.firecrackers();
     if (this.set === 'labor') return this.punchIn();
+    if (this.set === 'fall') return this.cartUpset();
     if (this.set === 'turtle') {
       // the pond stirred: the water swirled round, and its ripples
       this.rustle(this.now, 0.6, 500, 1500, 0.1);
@@ -1323,6 +1482,11 @@ export class Sound {
     if (this.set === 'summer') return this.gullCry();
     if (this.set === 'independence') return this.drumMajor();
     if (this.set === 'labor') return this.hammerTaps();
+    if (this.set === 'fall') {
+      // an owl up in the barn's rafters: hoo, hooo
+      this.hoot(this.now, 0.18, 340, 0.08);
+      return this.hoot(this.now + 0.28, 0.42, 320, 0.08);
+    }
     if (this.set === 'turtle') return this.croak(this.now); // a frog by the pond: ribbit
     this.ping(1318.5, this.now, { gain: 0.06, fall: 0.5 });
     this.ping(1975.5, this.now + 0.09, { gain: 0.05, fall: 0.6 });
@@ -1366,6 +1530,7 @@ export class Sound {
     if (this.set === 'summer') return this.iceCreamVan();
     if (this.set === 'independence') return this.watermelon();
     if (this.set === 'labor') return this.toolbox();
+    if (this.set === 'fall') return this.barnDoor();
     if (this.set === 'turtle') {
       // a koi leaping: it breaks the water and splashes back, and the piano
       // spreads D's chord
@@ -1724,6 +1889,7 @@ export class Sound {
     if (this.set === 'summer') return this.washedAway();
     if (this.set === 'independence') return this.dud();
     if (this.set === 'labor') return this.windDown();
+    if (this.set === 'fall') return this.cawing();
     if (this.set === 'turtle') {
       // the turtle tucks into his shell: a hollow knock, and another
       [0, 0.18].forEach((t, k) => {
@@ -2895,6 +3061,66 @@ export class Sound {
     this.ping(65, at + 2.05, { type: 'triangle', gain: 0.12, attack: 0.002, fall: 0.15, into: this.master });
   }
 
+  // The Start of Fall's shuffle, the apple cart upset: the cart tipping
+  // over, its boards creaking as it goes, and landing on its side with a
+  // thud, and its apples tumbling out, a run of soft knocks one after
+  // another, then rolling away every which way over the ground.
+  cartUpset() {
+    const at = this.now;
+    const boards = this.ctx.createOscillator();
+    boards.type = 'sawtooth';
+    boards.frequency.setValueAtTime(48, at);
+    boards.frequency.exponentialRampToValueAtTime(90, at + 0.36);
+    const wood = this.ctx.createBiquadFilter();
+    wood.type = 'bandpass';
+    wood.frequency.value = 750;
+    wood.Q.value = 3;
+    const creak = this.ctx.createGain();
+    creak.gain.value = 0;
+    creak.gain.setValueAtTime(0, at);
+    creak.gain.linearRampToValueAtTime(0.09, at + 0.1);
+    creak.gain.setValueAtTime(0.09, at + 0.28);
+    creak.gain.exponentialRampToValueAtTime(0.0001, at + 0.4);
+    boards.connect(wood).connect(creak).connect(this.master);
+    boards.start(at);
+    boards.stop(at + 0.42);
+    this.ping(68, at + 0.4, { type: 'triangle', gain: 0.2, attack: 0.002, fall: 0.16, into: this.master });
+    this.rustle(at + 0.4, 0.14, 700, 250, 0.07);
+    for (let k = 0; k < 14; k++) {
+      const t = at + 0.48 + k * 0.05 + Math.random() * 0.04;
+      this.ping(140 + Math.random() * 70, t, { type: 'triangle', gain: 0.1 * (1 - k / 20), attack: 0.003, fall: 0.06, into: this.master });
+      this.rustle(t, 0.04, 1300, 700, 0.025);
+    }
+    this.rustle(at + 0.8, 0.9, 420, 160, 0.05);
+    this.rustle(at + 0.95, 0.8, 520, 200, 0.04);
+  }
+
+  // Its treat, the barn door rolled open: the latch lifted, the door's
+  // rollers rumbling along their iron track overhead, knocking over its
+  // joins, a squeal of iron as they go, and the door bumping against its
+  // stop; and the light let in, the cello's two open strings, D and A,
+  // bowed together under D major's chord spread on the piano.
+  barnDoor() {
+    const at = this.now;
+    this.ping(1700, at, { type: 'square', gain: 0.03, attack: 0.001, fall: 0.025, into: this.master });
+    this.ping(380, at + 0.004, { type: 'triangle', gain: 0.08, attack: 0.001, fall: 0.05, into: this.master });
+    this.rustle(at + 0.15, 0.95, 260, 140, 0.14);
+    for (let k = 0; k < 5; k++) this.ping(105, at + 0.25 + k * 0.17, { type: 'triangle', gain: 0.07, attack: 0.002, fall: 0.05, into: this.master });
+    this.whistle(at + 0.35, 2100, 2350, 0.3, 0.008);
+    this.ping(62, at + 1.12, { type: 'triangle', gain: 0.2, attack: 0.002, fall: 0.2, into: this.master });
+    this.rustle(at + 1.12, 0.15, 500, 200, 0.07);
+    for (const note of [50, 57]) this.cello(note, at + 1.4, 1.1, 0.06);
+    [62, 66, 69, 74].forEach((note, k) => this.piano(note, at + 1.45 + k * 0.06, 0.045));
+  }
+
+  // With no pairs left, the crows in the bare tree by the schoolhouse,
+  // cawing, one and then another answering, harsh and falling away, as if
+  // they were laughing.
+  cawing() {
+    const at = this.now;
+    [[0, 620], [0.24, 600], [0.5, 640], [0.95, 520], [1.2, 500], [1.65, 580], [1.88, 560]].forEach(([t, f], k) => this.caw(at + t, f, 0.05 - k * 0.003));
+  }
+
   // With no pairs left, the lion's roar: a growl swelling up from deep in
   // his chest, rough and fluttering, its pitch rising and falling away,
   // with his breath behind it.
@@ -3057,7 +3283,9 @@ export class Sound {
   // phrase, and with the parade seen through, its second half grandioso,
   // to the march's last chord. Labor Day's, the Railroad's last line, the
   // harmonica chugging like a train under it, and with the day seen
-  // through, its whole chorus so, to its last chord. The turtle's, the
+  // through, its whole chorus so, to its last chord. The Start of Fall's,
+  // October's second phrase, from its run up to the close on D, and with
+  // the Fall seen through, the whole period. The turtle's, the
   // Gymnopédie's first phrase.
   win({ day = -1, last = false, spring = false } = {}) {
     if (!this.on) return;
@@ -3073,6 +3301,7 @@ export class Sound {
     else if (this.set === 'summer') this.barcarolle(last ? 1 : 11, last ? 10 : 14, into);
     else if (this.set === 'independence') this.march(last ? SECOND_HALF : LAST_PHRASE, last, into);
     else if (this.set === 'labor') this.railroad(last ? 0 : LAST_LEG, into);
+    else if (this.set === 'fall') this.october(last ? 0 : RUN_UP, into);
     else if (this.set === 'turtle') this.gymnopedie(into);
     else {
       const beat = 0.32;
@@ -3387,6 +3616,39 @@ export class Sound {
       }
       q += quarters;
     }
+  }
+
+  // October on the cello, from the tune's note `from` to its close on D, at
+  // sixty-six quarters to the minute, slowing through its last bar: the
+  // tune an octave down, each note bowed on into the next, a note played
+  // again bowed afresh, the grace notes just before their note, and the
+  // cello singing out the higher it climbs; and under it, quietly, the left
+  // hand on the piano, each chord's notes a moment apart, its lowest the
+  // strongest.
+  october(from, into) {
+    const quarter = 60 / 66;
+    const start = this.now + 0.1;
+    const slowing = (q) => q + 0.03 * Math.max(0, q - 28) ** 2; // from the eighth bar
+    const skip = OCTOBER.slice(0, from).reduce((q, [, n]) => q + n, 0); // the quarters before `from`
+    const time = (q) => start + (slowing(q) - slowing(skip)) * quarter;
+    const close = 32; // the ninth bar's first beat, where the tune ends
+    let q = skip;
+    OCTOBER.slice(from).forEach(([note, quarters, graces = []], k, tune) => {
+      if (note) {
+        const [next, , nextGraces = []] = tune[k + 1] || [];
+        const held = time(q + quarters) - time(q);
+        const length = q > close - 1e-6 ? 2.6 : next === note ? held * 0.8 : held - nextGraces.length * 0.075; // the next note's grace notes taking their time from it
+        graces.forEach((grace, j) => this.cello(grace - 12, time(q) - (graces.length - j) * 0.075, 0.07, sung(grace) * 0.7, into));
+        this.cello(note - 12, time(q), length, sung(note), into);
+      }
+      q += quarters;
+    });
+    OCTOBER_LEFT.forEach((bar, b) => {
+      for (const [beat, notes] of bar) {
+        if (b * 4 + beat < skip - 1e-6) continue;
+        notes.forEach((note, j) => this.piano(note, time(b * 4 + beat) + j * 0.015, j ? 0.035 : 0.05, into));
+      }
+    });
   }
 
   // We Gather Together on the reed organ, its four voices, for the week seen

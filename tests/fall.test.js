@@ -39,16 +39,14 @@ const applePartOf = (part) => [...APPLE.x.keys()].filter((i) => applePart(APPLE,
 // The Ferris wheel's tiles of a part.
 const fairPartOf = (part) => [...FAIR.x.keys()].filter((i) => fairPart(FAIR, i) === part);
 
-test('the Start of Fall is told in chapters, each its own board, none more than nine tiles across, and not ready until all eight are made', () => {
+test('the Start of Fall is told in eight chapters, each its own board, none more than nine tiles across, and ready to play, all eight made', () => {
   for (const d of FALL) {
     check(d.layout && d.title && d.text && d.sky, `${d.name} is not made`);
     check(d.layout.width / 2 <= 9, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
   }
   equal(new Set(FALL.map((d) => d.layout)).size, FALL.length, 'boards, one a chapter');
-  check(FALL.length <= CHAPTERS.length, 'more than eight chapters');
-  equal(FALL.map((d) => d.name).join(', '), CHAPTERS.slice(0, FALL.length).join(', '), 'its chapters, in turn');
-  check(FALL.length === CHAPTERS.length || !theme('fall').ready, 'the Start of Fall ready before all eight of its boards are made');
-  return `${FALL.length} of 8 made`;
+  equal(FALL.map((d) => d.name).join(', '), CHAPTERS.join(', '), 'its chapters, in turn');
+  check(theme('fall').ready, 'the Start of Fall not ready, with all eight of its boards made');
 });
 
 test('the first chapter is back to school, the gentle start: the school bus, 84 tiles on three layers, nine across, and no twist', () => {

@@ -1,5 +1,6 @@
 import { test, check, equal } from './run.js';
-import { Sound, RIVER, LAST_LINE, GATHER, TWELVE_DAYS, verse, AULD, CHORUS, LAST_TOAST, SPRING, WINTER, LIEBESTRAUM, SECOND_TIME, DREAM_LINE, DREAM_HARMONY, PRELUDE, PRELUDE_LEFT, SECOND_PHRASE, RAINDROP, GYMNOPEDIE, GYMNOPEDIE_LEFT, SPRING_SONG, SPRING_SONG_LEFT, THEME_AGAIN, BARCAROLLE, BARCAROLLE_LEFT, BARCAROLLE_FROM, TRIO, TRIO_LEFT, SECOND_HALF, LAST_PHRASE, RAILROAD, LAST_LEG } from '../js/ui/sound.js';
+import { Sound, RIVER, LAST_LINE, GATHER, TWELVE_DAYS, verse, AULD, CHORUS, LAST_TOAST, SPRING, WINTER, LIEBESTRAUM, SECOND_TIME, DREAM_LINE, DREAM_HARMONY, PRELUDE, PRELUDE_LEFT, SECOND_PHRASE, RAINDROP, GYMNOPEDIE, GYMNOPEDIE_LEFT, SPRING_SONG, SPRING_SONG_LEFT, THEME_AGAIN, BARCAROLLE, BARCAROLLE_LEFT, BARCAROLLE_FROM, TRIO, TRIO_LEFT, SECOND_HALF, LAST_PHRASE, RAILROAD, LAST_LEG, OCTOBER, OCTOBER_LEFT, RUN_UP } from '../js/ui/sound.js';
+import { THEMES } from '../js/themes.js';
 
 // A Sound playing into an offline context, `seconds` long, for Thanksgiving
 // or another holiday: what it plays is rendered, to be measured as numbers.
@@ -51,14 +52,14 @@ test("We Gather Together's four voices keep time together, sixteen bars of 3/4 f
   equal(GATHER[3].at(-1)[0] % 12, 2, 'the bass ending on D');
 });
 
-test("each holiday's music goes with its tiles, every one made having its own, and Halloween's the rest until theirs come", () => {
+test("each holiday's music goes with its tiles, every holiday having its own, and the turtle its own, and Halloween's for any tiles without", () => {
   const s = new Sound();
-  for (const set of ['thanksgiving', 'christmas', 'new-year', 'groundhog', 'valentines', 'spring', 'showers', 'summer', 'independence', 'labor', 'turtle', 'halloween']) {
+  for (const set of [...THEMES.map(({ id }) => id), 'turtle']) {
     s.use(set);
     equal(s.set, set, set);
   }
-  s.use('fall');
-  equal(s.set, 'halloween', 'a holiday whose music is still to come');
+  s.use('seasons');
+  equal(s.set, 'halloween', 'tiles with no music of their own');
 });
 
 test("Chopin's Raindrop keeps time: eight bars of 4/4, the theme and the theme again, the A flat falling through it, ending on D flat", () => {
@@ -271,6 +272,85 @@ test("Labor Day's music is all heard, and none too loud", async () => {
     check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
   }
   return `peaks ${Math.min(...peaks).toFixed(2)} to ${Math.max(...peaks).toFixed(2)}`;
+});
+
+test("Tchaikovsky's October keeps time: eight bars of 4/4 and the close, tied over into the second, sixth and eighth; its first phrase sighing down from F to a half close on A, its second running up to its high A twice and falling by half steps from D to A, to the close on D over D minor's chord, the left hand under it all the way", () => {
+  const near = (a, b) => Math.abs(a - b) < 1e-6;
+  const onsets = [];
+  let q = 0;
+  for (const [, quarters] of OCTOBER) {
+    onsets.push(q);
+    q += quarters;
+  }
+  check(near(q, 8 * 4 + 2), `${q} quarters, not eight bars and the close held two`);
+  const tied = [...Array(9).keys()].filter((bar) => !onsets.some((at) => near(at, bar * 4))).map((bar) => bar + 1);
+  equal(tied.join(' '), '2 6 8', 'the bars beginning on a note tied over from the bar before');
+  const notes = OCTOBER.filter(([note]) => note).map(([note]) => note);
+  const from = (k, n) => OCTOBER.slice(k).filter(([note]) => note).slice(0, n).map(([note]) => note).join(' ');
+  equal(notes.slice(0, 2).join(' '), '77 76', 'the opening sigh, F down to E');
+  check(near(onsets[RUN_UP], 16), 'the second phrase not from the fifth bar');
+  equal(OCTOBER[RUN_UP - 1][0], 73, 'the first phrase coming to rest on C sharp');
+  check(OCTOBER_LEFT[3].at(-1)[1].every((note) => [9, 1, 4].includes(note % 12)), "the half close not over A's chord");
+  equal(from(RUN_UP, 6), '69 71 73 74 76 81', 'the run up: A, B, C sharp, D and E to the high A');
+  const highA = OCTOBER.findIndex(([note]) => note === 81);
+  equal(from(highA + 1, 6), from(RUN_UP, 6), 'the run up again');
+  const fall = OCTOBER.findIndex((_, k) => OCTOBER.slice(k, k + 6).map(([note]) => note).join(' ') === '74 73 72 71 70 69');
+  check(fall >= 0 && onsets[fall + 1] > 28 && onsets[fall + 1] < 32, 'the tune not falling by half steps from D to A in the eighth bar');
+  equal(OCTOBER.at(-1).join(), '62,2', 'the close on D, held');
+  equal(OCTOBER_LEFT.at(-1)[0][1].map((note) => note % 12).sort((a, b) => a - b).join(), '2,5,9', "the close not over D minor's chord");
+  const graced = OCTOBER.filter(([, , graces]) => graces).map(([note, , graces]) => [...graces, note].join(' '));
+  equal(graced.join(', '), '74 76 74, 64 65 64', 'the grace notes, a turn about D in the seventh bar and about E in the eighth');
+  const all = [...OCTOBER.flatMap(([note, , graces = []]) => [note, ...graces]), ...OCTOBER_LEFT.flat().flatMap(([, chord]) => chord)].filter(Boolean);
+  const outside = [...new Set(all.map((note) => note % 12).filter((pc) => ![2, 4, 5, 7, 9, 10, 0].includes(pc)))].sort((a, b) => a - b);
+  equal(outside.map((pc) => 'C C# D D# E F F# G G# A A# B'.split(' ')[pc]).join(' '), 'C# F# G# B', "the notes outside D minor's scale: its leading note, C sharp; F sharp, in D's seventh; G sharp, leading up to A; and B, on the way up to C sharp");
+  equal(OCTOBER_LEFT.length, 9, "the left hand's bars");
+  check(OCTOBER_LEFT.every((bar) => bar.every(([beat, chord, held]) => beat >= 0 && beat + held <= 4 && chord.length)), 'a strike of the left hand outside its bar');
+  let alone = 0;
+  OCTOBER.forEach(([note], k) => {
+    if (!note) return;
+    const under = OCTOBER_LEFT.flatMap((bar, b) => bar.filter(([beat, , held]) => b * 4 + beat < onsets[k] + 1e-6 && onsets[k] < b * 4 + beat + held - 1e-6).flatMap(([, chord]) => chord));
+    if (!under.length) alone++;
+    check(under.every((n) => n < note), `the left hand above the tune's ${note}, at ${onsets[k].toFixed(2)}`);
+  });
+  equal(alone, 3, 'the notes of the tune with the left hand resting under them: G sharp and A in the second bar, and the B flat played again in the third');
+});
+
+test('the cello plays in tune, from its open C string up', async () => {
+  const rate = 48000;
+  const cents = [];
+  for (const midi of [36, 50, 57, 62, 69]) {
+    const expected = 440 * 2 ** ((midi - 69) / 12);
+    const data = await render('fall', 0.7, (s) => s.cello(midi, 0, 0.6, 0.1, s.master));
+    const off = 1200 * Math.log2(pitchOf(data, rate, expected) / expected);
+    cents.push(off);
+    check(Math.abs(off) < 5, `${midi}: ${off.toFixed(1)} cents out`);
+  }
+  return `${cents.map((c) => c.toFixed(1)).join(', ')} cents`;
+});
+
+test("the Start of Fall's music is all heard, and none too loud", async () => {
+  const graced = OCTOBER.slice(0, OCTOBER.findIndex(([, , graces]) => graces)).filter(([note]) => note).length;
+  const sounds = {
+    'a match': [1.2, (s) => s.match()],
+    'a match on a note with its grace notes': [1.3, (s) => {
+      s.next = graced;
+      s.match();
+    }],
+    'a board cleared': [19, (s) => s.win()],
+    'the Fall seen through': [34, (s) => s.win({ day: 7, last: true })],
+    'the apple cart upset, for a shuffle': [1.9, (s) => s.shuffle()],
+    "an owl's hoot, for a hint": [0.9, (s) => s.hint()],
+    'the barn door rolled open, for a treat': [2.9, (s) => s.treat()],
+    'the crows cawing, with no pairs left': [2.3, (s) => s.stuck()],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('fall', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
 test("Labor Day's safe jobs are heard, and not too loud: a hazard taken on the hard hat, two raps on it and the all-clear, and the last of them dealt with, the brass", async () => {
