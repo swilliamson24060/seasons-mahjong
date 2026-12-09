@@ -14,6 +14,7 @@ import { LABOR_DAY, laborOf } from './labor.js';
 import { fallOf } from './fall.js';
 import { FULL, STOKE } from './engine/steam.js';
 import { PECK } from './engine/weigh.js';
+import { EVERY, FLOCK } from './engine/crows.js';
 import { BANDS } from './engine/colours.js';
 import { WINDS } from './engine/wind.js';
 import { GIFTS, TURNS, wordsOf } from './words.js';
@@ -1028,6 +1029,41 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     } else if (steps && !toldWay) {
       toldWay = true;
       toast(`A step along the way through 🌽, ${POINTS.footstep} points! Take the way's tiles in turn from the gate, the next one ringed, to reach the middle.`);
+    }
+  });
+  // On its scarecrow: a crow landing in the corn, or hopping off a tile
+  // taken, a caw; a pair from him scattering them, his sleeves flapping,
+  // wings and caws, and bells for a whole flock, its points floating up
+  // over its second tile; and a seventh landing, the flock eating its fill
+  // and flying off, cawing. The first crow is told, the flock first whole,
+  // the first scatter, the first whole flock scattered and the first feast.
+  let toldCrow = game.perched > 0;
+  let toldFlock = game.wholeFlocks > 0 || game.crowsFed > 0;
+  let toldScatter = game.crowsScattered > 0;
+  let toldWhole = game.wholeFlocks > 0;
+  let toldFed = game.crowsFed > 0;
+  game.on('crows', ({ b, crows }) => {
+    const { scattered, whole, fed, flock } = crows;
+    sound.crows(whole ? 'whole' : scattered ? 'scatter' : fed ? 'fed' : 'land');
+    board.crowsMoved(crows);
+    if (scattered) setTimeout(() => board.float(`+${scattered * POINTS.crow + (whole ? POINTS.wholeFlock : 0)} 👒`, b), 450); // after the pair's own points
+    const many = (n) => `${n} ${n === 1 ? 'crow' : 'crows'}`;
+    if (whole && !toldWhole) {
+      toldWhole = toldScatter = toldFlock = toldCrow = true;
+      toast(`A whole flock scattered 👒! ${many(scattered)}, ${scattered * POINTS.crow} points, and ${POINTS.wholeFlock} more for the whole flock.`);
+    } else if (scattered && !toldScatter) {
+      toldScatter = toldCrow = true;
+      toast(`Shoo! The scarecrow flaps his arms 👒, and ${many(scattered)} ${scattered === 1 ? 'flies' : 'fly'} off, ${scattered * POINTS.crow} points. Wait for a whole flock of ${COUNT_WORDS[FLOCK]} in the corn, and it's ${POINTS.wholeFlock} more.`);
+    } else if (fed && !toldFed) {
+      toldFed = toldFlock = toldCrow = true;
+      toast(`A seventh crow, and they've eaten their fill: the flock flew off, for nothing. Scatter a whole flock of ${COUNT_WORDS[FLOCK]} with a pair from the scarecrow before a seventh lands.`);
+    } else if (flock === FLOCK && !toldFlock) {
+      toldFlock = toldCrow = true;
+      const ringed = game.flapTiles().length ? ', his free pairs ringed' : '';
+      toast(`A whole flock of ${COUNT_WORDS[FLOCK]} in the corn! Scatter it now with a pair from the scarecrow${ringed}, for ${FLOCK * POINTS.crow + POINTS.wholeFlock} points, before a seventh lands and they eat their fill.`);
+    } else if (flock && !toldCrow) {
+      toldCrow = true;
+      toast(`A crow lands in the corn, and another will every ${COUNT_WORDS[EVERY]} matches. A pair from the scarecrow himself, both its tiles in him, scatters them all, ${POINTS.crow} points a crow.`);
     }
   });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
@@ -2338,6 +2374,15 @@ function update() {
     const wrong = g.wrongTurns ? `, ${g.wrongTurns} wrong ${g.wrongTurns === 1 ? 'turn' : 'turns'}` : '';
     $('maze').innerHTML = `<span class="way-prints">${g.wayFound ? '🚩' : '👣'}</span> <b>${g.steps}</b>/${g.way.length}`;
     $('maze').setAttribute('aria-label', `${g.steps} of ${g.way.length} steps taken along the way through${wrong}${g.wayFound ? '; the middle reached' : ''}`);
+  }
+  // On its scarecrow, the crows in the corn, of a whole flock, lit up once
+  // it's whole.
+  $('crows').hidden = !g.him;
+  if (g.him) {
+    const n = g.perches.length;
+    $('crows').innerHTML = `<span class="crow-count">🐦‍⬛</span> <b>${n}</b>/${FLOCK}`;
+    $('crows').classList.toggle('whole', g.flockWhole);
+    $('crows').setAttribute('aria-label', `${n ? `${n} ${n === 1 ? 'crow' : 'crows'} in the corn` : 'No crows in the corn'}${g.flockWhole ? ': a whole flock, to scatter with a pair from the scarecrow before a seventh lands' : `, of a whole flock of ${COUNT_WORDS[FLOCK]}`}; ${g.crowsScattered} scattered`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;

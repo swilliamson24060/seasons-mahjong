@@ -77,12 +77,16 @@ const WRONG = 1000;
 // each tile of the way kept back while one before it is still there, but
 // for the one just before it, the two taken together two steps (maze.js).
 // And slack, there: so many kept tiles that may be taken anyway, a wrong
-// turn each, the search trying them last.
+// turn each, the search trying them last. And apart, on its scarecrow: {
+// tiles, until }, tiles, 1 for each, two of which are not to be taken
+// together until so many pairs have been taken, though any of them may go
+// with another tile: the scarecrow's, a pair from him kept till the flock
+// in the corn is whole (crows.js).
 //
 // Returns { result, line, steps }, where result is 'win', 'lost', or
 // 'unknown' when the budget of steps ran out first.
 export function solve(L, position, { budget = 200000 } = {}) {
-  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null, roll = null, chains = null, keep = null, slack = 0 } = position;
+  const { faces, unlocked = null, ghostsFloat = false, soulsFloat = false, turn = null, ice = null, wind = null, tide = null, crab = null, roll = null, chains = null, keep = null, slack = 0, apart = null } = position;
   const n = L.count;
   const K = KINDS.length;
   const present = Uint8Array.from(position.present);
@@ -140,6 +144,8 @@ export function solve(L, position, { budget = 200000 } = {}) {
   const kept = (i) => keptBut(i, -1);
   const unblocked = (i) => (ice === null || ice[i] <= taken) && !wet(i) && (crabNow === null || crabNow.tile !== i) && !chained(i) && (loose(i) || windy(i) || isFree(L, present, i));
   const free = (i) => !kept(i) && unblocked(i);
+  // Whether two tiles are kept apart yet.
+  const parted = (a, b) => apart !== null && taken < apart.until && apart.tiles[a] === 1 && apart.tiles[b] === 1;
   // What taking a kept tile with another costs: nothing if it goes along
   // with the last it's kept for, or else a wrong turn.
   const cost = (i, other) => (freeNow[i] || (along[i] && !keptBut(i, other)) ? 0 : 1);
@@ -286,9 +292,12 @@ export function solve(L, position, { budget = 200000 } = {}) {
 
     if (settled && !coming()) {
       if (hopeless(tiles, left)) return lost(key);
-      const forced = wind || tide || crab ? -1 : open.findIndex((o, k) => o.length > 0 && o.length === tiles[k].length);
+      // A kind's tiles all free are taken a pair at a time, each of those
+      // kept apart with one that isn't, if there are enough of those.
+      const pairable = (o) => apart === null || taken >= apart.until || 2 * o.filter((t) => apart.tiles[t]).length <= o.length;
+      const forced = wind || tide || crab ? -1 : open.findIndex((o, k) => o.length > 0 && o.length === tiles[k].length && pairable(o));
       if (forced >= 0) {
-        const o = open[forced];
+        const o = apart === null || taken >= apart.until ? open[forced] : interleave(open[forced], apart.tiles);
         for (const i of o) present[i] = 0;
         count[forced] -= o.length;
         for (let m = 0; m < o.length; m += 2) line.push([o[m], o[m + 1]]);
@@ -306,6 +315,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
         for (let q = p + 1; q < o.length; q++) {
           const a = o[p];
           const b = o[q];
+          if (parted(a, b)) continue;
           const both = !settled && MATCH[next[a]] === MATCH[next[b]] ? BOTH : 0;
           moves.push({ a, b, score: frees(a, b, open) + both + L.z[a] + L.z[b] + r() * NOISE });
         }
@@ -317,7 +327,7 @@ export function solve(L, position, { budget = 200000 } = {}) {
     for (const i of keptTiles) {
       if (!present[i] || freeNow[i] || (!along[i] && used >= slack) || !unblocked(i)) continue;
       for (const j of tiles[kindOf(i)]) {
-        if (j === i || (!freeNow[j] && (j < i || keptFor[j] === null || !unblocked(j)))) continue;
+        if (j === i || (!freeNow[j] && (j < i || keptFor[j] === null || !unblocked(j))) || parted(i, j)) continue;
         const paid = cost(i, j) + cost(j, i);
         if (used + paid > slack) continue;
         const both = !settled && MATCH[next[i]] === MATCH[next[j]] ? BOTH : 0;
@@ -387,6 +397,15 @@ export function solve(L, position, { budget = 200000 } = {}) {
     if (!cut) return { result: 'lost', line: [], steps };
     if (steps >= budget) return { result: 'unknown', line: [], steps };
   }
+}
+
+// A kind's free tiles put in order to be taken two at a time with no two of
+// `tiles` together: each of those followed by one that isn't, and the rest
+// after them. There must be no more of those than of the rest.
+function interleave(o, tiles) {
+  const mine = o.filter((t) => tiles[t]);
+  const rest = o.filter((t) => !tiles[t]);
+  return [...mine.flatMap((t, k) => [t, rest[k]]), ...rest.slice(mine.length)];
 }
 
 // The lengths of the goes, in units: 1, 1, 2, 1, 1, 2, 4, 1, 1, 2, ... Long

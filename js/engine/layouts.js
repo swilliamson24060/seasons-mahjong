@@ -4685,3 +4685,45 @@ export const MAZE = parseLayout('Maze', [
   ...#.#...
   `,
 ]);
+
+// The Start of Fall's fifth board: the scarecrow on his post in the
+// cornfield, his arms out. His straw hat on top, its crown raised on the
+// band round it and the brim out wide either side; his head under it, a
+// sack, its face raised on it; his arms out along the post's crossbar, his
+// sleeves raised over it and the straw of his hands out at either end; his
+// shirt, a patch raised on it, and his trousers, raised over the corn, the
+// straw of his feet hanging either side of the post; and the corn all round
+// him under his arms, its tassels along the top and the tall corn raised
+// either side of him, over the ground at its foot (fall.js has their parts,
+// for their look). 116 tiles on three layers, nine across and ten down.
+export const SCARECROW = parseLayout('Scarecrow', [
+  `
+  ...###...
+  .#######.
+  ...###...
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  `,
+  `
+  .........
+  ...###...
+  ....#....
+  .#######.
+  ...###...
+  #########
+  #########
+  .###.###.
+  `,
+  `
+  ....v....
+  .........
+  .........
+  .........
+  ....v....
+  `,
+]);

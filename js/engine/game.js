@@ -61,6 +61,7 @@ import { FULL, STOKE, coalOf, stokes, upTheStack, steamAfter } from './steam.js'
 import { PECK, weightOf, weighed, layPecks } from './weigh.js';
 import { duskAfter, carsOf, carsIn } from './dusk.js';
 import { wayPlaces, nextStep, walk, stepsIn, following, keptInTurn } from './maze.js';
+import { EVERY, FLOCK, himOf, flaps, crowsAfter, scattersAll, scaring, wayWithAt, perchOf } from './crows.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -81,7 +82,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // chains, the big balloon's ropes, the hard hat's hazards, the hammer's
 // nails, the lunch pail's sandwiches, the tractor's furrows, the gears'
 // meshing, the locomotive's steam, the apple picking's pecks, the county
-// fair's rides after dark and the corn maze's way through. Nothing here
+// fair's rides after dark, the corn maze's way through and the scarecrow's
+// crows. Nothing here
 // touches the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -92,7 +94,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
 // 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'safe', 'nails',
 // 'sandwich', 'furrow', 'mesh', 'steam', 'weigh', 'ride', 'dusk', 'walk',
-// 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'crows', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -268,11 +270,15 @@ export const TREATS = ['candle', 'key', 'cat'];
 // (weigh.js); on its county fair, dusk: { cars, at }, the cars round its
 // Ferris wheel, hanging free, and the matches after which dusk falls, half
 // the board's pairs unless at says, a car's tile taken after dark a ride
-// in lights, for points, and one taken by day just a pair (dusk.js); and
-// on its corn maze, maze: { way }, the way through it, from the gate to
-// the middle, a tile at each place along it, a pair with the next of them
-// a step along it, for points, and one taken out of turn a wrong turn
-// (maze.js).
+// in lights, for points, and one taken by day just a pair (dusk.js); on
+// its corn maze, maze: { way }, the way through it, from the gate to the
+// middle, a tile at each place along it, a pair with the next of them a
+// step along it, for points, and one taken out of turn a wrong turn
+// (maze.js); and on its scarecrow, crows: { him }, the tiles of the
+// scarecrow himself, a crow landing in the corn every two matches, a pair
+// from him, both its tiles in him, scattering every crow at once, for
+// points, a whole flock of six more, and a seventh landing meaning
+// they've eaten their fill, flying off for nothing (crows.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -280,7 +286,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -397,6 +403,17 @@ export class Game {
     this.wrongTurns = 0;
     this.wayFound = false;
     this.wrongAim = 0;
+    // On its scarecrow, the tiles of the scarecrow himself, 1 for each; the
+    // tiles the crows in the corn are on, in the order they landed, and the
+    // crows landed or hopped so far, which says where the next goes; and
+    // the crows scattered, the whole flocks among them, and the crows that
+    // ate their fill (crows.js).
+    this.him = crows ? himOf(layout.count, crows.him) : null;
+    this.perches = [];
+    this.perched = 0;
+    this.crowsScattered = 0;
+    this.wholeFlocks = 0;
+    this.crowsFed = 0;
     // On Valentine's vase of roses, the roses, in the order they open; how
     // often one opens and how long it stays in bloom; and the match each was
     // taken on, 0 while it's still on the board (roses.js).
@@ -453,8 +470,10 @@ export class Game {
     // making a sandwich wherever it can, till it has made its own
     // (sandwich.js); its tractor plowing its furrows (furrows.js); and the
     // Start of Fall's county fair keeping the cars round its Ferris wheel
-    // till after dark (dusk.js), and its corn maze taking the way through it
-    // in turn, clearing the row each step lies in to reach it (maze.js).
+    // till after dark (dusk.js), its corn maze taking the way through it
+    // in turn, clearing the row each step lies in to reach it (maze.js),
+    // and its scarecrow keeping his pairs till the flock is whole
+    // (crows.js).
     this.prefer = this.rings
       ? ringByRing(layout, this.rings.map((r) => r.tiles), seeded(seed ^ 0x68e31da4).shuffle(this.rings.map((_, k) => k)))
       : swans
@@ -511,7 +530,9 @@ export class Game {
                                                           ? resisting(this.cars, this.duskAt)
                                                           : this.way
                                                             ? following(layout, this.way, this.wayAt)
-                                                            : null;
+                                                            : this.him
+                                                              ? scaring(this.him)
+                                                              : null;
     // On Independence Day's fire engine, its columns, from the cab back, the
     // columns in and the matches until the next rolls in, and the columns
     // that have rolled in at once, with no pair left to take; set before the
@@ -578,8 +599,9 @@ export class Game {
       // every nail on the head; on its lunch pail until its own order makes
       // its sandwiches; on its tractor until its own order plows its
       // furrows; and on the Start of Fall's county fair until its own order
-      // keeps every car round the Ferris wheel till after dark, and on its
-      // corn maze until its own order takes the way through in turn.
+      // keeps every car round the Ferris wheel till after dark, on its corn
+      // maze until its own order takes the way through in turn, and on its
+      // scarecrow until its own order scatters every whole flock it can.
       const dropPairs = this.can ? [...table.x.keys()].filter((i) => partOf(table, i, this.can) === 'drops').length / 2 : 0;
       const puddlePairs = splash ? [...table.x.keys()].filter((i) => inPuddle(table, i, splash.edge)).length / 2 : 0;
       const swansAsWanted = (faces, order) => {
@@ -611,7 +633,8 @@ export class Game {
         (!sandwiches || sandwichesIn(table, onTable, order) >= sandwiches) &&
         (!furrows || plowingIn(table, order).full >= furrows) &&
         (!this.cars || holdsOut(order, this.cars, this.duskAt)) &&
-        (!this.way || stepsIn(this.way, this.wayAt, order, onTable).wrong === 0);
+        (!this.way || stepsIn(this.way, this.wayAt, order, onTable).wrong === 0) &&
+        (!this.him || scattersAll(order, this.him));
       let dealt = null;
       for (let tries = 0; ; tries++) {
         dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
@@ -1913,6 +1936,131 @@ export class Game {
       best = found;
     }
     return best;
+  }
+
+  // On the Start of Fall's scarecrow, whether a tile still on the board is
+  // of the scarecrow himself, whether one has a crow on it, and whether a
+  // pair flaps his arms, both its tiles in him.
+  isHim(i) {
+    return this.him !== null && this.him[i] === 1 && this.present[i] === 1;
+  }
+
+  hasCrow(i) {
+    return this.him !== null && this.present[i] === 1 && this.perches.includes(i);
+  }
+
+  flapping(a, b) {
+    return this.him !== null && flaps(this.him, a, b);
+  }
+
+  // Whether the flock in the corn is whole, so that a pair from the
+  // scarecrow now scatters a whole flock.
+  get flockWhole() {
+    return this.him !== null && this.perches.length === FLOCK;
+  }
+
+  // The scarecrow's tiles free now with a partner of his free too: those a
+  // pair from him could be taken with now.
+  flapTiles() {
+    if (this.him === null) return [];
+    const free = this.freeTiles().filter((t) => this.him[t]);
+    return free.filter((t) => free.some((u) => u !== t && MATCH[this.faces[u]] === MATCH[this.faces[t]]));
+  }
+
+  // On its scarecrow, where a crow lands or hops to: a free tile of the
+  // corn, or of his post, with no crow on it; or failing that any such
+  // tile still on the board; or one of his, or any; chosen from the board's
+  // seed, or -1 with none left.
+  perch() {
+    const crowed = new Set(this.perches);
+    const left = [...this.layout.x.keys()].filter((t) => this.present[t]);
+    const tries = [(t) => !this.him[t] && !crowed.has(t) && this.isFree(t), (t) => !this.him[t] && !crowed.has(t), (t) => !crowed.has(t), () => true];
+    const spots = tries.map((ok) => left.filter(ok)).find((s) => s.length) || [];
+    return perchOf(spots, this.seed, this.perched++);
+  }
+
+  // On its scarecrow, the way's pairs the next whole flock can be scattered
+  // with, [from, to], counted from its head: the flock is whole after so
+  // many more matches, a crow landing after every second one, and the pair
+  // after that scatters it, or the pair after that, as the seventh crow
+  // would land; or, with crows in the corn as the way's last two pairs
+  // come, those.
+  scareWindow(way) {
+    const n = this.perches.length;
+    if (n > 0 && way.length <= 2) return [0, way.length - 1];
+    const due = this.flockWhole ? 0 : 2 * (FLOCK - n) - (this.matches % EVERY);
+    return [due, this.flockWhole && this.matches % EVERY ? 0 : due + 1];
+  }
+
+  // On its scarecrow, a way to win from here that takes no pair from the
+  // scarecrow till the next whole flock can be scattered, if the solver
+  // finds one: his tiles kept apart till then, though each may go with a
+  // tile of the corn, so that his pairs are still there to scatter it with.
+  // Returns the solver's { result, line }.
+  solveForCrows() {
+    const [from] = this.scareWindow(new Array(this.left / 2));
+    return solve(this.layout, { ...this.position(), apart: { tiles: this.him, until: from } }, { budget: 20000 });
+  }
+
+  // On its scarecrow, the way mended to scatter the crows well: a pair from
+  // the scarecrow at its head, before the flock is whole, put off for one
+  // that isn't, from further down it; and a pair from him put where the
+  // next whole flock can be scattered, if the way hasn't one there. Failing
+  // either, before then, a new way that takes no pair from him till then,
+  // if the solver finds one, with a pair from him put there if it can be.
+  scareWell(way) {
+    if (!way.length) return way;
+    const flap = ([a, b]) => this.flapping(a, b);
+    const [from, to] = this.scareWindow(way);
+    if (from > 0 && flap(way[0])) way = this.putOff(way) || way;
+    if (from >= way.length) return way;
+    const first = way.findIndex(flap);
+    if (first >= from && first <= to) return way;
+    if (first < 0 || first > to) {
+      const placed = this.flapAt(way, from, to);
+      if (placed) return placed;
+    }
+    if (from === 0 || first > 0) return way;
+    const kept = this.solveForCrows();
+    return kept.result === 'win' ? this.flapAt(kept.line, from, to) || kept.line : way;
+  }
+
+  // On its scarecrow, the way with the pair from him at its head put off
+  // for one further down it that isn't from him and is free now, where the
+  // way still wins; or null.
+  putOff(way) {
+    for (let k = 1; k < way.length; k++) {
+      if (this.flapping(...way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
+      const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+      if (this.holds(tried)) return tried;
+    }
+    return null;
+  }
+
+  // On its scarecrow, the way with a pair from him as one of its pairs
+  // from `from` to `to`: one brought up from further down it, or else one
+  // of his own free pairs put in, the tiles the way had paired them with
+  // paired with each other, where the way still wins; or null.
+  flapAt(way, from, to) {
+    for (let j = to + 1; j < way.length; j++) {
+      if (!this.flapping(...way[j])) continue;
+      const rest = [...way.slice(0, j), ...way.slice(j + 1)];
+      for (let at = from; at <= to; at++) {
+        const tried = [...rest.slice(0, at), way[j], ...rest.slice(at)];
+        if (this.holds(tried)) return tried;
+      }
+    }
+    const free = this.freeTiles().filter((t) => this.him[t]);
+    for (let i = 0; i < free.length; i++) {
+      for (let j = i + 1; j < free.length; j++) {
+        if (MATCH[this.faces[free[i]]] !== MATCH[this.faces[free[j]]]) continue;
+        for (let at = from; at <= to; at++) {
+          const made = wayWithAt(way, [free[i], free[j]], at, (l) => this.holds(l));
+          if (made) return made;
+        }
+      }
+    }
+    return null;
   }
 
   // On the beach season's beach ball, the tiles come free since the sun
@@ -3697,6 +3845,32 @@ export class Game {
       this.snowKnocked += knocked.length;
       if (this.left > 0 && this.matches % this.snowEvery === 0) snowball = this.snowOn();
     }
+    // On the Start of Fall's scarecrow, a pair from the scarecrow himself
+    // flaps his arms and scatters every crow at once; a crow whose tile is
+    // taken hops onto another; every two matches another lands; and one
+    // past a whole flock, they've eaten their fill and all fly off.
+    let crowing = null;
+    if (this.him) {
+      entry.crows = { perches: this.perches.slice(), perched: this.perched, scattered: this.crowsScattered, whole: this.wholeFlocks, fed: this.crowsFed }; // as they were, for an undo
+      const flapped = flaps(this.him, a, b);
+      const c = crowsAfter(this.perches.length, this.matches, flapped, this.left > 0);
+      const hopped = [];
+      if (flapped) this.perches = [];
+      for (let k = 0; k < this.perches.length; k++) {
+        const from = this.perches[k];
+        if (from >= 0 && this.present[from]) continue;
+        this.perches[k] = this.perch();
+        hopped.push([from, this.perches[k]]);
+      }
+      const landed = c.landed ? this.perch() : -1;
+      if (c.landed) this.perches.push(landed);
+      const flown = c.fed ? this.perches : [];
+      if (c.fed) this.perches = [];
+      this.crowsScattered += c.scattered;
+      if (c.whole) this.wholeFlocks++;
+      this.crowsFed += c.fed;
+      crowing = { scattered: c.scattered, whole: c.whole, from: c.scattered ? entry.crows.perches : flown, landed, hopped, fed: c.fed, flock: this.perches.length };
+    }
     // On its luck of the Irish, the clover found, or blown away once it has
     // kept as long as it does, another hides; the tile the clover hides on,
     // come free, shows it; and one hidden too long, its tile not coming
@@ -3982,6 +4156,7 @@ export class Game {
       weigh: weighing,
       ride: riding,
       walk: walking,
+      crows: crowing,
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -4047,6 +4222,7 @@ export class Game {
     if (riding && riding.cars) this.emit('ride', result);
     if (riding && riding.dusk) this.emit('dusk', result);
     if (walking && (walking.steps || walking.wrong)) this.emit('walk', result);
+    if (crowing && (crowing.scattered || crowing.landed >= 0 || crowing.fed || crowing.hopped.length)) this.emit('crows', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -4123,6 +4299,13 @@ export class Game {
       if (last.steps) this.steps -= last.steps;
       if (last.wrong) this.wrongTurns -= last.wrong;
       if (last.found) this.wayFound = false;
+      if (last.crows) {
+        this.perches = last.crows.perches;
+        this.perched = last.crows.perched;
+        this.crowsScattered = last.crows.scattered;
+        this.wholeFlocks = last.crows.whole;
+        this.crowsFed = last.crows.fed;
+      }
       if (last.leaps) this.leaps -= last.leaps;
       if (last.followers) {
         for (const t of last.followers) this.present[t] = 1;
@@ -4270,11 +4453,12 @@ export class Game {
   // its locomotive to one that stokes the fire at half steam or below, and
   // leaves the coal above it; on the Start of Fall's apple picking to one
   // that fills a peck when it can, and keeps from spilling; on its county
-  // fair to one that keeps the cars till after dark; and on its corn maze to
-  // one that takes the way through in turn.
+  // fair to one that keeps the cars till after dark; on its corn maze to
+  // one that takes the way through in turn; and on its scarecrow to one
+  // that keeps his pairs till the flock is whole, and then scatters it.
   wayAhead() {
     if (!this.line && this.outlook !== 'lost') {
-      const first = this.cars && this.untilDusk ? this.solveForDark() : this.way && this.wayNext < this.way.length ? this.solveForWay() : null;
+      const first = this.cars && this.untilDusk ? this.solveForDark() : this.way && this.wayNext < this.way.length ? this.solveForWay() : this.him && !this.flockWhole ? this.solveForCrows() : null;
       const { result, line } = first && first.result === 'win' ? first : solve(this.layout, this.position(), { budget: 20000 });
       this.outlook = result;
       this.line = result === 'win' ? line : null;
@@ -4313,6 +4497,7 @@ export class Game {
     if (this.line && this.weighIn) this.line = this.weighWell(this.line);
     if (this.line && this.cars) this.line = this.keepForDark(this.line);
     if (this.line && this.way) this.line = this.walkOn(this.line);
+    if (this.line && this.him) this.line = this.scareWell(this.line);
     if (this.line && this.sunAt) this.line = this.keepCool(this.line);
     if (this.line && this.countOff) this.line = this.countAlong(this.line);
     if (this.line && this.march) this.line = this.keepStep(this.line);
@@ -4377,8 +4562,10 @@ export class Game {
     // lunch pail, it makes what's left of the sandwiches packed; and on its
     // tractor, it plows the furrows still to plow, from the furrow being
     // plowed. On the Start of Fall's county fair, a shuffle by day keeps the
-    // cars till after dark, as the deal does; and on its corn maze, a
-    // shuffle deals what's left of the way through in turn.
+    // cars till after dark, as the deal does; on its corn maze, a shuffle
+    // deals what's left of the way through in turn; and on its scarecrow, a
+    // shuffle keeps his pairs till the flock is whole, from the crows in the
+    // corn now.
     const january = this.resolving ? this.january - this.matches : 0;
     for (let tries = 0; ; tries++) {
       const prefer = this.mirror
@@ -4431,7 +4618,9 @@ export class Game {
                                                     : null
                                                   : this.way
                                                     ? following(this.layout, this.way, this.wayAt)
-                                                    : this.prefer;
+                                                    : this.him
+                                                      ? scaring(this.him, this.perches.length, this.matches)
+                                                      : this.prefer;
       // On the fire engine, the tiles still to come are dealt again too,
       // rolling in when they would.
       const coming = this.tilesToCome();
@@ -4449,7 +4638,8 @@ export class Game {
         (!this.packed || sandwichesIn(this.layout, this.present, d.order) >= this.packed - this.sandwiches) &&
         (!this.furrowsDealt || plowingIn(this.layout, d.order, this.furrow).full >= this.furrowsDealt - this.fullFurrows) &&
         (!this.cars || holdsOut(d.order, this.cars, this.untilDusk)) &&
-        (!this.way || stepsIn(this.way, this.wayAt, d.order, this.present).wrong === 0);
+        (!this.way || stepsIn(this.way, this.wayAt, d.order, this.present).wrong === 0) &&
+        (!this.him || scattersAll(d.order, this.him, this.perches.length, this.matches));
       if (!dealt || tries >= 30 || fine(dealt)) break;
     }
     if (!dealt) return false;

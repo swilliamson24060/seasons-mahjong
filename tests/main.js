@@ -68,6 +68,7 @@ import './steam.test.js';
 import './weigh.test.js';
 import './dusk.test.js';
 import './maze.test.js';
+import './crows.test.js';
 import './countoff.test.js';
 import './march.test.js';
 import './crack.test.js';

@@ -63,7 +63,12 @@
 // tractor, each pair that plows a furrow on, taken from the furrow's row,
 // worth the more the longer the furrow runs; on its gears, each mesh, a
 // pair with a tile from each gear's rim; and on its locomotive, each pair
-// taken under steam, the boiler's gauge above nothing.
+// taken under steam, the boiler's gauge above nothing; and on the Start of
+// Fall's apple picking, each peck weighed in; on its county fair, each
+// ride in lights, a car taken after dark; on its corn maze, each step
+// along the way through, and the middle reached; and on its scarecrow,
+// each crow scattered by a pair from the scarecrow himself, and each whole
+// flock of six scattered at once.
 // Treats are free, and so is undo, though a pair taken back takes its points
 // with it.
 
@@ -135,6 +140,8 @@ export const POINTS = {
   ride: 20, // on its county fair, each car round the Ferris wheel taken after dark: a ride in lights
   footstep: 10, // on its corn maze, each step along the way through: a pair with the next of the way's tiles, from the gate
   middle: 50, // and the step onto the middle, the way through found
+  crow: 10, // on its scarecrow, each crow scattered: a pair from the scarecrow himself flapping his arms
+  wholeFlock: 30, // and each whole flock of six scattered at once, before a seventh lands
 };
 
 // What the lucky coin is worth, found as the match given frees its tile.
@@ -255,6 +262,7 @@ export function scoreOf(game, seconds, words = TURN) {
   if (game.coal) rows.push(['Under steam', [`${game.underSteam} of ${game.matches} ${game.matches === 1 ? 'pair' : 'pairs'}`, `stoked ${game.stokings} ${game.stokings === 1 ? 'time' : 'times'}`].join(', '), game.underSteam * POINTS.steam]);
   if (game.weighIn) rows.push(['Weighed in', [`${game.pecks} ${game.pecks === 1 ? 'peck' : 'pecks'}`, game.spills && `spilled ${game.spills} ${game.spills === 1 ? 'time' : 'times'}`].filter(Boolean).join(', '), game.pecks * POINTS.peck]);
   if (game.way) rows.push(['The way through', [`${game.steps} of ${game.way.length} steps`, game.wayFound && 'the middle reached', game.wrongTurns && `${game.wrongTurns} wrong ${game.wrongTurns === 1 ? 'turn' : 'turns'}`].filter(Boolean).join(', '), game.steps * POINTS.footstep + (game.wayFound ? POINTS.middle : 0)]);
+  if (game.him) rows.push(['Crows scattered', [`${game.crowsScattered} ${game.crowsScattered === 1 ? 'crow' : 'crows'}`, game.wholeFlocks && `${game.wholeFlocks} whole ${game.wholeFlocks === 1 ? 'flock' : 'flocks'}`, game.crowsFed && `${game.crowsFed} ate their fill`].filter(Boolean).join(', '), game.crowsScattered * POINTS.crow + game.wholeFlocks * POINTS.wholeFlock]);
   if (game.cars) rows.push(['Rides in lights', [`${game.rides} ${game.rides === 1 ? 'ride' : 'rides'}`, game.carsByDay && `${game.carsByDay} ${game.carsByDay === 1 ? 'car' : 'cars'} taken by day`].filter(Boolean).join(', '), game.rides * POINTS.ride]);
   if (game.can) rows.push(['Pours', [`${game.pours} of ${game.dropPairs}`, game.dryPours && `${game.dryPours} dry`].filter(Boolean).join(', '), game.pours * POINTS.pour]);
   if (game.chocolates) {

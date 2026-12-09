@@ -1,15 +1,16 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { SCHOOLBUS, APPLE, FAIR, MAZE } from '../js/engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { FALL, fallOf, busPart, applePart, fairPart, CARS, mazePart, WAY } from '../js/fall.js';
+import { FALL, fallOf, busPart, applePart, fairPart, CARS, mazePart, WAY, scarecrowPart, HIM } from '../js/fall.js';
 import { theme } from '../js/themes.js';
 
 const FIRST = FALL[0];
 const SECOND = FALL[1];
 const THIRD = FALL[2];
 const FOURTH = FALL[3];
+const FIFTH = FALL[4];
 
 // Its chapters, in turn, from back to school to the leaves turning.
 const CHAPTERS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'].map((n) => `The ${n} chapter`);
@@ -230,4 +231,50 @@ test("the corn maze's deals can be won in the order they were dealt, taking the 
   }
   check(free / 200 >= 26 && free / 200 <= 35, `${(free / 200).toFixed(0)} tiles free at the start`);
   return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
+});
+
+test('the fifth chapter is the scarecrow: 116 tiles on three layers, nine across and ten down, the crows coming for the corn and only the scarecrow himself to scatter them', () => {
+  equal(FIFTH.name, 'The fifth chapter', "the fifth chapter's name");
+  equal(FIFTH.title, 'The scarecrow', "the fifth chapter's title");
+  equal(fallOf(SCARECROW), FIFTH, "the scarecrow's chapter");
+  check(Object.keys(layouts).includes('SCARECROW'), 'the scarecrow plays by its address, #play/scarecrow');
+  equal(SCARECROW.count, 116, 'tiles');
+  equal(SCARECROW.width / 2, 9, 'tiles across');
+  equal(SCARECROW.height / 2, 10, 'tiles down');
+  equal(SCARECROW.depth, 3, 'layers');
+  equal(JSON.stringify(dayOptions(FIFTH)), JSON.stringify({ treats: false, ghostsFloat: false, crows: { him: HIM } }), 'the scarecrow himself');
+  equal(HIM.length, 39, 'his tiles');
+  check(FIFTH.twist.startsWith('Scatter the crows 👒') && FIFTH.text.includes('10 points a crow') && FIFTH.text.includes('30 more'), 'the crows not told');
+});
+
+test('the scarecrow reads as one, out in the cornfield: his straw hat, its brim and band, his head and face; his arms out along the crossbar, straw at his hands; his shirt, a patch on its front, his trousers and straw at his feet; his post down through the corn, its tassels along the top, the tall corn raised either side of him, on the ground', () => {
+  const across = '0,2,4,6,8,10,12,14,16';
+  equal([0, 2, 4].map((y) => at(SCARECROW, 0, y)).join(' | '), '6,8,10 | 2,4,6,8,10,12,14 | 6,8,10', 'his hat, its brim and his head');
+  check([6, 8, 10, 12, 14, 16, 18].every((y) => at(SCARECROW, 0, y) === across), 'his arms and the cornfield not nine tiles across');
+  equal([2, 4, 6, 8, 10, 12, 14].map((y) => at(SCARECROW, 1, y)).join(' | '), `6,8,10 | 8 | 2,4,6,8,10,12,14 | 6,8,10 | ${across} | ${across} | 2,4,6,10,12,14`, 'his hat band, his face, his sleeves, his shirt and trousers, and the tall corn either side of him');
+  equal(`${at(SCARECROW, 2, 1)} | ${at(SCARECROW, 2, 9)}`, '8 | 8', "his hat's crown and the patch on his shirt");
+  const parts = {};
+  for (let i = 0; i < SCARECROW.count; i++) {
+    const p = scarecrowPart(SCARECROW, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  const his = ['hat', 'brim', 'band', 'head', 'face', 'straw', 'sleeve', 'shirt', 'patch', 'trousers'];
+  const field = ['crossbar', 'post', 'tassel', 'corn', 'tall', 'ground'];
+  equal([...his, ...field].map((p) => `${p} ${parts[`scarecrow-${p}`]}`).join(', '), 'hat 4, brim 7, band 3, head 3, face 1, straw 4, sleeve 7, shirt 6, patch 1, trousers 3, crossbar 7, post 6, tassel 8, corn 32, tall 16, ground 8', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), SCARECROW.count, 'every tile a part');
+  equal(HIM.join(), [...SCARECROW.x.keys()].filter((i) => his.includes(scarecrowPart(SCARECROW, i).slice(10))).join(), 'the scarecrow himself, all but his post and the corn');
+  check([...SCARECROW.x.keys()].filter((i) => SCARECROW.x[i] === 8 && SCARECROW.z[i] === 0 && SCARECROW.y[i] >= 8).every((i) => scarecrowPart(SCARECROW, i) === 'scarecrow-post'), 'his post not down the middle into the ground');
+  equal(FIFTH.look, scarecrowPart, 'the scarecrow not tinted as its parts are');
+});
+
+test("the scarecrow's deals can be won in the order they were dealt, scattering a whole flock each time, none eating its fill", () => {
+  let free = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const g = new Game(SCARECROW, { seed, ...dayOptions(FIFTH) });
+    free += g.freeTiles().length;
+    for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    check(g.won && g.wholeFlocks === 4 && g.crowsFed === 0, `seed ${seed}: not cleared, scattering ${g.wholeFlocks} whole flocks and ${g.crowsFed} crows eating their fill`);
+  }
+  equal(free / 200, 33, 'tiles free at the start');
+  return '200 deals; 33 tiles free at the start';
 });

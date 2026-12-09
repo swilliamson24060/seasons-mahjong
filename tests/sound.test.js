@@ -420,6 +420,23 @@ test("the Start of Fall's corn maze is heard, and not too loud: a step along the
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
+test("the Start of Fall's scarecrow is heard, and not too loud: a crow landing, a caw and its wings settling; the crows scattered, his sleeves flapping, wings clattering off and caws, and bells after a whole flock; and the crows that ate their fill flying off, slow caws and wings beating away", async () => {
+  const sounds = {
+    'a crow landing': [0.6, (s) => s.crows('land')],
+    'the crows scattered': [1.1, (s) => s.crows('scatter')],
+    'a whole flock scattered': [2.4, (s) => s.crows('whole')],
+    'the crows eating their fill': [1.5, (s) => s.crows('fed')],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('halloween', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
+});
+
 test("Labor Day's quitting time is heard, and not too loud: the factory's whistle blowing the end of the shift, one long blast of steam, three notes together, and the steam let go after it", async () => {
   const peak = peakOf(await render('halloween', 3, (s) => s.quittingTime()));
   check(peak > 0.02, `the whistle: too quiet, at ${peak.toFixed(3)}`);

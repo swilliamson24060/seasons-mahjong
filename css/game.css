@@ -3618,6 +3618,168 @@ body.covered #board {
     inset 0 0 0 1px #e0b050;
 }
 
+/* The Start of Fall's scarecrow, out in the cornfield: his straw hat gold,
+   its brim deeper and its band red; his head and face burlap, and the
+   straw of his hands and feet pale; his shirt and sleeves red flannel, a
+   calico patch on its front, and his trousers denim; his crossbar and post
+   weathered wood; and round him the corn green, its tassels gold, the tall
+   corn either side of him green going gold, on brown earth. */
+.tile[data-look='scarecrow-hat'] {
+  --face-1: #fbecb0;
+  --face-2: #c8962c;
+}
+
+.tile[data-look='scarecrow-brim'] {
+  --face-1: #f6dfa0;
+  --face-2: #a87a22;
+}
+
+.tile[data-look='scarecrow-band'] {
+  --face-1: #f8d2c8;
+  --face-2: #b23a2a;
+}
+
+.tile[data-look='scarecrow-head'] {
+  --face-1: #f2e2c4;
+  --face-2: #a88458;
+}
+
+.tile[data-look='scarecrow-face'] {
+  --face-1: #f8ead0;
+  --face-2: #b8946a;
+}
+
+.tile[data-look='scarecrow-straw'] {
+  --face-1: #fdf3cc;
+  --face-2: #d6ae48;
+}
+
+.tile[data-look='scarecrow-sleeve'] {
+  --face-1: #f8d8d0;
+  --face-2: #b04436;
+}
+
+.tile[data-look='scarecrow-shirt'] {
+  --face-1: #f4cec6;
+  --face-2: #96302a;
+}
+
+.tile[data-look='scarecrow-patch'] {
+  --face-1: #fde2c2;
+  --face-2: #d0782c;
+}
+
+.tile[data-look='scarecrow-trousers'] {
+  --face-1: #d6dfee;
+  --face-2: #3e5a8c;
+}
+
+.tile[data-look='scarecrow-crossbar'] {
+  --face-1: #ecdabe;
+  --face-2: #8a6840;
+}
+
+.tile[data-look='scarecrow-post'] {
+  --face-1: #e4d0b2;
+  --face-2: #76562e;
+}
+
+.tile[data-look='scarecrow-tassel'] {
+  --face-1: #f6f2bc;
+  --face-2: #b4a234;
+}
+
+.tile[data-look='scarecrow-corn'] {
+  --face-1: #e4f0bc;
+  --face-2: #6a9030;
+}
+
+.tile[data-look='scarecrow-tall'] {
+  --face-1: #eef0b6;
+  --face-2: #8c9a2c;
+}
+
+.tile[data-look='scarecrow-ground'] {
+  --face-1: #eedcc0;
+  --face-2: #9a7448;
+}
+
+/* A crow sitting in the corner of its tile, black on a pale ground so that
+   it shows on any tile; and with the flock whole, his tiles that could be
+   taken in a pair to scatter it ringed in his hat band's red. The crows
+   counted in the top bar are on the same ground, lit up red once they're
+   a whole flock. */
+.tile.crowed::after {
+  content: '🐦‍⬛';
+  position: absolute;
+  top: 5%;
+  left: 6%;
+  padding: 0.08em 0.18em;
+  border-radius: 9px;
+  background: #fffaf0;
+  box-shadow:
+    0 0 4px rgba(40, 30, 20, 0.5),
+    inset 0 0 0 1px #d6c8aa;
+  font: max(10px, calc(var(--tile-w) * 0.3)) / 1 system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
+.tile.can-scare::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 calc(var(--tile-w) * 0.07) rgba(190, 56, 38, 0.95),
+    inset 0 0 calc(var(--tile-w) * 0.2) rgba(255, 168, 120, 0.7);
+  pointer-events: none;
+}
+
+.crow-count {
+  padding: 0 0.2em;
+  border-radius: 8px;
+  background: #fffaf0;
+  box-shadow: inset 0 0 0 1px #d6c8aa;
+}
+
+#crows.whole .crow-count {
+  background: #ffe0d6;
+  box-shadow:
+    0 0 6px rgba(190, 56, 38, 0.85),
+    inset 0 0 0 1px #be3826;
+}
+
+/* A crow flying up and away, scattered or fed, on a pale glow so that it
+   shows against the board, veering off to one side. */
+.float.crow-off {
+  font-size: max(14px, calc(var(--tile-w) * 0.42));
+  text-shadow:
+    0 0 3px rgba(255, 255, 255, 0.95),
+    0 0 8px rgba(255, 255, 255, 0.6);
+  animation: crow-off 1.3s ease-in both;
+}
+
+@keyframes crow-off {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, -70%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--veer, 1) * 320%), -620%) scale(0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float.crow-off {
+    animation: fade 1.2s ease-out both;
+  }
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {

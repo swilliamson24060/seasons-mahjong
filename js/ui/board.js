@@ -804,6 +804,34 @@ export class Board {
     for (const i of landed) this.restart(this.tiles[i].el, 'landing');
   }
 
+  // On the Start of Fall's scarecrow, the crows on the move: those he
+  // scattered, or that ate their fill, fly up and away from where they
+  // sat; and a crow landing, or hopping off a tile taken, drops on to its
+  // new one, unless the flock flew off with it.
+  crowsMoved({ from, landed, hopped, fed }) {
+    from.forEach((i, k) => {
+      if (i >= 0) this.flyOff(i, k);
+    });
+    if (fed) return;
+    for (const i of [landed, ...hopped.map(([, to]) => to)]) if (i >= 0) this.restart(this.tiles[i].el, 'landing');
+  }
+
+  // A crow flying up and away from a tile, each next one veering the other
+  // way, a moment after the last.
+  flyOff(i, k = 0) {
+    const [x, y] = this.centre(i);
+    const el = document.createElement('div');
+    el.className = 'float crow-off';
+    el.textContent = '🐦‍⬛';
+    el.setAttribute('aria-hidden', 'true');
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.setProperty('--veer', k % 2 ? -1 : 1);
+    el.style.animationDelay = `${k * 70}ms`;
+    this.el.append(el);
+    setTimeout(() => el.remove(), 1400 + k * 70);
+  }
+
   // A rose opens on the vase: its rose pops out as it blooms.
   opened(tiles) {
     this.refresh();
@@ -950,6 +978,15 @@ export class Board {
       const on = `${before} ${before === 1 ? 'step' : 'steps'} on`;
       return `${name}, ${middle ? "the middle of the maze, the way through's end" : 'on the way through'}, ${on}: take it in turn, for points; taken sooner, it's a wrong turn, just a pair`;
     }
+    if (g.him) {
+      const crow = g.hasCrow(i) ? ', a crow on it' : '';
+      if (g.isHim(i)) {
+        const n = g.perches.length;
+        const crows = g.flockWhole ? 'a whole flock of six' : `${n} ${n === 1 ? 'crow' : 'crows'}`;
+        return `${name}, of the scarecrow himself${crow}: taken with another tile of him, he flaps his arms and scatters the crows, ${n ? `${crows} in the corn now, for ${n * POINTS.crow + (g.flockWhole ? POINTS.wholeFlock : 0)} points` : 'though none are in the corn now'}`;
+      }
+      if (crow) return `${name}${crow}: taken, the crow hops on to another tile`;
+    }
     if (g.crabOn(i)) return `${name}, with a sand crab on it: it can't be taken while the crab is there; take a pair right beside it to send the crab back into its burrow`;
     if (g.rules.equinox) {
       const side = sideOf(g.layout, i);
@@ -1035,6 +1072,7 @@ export class Board {
     // On the Liberty Bell, the tiles its crack has climbed through, and the
     // tile at its tip.
     const cracked = new Set(g.bell ? crackedTiles(g.layout, g.present, g.bell.crack) : []);
+    const scaring = new Set(g.flockWhole ? g.flapTiles() : []);
     // On its fire engine, the tiles still to come, off the board.
     const coming = g.tilesToCome();
     // On the Start of Fall's county fair, after dark, the Ferris wheel's
@@ -1186,6 +1224,10 @@ export class Board {
       // On its corn maze, a tile of the way through, and the next step.
       el.classList.toggle('on-way', g.onWay(i));
       el.classList.toggle('way-next', g.isNextStep(i));
+      // On its scarecrow, a crow sitting on a tile; and with the flock
+      // whole, his tiles that could be taken in a pair now to scatter it.
+      el.classList.toggle('crowed', g.hasCrow(i));
+      el.classList.toggle('can-scare', scaring.has(i));
       // On its luck of the Irish, the tile a four-leaf clover shows on
       // carries it, with the matches it keeps for, deeper at the last.
       const lucky = g.hasClover(i);
@@ -1222,7 +1264,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars || g.way) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars || g.way || g.him) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }

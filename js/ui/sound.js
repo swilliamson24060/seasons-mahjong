@@ -2510,6 +2510,52 @@ export class Sound {
     }
   }
 
+  // On its scarecrow, the crows: one landing in the corn, a caw and its
+  // wings settling; scattered, the scarecrow's sleeves flapping in the
+  // wind, a clatter of wings taking off and the crows cawing as they go,
+  // and for a whole flock a bright run of bells after them; and the crows
+  // that have eaten their fill flying off on their own, slow, lazy caws
+  // and their wings beating away.
+  crows(what = 'land') {
+    if (!this.on) return;
+    const at = this.now;
+    if (what === 'land') {
+      this.caw(at, 600, 0.05);
+      this.rustle(at + 0.18, 0.25, 900, 500, 0.04);
+      return;
+    }
+    if (what === 'fed') {
+      [[0, 470], [0.38, 430], [0.8, 400]].forEach(([t, f]) => this.caw(at + t, f, 0.05));
+      for (let k = 0; k < 5; k++) this.rustle(at + 0.2 + k * 0.22, 0.18, 700, 1100, 0.045 * (1 - k * 0.15));
+      return;
+    }
+    [0, 0.14].forEach((t) => this.rustle(at + t, 0.16, 400, 900, 0.07));
+    for (let k = 0; k < 8; k++) this.rustle(at + 0.22 + k * 0.05 + Math.random() * 0.02, 0.09, 800, 1800, 0.06);
+    [[0.3, 640], [0.45, 560], [0.62, 700]].forEach(([t, f]) => this.caw(at + t, f, 0.055));
+    if (what === 'whole') [1319, 1568, 2093].forEach((f, k) => this.bell(f, at + 0.85 + k * 0.1, 0.03, 1.2));
+  }
+
+  // A crow's caw: a harsh, nasal note falling away, rasping in its throat,
+  // its voice lifted, as the throat's narrow band takes most of it.
+  caw(at, f = 560, gain = 0.04) {
+    const o = this.ctx.createOscillator();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f, at);
+    o.frequency.exponentialRampToValueAtTime(f * 0.78, at + 0.2);
+    const throat = this.ctx.createBiquadFilter();
+    throat.type = 'bandpass';
+    throat.Q.value = 2.5;
+    throat.frequency.value = 1300;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(gain * 2.5, at + 0.025);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
+    o.connect(throat).connect(g).connect(this.master);
+    o.start(at);
+    o.stop(at + 0.27);
+    this.rustle(at, 0.2, 2200, 1500, gain * 0.5);
+  }
+
   // Night falling over the town on the Fourth, as its tiles turn over, and
   // the fireworks beginning: three rockets whistling up one after another,
   // each bursting with a bang and the crackle of its sparks; and the band's

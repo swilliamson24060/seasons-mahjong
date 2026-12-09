@@ -1,4 +1,4 @@
-import { SCHOOLBUS, APPLE, FAIR, MAZE } from './engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW } from './engine/layouts.js';
 
 // The Start of Fall: from green to gold, September's turn from summer into
 // fall, from the first day of school to the equinox on the 22nd, its signs
@@ -11,7 +11,9 @@ import { SCHOOLBUS, APPLE, FAIR, MAZE } from './engine/layouts.js';
 // county fair, keeps the Ferris wheel's cars for after dark, when its
 // lights come on (engine/dusk.js); the fourth, the corn maze, has the way
 // through it marked, from the gate to the middle, its steps taken in turn
-// (engine/maze.js); and the last, the leaves turn, a maple, is to turn
+// (engine/maze.js); the fifth, the scarecrow, has crows landing in the
+// corn, scattered by a pair from the scarecrow himself (engine/crows.js);
+// and the last, the leaves turn, a maple, is to turn
 // over halfway, as every holiday's last board does, from summer's green to
 // fall's gold, a tile left without a partner still green. Each chapter is
 // as Thanksgiving's days are (thanksgiving.js says what each part is for),
@@ -108,6 +110,41 @@ export function mazePart(L, i) {
 const WAY_PLACES = [[8, 16], [8, 14], [10, 14], [12, 14], [14, 14], [14, 12], [14, 10], [14, 8], [14, 6], [12, 6], [10, 6], [8, 6], [8, 8]];
 export const WAY = WAY_PLACES.map(([x, y]) => [...MAZE.x.keys()].find((i) => MAZE.x[i] === x && MAZE.y[i] === y && MAZE.z[i] === 0));
 
+// The scarecrow's look, each tile's part by where it is, in half tiles: his
+// straw hat, its crown raised on the red band round it and its brim out
+// wide; his head, a sack, its face raised on it; his arms out along the
+// post's crossbar, his sleeves plaid and the straw of his hands out at
+// either end; his shirt, a patch raised on it, his trousers denim, and the
+// straw of his feet hanging either side of the post; and the corn round
+// him under his arms, its tassels along the top, the tall corn raised
+// either side of him, and the ground at its foot.
+export function scarecrowPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  const [col, row] = [x / 2, y / 2];
+  if (z === 2) return row < 1 ? 'scarecrow-hat' : 'scarecrow-patch';
+  if (z === 1) {
+    if (row === 1) return 'scarecrow-band';
+    if (row === 2) return 'scarecrow-face';
+    if (row === 3) return 'scarecrow-sleeve';
+    if (col < 3 || col > 5) return 'scarecrow-tall';
+    if (row === 7) return 'scarecrow-straw';
+    return row === 6 ? 'scarecrow-trousers' : 'scarecrow-shirt';
+  }
+  if (row === 0) return 'scarecrow-hat';
+  if (row === 1) return 'scarecrow-brim';
+  if (row === 2) return 'scarecrow-head';
+  if (row === 3) return col === 0 || col === 8 ? 'scarecrow-straw' : 'scarecrow-crossbar';
+  if (col === 4) return 'scarecrow-post';
+  return row === 4 ? 'scarecrow-tassel' : row === 9 ? 'scarecrow-ground' : 'scarecrow-corn';
+}
+
+// The scarecrow himself, by the look: his hat, his head, his arms, his
+// shirt and trousers, and the straw of his hands and feet; a pair from him,
+// both its tiles in him, scatters the crows. His post and the corn are
+// not him.
+const HIMSELF = ['hat', 'brim', 'band', 'head', 'face', 'straw', 'sleeve', 'shirt', 'patch', 'trousers'].map((p) => `scarecrow-${p}`);
+export const HIM = [...SCARECROW.x.keys()].filter((i) => HIMSELF.includes(scarecrowPart(SCARECROW, i)));
+
 export const FALL = [
   {
     name: 'The first chapter',
@@ -149,10 +186,20 @@ export const FALL = [
     text: 'Then the corn maze, cut through a field of tall corn 🌽, with footprints marking the way through it, from the gate to the middle. Take the way\'s tiles in turn, from the gate: each one taken with its partner is a step along the way, for 10 points, the next one ringed, and the step onto the middle finds the way through, 50 more 🚩. A tile of the way taken out of turn is a wrong turn, just a pair.',
     twist: 'The way through 🌽: footprints mark the way from the gate to the middle. Take its tiles in turn: each is a step, 10 points, the next one ringed, and the middle 50 more. One taken out of turn is a wrong turn, just a pair.',
   },
+  {
+    name: 'The fifth chapter',
+    title: 'The scarecrow',
+    layout: SCARECROW,
+    rules: { treats: false, ghostsFloat: false, crows: { him: HIM } },
+    look: scarecrowPart,
+    sky: ['#d3dee6', '#a07a30'],
+    text: "Then the scarecrow 👒, out on his post in the cornfield with his arms out, and the crows come for the corn: one lands on a free tile every two matches, and stays. Only he can scare them: a pair from the scarecrow himself, both its tiles in him, flaps his arms and scatters every crow at once, 10 points a crow, and a whole flock of six 30 more. Let a seventh land, and they've eaten their fill and fly off, for nothing.",
+    twist: 'Scatter the crows 👒: a crow lands in the corn every two matches. A pair from the scarecrow, both its tiles in him, scatters them all, 10 points a crow, and a whole flock of six 30 more. A seventh, and they eat their fill and fly off.',
+  },
 ];
 
 // The chapter of the Start of Fall a board is for, if it is one of its
 // boards: played freely, by its address (#play/schoolbus, #play/apple,
-// #play/fair, #play/maze), a chapter's board plays by that chapter's
-// rules.
+// #play/fair, #play/maze, #play/scarecrow), a chapter's board plays by that
+// chapter's rules.
 export const fallOf = (layout) => FALL.find((d) => d.layout === layout);
