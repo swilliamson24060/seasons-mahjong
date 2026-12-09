@@ -452,6 +452,21 @@ test("the Start of Fall's flying south is heard, and not too loud: a pair flown 
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
+test("the Start of Fall's harvest moon is heard, and not too loud: a pair brought in by moonlight, a soft peal of three bells; and the moon moving a row, an owl hooting in the night", async () => {
+  const sounds = {
+    'a pair brought in': [1.4, (s) => s.moonlight()],
+    'the moon moving': [1.6, (s) => s.owl()],
+  };
+  const peaks = [];
+  for (const [name, [seconds, play]] of Object.entries(sounds)) {
+    const peak = peakOf(await render('halloween', seconds, play));
+    peaks.push(peak);
+    check(peak > 0.02, `${name}: too quiet, at ${peak.toFixed(3)}`);
+    check(peak < 0.95, `${name}: too loud, at ${peak.toFixed(2)}`);
+  }
+  return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
+});
+
 test("Labor Day's quitting time is heard, and not too loud: the factory's whistle blowing the end of the shift, one long blast of steam, three notes together, and the steam let go after it", async () => {
   const peak = peakOf(await render('halloween', 3, (s) => s.quittingTime()));
   check(peak > 0.02, `the whistle: too quiet, at ${peak.toFixed(3)}`);

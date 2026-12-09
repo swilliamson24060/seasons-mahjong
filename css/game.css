@@ -3891,6 +3891,143 @@ body.covered #board {
   pointer-events: none;
 }
 
+/* The Start of Fall's seventh board: the harvest moon, rising over the
+   barn on a September night. The night sky deep blue at the top, lighter
+   down to the horizon, a few stars in it; the moon full and golden, its
+   seas deeper, and its glow round it a hazy silver; the barn red under its
+   dark roof, light from the hayloft door, the big doors weathered grey;
+   the far hills dark blue, the stubble in the fields silvered, the corn
+   shocks gold on it; and the pumpkin patch's vines dark green, its
+   pumpkins orange, over the lane at the foot. */
+.tile[data-look='moon-night'] {
+  --face-1: #d8dcf0;
+  --face-2: #34407e;
+}
+
+.tile[data-look='moon-dusk'] {
+  --face-1: #e2e2f2;
+  --face-2: #5a5f9e;
+}
+
+.tile[data-look='moon-star'] {
+  --face-1: #fffdf0;
+  --face-2: #c9c6ea;
+}
+
+.tile[data-look='moon-glow'] {
+  --face-1: #fbf3da;
+  --face-2: #b9a57e;
+}
+
+.tile[data-look='moon-disc'] {
+  --face-1: #fff3cc;
+  --face-2: #e8a23c;
+}
+
+.tile[data-look='moon-sea'] {
+  --face-1: #fbe6b4;
+  --face-2: #c27e34;
+}
+
+.tile[data-look='moon-roof'] {
+  --face-1: #e0dcd8;
+  --face-2: #4a3c3a;
+}
+
+.tile[data-look='moon-gable'] {
+  --face-1: #f2d0c4;
+  --face-2: #8e2e26;
+}
+
+.tile[data-look='moon-barn'] {
+  --face-1: #f4cfc4;
+  --face-2: #9c3028;
+}
+
+.tile[data-look='moon-loft'] {
+  --face-1: #fff2c8;
+  --face-2: #d89a3a;
+}
+
+.tile[data-look='moon-door'] {
+  --face-1: #f3ece0;
+  --face-2: #8a7a66;
+}
+
+.tile[data-look='moon-hills'] {
+  --face-1: #d8e0e6;
+  --face-2: #3c4a5e;
+}
+
+.tile[data-look='moon-field'] {
+  --face-1: #eee8cc;
+  --face-2: #8a7e4c;
+}
+
+.tile[data-look='moon-shock'] {
+  --face-1: #f6e8b8;
+  --face-2: #b48e3e;
+}
+
+.tile[data-look='moon-patch'] {
+  --face-1: #e2e6c8;
+  --face-2: #4e5a32;
+}
+
+.tile[data-look='moon-pumpkin'] {
+  --face-1: #ffe2c0;
+  --face-2: #e06a1a;
+}
+
+.tile[data-look='moon-lane'] {
+  --face-1: #e8e0d0;
+  --face-2: #6e6454;
+}
+
+/* The moonlight lies across the board, a row deep, a soft silver-gold over
+   the tiles in it, and glides up a row as the moon rises, or down as it
+   sets; the moon itself is at its left end, kept on the board's edge so
+   that a phone's screen doesn't cut it in half. The tiles in it are pale
+   with its light. Once the board is clear, it fades. */
+.moon-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 99999;
+  pointer-events: none;
+  transition: top 0.6s ease, opacity 0.6s ease;
+}
+
+.moon-band.gone {
+  opacity: 0;
+}
+
+.moon-band::after {
+  content: '';
+  position: absolute;
+  inset: -10% 0;
+  border-radius: 10px;
+  background: linear-gradient(rgba(255, 250, 225, 0), rgba(255, 244, 205, 0.32) 30%, rgba(235, 238, 255, 0.32) 70%, rgba(255, 250, 225, 0));
+  box-shadow: 0 0 calc(var(--tile-w) * 0.3) rgba(255, 240, 200, 0.25);
+  mix-blend-mode: screen;
+}
+
+.moon-band::before {
+  content: '🌕';
+  position: absolute;
+  left: calc(var(--tile-w) * -0.12);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: calc(var(--tile-w) * 0.42);
+  line-height: 1;
+  filter: drop-shadow(0 0 5px rgba(255, 236, 180, 0.9));
+}
+
+.tile.moonlit {
+  --face-1: #fffdf2;
+  --face-2: #ebe2c0;
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {
@@ -5509,6 +5646,7 @@ body.covered #board {
   .planchette,
   .gold-ring,
   .disco-beam,
+  .moon-band,
   .star-band,
   .furrow-band,
   .glass,

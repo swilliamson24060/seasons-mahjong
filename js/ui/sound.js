@@ -2571,6 +2571,38 @@ export class Sound {
     for (let k = 0; k < 4; k++) this.rustle(at + 0.1 + k * 0.26, 0.16, 500, 1100, 0.05);
   }
 
+  // On its harvest moon: a pair brought in by moonlight, a soft peal of
+  // three bells, rising; and the moon moving a row, an owl hooting in the
+  // night, low and soft: hoo, h'hoo, hoo, hoo.
+  moonlight() {
+    if (!this.on) return;
+    [523.3, 659.3, 784].forEach((f, k) => this.bell(f, this.now + k * 0.15, 0.035, 2));
+  }
+
+  owl() {
+    if (!this.on) return;
+    const at = this.now;
+    [[0, 0.24], [0.46, 0.1], [0.6, 0.26], [1.02, 0.32]].forEach(([t, length]) => this.hoot(at + t, length));
+  }
+
+  // An owl's hoot: a low, round note swelling and dying away, falling a
+  // touch as it goes, a little breath in it.
+  hoot(at, length, f = 290, gain = 0.06) {
+    const o = this.ctx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f, at);
+    o.frequency.linearRampToValueAtTime(f * 0.94, at + length);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(gain, at + Math.min(0.06, length / 3));
+    g.gain.setValueAtTime(gain, at + length * 0.6);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + length + 0.08);
+    o.connect(g).connect(this.master);
+    o.start(at);
+    o.stop(at + length + 0.1);
+    this.rustle(at, length, 450, 300, gain * 0.15);
+  }
+
   // A Canada goose's honk: a nasal note lifting to its height and falling
   // away, reedy in its throat, falling further for a goose on its own.
   goose(at, f = 440, gain = 0.04, fall = 0.88) {

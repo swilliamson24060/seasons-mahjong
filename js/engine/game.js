@@ -63,6 +63,7 @@ import { duskAfter, carsOf, carsIn } from './dusk.js';
 import { wayPlaces, nextStep, walk, stepsIn, following, keptInTurn } from './maze.js';
 import { EVERY, FLOCK, himOf, flaps, crowsAfter, scattersAll, scaring, wayWithAt, perchOf } from './crows.js';
 import { inFormation, outOfFormation, formationIn, mostInFormation, flying, layFormation } from './formation.js';
+import { moonRowAt, rising, inMoonlight, broughtIn, broughtInBy, moonlit, forTheMoon } from './moonlight.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
 
@@ -84,7 +85,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // nails, the lunch pail's sandwiches, the tractor's furrows, the gears'
 // meshing, the locomotive's steam, the apple picking's pecks, the county
 // fair's rides after dark, the corn maze's way through, the scarecrow's
-// crows and the geese flying in formation. Nothing here
+// crows, the geese flying in formation and the harvest moon's light.
+// Nothing here
 // touches the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
 // 'hatch', 'gold',
@@ -95,7 +97,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
 // 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'safe', 'nails',
 // 'sandwich', 'furrow', 'mesh', 'steam', 'weigh', 'ride', 'dusk', 'walk',
-// 'crows', 'formation', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'crows', 'formation', 'moonlight', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -283,7 +285,10 @@ export const TREATS = ['candle', 'key', 'cat'];
 // flying south, formation: { places, lead }, the geese's places in their
 // V, tile by tile, and the lead goose's tiles, at its point, a pair with a
 // tile from each arm, from the two geese the same place back from the
-// point, flying in formation, for points (formation.js).
+// point, flying in formation, for points (formation.js); and on its
+// harvest moon, moonlight, the matches the moon stays on a row as it rises
+// up the board and sets again, a pair with both its tiles in the moonlit
+// row brought in, for points (moonlight.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -291,7 +296,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null, formation = null } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null, formation = null, moonlight = 0 } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -428,6 +433,11 @@ export class Game {
     this.lead = formation ? (formation.lead || []).slice() : null;
     this.formations = 0;
     this.strays = 0;
+    // On its harvest moon, the matches the moon stays on a row, 0 on a
+    // board without it, and the pairs brought in by its light
+    // (moonlight.js).
+    this.moonEvery = moonlight;
+    this.harvest = 0;
     // On Valentine's vase of roses, the roses, in the order they open; how
     // often one opens and how long it stays in bloom; and the match each was
     // taken on, 0 while it's still on the board (roses.js).
@@ -487,8 +497,9 @@ export class Game {
     // till after dark (dusk.js), its corn maze taking the way through it
     // in turn, clearing the row each step lies in to reach it (maze.js),
     // its scarecrow keeping his pairs till the flock is whole (crows.js),
-    // and its flying south flying the geese in formation where it can
-    // (formation.js).
+    // its flying south flying the geese in formation where it can
+    // (formation.js), and its harvest moon bringing pairs in by moonlight
+    // as the moon moves, keeping the rows it's coming to (moonlight.js).
     this.prefer = this.rings
       ? ringByRing(layout, this.rings.map((r) => r.tiles), seeded(seed ^ 0x68e31da4).shuffle(this.rings.map((_, k) => k)))
       : swans
@@ -549,7 +560,9 @@ export class Game {
                                                               ? scaring(this.him)
                                                               : this.places
                                                                 ? flying(this.places)
-                                                                : null;
+                                                                : this.moonEvery
+                                                                  ? moonlit(layout, this.moonEvery)
+                                                                  : null;
     // On Independence Day's fire engine, its columns, from the cab back, the
     // columns in and the matches until the next rolls in, and the columns
     // that have rolled in at once, with no pair left to take; set before the
@@ -2000,6 +2013,32 @@ export class Game {
     return this.lead !== null && this.present[i] === 1 && this.lead.includes(i);
   }
 
+  // On its harvest moon, the row the moon lights now, or -1 on a board
+  // without it; whether a tile still on the board is in its light; the
+  // matches until it moves; whether it moves up next, rising, rather than
+  // down, setting; and, just after a match, which way it has just moved,
+  // 'rises' or 'sets', or null if it hasn't.
+  get moonRow() {
+    return this.moonEvery ? moonRowAt(this.layout, this.matches, this.moonEvery) : -1;
+  }
+
+  inMoonlit(i) {
+    return this.moonEvery > 0 && this.present[i] === 1 && inMoonlight(this.layout, i, this.moonRow);
+  }
+
+  get untilMoonMoves() {
+    return this.moonEvery ? this.moonEvery - (this.matches % this.moonEvery) : Infinity;
+  }
+
+  get moonRising() {
+    return this.moonEvery > 0 && rising(this.layout, this.matches, this.moonEvery);
+  }
+
+  moonMoved() {
+    if (!this.moonEvery || this.left === 0 || this.matches % this.moonEvery !== 0) return null;
+    return moonRowAt(this.layout, this.matches, this.moonEvery) < moonRowAt(this.layout, this.matches - 1, this.moonEvery) ? 'rises' : 'sets';
+  }
+
   wingmatesOf(i) {
     if (this.places === null || this.places[i] === 0 || this.present[i] !== 1) return [];
     return this.freeTiles().filter((t) => this.places[t] === -this.places[i] && MATCH[this.faces[t]] === MATCH[this.faces[i]]);
@@ -2523,6 +2562,56 @@ export class Game {
     if (!outOfFormation(this.places, a, b)) return false;
     const could = (t) => this.places[t] !== 0 && this.places.some((k, u) => k === -this.places[t] && this.present[u] === 1 && MATCH[this.faces[u]] === MATCH[this.faces[t]]);
     return could(a) || could(b);
+  }
+
+  // On the Start of Fall's harvest moon, the hints' way bringing pairs in
+  // by moonlight: the way given, changed only where the change still wins
+  // and brings in as many pairs along the way as it does, or more, each
+  // pair counted by where the moon will be as it's taken. A pair in the
+  // moonlit row is taken now where it can be: the way given, if its next
+  // pair is brought in already; or else one of its pairs further along
+  // that would be, free now, taken first; or else two free tiles of a kind
+  // in the moonlit row made into a pair to take first, as Cupid's couples
+  // are (cupid.js), or a way found from where taking them leaves the tiles.
+  // Failing those, a next pair that would take a tile the moon is coming
+  // to in its next six moves, with another of its kind in its row, is put
+  // off: the first pair further along, free now, that takes none, taken
+  // first instead. Or the way given.
+  byMoonlight(way) {
+    const row = this.moonRow;
+    const count = (l) => broughtInBy(this.layout, l, this.matches, this.moonEvery);
+    const most = count(way);
+    const fine = (l) => count(l) >= most && this.holds(l);
+    const lit = (a, b) => MATCH[this.faces[a]] === MATCH[this.faces[b]] && broughtIn(this.layout, a, b, row);
+    if (!way.length || lit(...way[0])) return way;
+    for (let k = 1; k < way.length; k++) {
+      if (!lit(...way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
+      const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+      if (fine(tried)) return tried;
+    }
+    const free = this.freeTiles();
+    for (let i = 0; i < free.length; i++) {
+      for (let j = i + 1; j < free.length; j++) {
+        const [a, b] = [free[i], free[j]];
+        if (!lit(a, b)) continue;
+        const made = wayWith(way, [a, b], 1, fine);
+        if (made) return made;
+        const present = Uint8Array.from(this.present);
+        present[a] = present[b] = 0;
+        const { result, line } = solve(this.layout, { ...this.position(), present }, { budget: 20000 });
+        if (result === 'win' && count([[a, b], ...line]) >= most) return [[a, b], ...line];
+      }
+    }
+    const keep = forTheMoon(this.layout, this.faces, this.present, this.matches, this.moonEvery, 6);
+    if (keep[way[0][0]] || keep[way[0][1]]) {
+      for (let k = 1; k < way.length; k++) {
+        const [c, d] = way[k];
+        if (keep[c] || keep[d] || !this.isFree(c) || !this.isFree(d)) continue;
+        const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+        if (fine(tried)) return tried;
+      }
+    }
+    return way;
   }
 
   // On April Showers' watering can, which part of it a tile still on the
@@ -3412,6 +3501,13 @@ export class Game {
       this.strays++;
       entry.strayed = true;
     }
+    // On its harvest moon, a pair taken with both its tiles in the moonlit
+    // row is brought in by moonlight.
+    const moonPair = this.moonEvery > 0 && broughtIn(this.layout, a, b, this.moonRow);
+    if (moonPair) {
+      this.harvest++;
+      entry.moonlight = true;
+    }
     // On a board of songbirds, a pair whose two tiles touch flocks together.
     const flocked = this.rules.flock && touching(this.layout, a, b);
     if (flocked) {
@@ -4256,6 +4352,8 @@ export class Game {
       crows: crowing,
       formation: formed,
       outOfFormation: strayed,
+      moonlight: moonPair,
+      moonMoved: this.moonMoved(),
     };
     this.emit('match', result);
     if (thawed.length) this.emit('thaw', result);
@@ -4323,6 +4421,7 @@ export class Game {
     if (walking && (walking.steps || walking.wrong)) this.emit('walk', result);
     if (crowing && (crowing.scattered || crowing.landed >= 0 || crowing.fed || crowing.hopped.length)) this.emit('crows', result);
     if (formed || strayed) this.emit('formation', result);
+    if (moonPair || result.moonMoved) this.emit('moonlight', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
     if (treat) this.emit('treat', result);
@@ -4408,6 +4507,7 @@ export class Game {
       }
       if (last.formation) this.formations--;
       if (last.strayed) this.strays--;
+      if (last.moonlight) this.harvest--;
       if (last.leaps) this.leaps -= last.leaps;
       if (last.followers) {
         for (const t of last.followers) this.present[t] = 1;
@@ -4557,8 +4657,10 @@ export class Game {
   // that fills a peck when it can, and keeps from spilling; on its county
   // fair to one that keeps the cars till after dark; on its corn maze to
   // one that takes the way through in turn; on its scarecrow to one that
-  // keeps his pairs till the flock is whole, and then scatters it; and on
-  // its flying south to one that flies in formation when it can.
+  // keeps his pairs till the flock is whole, and then scatters it; on its
+  // flying south to one that flies in formation when it can; and on its
+  // harvest moon to one that brings a pair in by moonlight when it can, and
+  // keeps the tiles the moon is coming to.
   wayAhead() {
     if (!this.line && this.outlook !== 'lost') {
       const first = this.cars && this.untilDusk ? this.solveForDark() : this.way && this.wayNext < this.way.length ? this.solveForWay() : this.him && !this.flockWhole ? this.solveForCrows() : null;
@@ -4590,6 +4692,7 @@ export class Game {
     if (this.line && this.sweepRows) this.line = this.sweepDown(this.line);
     if (this.line && this.rules.equinox) this.line = this.meetHalfway(this.line);
     if (this.line && this.places) this.line = this.flyInFormation(this.line);
+    if (this.line && this.moonEvery) this.line = this.byMoonlight(this.line);
     if (this.line && this.crab) this.line = this.startleCrab(this.line);
     if (this.line && this.cherry >= 0 && this.present[this.cherry]) this.line = this.saveCherry(this.line);
     if (this.line && this.hatUp) this.line = this.holdRopes(this.line);
@@ -4727,7 +4830,9 @@ export class Game {
                                                     ? following(this.layout, this.way, this.wayAt)
                                                     : this.him
                                                       ? scaring(this.him, this.perches.length, this.matches)
-                                                      : this.prefer;
+                                                      : this.moonEvery
+                                                        ? moonlit(this.layout, this.moonEvery, this.matches)
+                                                        : this.prefer;
       // On the fire engine, the tiles still to come are dealt again too,
       // rolling in when they would.
       const coming = this.tilesToCome();

@@ -4730,14 +4730,14 @@ export const SCARECROW = parseLayout('Scarecrow', [
 
 // The Start of Fall's sixth board: flying south, the geese in their V high
 // over the fields, seen from the ground as they fly away south, the lead
-// goose lowest, at the V's point over the horizon, and four more back
-// along each arm, a row higher each, out to the corners of the sky. Each
+// goose lowest, at the V's point over the horizon, and four more back along
+// each arm, a row higher each, out toward the top corners of the sky. Each
 // goose is three tiles high, its wings in the sky and its body and head
 // raised on them; the sky is blue behind them, a whole row of it over the
 // last two. Along the horizon, a woodlot in its fall colours raised on the
-// far hills, and the farm at the right, its silo raised from the horizon
-// to the fields, its cap on that, and the barn beside it, its roof raised
-// on it; the fields nearer, green, then plowed, then the stubble, two hay
+// far hills, and the farm at the right, its silo raised from the horizon to
+// the fields, its cap on that, and the barn beside it, its roof raised on
+// it; the fields nearer, green, then plowed, then the stubble, two hay
 // bales raised on it (fall.js has the geese's places in the V, and their
 // parts, for their look). 124 tiles on three layers, nine across and ten
 // down.
@@ -4775,5 +4775,50 @@ export const GEESE = parseLayout('Geese', [
   ....#....
   ........#
   ......##.
+  `,
+]);
+
+// The Start of Fall's seventh board: the harvest moon, full and low,
+// rising over the barn on a September night, the moon raised over the
+// night sky, its lower edge behind the barn's roof, raised on it; the barn
+// below, the lower slopes of its roof raised over its gable, its hayloft
+// door and its big doors raised on its walls; the fields either side of it
+// under the far hills, a corn shock raised in each, and the pumpkin patch
+// in front, three pumpkins raised on it, over the lane at the foot (fall.js
+// has its parts, for its look). 132 tiles on three layers, nine across and
+// eleven down.
+export const MOON = parseLayout('Harvest moon', [
+  `
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  #########
+  `,
+  `
+  .........
+  ...###...
+  ..#####..
+  ..#####..
+  ...###...
+  ..#####..
+  ....#....
+  #.......#
+  ...###...
+  .#..#..#.
+  .........
+  `,
+  `
+  .........
+  .........
+  .........
+  .........
+  ...###...
   `,
 ]);

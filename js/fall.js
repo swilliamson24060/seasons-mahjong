@@ -1,4 +1,5 @@
-import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE } from './engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE, MOON } from './engine/layouts.js';
+import { EVERY } from './engine/moonlight.js';
 
 // The Start of Fall: from green to gold, September's turn from summer into
 // fall, from the first day of school to the equinox on the 22nd, its signs
@@ -15,13 +16,15 @@ import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE } from './engine/layouts
 // corn, scattered by a pair from the scarecrow himself (engine/crows.js);
 // the sixth, flying south, has the geese in their V, a pair from the two
 // geese the same place back from the point, one on each arm, flying in
-// formation (engine/formation.js); and the last, the leaves turn, a maple,
-// is to turn
-// over halfway, as every holiday's last board does, from summer's green to
-// fall's gold, a tile left without a partner still green. Each chapter is
-// as Thanksgiving's days are (thanksgiving.js says what each part is for),
-// and PLAN.md has its boards and twists. Until the Start of Fall's own
-// tiles are drawn, its boards wear Halloween's.
+// formation (engine/formation.js); the seventh, the harvest moon, has the
+// moon's light on a row at a time, rising up the board and setting again,
+// a pair from the moonlit row brought in by moonlight
+// (engine/moonlight.js); and the last, the leaves turn, a maple, is to
+// turn over halfway, as every holiday's last board does, from summer's
+// green to fall's gold, a tile left without a partner still green. Each
+// chapter is as Thanksgiving's days are (thanksgiving.js says what each
+// part is for), and PLAN.md has its boards and twists. Until the Start of
+// Fall's own tiles are drawn, its boards wear Halloween's.
 
 // The school bus's look, each tile's part by where it is, in half tiles:
 // across its roof its lights, red at the corners and amber inside them,
@@ -188,6 +191,42 @@ export const PLACES = [...GEESE.x.keys()].map((i) => {
 // The lead goose's tiles, at the V's point, on neither arm.
 export const LEAD = [...GEESE.x.keys()].filter((i) => GEESE.x[i] === 8 && GEESE.y[i] === 10);
 
+// The harvest moon's stars in the night sky, its seas on its face, and its
+// glow on the sky round it, by column and row, in whole tiles; and whether
+// a place is the moon's, its face three tiles across at the top and the
+// foot and five between.
+const STARS = new Set(['1,0', '7,0', '0,2', '8,3', '1,4']);
+const SEAS = new Set(['3,2', '4,2', '5,3']);
+const GLOW = new Set(['3,0', '4,0', '5,0', '2,1', '6,1', '1,2', '7,2', '1,3', '7,3', '2,4', '6,4']);
+const isMoon = (col, row) => row >= 1 && row <= 4 && Math.abs(col - 4) <= (row === 1 || row === 4 ? 1 : 2);
+
+// The harvest moon's look, each tile's part by where it is, in half tiles:
+// the night sky, deep blue at the top and lighter down to the horizon, a
+// few stars in it; the moon raised on it, full and golden, its seas
+// deeper, and its glow round it, and on the sky behind it; the barn's roof
+// raised over the moon's lower edge, and the lower slopes of it raised
+// over the gable; the barn below, its hayloft door and its big doors
+// raised on its walls; the far hills either side of it at the horizon, and
+// the fields under them, a corn shock raised in each; and the pumpkin
+// patch in front, three pumpkins raised on it, over the lane at the foot.
+export function moonPart(L, i) {
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  const [col, row] = [x / 2, y / 2];
+  const at = `${col},${row}`;
+  if (z === 2) return 'moon-roof';
+  if (z === 1) {
+    if (row <= 4) return SEAS.has(at) ? 'moon-sea' : 'moon-disc';
+    return row === 5 ? 'moon-roof' : row === 6 ? 'moon-loft' : row === 7 ? 'moon-shock' : row === 8 ? 'moon-door' : 'moon-pumpkin';
+  }
+  if (row <= 4) {
+    if (GLOW.has(at) || isMoon(col, row)) return 'moon-glow';
+    return STARS.has(at) ? 'moon-star' : row <= 1 ? 'moon-night' : 'moon-dusk';
+  }
+  if (col >= 2 && col <= 6 && row <= 8) return row === 5 ? 'moon-gable' : 'moon-barn';
+  if (row === 5) return 'moon-hills';
+  return row <= 8 ? 'moon-field' : row === 9 ? 'moon-patch' : 'moon-lane';
+}
+
 export const FALL = [
   {
     name: 'The first chapter',
@@ -249,10 +288,20 @@ export const FALL = [
     text: "Then the geese 🪿, honking high over the fields as they fly south in their V: the lead goose at its point, and four more back along each arm. The two the same place back, one on each arm, are wingmates: take a pair with a tile from each arm, both from wingmates, and it flies in formation, for 20 points. Choose a goose's tile, and its wingmate's tiles that match it are ringed. The lead goose is on neither arm.",
     twist: 'In formation 🪿: the geese fly south in a V. A pair with a tile from each arm, both from the two geese the same place back from the point, flies in formation, 20 points. The lead goose, at the point, is on neither arm.',
   },
+  {
+    name: 'The seventh chapter',
+    title: 'The harvest moon',
+    layout: MOON,
+    rules: { treats: false, ghostsFloat: false, moonlight: EVERY },
+    look: moonPart,
+    sky: ['#1d2a5c', '#5a4026'],
+    text: "Then the harvest moon 🌕, full and low over the barn, so bright the harvest can be brought in by its light. Its light lies across the board a row at a time, from the foot: every four matches the moon rises a row, up to the top, and then sets again, back down. Take a pair with both its tiles in the moonlit row, and it's brought in by moonlight, for 10 points. Keep the pairs in the rows it's coming to.",
+    twist: 'By the light of the moon 🌕: the moonlight lies across a row, rising a row every four matches from the foot to the top, then setting again. A pair with both its tiles in the moonlit row is brought in, 10 points.',
+  },
 ];
 
 // The chapter of the Start of Fall a board is for, if it is one of its
 // boards: played freely, by its address (#play/schoolbus, #play/apple,
-// #play/fair, #play/maze, #play/scarecrow, #play/geese), a chapter's board
-// plays by that chapter's rules.
+// #play/fair, #play/maze, #play/scarecrow, #play/geese, #play/moon), a
+// chapter's board plays by that chapter's rules.
 export const fallOf = (layout) => FALL.find((d) => d.layout === layout);

@@ -1,10 +1,11 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE } from '../js/engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE, MOON } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { FALL, fallOf, busPart, applePart, fairPart, CARS, mazePart, WAY, scarecrowPart, HIM, geesePart, PLACES, LEAD } from '../js/fall.js';
+import { FALL, fallOf, busPart, applePart, fairPart, CARS, mazePart, WAY, scarecrowPart, HIM, geesePart, PLACES, LEAD, moonPart } from '../js/fall.js';
 import { formationIn } from '../js/engine/formation.js';
+import { EVERY, broughtInBy } from '../js/engine/moonlight.js';
 import { theme } from '../js/themes.js';
 
 const FIRST = FALL[0];
@@ -13,6 +14,7 @@ const THIRD = FALL[2];
 const FOURTH = FALL[3];
 const FIFTH = FALL[4];
 const SIXTH = FALL[5];
+const SEVENTH = FALL[6];
 
 // Its chapters, in turn, from back to school to the leaves turning.
 const CHAPTERS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'].map((n) => `The ${n} chapter`);
@@ -330,4 +332,55 @@ test("the geese's deals can be won in the order they were dealt, flying every go
   }
   equal(free / 200, 33, 'tiles free at the start');
   return '200 deals; 33 tiles free at the start';
+});
+
+test('the seventh chapter is the harvest moon: 132 tiles on three layers, nine across and eleven down, the full moon rising over the barn, its light rising up the board a row every four matches and setting again', () => {
+  equal(SEVENTH.name, 'The seventh chapter', "the seventh chapter's name");
+  equal(SEVENTH.title, 'The harvest moon', "the seventh chapter's title");
+  equal(fallOf(MOON), SEVENTH, "the harvest moon's chapter");
+  check(Object.keys(layouts).includes('MOON'), 'the harvest moon plays by its address, #play/moon');
+  equal(MOON.count, 132, 'tiles');
+  equal(MOON.width / 2, 9, 'tiles across');
+  equal(MOON.height / 2, 11, 'tiles down');
+  equal(MOON.depth, 3, 'layers');
+  equal(EVERY, 4, 'the matches the moon stays on a row');
+  equal(JSON.stringify(dayOptions(SEVENTH)), JSON.stringify({ treats: false, ghostsFloat: false, moonlight: 4 }), 'the moon rising a row every four matches');
+  check(SEVENTH.twist.startsWith('By the light of the moon 🌕') && ['every four matches', 'from the foot to the top', 'setting again', 'moonlit row', '10 points'].every((w) => SEVENTH.twist.includes(w)), 'the twist not told');
+  check(['every four matches', 'sets again', 'moonlit row', 'brought in by moonlight', '10 points'].every((w) => SEVENTH.text.includes(w)), 'the card not telling the pairs brought in by moonlight');
+});
+
+test("the harvest moon reads as one, rising over the barn on a September night: the moon raised on the night sky, its glow round it, its lower edge behind the barn's roof; the barn, its hayloft door and its big doors; the fields either side under the far hills, a corn shock in each; and the pumpkin patch over the lane at the foot", () => {
+  const across = '0,2,4,6,8,10,12,14,16';
+  check([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20].every((y) => at(MOON, 0, y) === across), 'the night sky, the farm and the lane not nine tiles across');
+  equal([2, 4, 6, 8].map((y) => at(MOON, 1, y)).join(' | '), '6,8,10 | 4,6,8,10,12 | 4,6,8,10,12 | 6,8,10', 'the moon, full');
+  equal([10, 12, 14, 16, 18].map((y) => at(MOON, 1, y)).join(' | '), '4,6,8,10,12 | 8 | 0,16 | 6,8,10 | 2,8,14', "the roof's lower slopes, the hayloft door, the corn shocks, the big doors and the pumpkins");
+  equal(at(MOON, 2, 8), '6,8,10', "the roof's peak, over the moon's lower edge");
+  const parts = {};
+  for (let i = 0; i < MOON.count; i++) {
+    const p = moonPart(MOON, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  const names = ['night', 'dusk', 'star', 'glow', 'disc', 'sea', 'roof', 'gable', 'barn', 'loft', 'door', 'hills', 'field', 'shock', 'patch', 'pumpkin', 'lane'];
+  equal(names.map((p) => `${p} ${parts[`moon-${p}`]}`).join(', '), 'night 8, dusk 5, star 5, glow 27, disc 13, sea 3, roof 8, gable 5, barn 15, loft 1, door 3, hills 4, field 12, shock 2, patch 9, pumpkin 3, lane 9', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), MOON.count, 'every tile a part');
+  check([...MOON.x.keys()].every((i) => (MOON.z[i] === 1 && MOON.y[i] <= 8) === ['moon-disc', 'moon-sea'].includes(moonPart(MOON, i))), 'the moon not its face, raised on the sky');
+  equal(SEVENTH.look, moonPart, 'the harvest moon not tinted as its parts are');
+});
+
+test("the harvest moon's deals can be won in the order they were dealt, bringing pairs in by moonlight as the moon rises and sets", () => {
+  let free = 0;
+  let brought = 0;
+  let fewest = Infinity;
+  for (let seed = 1; seed <= 200; seed++) {
+    const g = new Game(MOON, { seed, ...dayOptions(SEVENTH) });
+    free += g.freeTiles().length;
+    const planned = broughtInBy(MOON, g.plan);
+    for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
+    check(g.won && g.harvest === planned, `seed ${seed}: not cleared, bringing in ${g.harvest} pairs by moonlight of ${planned}`);
+    brought += g.harvest;
+    fewest = Math.min(fewest, g.harvest);
+  }
+  check(fewest >= 20, `a deal's own order bringing in only ${fewest} pairs by moonlight`);
+  equal(free / 200, 38, 'tiles free at the start');
+  return `200 deals; ${(brought / 200).toFixed(1)} pairs brought in by moonlight, at least ${fewest}; 38 tiles free at the start`;
 });

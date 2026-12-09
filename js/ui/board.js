@@ -359,6 +359,15 @@ export class Board {
       this.beam.setAttribute('aria-hidden', 'true');
       el.append(this.beam);
     }
+    // On the Start of Fall's harvest moon, the moonlight, across the board
+    // over the row in its light, the moon at its end.
+    this.moonBand = null;
+    if (this.game.moonEvery) {
+      this.moonBand = document.createElement('div');
+      this.moonBand.className = 'moon-band';
+      this.moonBand.setAttribute('aria-hidden', 'true');
+      el.append(this.moonBand);
+    }
 
     el.onclick = (e) => {
       const i = this.tileAt(e);
@@ -548,10 +557,22 @@ export class Board {
     this.placeGlasses();
     this.placeDrops();
     this.placeBee();
+    this.placeMoon();
     if (!this.beam || !this.rowTop) return;
     const s = this.beam.style;
     s.top = `${this.rowTop(this.game.lightTop)}px`;
     s.height = `${this.game.rules.disco * this.rowHeight}px`;
+  }
+
+  // On the Start of Fall's harvest moon, the moonlight on the row it lights
+  // now, gliding there as the moon rises or sets, and fading once the
+  // board is clear.
+  placeMoon() {
+    if (!this.moonBand || !this.rowTop) return;
+    const s = this.moonBand.style;
+    s.top = `${this.rowTop(this.game.moonRow)}px`;
+    s.height = `${this.rowHeight}px`;
+    this.moonBand.classList.toggle('gone', this.game.left === 0);
   }
 
   // On Independence Day's marching band, the light over the half of the
@@ -1000,6 +1021,7 @@ export class Board {
       }
       if (g.isLead(i)) return `${name}, of the lead goose, at the V's point, on neither arm`;
     }
+    if (g.inMoonlit(i)) return `${name}, in the moonlight: take it with another tile in the moonlit row, and the pair is brought in by moonlight, for ${POINTS.moonlight} points`;
     if (g.crabOn(i)) return `${name}, with a sand crab on it: it can't be taken while the crab is there; take a pair right beside it to send the crab back into its burrow`;
     if (g.rules.equinox) {
       const side = sideOf(g.layout, i);
@@ -1137,6 +1159,7 @@ export class Board {
       el.classList.toggle('rocket', g.isRocket(i)); // on New Year's 9: a rocket, to set off
       el.classList.toggle('lit', g.isLit(i)); // and a tile a rocket's burst has lit
       el.classList.toggle('spotlit', g.inSpotlight(i)); // on New Year's 8: a tile in the disco ball's beam
+      el.classList.toggle('moonlit', g.inMoonlit(i)); // on the Start of Fall's harvest moon: a tile in the moonlight
       el.classList.toggle('balloon', g.hasBalloon(i)); // on New Year's 6: a tile with a balloon on it, to pop
       el.classList.toggle('coin', Boolean(g.foundAt) && i === g.coin && here); // on New Year's 7: where the lucky coin turned up
       // On New Year's 5, a sparkler, unlit, or burning with the matches it
@@ -1281,7 +1304,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars || g.way || g.him || g.places) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars || g.way || g.him || g.places || g.moonEvery) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }

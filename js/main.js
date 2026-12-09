@@ -1084,6 +1084,36 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
       toast(`Out of formation: a goose's tile flies in formation only with a tile of its wingmate, the goose the same place back on the other arm. Taken with any other, it's just a pair.`);
     }
   });
+  // On its harvest moon: a pair brought in by moonlight, a soft peal of
+  // bells, its points floating up over its second tile; and the moon
+  // moving a row, an owl hooting in the night. The first pair brought in
+  // is told, and the moon's first rising and its first setting.
+  const moved = game.moonEvery ? Math.floor(game.matches / game.moonEvery) : 0; // the moon's moves so far: up the board's rows, then down
+  let toldHarvest = game.harvest > 0;
+  let toldRise = moved > 0;
+  let toldSet = moved >= game.layout.height / 2;
+  game.on('moonlight', ({ b, moonlight, moonMoved }) => {
+    const words = [];
+    if (moonlight) {
+      sound.moonlight();
+      setTimeout(() => board.float(`+${POINTS.moonlight} 🌕`, b), 450); // after the pair's own points
+      if (!toldHarvest) {
+        toldHarvest = true;
+        words.push(`Brought in by moonlight 🌕! A pair with both its tiles in the moonlit row: ${POINTS.moonlight} points.`);
+      }
+    }
+    if (moonMoved) {
+      setTimeout(() => sound.owl(), moonlight ? 600 : 150);
+      if (moonMoved === 'rises' && !toldRise) {
+        toldRise = true;
+        words.push(`The moon rises a row 🌕, as it will every ${COUNT_WORDS[game.moonEvery]} matches, up to the top of the board, and then it sets again.`);
+      } else if (moonMoved === 'sets' && !toldSet) {
+        toldSet = toldRise = true;
+        words.push(`The moon is over the top, and sets 🌕, back down a row every ${COUNT_WORDS[game.moonEvery]} matches.`);
+      }
+    }
+    if (words.length) toast(words.join(' '));
+  });
   // On its lighthouse: footsteps on the stairs, for a pair with a tile from
   // them.
   game.on('match', ({ a, b }) => {
@@ -2407,6 +2437,14 @@ function update() {
   if (g.places) {
     $('formation').innerHTML = `🪿 <b>${g.formations}</b>`;
     $('formation').setAttribute('aria-label', `${g.formations} ${g.formations === 1 ? 'pair' : 'pairs'} flown in formation`);
+  }
+  // On its harvest moon, the pairs brought in by moonlight, and the
+  // matches until the moon moves a row.
+  $('harvest').hidden = !g.moonEvery;
+  if (g.moonEvery) {
+    const k = g.untilMoonMoves;
+    $('harvest').innerHTML = `🌕 <b>${g.harvest}</b> · ⏳ <b>${k}</b>`;
+    $('harvest').setAttribute('aria-label', `${g.harvest} ${g.harvest === 1 ? 'pair' : 'pairs'} brought in by moonlight; the moon ${g.moonRising ? 'rises' : 'sets'} a row in ${k} ${k === 1 ? 'match' : 'matches'}`);
   }
   // On its watering can, how full it is, and the pours made.
   $('can').hidden = !g.can;
