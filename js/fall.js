@@ -24,8 +24,8 @@ import { EVERY } from './engine/moonlight.js';
 // summer's green to fall's gold, a tile left without a partner still
 // green, a leaf that hasn't turned. Each chapter is as Thanksgiving's days
 // are (thanksgiving.js says what each part is for), and PLAN.md has its
-// boards and twists. Until the Start of Fall's own tiles are drawn, its
-// boards wear Halloween's.
+// boards and twists. Its boards wear the Start of Fall's own tiles
+// (ui/fall-faces.js) wherever they're played.
 
 // The school bus's look, each tile's part by where it is, in half tiles:
 // across its roof its lights, red at the corners and amber inside them,

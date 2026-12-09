@@ -30,6 +30,8 @@
 // - Independence Day's Uncle Sam, fire hose and drum roll, the gifts of
 //   the Fourth that fire engines bring;
 // - Labor Day's foreman, claw hammer and coffee break, from its toolboxes;
+// - the Start of Fall's farmer, orchard ladder and hayride, from its red
+//   barns;
 // - and the turtle's own, from its pond: a firefly, a frog and a ripple,
 //   brought by the koi.
 //
@@ -162,6 +164,16 @@ export const GIFTS = {
     used: { candle: 'The foreman points out a match, for free.', cat: 'Coffee break! Everyone downs tools, and the tiles get moved about: a free shuffle.', key: 'Choose a blocked tile for the claw hammer to pry free.' },
     keyName: 'claw hammer',
   },
+  fall: {
+    icons: { candle: '🧑‍🌾', key: '🪜', cat: '🌾' },
+    names: { candle: 'the farmer, to point you to a match', key: 'an orchard ladder, to reach a blocked tile', cat: 'a hayride, for a free shuffle' },
+    buttons: { key: 'Orchard ladder', cat: 'Hayride' },
+    help: { candle: 'The farmer points you to a match, for free.', key: 'An orchard ladder reaches one blocked tile and frees it.', cat: 'A hayride bumps the tiles about, for free.' },
+    came: (name) => `From the farm: ${name}.`,
+    from: () => 'Each pair of red barns brings something from the farm.',
+    used: { candle: 'The farmer points out a match, for free.', cat: 'All aboard the hayride! The tiles bump about over the fields: a free shuffle.', key: 'Choose a blocked tile for the orchard ladder to reach.' },
+    keyName: 'ladder',
+  },
 };
 
 // How a board's turning over is told: Halloween's midnight, or its sunrise
@@ -183,8 +195,10 @@ export const GIFTS = {
 // Day's quitting time, on its last board, when the factory's whistle
 // blows at the end of the day, its lost souls tiles kept on overtime; the
 // Start of Fall's leaves turning, on its last board, when the maple turns
-// from summer's green to fall's gold, its lost souls leaves still green;
-// and Groundhog Day's forecast, on a board in its tiles turning over outside
+// from summer's green to fall's gold, its lost souls leaves still green,
+// and its autumn, on a board in its tiles turning over outside its own,
+// the leaves turning there too, though with no maple to turn gold its
+// tiles turn over to the night; and Groundhog Day's forecast, on a board in its tiles turning over outside
 // its own, when the groundhog comes out to look for his shadow, its lost
 // souls shadows. For each: the clock in the top bar, before the turn and
 // after; what its lost souls are; what it says at the turn, and three
@@ -351,6 +365,19 @@ export const TURNS = {
     score: { night: 'The leaves turn', day: 'The leaves turn', souls: 'Still green', none: 'none left green' },
     ring: () => 'mapleTurns',
   },
+  autumn: {
+    ahead: (n) => `🌳 <b>${n}</b> to fall`,
+    after: () => '🍁 the leaves turn',
+    soul: '🍃',
+    soulsAhead: 'Leaves still green if fall came now',
+    soulsWoke: 'Leaves still green',
+    turned: () => 'The leaves turn! Fall is here, and the tiles turn over.',
+    woke: (n) => (n ? `${n} ${n === 1 ? 'leaf is' : 'leaves are'} still green: green leaves match each other.` : 'Every leaf has turned.'),
+    prompt: "Three matches till the leaves turn. Hold the moon to see fall's side coming, and take pairs that match on both sides.",
+    moon: "Hold to see fall's side (or hold Space)",
+    score: { night: 'The leaves turn', day: 'The leaves turn', souls: 'Still green', none: 'none left green' },
+    ring: () => 'mapleTurns',
+  },
   forecast: {
     ahead: (n) => `⛅ <b>${n}</b> to the forecast`,
     after: () => '⛅ the forecast',
@@ -368,7 +395,7 @@ export const TURNS = {
 
 // The turning over each holiday's tiles are told in, on a board outside
 // its own that turns over.
-const TURN_OF = { halloween: 'midnight', thanksgiving: 'sundown', christmas: 'twelfth', 'new-year': 'newyear', groundhog: 'forecast', valentines: 'question', showers: 'may', turtle: 'dusk', spring: 'lamb', summer: 'sunset', independence: 'fireworks', labor: 'quitting' };
+const TURN_OF = { halloween: 'midnight', thanksgiving: 'sundown', christmas: 'twelfth', 'new-year': 'newyear', groundhog: 'forecast', valentines: 'question', showers: 'may', turtle: 'dusk', spring: 'lamb', summer: 'sunset', independence: 'fireworks', labor: 'quitting', fall: 'autumn' };
 
 // The words a board outside the holidays' own is told in: those of the
 // tiles it wears, or Halloween's for tiles with none of their own.

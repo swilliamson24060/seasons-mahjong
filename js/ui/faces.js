@@ -11,6 +11,7 @@ import { SPRING_FACES } from './spring-faces.js';
 import { SUMMER_FACES } from './summer-faces.js';
 import { INDEPENDENCE_FACES } from './independence-faces.js';
 import { LABOR_FACES } from './labor-faces.js';
+import { FALL_FACES } from './fall-faces.js';
 
 // The faces, drawn in code as SVG symbols on a 60 by 80 tile and gathered in
 // one hidden sprite that every tile points into. Outlines and small dark
@@ -25,10 +26,10 @@ import { LABOR_FACES } from './labor-faces.js';
 // (newyear-faces.js), Groundhog Day's (groundhog-faces.js), Valentine's
 // Day's (valentine-faces.js), April Showers' (showers-faces.js), the Start
 // of Spring's (spring-faces.js), the Summer Beach Season's
-// (summer-faces.js), Independence Day's (independence-faces.js) and Labor
-// Day's (labor-faces.js); and the turtle's own, a turtle's pond
-// (turtle-faces.js), which it wears whatever holiday is chosen. A board
-// says which set its tiles wear.
+// (summer-faces.js), Independence Day's (independence-faces.js), Labor
+// Day's (labor-faces.js) and the Start of Fall's (fall-faces.js); and the
+// turtle's own, a turtle's pond (turtle-faces.js), which it wears whatever
+// holiday is chosen. A board says which set its tiles wear.
 const SETS = {
   halloween: { prefix: 'face-', draw: (f) => draw(f), index: 'index' },
   thanksgiving: { prefix: 'face-tg-', index: 'index-tg', ...THANKSGIVING },
@@ -42,6 +43,7 @@ const SETS = {
   summer: { prefix: 'face-su-', index: 'index-su', ...SUMMER_FACES },
   independence: { prefix: 'face-id-', index: 'index-id', ...INDEPENDENCE_FACES },
   labor: { prefix: 'face-lb-', index: 'index-lb', ...LABOR_FACES },
+  fall: { prefix: 'face-fa-', index: 'index-fa', ...FALL_FACES },
 };
 
 // The groups with an index in a corner, in the group's colour, which the tile
@@ -120,8 +122,8 @@ function draw(f) {
 // Groundhog Day's, --index-vl-eyes for Valentine's, --index-sh-eyes for
 // April Showers', --index-tt-eyes for the turtle's, --index-sp-eyes for
 // the Start of Spring's, --index-su-eyes for the beach season's,
-// --index-id-eyes for Independence Day's and --index-lb-eyes for Labor
-// Day's.
+// --index-id-eyes for Independence Day's, --index-lb-eyes for Labor Day's
+// and --index-fa-eyes for the Start of Fall's.
 function index(f, set) {
   if (!indexed(f)) return '';
   const ring = 'stroke:var(--face-1);stroke-width:4;stroke-linejoin:round;paint-order:stroke';

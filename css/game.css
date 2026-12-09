@@ -511,6 +511,13 @@ body.covered #board {
   --index-lb-monster: #2c5f9e;
   --index-lb-flower: #c0392b;
   --index-lb-moon: #3f7d27;
+  /* The Start of Fall's: the hay's gold for the hay bales, a pencil's orange for the pencils, slate for the slates, the woods' green for fall's creatures, chicory's violet for the roadside flowers and cotton candy's pink for the fair's treats. */
+  --index-fa-eyes: #8f6a12;
+  --index-fa-bones: #cc5414;
+  --index-fa-graves: #44546a;
+  --index-fa-monster: #3d7a2c;
+  --index-fa-flower: #6a3fb8;
+  --index-fa-moon: #c63f7c;
   position: absolute;
   width: calc(var(--tile-w) - var(--gap));
   height: calc(var(--tile-h) - var(--gap));
@@ -4832,6 +4839,12 @@ body.covered #board {
   --index-lb-monster: #a8c8ff;
   --index-lb-flower: #ff9a8a;
   --index-lb-moon: #9ee68a;
+  --index-fa-eyes: #efd078;
+  --index-fa-bones: #ffa772;
+  --index-fa-graves: #b9c8dc;
+  --index-fa-monster: #9fe28a;
+  --index-fa-flower: #c9a8ff;
+  --index-fa-moon: #ffa8cf;
 }
 
 .tile.night:where(:not([data-look^='maple-'])) svg {
@@ -4851,9 +4864,10 @@ body.covered #board {
    beach season's is a lost flip-flop, glowing the warm gold of the
    sunset; Independence Day's is a dud, a firecracker that fizzled,
    glowing the red of a fuse gone out; Labor Day's is overtime, a time
-   card punched late, glowing the amber of a lamp left on; and the
-   turtle's is a shy turtle, tucked into his shell, glowing a pond
-   green. */
+   card punched late, glowing the amber of a lamp left on; the Start of
+   Fall's is still green, a leaf that hasn't turned, glowing summer's
+   green; and the turtle's is a shy turtle, tucked into his shell,
+   glowing a pond green. */
 [data-faces='christmas'] .tile.soul svg {
   filter: drop-shadow(0 0 4px rgba(255, 128, 48, 0.9));
 }
@@ -4888,6 +4902,10 @@ body.covered #board {
 
 [data-faces='labor'] .tile.soul svg {
   filter: drop-shadow(0 0 4px rgba(255, 186, 76, 0.95));
+}
+
+[data-faces='fall'] .tile.soul svg {
+  filter: drop-shadow(0 0 4px rgba(120, 210, 110, 0.95));
 }
 
 [data-faces='turtle'] .tile.soul svg {

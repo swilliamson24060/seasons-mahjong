@@ -11,7 +11,7 @@ import { formationIn } from '../js/engine/formation.js';
 import { EVERY, broughtInBy } from '../js/engine/moonlight.js';
 import { theme } from '../js/themes.js';
 import { scoreOf, POINTS } from '../js/score.js';
-import { TURNS } from '../js/words.js';
+import { TURNS, GIFTS, wordsOf } from '../js/words.js';
 import { Sound } from '../js/ui/sound.js';
 
 const FIRST = FALL[0];
@@ -521,4 +521,16 @@ test("the leaves turning is told in its own words, the leaves turning with none 
   check(w.turned().includes("summer's green to fall's gold"), 'the maple turning, told');
   equal(w.ring(), 'mapleTurns', 'the sound of the turn');
   check(typeof Sound.prototype.mapleTurns === 'function', 'no sound of the maple turning');
+});
+
+test("a board in the Start of Fall's tiles outside its own gives its treats, from its red barns, and turning over is told as the leaves turning, with no maple there to turn gold", () => {
+  const { treatSet, turnSet } = wordsOf('fall');
+  equal(`${treatSet} ${turnSet}`, 'fall autumn', "the Start of Fall's treats and turning over, in its own words");
+  const g = GIFTS.fall;
+  equal(Object.values(g.icons).join(' '), '🧑‍🌾 🪜 🌾', 'the farmer, the orchard ladder and the hayride');
+  check(g.from().includes('red barns') && g.names.key.includes('orchard ladder') && g.used.cat.includes('hayride'), 'the treats, told');
+  const w = TURNS.autumn;
+  equal(`${w.ahead(3)} | ${w.after()} | ${w.soul} | ${w.score.souls}`, '🌳 <b>3</b> to fall | 🍁 the leaves turn | 🍃 | Still green', 'the top bar and the score, as on the maple');
+  check(!/maple|gold/i.test([w.turned(), w.soulsAhead, w.prompt, w.moon].join(' ')), 'told as the maple turning gold, where its tiles turn over to the night');
+  equal(w.ring(), TURNS.leaves.ring(), 'the leaves turning, heard');
 });

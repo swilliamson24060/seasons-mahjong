@@ -9,7 +9,7 @@
 // since other games on the same site share the browser's cache store.
 
 const PREFIX = 'seasons-';
-const CACHE = `${PREFIX}102`;
+const CACHE = `${PREFIX}103`;
 const SLOW = 3500; // ms to wait on the network before answering from the cache
 
 const FILES = [
@@ -58,6 +58,7 @@ const FILES = [
   'js/ui/summer-faces.js',
   'js/ui/independence-faces.js',
   'js/ui/labor-faces.js',
+  'js/ui/fall-faces.js',
   'js/engine/deal.js',
   'js/engine/doorbusters.js',
   'js/engine/football.js',
