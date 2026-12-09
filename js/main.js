@@ -2490,8 +2490,9 @@ function update() {
 // The sky behind the board: the hour's own, or the dawn once the sun is up;
 // on a day of a run, the day's, or its night sky once dusk has fallen, as
 // at the county fair; and outside them, the sky of the holiday chosen
-// last; but for the night sky of the page's styles once the tiles turn
-// over.
+// last; but once the tiles turn over, the night sky of the page's styles,
+// or the board's own sky for its turned side, as the maple's is fall's
+// gold.
 function sky() {
   const s = document.body.style;
   let colours = null;
@@ -2501,7 +2502,7 @@ function sky() {
   } else if (game.sideName !== 'night') {
     const day = runDay >= 0 ? RUNS[runId].days[runDay] : null;
     colours = day ? (game.dark && day.nightSky) || day.sky : (theme(saved.theme) || theme('halloween')).sky;
-  }
+  } else colours = dayFor(game.layout)?.turnedSky || null;
   if (colours) {
     s.setProperty('--sky-top', colours[0]);
     s.setProperty('--sky-low', colours[1]);

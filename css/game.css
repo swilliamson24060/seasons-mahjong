@@ -4028,6 +4028,93 @@ body.covered #board {
   --face-2: #ebe2c0;
 }
 
+/* The Start of Fall's last board: the maple in its full crown, still
+   summer's green, darkest at the crown's edge, in the shade, and brighter a
+   layer at a time up to its top, in the sun; its trunk and roots brown,
+   and the grass along the foot. Once the leaves turn, its other side is
+   fall's, not the night's: the crown scarlet at its edge, orange, amber,
+   and gold at its top, the bark a shade darker, and fallen leaves on the
+   grass. A leaf left without a partner is still green, and a tile chosen
+   shows it. */
+.tile[data-look='maple-top'] {
+  --face-1: #f6fbe2;
+  --face-2: #a8cf5c;
+}
+
+.tile[data-look='maple-crown'] {
+  --face-1: #eef7dc;
+  --face-2: #82b94c;
+}
+
+.tile[data-look='maple-leaves'] {
+  --face-1: #e6f1d6;
+  --face-2: #629f42;
+}
+
+.tile[data-look='maple-edge'] {
+  --face-1: #dcebd0;
+  --face-2: #46813c;
+}
+
+.tile[data-look='maple-trunk'] {
+  --face-1: #ece2d6;
+  --face-2: #7c5e46;
+}
+
+.tile[data-look='maple-roots'] {
+  --face-1: #e8dccd;
+  --face-2: #6a4e3a;
+}
+
+.tile[data-look='maple-grass'] {
+  --face-1: #eef5d8;
+  --face-2: #76ad4c;
+}
+
+.tile.night:not(.soul, .selected)[data-look='maple-top'] {
+  --face-1: #fff8d8;
+  --face-2: #f2c230;
+}
+
+.tile.night:not(.soul, .selected)[data-look='maple-crown'] {
+  --face-1: #fff2d2;
+  --face-2: #eea232;
+}
+
+.tile.night:not(.soul, .selected)[data-look='maple-leaves'] {
+  --face-1: #ffead6;
+  --face-2: #e57a2e;
+}
+
+.tile.night:not(.soul, .selected)[data-look='maple-edge'] {
+  --face-1: #ffe2d8;
+  --face-2: #cc4630;
+}
+
+.tile.night:not(.soul, .selected)[data-look='maple-trunk'] {
+  --face-1: #ebdfd2;
+  --face-2: #6e4e38;
+}
+
+.tile.night:not(.soul, .selected)[data-look='maple-roots'] {
+  --face-1: #e6d8c8;
+  --face-2: #5e4230;
+}
+
+.tile.night:not(.soul, .selected)[data-look='maple-grass'] {
+  --face-1: #fdeccc;
+  --face-2: #c27a34;
+}
+
+.tile.soul:not(.selected)[data-look^='maple-'] {
+  --face-1: #e8f5d4;
+  --face-2: #4f9a3c;
+}
+
+.tile.soul[data-look^='maple-'] svg {
+  filter: drop-shadow(0 0 4px rgba(120, 210, 110, 0.95));
+}
+
 /* A light over the half of the board the band steps on next, which
    marches across to the other half with each step. */
 .march-side {
@@ -4663,7 +4750,10 @@ body.covered #board {
   --edge-deep: #7f9db2;
 }
 
-.tile.night {
+/* The night side: dark tiles, their drawings lit, as at the Long Night's
+   midnight; but for the maple's, whose other side is fall's gold, not the
+   night's (its look, above). */
+.tile.night:where(:not([data-look^='maple-'])) {
   --ink: #ece6ff;
   --paper: #f3efff;
   --face-1: #36316c;
@@ -4744,7 +4834,7 @@ body.covered #board {
   --index-lb-moon: #9ee68a;
 }
 
-.tile.night svg {
+.tile.night:where(:not([data-look^='maple-'])) svg {
   filter: drop-shadow(0 0 1.6px rgba(190, 215, 255, 0.7));
 }
 
@@ -4810,7 +4900,7 @@ body.covered #board {
   transform: translate(1px, -2px);
 }
 
-.tile.night.selected {
+.tile.night.selected:where(:not([data-look^='maple-'])) {
   --face-1: #5a4aa0;
   --face-2: #352c78;
 }

@@ -1,4 +1,4 @@
-import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE, MOON } from './engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE, MOON, MAPLE } from './engine/layouts.js';
 import { EVERY } from './engine/moonlight.js';
 
 // The Start of Fall: from green to gold, September's turn from summer into
@@ -19,12 +19,13 @@ import { EVERY } from './engine/moonlight.js';
 // formation (engine/formation.js); the seventh, the harvest moon, has the
 // moon's light on a row at a time, rising up the board and setting again,
 // a pair from the moonlit row brought in by moonlight
-// (engine/moonlight.js); and the last, the leaves turn, a maple, is to
-// turn over halfway, as every holiday's last board does, from summer's
-// green to fall's gold, a tile left without a partner still green. Each
-// chapter is as Thanksgiving's days are (thanksgiving.js says what each
-// part is for), and PLAN.md has its boards and twists. Until the Start of
-// Fall's own tiles are drawn, its boards wear Halloween's.
+// (engine/moonlight.js); and the last, the leaves turn, a maple in its
+// full crown, turns over halfway, as every holiday's last board does, from
+// summer's green to fall's gold, a tile left without a partner still
+// green, a leaf that hasn't turned. Each chapter is as Thanksgiving's days
+// are (thanksgiving.js says what each part is for), and PLAN.md has its
+// boards and twists. Until the Start of Fall's own tiles are drawn, its
+// boards wear Halloween's.
 
 // The school bus's look, each tile's part by where it is, in half tiles:
 // across its roof its lights, red at the corners and amber inside them,
@@ -227,6 +228,20 @@ export function moonPart(L, i) {
   return row <= 8 ? 'moon-field' : row === 9 ? 'moon-patch' : 'moon-lane';
 }
 
+// The maple's look, each tile's part by where it is, in half tiles: its
+// crown, darkest at its edge, where its leaves are in the shade, and
+// brighter a layer at a time up to its top, in the sun; its trunk, raised
+// from its roots up into the crown; its roots; and the grass along the
+// foot. Once the leaves turn, the crown goes from summer's greens to
+// fall's colours, red at its edge and gold at its top (game.css).
+export function maplePart(L, i) {
+  const [row, z] = [L.y[i] / 2, L.z[i]];
+  if (row === 10) return 'maple-grass';
+  if (row === 9 && z === 0) return 'maple-roots';
+  if (row >= 8 || (z === 1 && row === 7)) return 'maple-trunk';
+  return ['maple-edge', 'maple-leaves', 'maple-crown', 'maple-top'][z];
+}
+
 export const FALL = [
   {
     name: 'The first chapter',
@@ -298,10 +313,23 @@ export const FALL = [
     text: "Then the harvest moon 🌕, full and low over the barn, so bright the harvest can be brought in by its light. Its light lies across the board a row at a time, from the foot: every four matches the moon rises a row, up to the top, and then sets again, back down. Take a pair with both its tiles in the moonlit row, and it's brought in by moonlight, for 10 points. Keep the pairs in the rows it's coming to.",
     twist: 'By the light of the moon 🌕: the moonlight lies across a row, rising a row every four matches from the foot to the top, then setting again. A pair with both its tiles in the moonlit row is brought in, 10 points.',
   },
+  {
+    name: 'The eighth chapter',
+    title: 'The leaves turn',
+    layout: MAPLE,
+    rules: { treats: false, ghostsFloat: false, turn: 1 / 2 },
+    words: 'leaves',
+    look: maplePart,
+    sky: ['#9fd0ec', '#3f6a2e'],
+    turnedSky: ['#c9873a', '#5a2410'],
+    text: "And last, the leaves turn 🍁. The maple's in its full crown, still summer's green, and halfway through, it turns: every tile turns over from summer's green to fall's gold. Hold the moon, or Space, to see it coming, and before then, take pairs that match on both sides. A tile left without a partner is still green 🍃, a leaf that hasn't turned: green leaves match each other, and stay where they were left.",
+    twist: "The leaves turn 🍁: halfway, every tile turns over from summer's green to fall's gold: hold the moon 🌙, or Space, to peek, and take pairs that match on both sides. Tiles left without a partner are still green 🍃, and match each other.",
+  },
 ];
 
 // The chapter of the Start of Fall a board is for, if it is one of its
 // boards: played freely, by its address (#play/schoolbus, #play/apple,
-// #play/fair, #play/maze, #play/scarecrow, #play/geese, #play/moon), a
-// chapter's board plays by that chapter's rules.
+// #play/fair, #play/maze, #play/scarecrow, #play/geese, #play/moon,
+// #play/maple), a chapter's board plays by that chapter's rules, the
+// maple's turning over from summer's green to fall's gold.
 export const fallOf = (layout) => FALL.find((d) => d.layout === layout);

@@ -4822,3 +4822,51 @@ export const MOON = parseLayout('Harvest moon', [
   ...###...
   `,
 ]);
+
+// The Start of Fall's last board: a maple in its full crown, on its trunk,
+// the crown's leaves piled up to its top on four layers, its trunk raised
+// from its roots up into the crown, and the grass along the foot (fall.js
+// has its parts, for its look). The full set of 144 tiles on four layers,
+// nine across and eleven down.
+export const MAPLE = parseLayout('Maple', [
+  `
+  ..#####..
+  .#######.
+  #########
+  #########
+  #########
+  #########
+  .#######.
+  ..#####..
+  ....#....
+  ...###...
+  #########
+  `,
+  `
+  .........
+  ..#####..
+  .#######.
+  .#######.
+  .#######.
+  .#######.
+  ..#####..
+  ....#....
+  ....#....
+  ....#....
+  `,
+  `
+  .........
+  .........
+  ..#####..
+  .#######.
+  .#######.
+  ..#####..
+  `,
+  `
+  .........
+  .........
+  .........
+  ...###...
+  ...###...
+  `,
+]);

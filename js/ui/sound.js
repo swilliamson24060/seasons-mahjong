@@ -2649,6 +2649,19 @@ export class Sound {
     this.rustle(at + 2, 0.9, 3500, 500, 0.06);
   }
 
+  // The Start of Fall's maple turning, as its tiles turn over: a breeze
+  // rising through its crown and dying away, the leaves rustling in it, and
+  // a few notes falling, one after another, as the first gold leaves drift
+  // down.
+  mapleTurns() {
+    if (!this.on) return;
+    const at = this.now;
+    this.rustle(at, 1.3, 350, 1500, 0.12);
+    this.rustle(at + 0.8, 1.2, 1500, 400, 0.09);
+    for (let k = 0; k < 10; k++) this.rustle(at + 0.4 + Math.random() * 0.9, 0.02 + Math.random() * 0.02, 2500 + Math.random() * 3000, 1500 + Math.random() * 1000, 0.04 + Math.random() * 0.03);
+    [84, 79, 76, 72, 67].forEach((m, k) => this.musicBox(m, at + 0.9 + k * 0.24 + (k % 2) * 0.05, 0.08));
+  }
+
   // Tiles left in the sun too long burning: a sizzle, crackling as it goes.
   sunburn() {
     if (!this.on) return;

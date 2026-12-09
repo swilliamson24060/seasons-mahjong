@@ -1,12 +1,18 @@
 import { test, check, equal } from './run.js';
 import * as layouts from '../js/engine/layouts.js';
-import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE, MOON } from '../js/engine/layouts.js';
+import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE, MOON, MAPLE } from '../js/engine/layouts.js';
+import { isFree } from '../js/engine/layout.js';
+import { MATCH, LOST } from '../js/engine/tiles.js';
 import { Game } from '../js/engine/game.js';
+import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { FALL, fallOf, busPart, applePart, fairPart, CARS, mazePart, WAY, scarecrowPart, HIM, geesePart, PLACES, LEAD, moonPart } from '../js/fall.js';
+import { FALL, fallOf, busPart, applePart, fairPart, CARS, mazePart, WAY, scarecrowPart, HIM, geesePart, PLACES, LEAD, moonPart, maplePart } from '../js/fall.js';
 import { formationIn } from '../js/engine/formation.js';
 import { EVERY, broughtInBy } from '../js/engine/moonlight.js';
 import { theme } from '../js/themes.js';
+import { scoreOf, POINTS } from '../js/score.js';
+import { TURNS } from '../js/words.js';
+import { Sound } from '../js/ui/sound.js';
 
 const FIRST = FALL[0];
 const SECOND = FALL[1];
@@ -15,6 +21,7 @@ const FOURTH = FALL[3];
 const FIFTH = FALL[4];
 const SIXTH = FALL[5];
 const SEVENTH = FALL[6];
+const EIGHTH = FALL[7];
 
 // Its chapters, in turn, from back to school to the leaves turning.
 const CHAPTERS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'].map((n) => `The ${n} chapter`);
@@ -383,4 +390,135 @@ test("the harvest moon's deals can be won in the order they were dealt, bringing
   check(fewest >= 20, `a deal's own order bringing in only ${fewest} pairs by moonlight`);
   equal(free / 200, 38, 'tiles free at the start');
   return `200 deals; ${(brought / 200).toFixed(1)} pairs brought in by moonlight, at least ${fewest}; 38 tiles free at the start`;
+});
+
+test("the eighth chapter is the leaves turning: a maple in its full crown, on its trunk, the full set of 144 tiles on four layers, nine across and eleven down, the most of the eight, turning over halfway from summer's green to fall's gold, a tile left without a partner still green", () => {
+  equal(EIGHTH.name, 'The eighth chapter', "the eighth chapter's name");
+  equal(EIGHTH.title, 'The leaves turn', "the eighth chapter's title");
+  equal(fallOf(MAPLE), EIGHTH, "the maple's chapter");
+  check(Object.keys(layouts).includes('MAPLE'), 'the maple plays by its address, #play/maple');
+  equal(MAPLE.count, 144, 'tiles');
+  equal(MAPLE.width / 2, 9, 'tiles across');
+  equal(MAPLE.height / 2, 11, 'tiles down');
+  equal(MAPLE.depth, 4, 'layers');
+  check(FALL.every((d, k) => k === 0 || d.layout.count > FALL[k - 1].layout.count), 'the boards not growing chapter by chapter');
+  const options = dayOptions(EIGHTH);
+  equal(JSON.stringify(options), JSON.stringify({ treats: false, ghostsFloat: false, turnAt: 36 }), 'turning over after 36 matches, halfway');
+  equal(new Game(MAPLE, { seed: 1, ...options }).sideName, 'day', "the side it starts on, summer's");
+  equal(EIGHTH.words, 'leaves', 'told as the leaves turning');
+  check(EIGHTH.turnedSky?.length === 2 && EIGHTH.turnedSky.join() !== EIGHTH.sky.join(), "no sky of its own for fall's side");
+  check(['halfway through', "summer's green to fall's gold", 'match on both sides', 'still green 🍃', "a leaf that hasn't turned", 'stay where they were left'].every((w) => EIGHTH.text.includes(w)), "the card doesn't tell the leaves turning, or what a tile left alone becomes");
+  check(EIGHTH.twist.startsWith('The leaves turn 🍁') && ["summer's green to fall's gold", 'match on both sides', 'still green 🍃', 'match each other'].every((w) => EIGHTH.twist.includes(w)), "the twist doesn't tell the leaves turning");
+});
+
+test('the maple reads as one: its crown round and full, its leaves piled up on four layers to its top; its trunk raised from its roots up into the crown; and the grass along the foot', () => {
+  const across = '0,2,4,6,8,10,12,14,16';
+  const [five, seven] = ['4,6,8,10,12', '2,4,6,8,10,12,14'];
+  equal([0, 2, 4, 6, 8, 10, 12, 14].map((y) => at(MAPLE, 0, y)).join(' | '), [five, seven, across, across, across, across, seven, five].join(' | '), 'the crown, round');
+  equal([16, 18, 20].map((y) => at(MAPLE, 0, y)).join(' | '), `8 | 6,8,10 | ${across}`, 'the trunk, its roots, and the grass across the foot');
+  equal([2, 4, 6, 8, 10, 12].map((y) => at(MAPLE, 1, y)).join(' | '), [five, seven, seven, seven, seven, five].join(' | '), "the crown's leaves piled on its edge");
+  equal([14, 16, 18].map((y) => at(MAPLE, 1, y)).join(' | '), '8 | 8 | 8', 'the trunk, raised from its roots up into the crown');
+  equal([4, 6, 8, 10].map((y) => at(MAPLE, 2, y)).join(' | '), [five, seven, seven, five].join(' | '), 'the crown piled higher');
+  equal([6, 8].map((y) => at(MAPLE, 3, y)).join(' | '), '6,8,10 | 6,8,10', "the crown's top");
+  const parts = {};
+  for (let i = 0; i < MAPLE.count; i++) {
+    const p = maplePart(MAPLE, i);
+    parts[p] = (parts[p] || 0) + 1;
+  }
+  equal(['edge', 'leaves', 'crown', 'top', 'trunk', 'roots', 'grass'].map((p) => `${p} ${parts[`maple-${p}`]}`).join(', '), 'edge 60, leaves 38, crown 24, top 6, trunk 4, roots 3, grass 9', 'its parts, for its look');
+  equal(Object.values(parts).reduce((a, b) => a + b, 0), MAPLE.count, 'every tile a part');
+  equal(EIGHTH.look, maplePart, 'the maple not tinted as its parts are');
+});
+
+test("the maple's deals can be won through the turn, and a player who takes pairs that match on both sides leaves no leaf still green", () => {
+  const options = dayOptions(EIGHTH);
+  let free = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const g = new Game(MAPLE, { seed, ...options });
+    free += g.freeTiles().length;
+    let green = null;
+    for (const [a, b] of g.plan) {
+      const m = g.match(a, b);
+      check(m, `seed ${seed}: a pair of the deal's own order cannot be taken`);
+      if (!m) break;
+      if (m.turned) green = m.souls.length;
+    }
+    check(g.won, `seed ${seed}: not cleared`);
+    equal(`${green} ${g.sideName}`, '0 night', `seed ${seed}: the leaves still green as the maple turned, and the side it ended on`);
+  }
+  equal(free / 100, 43, 'tiles free at the start');
+  let won = 0;
+  let green = 0;
+  for (let seed = 1; seed <= 100; seed++) {
+    const r = new Game(MAPLE, { seed, ...options });
+    const pick = seeded(seed * 31 + 7);
+    while (!r.won && r.pairs().length) {
+      const pairs = r.pairs();
+      const m = r.match(...pairs[Math.floor(pick() * pairs.length)]);
+      if (m.turned) green += m.souls.length;
+    }
+    if (r.won) won++;
+  }
+  return `100 deals; 43 tiles free at the start; taking pairs at random, ${won} of 100 boards won, ${(green / 100).toFixed(1)} leaves still green a board`;
+});
+
+test('a leaf still green stays where it was left, held down as any tile is, and matches only another; and the score counts them', () => {
+  const options = dayOptions(EIGHTH);
+  let green = 0;
+  let held = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = new Game(MAPLE, { seed, ...options });
+    // Pairs that don't match on fall's side, taken before the maple turns,
+    // leave their partners alone there.
+    while (g.turnAhead && g.pairs().length) {
+      const pairs = g.pairs();
+      g.match(...(pairs.find(([a, b]) => MATCH[g.sides[1][a]] !== MATCH[g.sides[1][b]]) || pairs[0]));
+    }
+    if (g.turnAhead) continue; // stuck before the maple turned
+    const kept = [...MAPLE.x.keys()].filter((i) => g.present[i] && g.faces[i] === LOST);
+    green += kept.length;
+    const down = kept.filter((i) => !isFree(MAPLE, g.present, i));
+    held += down.length;
+    for (const t of down) check(!g.isFree(t), `seed ${seed}: a leaf still green held down, free`);
+    check(g.pairs().every(([a, b]) => (g.faces[a] === LOST) === (g.faces[b] === LOST)), `seed ${seed}: a leaf still green paired with a tile of another kind`);
+    const row = scoreOf(g, 0, TURNS.leaves.score).rows.find(([what]) => what === 'Still green');
+    equal(row && `${row[1]} | ${row[2]}`, `${kept.length} × 10 | ${kept.length * POINTS.soul}`, `seed ${seed}: the score's row for the leaves still green`);
+  }
+  check(green > 0 && held > 0, `${green} still green, ${held} of them held down: none to show held`);
+  return `12 deals: ${green} leaves still green, ${held} of them covered or hemmed in`;
+});
+
+// Leaves still green held down, a careless pair before the maple turns can
+// leave one under its partner, and the board lost.
+test('the hints find a way through the leaves turning, from a move of your own, wherever one is still there', () => {
+  const options = dayOptions(EIGHTH);
+  let tried = 0;
+  for (let seed = 1; seed <= 10; seed++) {
+    const g = new Game(MAPLE, { seed, ...options });
+    const own = g.pairs().find(([a, b]) => MATCH[g.sides[1][a]] !== MATCH[g.sides[1][b]]) || g.pairs()[0];
+    g.match(...own);
+    g.suggest();
+    if (g.outlook !== 'win') continue;
+    tried++;
+    while (!g.won) {
+      const pair = g.hint();
+      check(pair && g.match(...pair), `seed ${seed}: the hint with ${g.left} tiles left`);
+      if (!pair) break;
+    }
+  }
+  check(tried >= 6, `only ${tried} of 10 boards stayed winnable`);
+  return `${tried} of 10 boards stayed winnable, and the hints won them all`;
+});
+
+test("the leaves turning is told in its own words, the leaves turning with none left green, and the maple turning is heard", () => {
+  const g = new Game(MAPLE, { seed: 4, ...dayOptions(EIGHTH) });
+  for (const [a, b] of g.plan) g.match(a, b);
+  const rows = scoreOf(g, 0, TURNS.leaves.score).rows.map((r) => r[0]);
+  check(rows.includes('The leaves turn with none left green'), `the rows: ${rows.join(', ')}`);
+  const w = TURNS.leaves;
+  equal(`${w.ahead(3)} | ${w.after()} | ${w.soul}`, '🌳 <b>3</b> to fall | 🍁 the leaves turn | 🍃', 'the top bar, before and after');
+  check(w.woke(2).includes('2 leaves are still green') && w.woke(1).includes('1 leaf is still green') && w.woke(0) === 'Every leaf has turned.', 'the turn, told');
+  check(w.turned().includes("summer's green to fall's gold"), 'the maple turning, told');
+  equal(w.ring(), 'mapleTurns', 'the sound of the turn');
+  check(typeof Sound.prototype.mapleTurns === 'function', 'no sound of the maple turning');
 });

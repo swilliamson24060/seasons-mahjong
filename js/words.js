@@ -181,8 +181,10 @@ export const GIFTS = {
 // fireworks, on its last board, when night falls over the town and the
 // fireworks begin, its lost souls duds, firecrackers that fizzled; Labor
 // Day's quitting time, on its last board, when the factory's whistle
-// blows at the end of the day, its lost souls tiles kept on overtime; and
-// Groundhog Day's forecast, on a board in its tiles turning over outside
+// blows at the end of the day, its lost souls tiles kept on overtime; the
+// Start of Fall's leaves turning, on its last board, when the maple turns
+// from summer's green to fall's gold, its lost souls leaves still green;
+// and Groundhog Day's forecast, on a board in its tiles turning over outside
 // its own, when the groundhog comes out to look for his shadow, its lost
 // souls shadows. For each: the clock in the top bar, before the turn and
 // after; what its lost souls are; what it says at the turn, and three
@@ -335,6 +337,19 @@ export const TURNS = {
     moon: "Hold to see the evening's side (or hold Space)",
     score: { night: 'Quitting time', day: 'Quitting time', souls: 'Overtime', none: 'no overtime' },
     ring: () => 'quittingTime',
+  },
+  leaves: {
+    ahead: (n) => `🌳 <b>${n}</b> to fall`,
+    after: () => '🍁 the leaves turn',
+    soul: '🍃',
+    soulsAhead: 'Leaves still green if the maple turned now',
+    soulsWoke: 'Leaves still green',
+    turned: () => "The maple turns! Every tile turns over from summer's green to fall's gold.",
+    woke: (n) => (n ? `${n} ${n === 1 ? 'leaf is' : 'leaves are'} still green: green leaves match each other.` : 'Every leaf has turned.'),
+    prompt: "Three matches till the leaves turn. Hold the moon to see fall's side coming, and take pairs that match on both sides.",
+    moon: "Hold to see fall's side (or hold Space)",
+    score: { night: 'The leaves turn', day: 'The leaves turn', souls: 'Still green', none: 'none left green' },
+    ring: () => 'mapleTurns',
   },
   forecast: {
     ahead: (n) => `⛅ <b>${n}</b> to the forecast`,
