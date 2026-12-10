@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>Cover</title>
 <!-- The cover for the game's itch.io page, 630 by 500, for tools/shots.py
-     to take a picture of: the title in the game's lettering, under a waning
-     moon, over a hand of the game's own tiles. -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&display=swap">
+     to take a picture of: the title in Seasons' own lettering and the
+     menu's gold, under a night sky, the icon's, over a hand of the game's
+     own tiles, one from each holiday's set, round the year. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap">
 <link rel="stylesheet" href="../css/game.css">
 <style>
   html, body { width: 630px; height: 500px; margin: 0; padding: 0; overflow: hidden; }
@@ -14,26 +15,8 @@
     display: block;
     position: relative;
     background:
-      radial-gradient(60% 45% at 50% 108%, rgba(255, 140, 40, 0.22), transparent 70%),
-      radial-gradient(125% 100% at 50% 0%, #6e2f52 0%, #321f4c 48%, #0e0a17 100%);
-  }
-  .moon {
-    position: absolute;
-    right: -34px;
-    top: -30px;
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 42% 40%, #fffbe8, #f4e2ac 58%, #d6bd78);
-    box-shadow: 0 0 60px 18px rgba(255, 236, 170, 0.28);
-  }
-  .moon::after {
-    /* a shadow across it, for a waning moon */
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle at 18% 60%, rgba(46, 26, 64, 0.85) 34%, transparent 35%);
+      radial-gradient(48% 30% at 50% 16%, rgba(244, 207, 107, 0.16), transparent 70%),
+      radial-gradient(125% 100% at 50% 0%, #2c3a6e 0%, #182453 46%, #0b1028 100%);
   }
   .star {
     position: absolute;
@@ -46,44 +29,45 @@
     right: 0;
     margin: 0;
     text-align: center;
-    font-weight: 400;
-    font-family: Creepster, fantasy, serif;
+    font-weight: 600;
+    font-family: Fredoka, system-ui, sans-serif;
     line-height: 1;
   }
   h1 {
-    top: 40px;
-    font-size: 112px;
-    letter-spacing: 0.04em;
-    color: #ff9f1c;
-    text-shadow: 0 6px 0 #5b1e00, 0 0 34px rgba(255, 159, 28, 0.4);
+    top: 30px;
+    font-size: 100px;
+    letter-spacing: 0.01em;
+    color: #f4cf6b;
+    text-shadow: 0 5px 0 #7a5716, 0 0 34px rgba(244, 207, 107, 0.35);
   }
   h2 {
-    top: 160px;
-    font-size: 42px;
-    letter-spacing: 0.22em;
-    color: #f0e8f8;
-    text-shadow: 0 3px 0 #2b1640;
+    top: 142px;
+    font-size: 32px;
+    letter-spacing: 0.3em;
+    padding-left: 0.3em; /* the last letter's spacing, so the words sit in the middle */
+    text-transform: uppercase;
+    color: #eef1fb;
+    text-shadow: 0 3px 0 #141c3d;
   }
-  .fan {
-    --tile-w: 116px;
-    --tile-h: 155px;
-    --lift: 12px;
+  .hand {
+    --tile-w: 62px;
+    --tile-h: 83px;
+    --lift: 7px;
     --gap: 0px;
     position: absolute;
-    left: calc(50% - 58px);
-    top: 248px;
+    left: calc(50% - 31px);
+    top: 214px;
   }
-  .fan .tile {
-    transform-origin: 50% 330%; /* a pivot well below, so that the hand fans out */
+  .hand .tile {
+    transform-origin: 50% 435%; /* a pivot well below, so that the hand fans out round it */
     cursor: default;
   }
 </style>
 </head>
 <body>
-  <div class="moon"></div>
   <h1>Seasons</h1>
   <h2>Mah Jong</h2>
-  <div class="fan" id="fan"></div>
+  <div class="hand" id="hand"></div>
   <script type="module">
     import { sprite, symbolId } from '../js/ui/faces.js';
     import { FACE } from '../js/engine/tiles.js';
@@ -97,28 +81,34 @@
       star.className = 'star';
       const size = 1 + next() * 2.2;
       Object.assign(star.style, { left: `${next() * 630}px`, top: `${next() * 300}px`, width: `${size}px`, height: `${size}px`, opacity: 0.35 + next() * 0.55 });
-      document.body.insertBefore(star, document.querySelector('.moon'));
+      document.body.insertBefore(star, document.querySelector('h1'));
     }
 
-    // A hand of tiles: day faces in the middle, one with its big corner
-    // number, night faces glowing at the ends, and the jack-o'-lantern last,
-    // so that it lies on top. The night faces have no number, so that their
-    // drawings fill their tiles.
+    // A hand of twelve tiles, one from each holiday's set, round the year
+    // from New Year's to Christmas, each the face that says its holiday best,
+    // and only the groundhog with a big corner letter, his wind's.
     const hand = [
-      ['brew', true, -26],
-      ['ghost', false, -13],
-      ['eyes-1', false, 13],
-      ['lost-soul', true, 26],
-      ['lantern', false, 0],
+      ['lantern', 'new-year'], // a party hat
+      ['vampire', 'groundhog'], // the groundhog
+      ['lantern', 'valentines'], // a box of chocolates
+      ['ghost', 'spring'], // a lamb
+      ['lantern', 'showers'], // rain boots
+      ['lantern', 'summer'], // a pail and spade
+      ['brew', 'independence'], // the Statue of Liberty
+      ['lantern', 'labor'], // a toolbox
+      ['lantern', 'fall'], // a red barn
+      ['lantern', 'halloween'], // a jack-o'-lantern
+      ['lantern', 'thanksgiving'], // a turkey
+      ['brew', 'christmas'], // a Christmas tree
     ];
-    const fan = document.getElementById('fan');
-    for (const [key, night, angle] of hand) {
+    const el = document.getElementById('hand');
+    hand.forEach(([key, set], i) => {
       const tile = document.createElement('div');
-      tile.className = `tile${night ? ' night' : ''}`;
-      tile.style.transform = `rotate(${angle}deg)${angle ? '' : ' translateY(-14px)'}`;
-      tile.innerHTML = `<svg viewBox="0 0 60 80"><use href="#${symbolId(FACE[key])}"/></svg>`;
-      fan.append(tile);
-    }
+      tile.className = 'tile';
+      tile.style.transform = `rotate(${-55 + i * 10}deg)`;
+      tile.innerHTML = `<svg viewBox="0 0 60 80"><use href="#${symbolId(FACE[key], set)}"/></svg>`;
+      el.append(tile);
+    });
     await document.fonts.ready;
     document.title = 'ready'; // for anyone watching it in a browser
   </script>

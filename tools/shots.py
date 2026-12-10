@@ -30,11 +30,11 @@ PHONE_WINDOW = (600, 844, 2)
 # and for a phone, the middle to cut out.
 PICTURES = [
     ('cover.png', 'cover.html', (630, 500, 1), None),
-    ('1-midnight-glow.png', 'stage.html#crypt', DESKTOP, None),
-    ('2-planchette-hint.png', 'stage.html#bat', DESKTOP, None),
+    ('1-holidays.png', 'stage.html#holidays', DESKTOP, None),
+    ('2-five-gold-rings.png', 'stage.html#rings', DESKTOP, None),
     ('3-phone-magnifier.png', 'stage.html#magnifier/{}x{}'.format(*PHONE), PHONE_WINDOW, PHONE),
     ('4-phone-score.png', 'stage.html#cleared/{}x{}'.format(*PHONE), PHONE_WINDOW, PHONE),
-    ('5-classic-turtle.png', 'stage.html#turtle', DESKTOP, None),
+    ('5-leaves-turn.png', 'stage.html#maple', DESKTOP, None),
 ]
 
 

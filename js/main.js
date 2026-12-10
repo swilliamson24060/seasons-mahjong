@@ -2506,7 +2506,9 @@ function update() {
 // at the county fair; and outside them, the sky of the holiday chosen
 // last; but once the tiles turn over, the night sky of the page's styles,
 // or the board's own sky for its turned side, as the maple's is fall's
-// gold.
+// gold. A phone colours the top of the screen, over the page, with the
+// sky's top, so that the page runs up into it, whichever sky it is.
+const tint = document.querySelector('meta[name="theme-color"]');
 function sky() {
   const s = document.body.style;
   let colours = null;
@@ -2524,6 +2526,8 @@ function sky() {
     s.removeProperty('--sky-top');
     s.removeProperty('--sky-low');
   }
+  const top = getComputedStyle(document.body).getPropertyValue('--sky-top').trim();
+  if (tint && top) tint.content = top;
 }
 
 // The words the board in play is told in (words.js): its turning over, and
