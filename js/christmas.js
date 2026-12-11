@@ -9,7 +9,7 @@ import { PEARTREE, DOVES, HEN, SONGBIRD, RINGS, GOOSE, SWAN, PAIL, DANCER, CROWN
 // over halfway, as the Sunday Scaries' do at sundown, and is told in its own
 // words (main.js has them), its lost souls lumps of coal. Each day is as
 // Thanksgiving's are (thanksgiving.js says what each part is for), with
-// lovebirds, on the second day's board, for a kind's two pairs taken one
+// lovebirds, on the second day's board, for two pairs of a suit taken one
 // straight after the other, eggs, on the third's, for how many of the tiles
 // that start blocked are eggs, hatching as they come free, flock, on the
 // fourth's, for pairs whose two tiles touch,
@@ -40,8 +40,8 @@ export const TWELVE_DAYS = [
     layout: DOVES,
     rules: { treats: false, ghostsFloat: false, lovebirds: true },
     sky: ['#4d4058', '#16121c'],
-    text: "Two turtle doves, beak to beak, make a heart. Every kind of tile comes as two pairs: take a kind's second pair straight after its first, and they're lovebirds, for 30 points.",
-    twist: "Every kind of tile comes as two pairs: take a kind's second pair straight after its first, and they're lovebirds 🕊️, for 30 points.",
+    text: "Two turtle doves, beak to beak, make a heart. Take a pair, then another pair of the same suit straight after, and they're lovebirds, for 10 more points: a pair of Sevens of Candy Canes, say, then a pair of Threes of Candy Canes. The suits are Ornaments, Candy Canes and Presents; the other tiles have none. Lovebirds come in couples, so the pair after a couple starts a new one.",
+    twist: "Two pairs of the same suit in a row are lovebirds 🕊️, for 10 more points: Sevens of Candy Canes, say, then Threes. The suits are Ornaments, Candy Canes and Presents. Lovebirds come in couples: the pair after a couple starts a new one.",
   },
   {
     name: 'The third day',

@@ -1,5 +1,5 @@
 import { isFree, freeTiles } from './layout.js';
-import { MATCH, GHOST, LANTERN, LOST, dealPairs } from './tiles.js';
+import { MATCH, SUIT, GHOST, LANTERN, LOST, dealPairs } from './tiles.js';
 import { deal, redeal } from './deal.js';
 import { soulsAt } from './midnight.js';
 import { chooseList } from './list.js';
@@ -117,8 +117,8 @@ export const TREATS = ['candle', 'key', 'cat'];
 // of the player's matches another shopper grabs one, or for a board whose
 // faces are set, { tiles, every }; touchdown, for a football board
 // (football.js): how many rows deep each end zone is; and lovebirds, for a
-// board of turtle doves: whether a kind's second pair, taken straight after
-// its first, is a pair of lovebirds; eggs, for a board of hens: how many of
+// board of turtle doves: whether two pairs of a suit, one straight after
+// the other, are a pair of lovebirds; eggs, for a board of hens: how many of
 // the tiles that start blocked are eggs, whose faces aren't seen until they
 // come free and hatch; flock, for a board of songbirds: whether a pair
 // whose two tiles touch flocks together (flock.js); rings, for the board of
@@ -604,8 +604,9 @@ export class Game {
       this.plan = null;
     } else {
       // On a football board, dealt again until the deal's own order scores
-      // a touchdown, on a board of turtle doves until it takes a pair of
-      // lovebirds, and on a board of songbirds until it takes a pair that
+      // a touchdown, on a board of turtle doves until it takes a kind's two
+      // pairs in a row, as when only those were lovebirds, so its deals stay
+      // as they were, and on a board of songbirds until it takes a pair that
       // flocks, so that one can always be had; on the board of the swan
       // until it has its swans, no more and no fewer, each a pair of the
       // deal's own order and of a kind with another pair on the board, which
@@ -3471,11 +3472,13 @@ export class Game {
     const listed = this.onList(a);
     const kind = MATCH[this.faces[a]];
     const entry = { type: 'match', a, b, kind, giving, line: this.line && this.line.slice(), outlook: this.outlook };
-    // On a board of turtle doves, a pair of the same kind as the match just
-    // before it is a pair of lovebirds: a kind's two pairs, one straight
-    // after the other.
+    // On a board of turtle doves, a pair of the same suit as the match just
+    // before it is a pair of lovebirds: two pairs of one suit, one straight
+    // after the other. Only the three suits count, Ornaments, Candy Canes and
+    // Presents on Christmas's tiles, and lovebirds come in couples: the pair
+    // after a couple starts a new one.
     const before = this.lastMatch();
-    const lovebirds = this.rules.lovebirds && before !== null && before.kind === kind;
+    const lovebirds = this.rules.lovebirds && SUIT[kind] !== null && before !== null && SUIT[before.kind] === SUIT[kind] && !before.lovebirds;
     if (lovebirds) {
       this.lovebirds++;
       entry.lovebirds = true;

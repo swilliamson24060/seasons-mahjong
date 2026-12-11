@@ -225,7 +225,7 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
   game.on('lovebirds', ({ b }) => {
     sound.coo();
     setTimeout(() => board.float(`+${POINTS.lovebirds}`, b), 500); // after the pair's own points
-    toast(`Lovebirds! ${POINTS.lovebirds} points.`);
+    toast(`Lovebirds! ${POINTS.lovebirds} more points.`);
   });
   game.on('flock', ({ b }) => {
     sound.flutter();

@@ -78,6 +78,11 @@ face(lost, 'lost-soul', 'Lost soul', 'soul', '');
 
 export const FACE = Object.fromEntries(FACES.map((f) => [f.key, f.id]));
 export const MATCH = Int8Array.from(FACES, (f) => f.kind);
+
+// The suit of each kind: eyes, bones or graves, as Halloween's names them
+// (Ornaments, Candy Canes and Presents on Christmas's tiles), or null for the
+// winds, the dragons, the flowers and the moons, which are of none.
+export const SUIT = KINDS.map((k) => (SUITS.some(([suit]) => suit === FACES[k.faces[0]].group) ? FACES[k.faces[0]].group : null));
 export const GHOST = FACE.ghost;
 export const LANTERN = FACE.lantern;
 export const LOST = FACE['lost-soul'];

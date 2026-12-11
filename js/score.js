@@ -87,7 +87,7 @@ export const POINTS = {
   list: 100, // the whole list, before checkout
   buster: 50, // each doorbuster bought
   touchdown: 60, // each pair taken from the two end zones: six, as in football, times ten
-  lovebirds: 30, // each kind's second pair, taken straight after its first
+  lovebirds: 10, // each pair of the same suit as the pair just before it, in couples
   flock: 20, // each pair whose two tiles touch: birds of a feather
   ring: 50, // each ring whose every tile is taken, turning to gold
   brood: 60, // each line of six goslings, pairs each taken beside or under the one before
