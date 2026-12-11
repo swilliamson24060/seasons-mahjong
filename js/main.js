@@ -26,7 +26,7 @@ import { Magnifier } from './ui/magnifier.js';
 import { Sound } from './ui/sound.js';
 import { POINTS, par, scoreOf, coinWorth, toastWorth } from './score.js';
 import { Leaderboard, BOARDS, NIGHT, boardOf, nameOf, nameProblem, tidy } from './leaderboard.js';
-import { theme, when, isOpen, opensOn, today, short, menuList } from './themes.js';
+import { theme, boardsFor, isOpen, opensOn, today, short, menuList } from './themes.js';
 
 const MIDNIGHT = HOURS.findIndex((h) => h.name === 'Midnight');
 
@@ -1442,12 +1442,13 @@ const RUNS = {
 // New Year's ball on its pole, for the countdown's card: a notch down for
 // each board of the countdown cleared, and landed once the 1 is cleared, or
 // with the 1 on the table, once its clock has struck midnight; with the year
-// it lands on.
+// it lands on, the one to come, or, on the 1st and 2nd of January, the one
+// just begun.
 function ballFigure() {
   const reached = saved.newyear.reached;
   const one = NEW_YEAR.length - 2;
   const landed = reached > one || (runId === 'new-year' && runDay === one && Boolean(game) && game.sides.length > 1 && !game.turnAhead);
-  return ballDrop(Math.min(reached, one + 1), landed, when(theme('new-year')).start.getFullYear());
+  return ballDrop(Math.min(reached, one + 1), landed, boardsFor(theme('new-year')).getFullYear());
 }
 
 // A day's name in the middle of a sentence: the first day, Monday, or the 9.
@@ -1930,7 +1931,7 @@ function showHolidays(opening = false) {
   const actions = [];
   if (game && !finished && !firstMenu) actions.push(['Back to the board', () => (hideCard(), run())]);
   if (game && !finished && moves.length) actions.push(['Give up this board', giveUp]);
-  const text = 'Choose a holiday to play its boards, or the turtle. Each holiday opens weeks before its day and stays open until the end of the year. Then everything begins again. Groundhog Day is open all year.';
+  const text = "Choose a holiday to play its boards, or the turtle. Each holiday opens ahead of its day and stays open until the end of the year, New Year's until January 2. Then everything begins again. Groundhog Day is open all year.";
   showCard('Holidays', text, actions, grid);
   $('card-grid').classList.add('themes');
   showOptions();

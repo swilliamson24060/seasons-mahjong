@@ -1,8 +1,10 @@
 import { test, check, equal } from './run.js';
-import { THEMES, theme, when, calendar, isOpen, opensOn, today, menuList, daysToGo, lastGone } from '../js/themes.js';
+import { THEMES, theme, when, calendar, isOpen, opensOn, today, menuList, daysToGo, lastCame, boardsFor } from '../js/themes.js';
 
 const day = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 const ids = (list) => list.map((e) => e.theme.id).join(' ');
+// The menu on a day: its holidays in order, those not open in brackets.
+const listed = (date) => menuList(date).map((e) => (e.open ? e.theme.id : `(${e.theme.id})`)).join(' ');
 
 test("there are the twelve holidays and seasons, each once, all twelve ready to play: Halloween, Thanksgiving, Christmas, New Year's, Groundhog Day, Valentine's Day, the Start of Spring, April Showers, the Summer Beach Season, Independence Day, Labor Day and the Start of Fall", () => {
   equal(THEMES.length, 12, 'themes');
@@ -48,15 +50,14 @@ test('April Showers is a season, April and May, between the Start of Spring and 
   equal(ids(calendar(new Date(2027, 2, 21))).split(' ').slice(0, 3).join(' '), 'showers summer independence', 'just after the Start of Spring, the showers come next');
 });
 
-test('the menu lists every holiday, those open first, then the rest, each saying when it opens, or soon', () => {
-  const ids = (list) => list.map((e) => e.theme.id).join(' ');
+test('the menu lists every holiday, in the order they come round from the current one, those not open in their places, each saying when it opens, or soon', () => {
   const november = menuList(new Date(2026, 10, 18, 12));
   equal(november.length, THEMES.length, 'the holidays listed');
-  equal(ids(november.filter((e) => e.open)), 'thanksgiving halloween groundhog valentines spring showers summer independence labor fall', 'open on the 18th of November: Thanksgiving, counting down to its day, then Halloween, just past, then the rest in the order they come round');
-  equal(ids(november.slice(0, 10)), 'thanksgiving halloween groundhog valentines spring showers summer independence labor fall', 'listed first');
+  equal(listed(new Date(2026, 10, 18, 12)), 'halloween thanksgiving (christmas) (new-year) groundhog valentines spring showers summer independence labor fall', 'on the 18th of November: Halloween, just past, then Thanksgiving, counting down to its day, then the rest in the order they come round');
   const note = (id) => november.find((e) => e.theme.id === id).note;
   equal(note('thanksgiving'), 'Nov 26\nStarts in 8 days.', "an open holiday's day, and when it starts");
-  equal(note('christmas'), 'Opens Dec 1.', 'a holiday whose boards are made, not yet open');
+  equal(note('christmas'), 'Opens Dec 13.', 'a holiday whose boards are made, not yet open');
+  equal(note('new-year'), 'Opens Dec 18.', "New Year's, likewise");
   equal(note('valentines'), 'Playable now.', "another, its day come and gone, open to the year's end");
   equal(note('spring'), 'Playable now.', 'the Start of Spring, likewise');
   equal(note('independence'), 'Playable now.', 'Independence Day, likewise');
@@ -74,13 +75,12 @@ test('the menu lists every holiday, those open first, then the rest, each saying
   } finally {
     fall.ready = true;
   }
-  equal(ids(menuList(new Date(2026, 11, 10, 12)).filter((e) => e.open)), 'christmas new-year thanksgiving groundhog valentines spring showers summer independence labor fall halloween', 'open on the 10th of December, Thanksgiving, just past, after the two counting down');
-  equal(ids(menuList(new Date(2027, 0, 10, 12)).filter((e) => e.open)), 'groundhog', 'with the new year, Groundhog Day alone');
-  equal(ids(menuList(new Date(2027, 1, 5, 12)).filter((e) => e.open)), 'valentines groundhog', "from the 1st of February, Valentine's Day too");
-  equal(ids(menuList(new Date(2027, 2, 5, 12)).filter((e) => e.open)), 'spring showers valentines groundhog', 'from the 1st of March, the Start of Spring and April Showers too, weeks ahead');
-  equal(ids(menuList(new Date(2027, 4, 5, 12)).filter((e) => e.open)), 'showers summer spring groundhog valentines', 'from the 1st of May, the beach season too, weeks ahead');
-  equal(ids(menuList(new Date(2027, 5, 5, 12)).filter((e) => e.open)), 'summer independence showers groundhog valentines spring', 'from the 1st of June, Independence Day too, a month ahead, after the beach season, on now');
-  equal(ids(menuList(new Date(2027, 7, 5, 12)).filter((e) => e.open)), 'summer labor fall independence groundhog valentines spring showers', 'from the 1st of August, Labor Day and the Start of Fall too, weeks ahead, after the beach season, on now, and before Independence Day, just past');
+  equal(listed(new Date(2027, 0, 10, 12)), 'groundhog (valentines) (spring) (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year)', "with the new year, Groundhog Day alone, open, and next to come, and New Year's, closed, last");
+  equal(listed(new Date(2027, 1, 5, 12)), "groundhog valentines (spring) (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year)", "from the 1st of February, Valentine's Day too, counting down, after Groundhog Day, just past");
+  equal(listed(new Date(2027, 2, 5, 12)), 'valentines spring showers (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog', 'from the 1st of March, the Start of Spring and April Showers too, weeks ahead');
+  equal(listed(new Date(2027, 4, 5, 12)), 'showers summer (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog valentines spring', 'from the 1st of May, the beach season too, weeks ahead, after April Showers, on now');
+  equal(listed(new Date(2027, 5, 5, 12)), 'summer independence (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog valentines spring showers', 'from the 1st of June, Independence Day too, a month ahead, after the beach season, on now');
+  equal(listed(new Date(2027, 7, 5, 12)), 'summer independence labor fall (halloween) (thanksgiving) (christmas) (new-year) groundhog valentines spring showers', 'from the 1st of August, Labor Day and the Start of Fall too, weeks ahead, after the beach season, on now, and Independence Day, gone');
 });
 
 test('an open holiday counts down to its day through its run-up, from the day it opens to the day before it, and once its day has come and gone, it is playable now', () => {
@@ -93,8 +93,17 @@ test('an open holiday counts down to its day through its run-up, from the day it
   equal(note(new Date(2026, 10, 26, 12), 'thanksgiving'), 'Today.', 'Thanksgiving itself');
   equal(note(new Date(2026, 10, 27, 12), 'thanksgiving'), 'Playable now.', 'Thanksgiving, the day after');
   equal(note(new Date(2026, 11, 31, 12), 'thanksgiving'), 'Playable now.', "and to the year's end");
-  equal(note(new Date(2026, 11, 10, 12), 'new-year'), 'Jan 1\nStarts in 22 days.', "New Year's, open in the December before its day");
-  equal(note(new Date(2026, 11, 10, 12), 'christmas'), 'Dec 25\nStarts in 15 days.', 'Christmas');
+  equal(note(new Date(2026, 11, 12, 12), 'christmas'), 'Opens Dec 13.', 'Christmas, the day before it opens');
+  equal(note(new Date(2026, 11, 13, 12), 'christmas'), 'Dec 25\nStarts in 12 days.', 'Christmas, the day it opens, twelve days before');
+  equal(note(new Date(2026, 11, 25, 12), 'christmas'), 'Today.', 'Christmas Day');
+  equal(note(new Date(2026, 11, 31, 12), 'christmas'), 'Playable now.', "and to New Year's Eve, six days more");
+  equal(note(new Date(2027, 0, 1, 12), 'christmas'), 'Opens Dec 13.', "and on New Year's Day, closed");
+  equal(note(new Date(2026, 11, 17, 12), 'new-year'), 'Opens Dec 18.', "New Year's, the day before it opens");
+  equal(note(new Date(2026, 11, 18, 12), 'new-year'), 'Jan 1\nStarts in 14 days.', "New Year's, the day it opens, fourteen days before, in the December before its day");
+  equal(note(new Date(2026, 11, 31, 12), 'new-year'), 'Jan 1\nStarts in 1 day.', "New Year's Eve");
+  equal(note(new Date(2027, 0, 1, 12), 'new-year'), 'Today.', "New Year's Day");
+  equal(note(new Date(2027, 0, 2, 12), 'new-year'), 'Playable now.', 'the 2nd of January, its last day');
+  equal(note(new Date(2027, 0, 3, 12), 'new-year'), 'Opens Dec 18.', 'and the day after, closed');
   equal(note(new Date(2027, 4, 5, 12), 'summer'), 'May 31 – Sep 6\nStarts in 26 days.', 'a season, to its first day');
   equal(note(new Date(2027, 6, 10, 12), 'summer'), 'Now, to Sep 6.', 'a season, while it is on');
   equal(note(new Date(2027, 8, 7, 12), 'summer'), 'Playable now.', 'and once it is over');
@@ -104,22 +113,30 @@ test('an open holiday counts down to its day through its run-up, from the day it
   equal(note(new Date(2027, 8, 30, 20), 'halloween'), 'Opens Oct 1.', 'Halloween, not yet open');
 });
 
-test('the holiday just past, the open one whose day came and went last, leads the open holidays, after any on now or counting down to its day', () => {
-  const open = (date) => ids(menuList(date).filter((e) => e.open));
-  equal(open(new Date(2026, 10, 28, 12)), 'thanksgiving groundhog valentines spring showers summer independence labor fall halloween', 'Thanksgiving, the days after it');
-  equal(open(new Date(2026, 11, 26, 12)), 'new-year christmas groundhog valentines spring showers summer independence labor fall halloween thanksgiving', "Christmas, the day after, after New Year's, counting down");
-  equal(open(new Date(2027, 1, 20, 12)), 'valentines groundhog', "Valentine's Day, the week after");
-  equal(open(new Date(2027, 9, 12, 12)), 'halloween fall groundhog valentines spring showers summer independence labor', 'the Start of Fall, just past, after Halloween, counting down, and the beach season and Labor Day, over before it, among the rest');
-  equal(open(new Date(2027, 8, 6, 12)), 'summer labor fall independence groundhog valentines spring showers', "on Labor Day, the beach season's last day, both on now, then the Start of Fall, counting down to the equinox");
-  equal(open(new Date(2027, 8, 25, 12)), 'fall groundhog valentines spring showers summer independence labor', 'the Start of Fall, the days after the equinox');
-  equal(open(new Date(2027, 6, 10, 12)), 'summer independence groundhog valentines spring showers', 'Independence Day, the week after, after the beach season, on now');
-  equal(day(lastGone(theme('thanksgiving'), new Date(2026, 10, 28, 12))), '2026-11-26', "Thanksgiving's day");
-  equal(day(lastGone(theme('summer'), new Date(2026, 10, 28, 12))), '2026-9-7', "a season's last day, Labor Day");
-  equal(day(lastGone(theme('groundhog'), new Date(2027, 0, 10, 12))), '2026-2-2', "last year's, while this year's is still to come");
+test('the current holiday leads the menu: the one on now, or the open one whose day came last, and a holiday counting down to its day comes after it', () => {
+  equal(listed(new Date(2026, 10, 28, 12)), 'thanksgiving (christmas) (new-year) groundhog valentines spring showers summer independence labor fall halloween', 'Thanksgiving, the days after it');
+  equal(listed(new Date(2026, 11, 11, 12)), 'thanksgiving (christmas) (new-year) groundhog valentines spring showers summer independence labor fall halloween', 'still, before Christmas opens');
+  equal(listed(new Date(2026, 11, 20, 12)), 'thanksgiving christmas new-year groundhog valentines spring showers summer independence labor fall halloween', "still, with Christmas and New Year's counting down");
+  equal(listed(new Date(2026, 11, 25, 12)), 'christmas new-year groundhog valentines spring showers summer independence labor fall halloween thanksgiving', 'Christmas Day');
+  equal(listed(new Date(2026, 11, 27, 12)), 'christmas new-year groundhog valentines spring showers summer independence labor fall halloween thanksgiving', 'Christmas, the days after it, before New Year\'s Day');
+  equal(listed(new Date(2027, 0, 1, 12)), 'new-year groundhog (valentines) (spring) (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas)', "New Year's Day, the rest closed with the new year");
+  equal(listed(new Date(2027, 0, 2, 12)), 'new-year groundhog (valentines) (spring) (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas)', "the 2nd of January, New Year's last day");
+  equal(listed(new Date(2027, 0, 3, 12)), 'groundhog (valentines) (spring) (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year)', "the 3rd, New Year's closed");
+  equal(listed(new Date(2027, 1, 20, 12)), "valentines (spring) (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog", "Valentine's Day, the week after");
+  equal(listed(new Date(2027, 6, 4, 12)), 'summer independence (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog valentines spring showers', 'on the Fourth, the beach season, on now, begun first, then Independence Day, today');
+  equal(listed(new Date(2027, 6, 10, 12)), 'summer independence (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog valentines spring showers', 'Independence Day, the week after, after the beach season, on now');
+  equal(listed(new Date(2027, 8, 6, 12)), 'summer independence labor fall (halloween) (thanksgiving) (christmas) (new-year) groundhog valentines spring showers', "on Labor Day, the beach season's last day, both on now, then the Start of Fall, counting down to the equinox");
+  equal(listed(new Date(2027, 8, 8, 12)), 'labor fall (halloween) (thanksgiving) (christmas) (new-year) groundhog valentines spring showers summer independence', 'Labor Day, the days after it, with the beach season over');
+  equal(listed(new Date(2027, 8, 25, 12)), 'fall (halloween) (thanksgiving) (christmas) (new-year) groundhog valentines spring showers summer independence labor', 'the Start of Fall, the days after the equinox');
+  equal(listed(new Date(2027, 9, 15, 12)), 'fall halloween (thanksgiving) (christmas) (new-year) groundhog valentines spring showers summer independence labor', 'the Start of Fall, just past, then Halloween, counting down');
+  equal(day(lastCame(theme('thanksgiving'), new Date(2026, 10, 28, 12))), '2026-11-26', "Thanksgiving's day");
+  equal(day(lastCame(theme('christmas'), new Date(2026, 11, 25, 12))), '2026-12-25', 'on the day itself');
+  equal(day(lastCame(theme('summer'), new Date(2026, 10, 28, 12))), '2026-5-25', "a season's first day, Memorial Day");
+  equal(day(lastCame(theme('groundhog'), new Date(2027, 0, 10, 12))), '2026-2-2', "last year's, while this year's is still to come");
 });
 
-test('each holiday but Groundhog Day opens on the first of a month, weeks before its day', () => {
-  const opens = { 'new-year': 'Dec 1', valentines: 'Feb 1', spring: 'Mar 1', showers: 'Mar 1', summer: 'May 1', independence: 'Jun 1', labor: 'Aug 1', fall: 'Aug 1', halloween: 'Oct 1', thanksgiving: 'Nov 1', christmas: 'Dec 1' };
+test("each holiday but Groundhog Day opens ahead of its day: on the first of a month, weeks before, but Christmas twelve days before Christmas Day, and New Year's fourteen before New Year's Day", () => {
+  const opens = { 'new-year': 'Dec 18', valentines: 'Feb 1', spring: 'Mar 1', showers: 'Mar 1', summer: 'May 1', independence: 'Jun 1', labor: 'Aug 1', fall: 'Aug 1', halloween: 'Oct 1', thanksgiving: 'Nov 1', christmas: 'Dec 13' };
   for (const t of THEMES.filter((t) => !t.always)) {
     const o = t.opens(2026);
     equal(o.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), opens[t.id], `${t.name} opens`);
@@ -127,9 +144,12 @@ test('each holiday but Groundhog Day opens on the first of a month, weeks before
     const weeks = (itsDay - o) / (7 * 24 * 3600 * 1000);
     check(weeks >= 1.5 && weeks <= 8, `${t.name} opens ${weeks.toFixed(1)} weeks before its day`);
   }
+  const ahead = (t, itsDay) => Math.round((itsDay - t.opens(2026)) / (24 * 3600 * 1000));
+  equal(ahead(theme('christmas'), theme('christmas').on(2026)), 12, 'the days Christmas opens before Christmas Day');
+  equal(ahead(theme('new-year'), theme('new-year').on(2027)), 14, "the days New Year's opens before New Year's Day");
 });
 
-test('a holiday made can be played from its opening day to the end of the year, and the new year closes it again', () => {
+test("a holiday made can be played from its opening day to the end of the year, New Year's to the 2nd of January, and the new year closes it again", () => {
   const halloween = theme('halloween');
   const thanksgiving = theme('thanksgiving');
   check(!isOpen(halloween, new Date(2026, 8, 30, 20)), 'Halloween is open on the 30th of September');
@@ -143,18 +163,29 @@ test('a holiday made can be played from its opening day to the end of the year, 
   check(isOpen(thanksgiving, new Date(2026, 10, 1, 9)), 'Thanksgiving is shut on the 1st of November');
   check(isOpen(thanksgiving, new Date(2026, 10, 29, 20)), 'Thanksgiving is shut on the second Sunday');
   const christmas = theme('christmas');
-  check(!isOpen(christmas, new Date(2026, 10, 30, 20)), 'Christmas is open on the 30th of November');
-  check(isOpen(christmas, new Date(2026, 11, 1, 9)), 'Christmas is shut on the 1st of December');
+  check(!isOpen(christmas, new Date(2026, 11, 1, 9)), 'Christmas is open on the 1st of December');
+  check(!isOpen(christmas, new Date(2026, 11, 12, 23, 59)), 'Christmas is open on the 12th of December');
+  check(isOpen(christmas, new Date(2026, 11, 13, 0, 5)), 'Christmas is shut on the 13th of December');
   check(isOpen(christmas, new Date(2026, 11, 31, 23)), "Christmas is shut on New Year's Eve");
   check(!isOpen(christmas, new Date(2027, 0, 1, 9)), "Christmas is open on New Year's Day");
+  check(!isOpen(christmas, new Date(2027, 0, 2, 9)), 'Christmas is open on the 2nd of January');
   const newYear = theme('new-year');
-  check(!isOpen(newYear, new Date(2026, 10, 30, 20)), "New Year's is open on the 30th of November");
-  check(isOpen(newYear, new Date(2026, 11, 1, 9)), "New Year's is shut on the 1st of December");
+  check(!isOpen(newYear, new Date(2026, 11, 13, 9)), "New Year's is open on the 13th of December");
+  check(!isOpen(newYear, new Date(2026, 11, 17, 23, 59)), "New Year's is open on the 17th of December");
+  check(isOpen(newYear, new Date(2026, 11, 18, 0, 5)), "New Year's is shut on the 18th of December");
   check(isOpen(newYear, new Date(2026, 11, 31, 23, 59)), "New Year's is shut on New Year's Eve");
-  check(!isOpen(newYear, new Date(2027, 0, 1, 0, 1)), "New Year's is open once the new year has begun");
+  check(isOpen(newYear, new Date(2027, 0, 1, 0, 1)), "New Year's is shut on New Year's Day");
+  check(isOpen(newYear, new Date(2027, 0, 2, 23, 59)), "New Year's is shut on the 2nd of January");
+  check(!isOpen(newYear, new Date(2027, 0, 3, 0, 1)), "New Year's is open on the 3rd of January");
+  check(!isOpen(newYear, new Date(2027, 6, 4)), "New Year's is open in July");
   equal(day(opensOn(halloween, new Date(2027, 2, 1))), '2027-10-1', 'in March, Halloween opens in October');
   equal(day(opensOn(halloween, new Date(2026, 10, 12))), '2027-10-1', 'once open, it next opens the year after');
   equal(day(opensOn(thanksgiving, new Date(2026, 9, 15))), '2026-11-1', 'in October, Thanksgiving opens in November');
+  equal(day(opensOn(christmas, new Date(2026, 11, 11))), '2026-12-13', 'on the 11th of December, Christmas opens on the 13th');
+  equal(day(opensOn(newYear, new Date(2027, 0, 3))), '2027-12-18', "once closed, New Year's opens again in December");
+  equal(day(boardsFor(newYear, new Date(2026, 11, 20, 12))), '2027-1-1', "New Year's boards in December, for the year to come");
+  equal(day(boardsFor(newYear, new Date(2027, 0, 1, 12))), '2027-1-1', 'on its day');
+  equal(day(boardsFor(newYear, new Date(2027, 0, 2, 12))), '2027-1-1', 'and on the 2nd, the year just begun');
 });
 
 test('an address can name the day to try the game on', () => {
