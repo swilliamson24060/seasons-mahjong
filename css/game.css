@@ -5652,7 +5652,8 @@ body.covered #board {
 }
 
 /* The holidays, with their longer names, two or three to a row, and an
-   open one's days left to play on a line of their own under its day. */
+   open one's countdown, when it starts, on a line of its own under its
+   day. */
 #card .hours.themes {
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
 }
@@ -5769,6 +5770,29 @@ body.covered #board {
   height: 18px;
   margin: 0;
   accent-color: var(--accent);
+}
+
+#card .options label[hidden] {
+  display: none;
+}
+
+/* The box for a word, under the switches, and its button; 16px, as the
+   name's box is, so that a phone does not zoom in on it. */
+#card .options .word {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+#card .options .word[hidden] {
+  display: none;
+}
+
+#card .options .word input {
+  width: 9em;
+  height: auto;
+  padding: 6px 10px;
 }
 
 #where {

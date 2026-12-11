@@ -97,8 +97,8 @@ export function dated({ theme: t, start, end, now }) {
   return t.until ? `${short(start)} – ${short(end)}` : short(start);
 }
 
-// The days left to play up to a holiday's next day, start, as when() gives
-// it, in the run-up to it: from the day its boards opened for it to the
+// The days until a holiday's next day, start, as when() gives it, counted
+// down in the run-up to it: from the day its boards opened for it to the
 // day before it; 0 at any other time, and for a holiday always open. New
 // Year's opens in the December before its day; the rest in its own year.
 export function daysToGo(t, start, date = today()) {
@@ -125,12 +125,13 @@ export function lastGone(t, date = today()) {
 // first, any on now or in the run-up to its day leading, then the holiday
 // just past, the open one whose day came and went last, then the rest of
 // those open; then the rest; each in the order they come round. With
-// each, whether it is open and what it says under its name: its day, and
-// in the run-up to it, on a line of its own, the days left to play, to
-// build up to it; once its day has come and gone, as it stays open to the
-// end of the year, playable now; or for one not open, the day it opens,
-// or soon for one whose boards are still to come. Groundhog Day, open all
-// year, says its day.
+// each, whether it is open and what it says under its name, in sentences:
+// its day, and in the run-up to it, on a line of its own, "Starts in 14
+// days.", to build up to it; "Today.", or "Now, to Sep 6." while a season
+// is on; once its day has come and gone, as it stays open to the end of
+// the year, "Playable now."; or for one not open, the day it opens, or
+// soon for one whose boards are still to come. Groundhog Day, open all
+// year, the day that comes round again and again, is "Always the same."
 export function menuList(date = today()) {
   const all = calendar(date).map((e) => ({ ...e, open: isOpen(e.theme, date) }));
   const days = (e) => daysToGo(e.theme, e.start, date);
@@ -139,14 +140,16 @@ export function menuList(date = today()) {
   const ahead = all.filter((e) => e.open && (e.now || days(e)));
   const past = all.filter((e) => e.open && !ahead.includes(e));
   const just = past.reduce((a, e) => (a && lastGone(a.theme, date) >= lastGone(e.theme, date) ? a : e), null);
+  const sentence = (s) => `${s[0].toUpperCase()}${s.slice(1)}.`;
   const counted = (e) => {
-    if (e.theme.always || e.now) return dated(e);
+    if (e.theme.always) return 'Always the same.';
+    if (e.now) return sentence(dated(e));
     const n = days(e);
-    return n ? `${dated(e)}\n${n} ${n === 1 ? 'day' : 'days'} left to play` : 'playable now';
+    return n ? `${dated(e)}\nStarts in ${n} ${n === 1 ? 'day' : 'days'}.` : 'Playable now.';
   };
   const listed = [...ahead, ...past.filter((e) => e === just), ...past.filter((e) => e !== just), ...all.filter((e) => !e.open)];
   return listed.map((e) => ({
     ...e,
-    note: e.open ? counted(e) : e.theme.ready ? `opens ${short(opensOn(e.theme, date))}` : `${dated(e)} · soon`,
+    note: e.open ? counted(e) : e.theme.ready ? `Opens ${short(opensOn(e.theme, date))}.` : `${dated(e)} · soon`,
   }));
 }

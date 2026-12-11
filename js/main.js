@@ -139,6 +139,26 @@ try {
 } catch {}
 $('board').classList.toggle('dimming', dimming);
 
+// Every board, any day: once the word is given, in the box under the
+// menu's switches, every holiday can be played whatever the date, and every
+// board of each, its days and the Long Night's hours, reached or not, while
+// the switch that takes the box's place is on. The word is kept in rot13,
+// as leaderboard.js keeps the words no name may hold, so that the source
+// does not spell it out.
+const WORD = 'qnaxr';
+const rot13 = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 97 + 13) % 26) + 97));
+let wordGiven = false; // whether the word has been given here, so that the switch shows
+let everyBoard = false; // and whether the switch is on
+try {
+  const kept = localStorage.getItem('seasons.every');
+  wordGiven = Boolean(kept);
+  everyBoard = kept === 'on';
+} catch {}
+
+// Whether a holiday's boards can be played today: it is open, or every
+// board is.
+const playable = (t) => everyBoard || isOpen(t);
+
 const leaderboard = new Leaderboard();
 
 // The numbers the marchers count off on Independence Day's flag, in words.
@@ -1215,10 +1235,11 @@ let freeKey = 'turtle'; // the board free play deals,
 let freeTurn = 0; // and after how many matches its tiles turn over, if they do
 function freePlay(key = turtleKey(), seed = newSeed(), turnAt = 0, keep = null) {
   if (!FREE[key]) key = turtleKey();
-  // A holiday's board before the holiday opens: a turtle instead. A
-  // holiday's boards still being made play freely, to try them.
+  // A holiday's board before the holiday opens, unless every board is
+  // open: a turtle instead. A holiday's boards still being made play
+  // freely, to try them.
   const owner = holidayOf(FREE[key]);
-  const shut = owner && owner.ready && !isOpen(owner) ? owner : null;
+  const shut = owner && owner.ready && !playable(owner) ? owner : null;
   if (shut) [key, turnAt, keep] = [turtleKey(), 0, null];
   freeKey = key;
   freeTurn = turnAt;
@@ -1530,7 +1551,8 @@ function runScore(id) {
 // A run's boards, to choose one, as the Long Night's hours are Halloween's:
 // shown when the holiday is chosen with none of them in progress. Each day
 // reached so far can be played, with its best score, and the latest one
-// reached is the one to go on to; the days still to come are greyed out.
+// reached is the one to go on to; the days still to come are greyed out,
+// unless every board is open.
 function runMenu(id) {
   const r = RUNS[id];
   if (r.daily) return dailyMenu(id);
@@ -1547,7 +1569,7 @@ function runMenu(id) {
     label: d.name,
     sub: scores[i] !== undefined ? `★ ${signed(scores[i], '')}` : d.title,
     act: () => toDay(id, i),
-    disabled: i > reached,
+    disabled: i > reached && !everyBoard,
   }));
   showCard(`${theme(id).icon} ${r.title}`, `${r.intro} ${runScore(id)}`.trim(), actions, days);
   $('card-grid').classList.add('themes'); // room for the days' names
@@ -1737,7 +1759,8 @@ function stuck() {
 // Halloween's boards, the Long Night's hours, to choose one: shown when the
 // holiday is chosen with none of them in progress. Each hour reached so far
 // can be played, with its best score, and the latest one reached is the one
-// to go on to; the hours still to come are greyed out. And the leaderboard.
+// to go on to; the hours still to come are greyed out, unless every board
+// is open. And the leaderboard.
 function menu() {
   hold();
   wear(theme('halloween'));
@@ -1749,16 +1772,20 @@ function menu() {
     label: h.name,
     sub: saved.scores[i] !== undefined ? `★ ${signed(saved.scores[i], '')}` : '',
     act: () => toHour(i),
-    disabled: i > saved.reached,
+    disabled: i > saved.reached && !everyBoard,
   }));
   const intro = 'Thirteen boards, one an hour from dusk to dawn. Each hour you reach can be played again.';
   showCard('The Long Night', `${intro} ${nightScore()}`.trim(), actions, hours);
 }
 
-// The switches under the holidays in the menu: the magnifier, and dimming.
+// The switches under the holidays in the menu: the magnifier, and dimming;
+// and the box for the word, or once it has been given, every board's switch.
 function showOptions() {
   $('magnify').checked = magnifying;
   $('dim').checked = dimming;
+  $('every').checked = everyBoard;
+  $('every-switch').hidden = !wordGiven;
+  $('word').hidden = wordGiven;
   $('card-options').hidden = false;
 }
 
@@ -1880,27 +1907,30 @@ const onTable = () => (hour >= 0 ? 'halloween' : runDay >= 0 ? runId : TURTLES.i
 
 // The menu: the holidays, to choose one. Those open come first, then the
 // rest, greyed out, each saying when it opens, or soon for one whose boards
-// are still to come; and the turtle, always there. With a board on the
-// table, back to it or give it up; and under it all, the switches. On a
-// first visit a turtle is dealt behind it, to look at.
+// are still to come, unless every board is open; and the turtle, always
+// there. With a board on the table, back to it or give it up; and under it
+// all, the switches, and the box for the word. On a first visit a turtle is
+// dealt behind it, to look at.
+let firstMenu = false; // whether the menu is the first visit's, shown again as it was
 function showHolidays(opening = false) {
+  firstMenu = opening === true;
   hold();
-  if (opening === true) cover(false);
+  if (firstMenu) cover(false);
   wear(null);
   sky();
   const here = onTable();
   const grid = menuList().map((e) => ({
     label: `${e.theme.icon} ${e.theme.name}`,
     sub: e.note,
-    disabled: !e.open,
+    disabled: !e.open && !everyBoard,
     on: e.theme.id === here,
     act: () => openHoliday(e.theme.id),
   }));
-  grid.push({ label: '🐢 The turtle', sub: 'any time', on: here === 'turtle', act: toTurtle });
+  grid.push({ label: '🐢 The turtle', sub: 'Always playable.', on: here === 'turtle', act: toTurtle });
   const actions = [];
-  if (game && !finished && opening !== true) actions.push(['Back to the board', () => (hideCard(), run())]);
+  if (game && !finished && !firstMenu) actions.push(['Back to the board', () => (hideCard(), run())]);
   if (game && !finished && moves.length) actions.push(['Give up this board', giveUp]);
-  const text = 'Choose a holiday to play its boards, or the turtle. Each holiday opens weeks before its day, to build up to it, and stays open to the end of the year; Groundhog Day is open all year.';
+  const text = 'Choose a holiday to play its boards, or the turtle. Each holiday opens weeks before its day and stays open until the end of the year. Then everything begins again. Groundhog Day is open all year.';
   showCard('Holidays', text, actions, grid);
   $('card-grid').classList.add('themes');
   showOptions();
@@ -2883,6 +2913,39 @@ $('dim').onchange = (e) => {
   } catch {}
   $('board').classList.toggle('dimming', dimming);
 };
+
+// The word, given in its box under the switches: every board opens, and a
+// switch takes the box's place, to close them again, or open them once
+// more. Any other word is turned away.
+$('word').onsubmit = (e) => {
+  e.preventDefault();
+  const box = $('word-input');
+  if (rot13(box.value.trim().toLowerCase()) !== WORD) {
+    toast("That isn't the word.");
+    box.select();
+    return;
+  }
+  box.value = '';
+  box.blur();
+  openEvery(true);
+  toast('Every board is open, any day.');
+};
+$('every').onchange = (e) => openEvery(e.target.checked);
+
+// Every board opened, or each holiday and day left to open in its time
+// again, kept for next time; and the menu shown again where it was, its
+// holidays open or greyed out.
+function openEvery(on) {
+  everyBoard = on;
+  wordGiven = true;
+  try {
+    localStorage.setItem('seasons.every', on ? 'on' : 'off');
+  } catch {}
+  const scrolled = $('card').scrollTop;
+  showHolidays(firstMenu);
+  $('card').scrollTop = scrolled;
+  $('every').focus({ preventScroll: true });
+}
 for (const what of ['undo', 'hint', 'shuffle', 'candle', 'key', 'cat']) $(what).onclick = () => help(what);
 $('hint').title = `A hint, for ${-POINTS.hint} points (H)`;
 $('shuffle').title = `A shuffle, for ${-POINTS.shuffle} points (S)`;
@@ -2957,16 +3020,16 @@ document.addEventListener('visibilitychange', () => {
 // An address of #play/name/seed plays that board freely, going on with it if
 // it is the one kept (as it is when the page is reloaded). Otherwise the
 // game goes back to the board left on the table, while it is kept and its
-// holiday is still open: one of the night's, of a run's, or the board played
-// freely; a save from before the table was kept goes back to the holiday
-// chosen last. With none, as on a first visit, a turtle is dealt, under the
-// menu, to choose a holiday.
+// holiday is still open, or every board is: one of the night's, of a run's,
+// or the board played freely; a save from before the table was kept goes
+// back to the holiday chosen last. With none, as on a first visit, a turtle
+// is dealt, under the menu, to choose a holiday.
 function goOn() {
   const at = saved.table || saved.theme;
   const p = at === 'halloween' ? saved.playing : RUNS[at] ? RUNS[at].progress().playing : null;
   const f = saved.free;
-  if (at === 'halloween' && p && HOURS[p.hour] && isOpen(theme(at))) beginHour(p.hour, p);
-  else if (RUNS[at] && p && RUNS[at].days[p.day] && stillToday(at, p) && isOpen(theme(at))) beginDay(at, p.day, p);
+  if (at === 'halloween' && p && HOURS[p.hour] && playable(theme(at))) beginHour(p.hour, p);
+  else if (RUNS[at] && p && RUNS[at].days[p.day] && stillToday(at, p) && playable(theme(at))) beginDay(at, p.day, p);
   else if (f && (at === 'free' || f.moves.length)) freePlay(f.key, f.seed, f.turnAt, f);
   else return false;
   return true;
