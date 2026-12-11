@@ -257,7 +257,8 @@ export class Board {
       el.append(button);
     }
     // On the board of gold rings, a gold ring for each ring, lying under the
-    // tiles where it is, which shines out once the ring's tiles are all taken.
+    // tiles where it is, which shines out once the ring's tiles are all
+    // taken, or lies plain if its jewel went too soon.
     this.rings = (this.game.rings || []).map((r, k) => {
       const ring = document.createElement('div');
       ring.className = r.gold ? 'gold-ring won' : 'gold-ring';
@@ -710,8 +711,8 @@ export class Board {
     if (this.meetingAt) this.floatAt('🥂', this.meetingAt);
   }
 
-  // Rings whose every tile is taken turn to gold: each one's gold ring
-  // shines out where its tiles were.
+  // Rings whose every tile is taken, their jewel last where they have one,
+  // turn to gold: each one's gold ring shines out where its tiles were.
   gild(rings) {
     for (const k of rings) {
       this.rings[k].classList.add('won');
@@ -966,6 +967,7 @@ export class Board {
     if (g.underWater(i)) return `${name}, under the water: it can't be taken until the tide goes out`;
     if (g.waveEvery && g.layout.y[i] === g.layout.height - 2) return `${name}, along the foot of the board, where the waves roll in: the next turns these tiles round in ${g.untilWave} ${g.untilWave === 1 ? 'match' : 'matches'}`;
     if (i === g.cherry && g.cherryAt < 0) return `${name}, the cherry on top: save it for the very last pair, for points`;
+    if (g.isJewel(i)) return `${name}, a ring's jewel: leave it till the rest of its ring is taken, and the ring turns to gold`;
     if (g.holdsRope(i)) return `${name}, a handler holding one of the balloon's ropes: taking it lets the rope go${g.hatUp && g.ropesHeld === 1 ? ", and it's the last rope holding the balloon" : ''}`;
     if (i === g.hatTop && g.hatUp) return `${name}, the top of the hat, the balloon's own tile: take it while a rope still holds the balloon, to bring it down, for points`;
     const sun = g.present[i] ? g.untilBurnt(i) : Infinity;
@@ -1233,6 +1235,8 @@ export class Board {
       el.classList.toggle('crabbed', g.crabOn(i));
       // On its ice cream, the cherry on top, while it's still to take.
       el.classList.toggle('cherry-top', i === g.cherry && g.cherryAt < 0);
+      // On the board of gold rings, a ring's jewel, while it's still to set.
+      el.classList.toggle('jewel', g.isJewel(i));
       // On its beach ball, a tile out in the sun warms, a little pinker with
       // every match and glowing at the last, until it burns, going red.
       const sun = here ? g.untilBurnt(i) : Infinity;
@@ -1304,7 +1308,7 @@ export class Board {
       // On New Year's 4, the fleck of confetti a tile caught.
       if (g.confetti && here && g.confetti[i] >= 0) el.dataset.confetti = COLOURS[g.confetti[i]];
       else delete el.dataset.confetti;
-      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars || g.way || g.him || g.places || g.moonEvery) el.setAttribute('aria-label', this.label(i));
+      if (g.lords || g.pipers || g.rockets || g.rules.disco || g.balloons || g.coin >= 0 || g.sparklers || g.confetti || g.starEvery || g.path || g.sweets || g.arrowEvery || g.messages || g.roses || g.candles || g.chocolates || g.xoxo || g.rain || g.puddleEdge !== null || g.colourClouds !== null || g.garden || g.can || g.tulips || g.snowEvery || g.robin || g.windEvery || g.cloverWithin || g.sweepRows || g.rules.equinox || g.tideEvery || g.crabEvery || g.waveEvery || g.cherry >= 0 || g.rings || g.sunAt || g.countOff || g.march || g.bell || g.chains || g.ropeHandlers || g.nails || g.packed || g.furrowsDealt || g.gears || g.coal || g.weighIn || g.cars || g.way || g.him || g.places || g.moonEvery) el.setAttribute('aria-label', this.label(i));
       el.tabIndex = free ? 0 : -1;
       el.setAttribute('aria-disabled', String(!free));
     }
@@ -1313,6 +1317,9 @@ export class Board {
     // On its big balloon, a rope shows while its handler's tile is on the
     // board: let go, it's gone, and back with an undo.
     if (this.ropeEls) g.ropeHandlers.forEach((t, k) => this.ropeEls[k].classList.toggle('gone', !g.present[t]));
+    // On the board of gold rings, a ring whose jewel went too soon lies
+    // plain where it was, once its tiles are all taken.
+    if (g.rings) g.rings.forEach((r, k) => this.rings[k].classList.toggle('plain', r.plain && r.tiles.every((t) => !g.present[t])));
   }
 
   // The tile a tap is on: with a tile chosen, a tile under the tap that

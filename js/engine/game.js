@@ -7,7 +7,7 @@ import { withFridge } from './fridge.js';
 import { chooseBusters } from './doorbusters.js';
 import { endZones, isTouchdown } from './football.js';
 import { touching } from './flock.js';
-import { ringTiles, ringByRing } from './rings.js';
+import { ringTiles, ringByRing, jewelsOf, jewelsLast } from './rings.js';
 import { followsOn } from './goslings.js';
 import { mirrorOf, swansIn, swansCanPart, swanSteps, plantSwans } from './swans.js';
 import { choosePails, possiblePails, pailSteps, plantPails } from './milk.js';
@@ -89,7 +89,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // Nothing here
 // touches the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
-// 'hatch', 'gold',
+// 'hatch', 'gold', 'plain',
 // 'gosling', 'swan', 'milk', 'dance', 'leap', 'pipe', 'firework',
 // 'spotlight', 'balloon', 'coin', 'sparkler', 'confetti', 'star', 'toast',
 // 'arrow', 'message', 'rose', 'candlelight', 'chocolate', 'xoxo', 'rain',
@@ -123,34 +123,36 @@ export const TREATS = ['candle', 'key', 'cat'];
 // come free and hatch; flock, for a board of songbirds: whether a pair
 // whose two tiles touch flocks together (flock.js); rings, for the board of
 // gold rings: the square each ring goes round (rings.js), each turning to
-// gold once every tile of it is taken; goslings, for the board of geese:
-// how many pairs in a line, each taken beside or under the pair before it,
-// make a brood (goslings.js); swans, for the board of the swan on the lake:
-// how many of its pairs are a tile and its own reflection (swans.js); and
-// milk, for the milk pail (milk.js): { pails, keeps }, how many pails of
-// fresh milk there are and how many matches each keeps for once either of
-// its tiles is free, or for a board whose faces are set, { tiles, keeps };
-// dance, for the board of the dancer: every how many matches the free tiles
-// change partners (dance.js); lords, for the crown: how many lords there
-// are, free wherever they are, or for a board whose faces are set, which
-// tiles they are (lords.js); pipers, for the bagpipes: how many pipers
-// there are, whom the rest of their kind follow out, or which tiles they
-// are (pipers.js); fireworks, for New Year's 9: how many rockets there
-// are, each lighting up the tiles round it as it bursts, or which tiles
-// they are (fireworks.js); disco, for New Year's 8: how many rows deep the
-// band of the disco ball's light is, sweeping down the board a row with
-// every match (disco.js); balloons, for New Year's 6: { every, drop }, a
-// net of balloons opening as the board starts and every so many matches,
-// dropping so many balloons onto free tiles with no other of their kind
-// free (balloons.js); coin, for New Year's 7: { hot, warm }, a lucky coin
-// hidden under a tile, saying after each pair whether it came within so
-// many tiles of it, or for a board whose faces are set, { hot, warm, tile },
-// the tile it is under (coin.js); sparklers, for New Year's 5: { count,
-// burns }, how many sparklers there are, each lit as its tile comes free and
-// burning for so many matches, or for a board whose faces are set, { tiles,
-// burns } (sparklers.js); confetti, for New Year's 4: whether every tile
-// has caught a fleck of confetti, of each kind two of the same colour, or
-// for a board whose faces are set, each tile's colour (confetti.js); and
+// gold once every tile of it is taken, and jewels, there: whether each ring
+// has a jewel, to be left till the rest of the ring is taken, or the ring
+// stays plain, or for a board whose faces are set, each ring's jewel's
+// tile; goslings, for the board of geese: how many pairs in a line,
+// each taken beside or under the pair before it, make a brood (goslings.js);
+// swans, for the board of the swan on the lake: how many of its pairs are a
+// tile and its own reflection (swans.js); and milk, for the milk pail
+// (milk.js): { pails, keeps }, how many pails of fresh milk there are and
+// how many matches each keeps for once either of its tiles is free, or for a
+// board whose faces are set, { tiles, keeps }; dance, for the board of the
+// dancer: every how many matches the free tiles change partners (dance.js);
+// lords, for the crown: how many lords there are, free wherever they are, or
+// for a board whose faces are set, which tiles they are (lords.js); pipers,
+// for the bagpipes: how many pipers there are, whom the rest of their kind
+// follow out, or which tiles they are (pipers.js); fireworks, for New Year's
+// 9: how many rockets there are, each lighting up the tiles round it as it
+// bursts, or which tiles they are (fireworks.js); disco, for New Year's 8:
+// how many rows deep the band of the disco ball's light is, sweeping down
+// the board a row with every match (disco.js); balloons, for New Year's 6: {
+// every, drop }, a net of balloons opening as the board starts and every so
+// many matches, dropping so many balloons onto free tiles with no other of
+// their kind free (balloons.js); coin, for New Year's 7: { hot, warm }, a
+// lucky coin hidden under a tile, saying after each pair whether it came
+// within so many tiles of it, or for a board whose faces are set, { hot,
+// warm, tile }, the tile it is under (coin.js); sparklers, for New Year's 5:
+// { count, burns }, how many sparklers there are, each lit as its tile comes
+// free and burning for so many matches, or for a board whose faces are set,
+// { tiles, burns } (sparklers.js); confetti, for New Year's 4: whether every
+// tile has caught a fleck of confetti, of each kind two of the same colour,
+// or for a board whose faces are set, each tile's colour (confetti.js); and
 // stars, for New Year's 3: how often a shooting star crosses a row where a
 // wish can be made, as the board starts and every so many matches after
 // (stars.js); and toast, for New Year's 2: { path }, the places, [column,
@@ -296,7 +298,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null, formation = null, moonlight = 0 } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, jewels = false, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null, formation = null, moonlight = 0 } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -328,8 +330,15 @@ export class Game {
     this.lovebirds = 0; // on a board of turtle doves, the lovebirds taken so far
     this.flocks = 0; // on a board of songbirds, the pairs that flocked together so far
     // On the board of gold rings, each ring: the square it goes round, its
-    // tiles, and whether they have all been taken, turning it to gold.
-    this.rings = rings && ringTiles(table, rings).map((tiles, k) => ({ square: rings[k], tiles, gold: false }));
+    // tiles, and whether they have all been taken, turning it to gold; with
+    // jewels, its jewel, a tile of its own picked from the seed, or given,
+    // one for each ring (-1 without one), and whether the jewel was taken
+    // too soon, leaving it plain.
+    this.rings = rings && ringTiles(table, rings).map((tiles, k) => ({ square: rings[k], tiles, gold: false, jewel: -1, plain: false }));
+    // The order the deal takes the rings in when they have as many tiles
+    // left (rings.js).
+    const ringRank = this.rings && seeded(seed ^ 0x68e31da4).shuffle(this.rings.map((_, k) => k));
+    if (this.rings && jewels) (Array.isArray(jewels) ? jewels : jewelsOf(table, this.rings.map((r) => r.tiles), seeded(seed ^ 0x3b9d2f71), ringRank)).forEach((j, k) => (this.rings[k].jewel = j));
     // On the board of geese, the goslings in the line so far, and the broods
     // they have made.
     this.trail = 0;
@@ -472,7 +481,8 @@ export class Game {
     // top down, and each tile's row (sweep.js).
     this.sweepRows = sweep ? rowsOf(table) : null;
     // The board of gold rings is dealt, and shuffled, a ring at a time, in
-    // an order of its own; the board of the swan with its swans, a tile and
+    // an order of its own, each jewel left till the last of its ring; the
+    // board of the swan with its swans, a tile and
     // its reflection, coming free at different times; the milk pail with
     // pairs that could be pails all through it; New Year's 2 with each
     // tile in the glasses' way paired with one free along with it, so that
@@ -501,7 +511,7 @@ export class Game {
     // (formation.js), and its harvest moon bringing pairs in by moonlight
     // as the moon moves, keeping the rows it's coming to (moonlight.js).
     this.prefer = this.rings
-      ? ringByRing(layout, this.rings.map((r) => r.tiles), seeded(seed ^ 0x68e31da4).shuffle(this.rings.map((_, k) => k)))
+      ? ringByRing(layout, this.rings.map((r) => r.tiles), ringRank, jewels ? this.rings.map((r) => r.jewel) : null)
       : swans
         ? plantSwans(this.mirror, swans, swanSteps(seeded(seed ^ 0x3c6ef372), swans, pairs))
         : milk && !milk.tiles
@@ -1545,6 +1555,24 @@ export class Game {
         tried.push([c, v]);
         if (this.holds(tried)) return tried;
       }
+    }
+    return way;
+  }
+
+  // On the board of gold rings, the way kept to one that sets each jewel
+  // still on the board last of its ring, where it can be: the way as it is
+  // if it does, or else one found afresh with each jewel kept back while
+  // another tile of its ring is still there, though it may go with the
+  // last of them; or, where the pairs already taken leave no way that
+  // keeps them all back, one that sets a jewel too soon only where the
+  // search finds it must.
+  setJewelsLast(way) {
+    const waiting = this.rings.filter((r) => r.jewel >= 0 && this.present[r.jewel]);
+    if (jewelsLast(way, waiting.map((r) => r.tiles), waiting.map((r) => r.jewel), this.present)) return way;
+    const keep = waiting.map((r) => ({ tile: r.jewel, until: r.tiles.filter((t) => t !== r.jewel && this.present[t]), along: true })).filter((k) => k.until.length);
+    for (const slack of [0, keep.length]) {
+      const { result, line } = solve(this.layout, { ...this.position(), keep, slack }, { budget: 20000 });
+      if (result === 'win') return line;
     }
     return way;
   }
@@ -3054,13 +3082,20 @@ export class Game {
     return this.rings ? this.rings.filter((r) => r.gold).length : 0;
   }
 
-  // Rings whose every tile has now been taken turn to gold. Returns them,
-  // by their places in the rings.
+  // On the board of gold rings, whether a tile is a ring's jewel, still on
+  // the board to set.
+  isJewel(i) {
+    return this.rings !== null && this.present[i] === 1 && this.rings.some((r) => r.jewel === i);
+  }
+
+  // Rings whose every tile has now been taken turn to gold, but for those
+  // left plain, their jewel taken too soon. Returns them, by their places
+  // in the rings.
   gild() {
     const out = [];
     if (this.rings) {
       this.rings.forEach((r, k) => {
-        if (!r.gold && r.tiles.every((t) => !this.present[t])) {
+        if (!r.gold && !r.plain && r.tiles.every((t) => !this.present[t])) {
           r.gold = true;
           out.push(k);
         }
@@ -3395,38 +3430,39 @@ export class Game {
   }
 
   // Takes a pair. Returns { a, b, treat, turned, souls, thawed, crossed,
-  // checkout, bought, grab, touchdown, lovebirds, flock, hatched, gold }: the
-  // treat the pair left, if any; whether this match struck midnight, and if
-  // it did, the tiles that woke as lost souls; the tiles this match thawed;
-  // the kind it crossed off the list, or null; and whether it was the match
-  // at checkout; whether it bought a doorbuster; the tiles of the doorbuster
-  // another shopper grabbed after it, or null; whether it was a touchdown;
-  // whether it was a pair of lovebirds; whether its two tiles touched, and
-  // flocked together; the eggs that hatched as it freed them; the rings it
-  // took the last of, turning them to gold; whether it followed on from the
-  // pair before it, as a gosling, and made a brood; whether it was a swan, a
-  // tile and its reflection, and how many swans it sent swimming off; how
-  // many pails of fresh milk it took, how many it spilt, and how many soured
-  // after it; and the dance after it, if the music changed: { swaps,
-  // before }, the tiles that changed places and the faces before, or
-  // sitOut, when no change of partners would have left a board that can be
-  // won, and they kept them; how many lords in it leapt; the tiles that
-  // followed a piper in it out; whether it was a lit pair, its two tiles
-  // lit by a burst, the rockets in it, and the tiles their bursts lit;
-  // whether it danced in the disco ball's light; the balloons it popped, and
-  // the net that opened after it, if one did: { landed, floated }, the tiles
-  // the new balloons dropped on and those the old ones floated away from;
-  // whether it found the lucky coin, or else how close it came to it: 'hot',
-  // 'warm' or 'cold', or null with no coin still to find; and the burning
-  // sparklers it took, each { tile, left }, with the matches it had left to
-  // burn, and the sparklers that went out and were lit after it, by their
-  // tiles; whether it was a perfect match, two tiles that caught the same
-  // colour of confetti; and whether it made the wish of the star crossing,
-  // and whether another star was due after it, and the star that crossed,
-  // or null where there was nowhere a wish could be made; whether the
-  // glasses came together after it, for a toast; and whether it was love at
-  // first sight, the couple Cupid's arrow struck taken together, or broke a
-  // heart, taking one of them with another tile, and whether Cupid let fly
+  // checkout, bought, grab, touchdown, lovebirds, flock, hatched, gold,
+  // plain }: the treat the pair left, if any; whether this match struck
+  // midnight, and if it did, the tiles that woke as lost souls; the tiles
+  // this match thawed; the kind it crossed off the list, or null; and
+  // whether it was the match at checkout; whether it bought a doorbuster;
+  // the tiles of the doorbuster another shopper grabbed after it, or null;
+  // whether it was a touchdown; whether it was a pair of lovebirds; whether
+  // its two tiles touched, and flocked together; the eggs that hatched as it
+  // freed them; the rings it took the last of, turning them to gold, and
+  // those whose jewel it took too soon, leaving them plain; whether it
+  // followed on from the pair before it, as a gosling, and made a brood;
+  // whether it was a swan, a tile and its reflection, and how many swans it
+  // sent swimming off; how many pails of fresh milk it took, how many it
+  // spilt, and how many soured after it; and the dance after it, if the
+  // music changed: { swaps, before }, the tiles that changed places and the
+  // faces before, or sitOut, when no change of partners would have left a
+  // board that can be won, and they kept them; how many lords in it leapt;
+  // the tiles that followed a piper in it out; whether it was a lit pair,
+  // its two tiles lit by a burst, the rockets in it, and the tiles their
+  // bursts lit; whether it danced in the disco ball's light; the balloons it
+  // popped, and the net that opened after it, if one did: { landed, floated
+  // }, the tiles the new balloons dropped on and those the old ones floated
+  // away from; whether it found the lucky coin, or else how close it came to
+  // it: 'hot', 'warm' or 'cold', or null with no coin still to find; and the
+  // burning sparklers it took, each { tile, left }, with the matches it had
+  // left to burn, and the sparklers that went out and were lit after it, by
+  // their tiles; whether it was a perfect match, two tiles that caught the
+  // same colour of confetti; and whether it made the wish of the star
+  // crossing, and whether another star was due after it, and the star that
+  // crossed, or null where there was nowhere a wish could be made; whether
+  // the glasses came together after it, for a toast; and whether it was love
+  // at first sight, the couple Cupid's arrow struck taken together, or broke
+  // a heart, taking one of them with another tile, and whether Cupid let fly
   // again after it: the couple his arrow struck, or null with none to
   // strike, and the couple still smitten before it, who got over it; on
   // April Showers' umbrella, the tiles the raindrops it caught were on, how
@@ -4094,6 +4130,11 @@ export class Game {
     if (followers.length) entry.followers = followers;
     const grab = this.grab();
     if (grab) entry.grab = grab;
+    // On the board of gold rings, a jewel taken while its ring still has
+    // other tiles on the board was taken too soon: the ring stays plain.
+    const plain = this.rings ? this.rings.flatMap((r, k) => (!r.plain && (r.jewel === a || r.jewel === b) && r.tiles.some((t) => this.present[t]) ? [k] : [])) : [];
+    for (const k of plain) this.rings[k].plain = true;
+    if (plain.length) entry.plain = plain;
     const gold = this.gild();
     if (gold.length) entry.gold = gold;
     const soured = this.age();
@@ -4237,6 +4278,7 @@ export class Game {
       flock: flocked,
       hatched,
       gold,
+      plain,
       gosling,
       brood,
       swan,
@@ -4369,6 +4411,7 @@ export class Game {
     if (flocked) this.emit('flock', result);
     if (hatched.length) this.emit('hatch', result);
     if (gold.length) this.emit('gold', result);
+    if (plain.length) this.emit('plain', result);
     if (gosling) this.emit('gosling', result);
     if (swan || swamOff) this.emit('swan', result);
     if (milked.length || soured.length || spilt.length) this.emit('milk', result);
@@ -4467,6 +4510,7 @@ export class Game {
       if (last.lovebirds) this.lovebirds--;
       if (last.flock) this.flocks--;
       if (last.gold) for (const k of last.gold) this.rings[k].gold = false;
+      if (last.plain) for (const k of last.plain) this.rings[k].plain = false;
       if (last.trail !== undefined) this.trail = last.trail;
       if (last.brood) this.broods--;
       if (last.swans) this.swans = last.swans;
@@ -4698,6 +4742,7 @@ export class Game {
     if (this.line && this.moonEvery) this.line = this.byMoonlight(this.line);
     if (this.line && this.crab) this.line = this.startleCrab(this.line);
     if (this.line && this.cherry >= 0 && this.present[this.cherry]) this.line = this.saveCherry(this.line);
+    if (this.line && this.rings && this.rings.some((r) => r.jewel >= 0 && this.present[r.jewel])) this.line = this.setJewelsLast(this.line);
     if (this.line && this.hatUp) this.line = this.holdRopes(this.line);
     if (this.line && this.nailsUp) this.line = this.hitNails(this.line);
     if (this.line && this.packed) this.line = this.makeSandwich(this.line);

@@ -12,10 +12,10 @@ import { PEARTREE, DOVES, HEN, SONGBIRD, RINGS, GOOSE, SWAN, PAIL, DANCER, CROWN
 // lovebirds, on the second day's board, for two pairs of a suit taken one
 // straight after the other, eggs, on the third's, for how many of the tiles
 // that start blocked are eggs, hatching as they come free, flock, on the
-// fourth's, for pairs whose two tiles touch,
-// rings, on the fifth's, for the square each ring goes round, turning to
-// gold once every tile of it is taken, goslings, on the sixth's, for how
-// many pairs in a line, each beside or under the one before, make a brood,
+// fourth's, for pairs whose two tiles touch, rings, on the fifth's, for the
+// square each ring goes round, turning to gold once every tile of it is
+// taken, if its jewel went last, goslings, on the sixth's, for how many
+// pairs in a line, each beside or under the one before, make a brood,
 // swans, on the seventh's, for how many of its pairs are a tile and its own
 // reflection in the lake, milk, on the eighth's, for its pails of fresh
 // milk and how long each keeps once a tile of it is free, dance, on the
@@ -66,7 +66,8 @@ export const TWELVE_DAYS = [
     title: 'Five gold rings',
     layout: RINGS,
     // The rings' squares, [left, top, across, down] in tiles: the four
-    // corners', and the middle one's, linked through them all.
+    // corners', and the middle one's, linked through them all; and each
+    // ring's jewel (rings.js).
     rules: {
       treats: false,
       ghostsFloat: false,
@@ -77,10 +78,11 @@ export const TWELVE_DAYS = [
         [0, 5, 4, 4],
         [5, 5, 4, 4],
       ],
+      jewels: true,
     },
     sky: ['#6b2433', '#1f0a10'],
-    text: 'Five rings lie linked, the middle one through the other four. Take every tile of a ring, and it turns to gold where it lay, for 50 points.',
-    twist: 'Take every tile of a ring, and it turns to gold 💍 where it lay, for 50 points.',
+    text: "Five rings lie linked, the middle one through the other four, and each has a jewel 💎. Leave a ring's jewel till the rest of the ring is taken, the tiles where it crosses another ring too, and the ring turns to gold where it lay, for 50 points. Take the jewel any sooner, and the ring stays plain.",
+    twist: 'Each ring has a jewel 💎: leave it till the rest of its ring is taken, and the ring turns to gold 💍 where it lay, for 50 points. Take it any sooner, and the ring stays plain.',
   },
   {
     name: 'The sixth day',

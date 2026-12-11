@@ -5111,9 +5111,28 @@ body.covered #board {
   pointer-events: none;
 }
 
+/* On the board of gold rings, each ring's jewel, while it's still to set:
+   a gem on its tile's top left corner, as the twists' badges are, clear of
+   the tile's number. */
+.tile.jewel::after {
+  content: '💎';
+  position: absolute;
+  top: -12%;
+  left: 6%;
+  padding: 0.08em 0.18em;
+  border-radius: 9px;
+  background: #f0f7ff;
+  box-shadow:
+    0 0 5px rgba(56, 148, 255, 0.65),
+    inset 0 0 0 1px #9cc6f2;
+  font: max(11px, calc(var(--tile-w) * 0.34)) / 1 system-ui, -apple-system, sans-serif;
+  pointer-events: none;
+}
+
 /* On the board of gold rings, a ring whose tiles are all taken turns to
    gold where it lay, under the tiles still left, with a glint on its top
-   left; it shines out as it does. */
+   left; it shines out as it does. A ring whose jewel went too soon lies
+   there plain, a dull grey band. */
 .gold-ring {
   position: absolute;
   z-index: 1;
@@ -5122,8 +5141,21 @@ body.covered #board {
   transition: opacity 0.3s ease;
 }
 
-.gold-ring.won {
+.gold-ring.won,
+.gold-ring.plain {
   opacity: 1;
+}
+
+.gold-ring.plain .band {
+  stroke: #8e959d;
+}
+
+.gold-ring.plain .rim {
+  stroke: #3f454b;
+}
+
+.gold-ring.plain .shine {
+  opacity: 0.3;
 }
 
 .gold-ring svg {

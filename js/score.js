@@ -8,8 +8,9 @@
 // another shopper grabs are not the player's; on a football board, a
 // touchdown earns more; and on a board of turtle doves, so does each pair of
 // lovebirds, on a board of songbirds each pair that flocks together, on the
-// board of gold rings each ring turned to gold, on the board of geese each
-// line of goslings, on the lake each swan, a tile and its reflection, and on
+// board of gold rings each ring turned to gold, its jewel left till the
+// rest of it was taken, on the board of geese each line of goslings, on the
+// lake each swan, a tile and its reflection taken together, and on
 // the milk pail each pail of milk taken while it's fresh, its two tiles
 // together, on the crown each lord taken while still held down, a leap, on
 // the bagpipes each tile that follows a piper out, on New Year's 9 each lit
@@ -89,7 +90,7 @@ export const POINTS = {
   touchdown: 60, // each pair taken from the two end zones: six, as in football, times ten
   lovebirds: 10, // each pair of the same suit as the pair just before it, in couples
   flock: 20, // each pair whose two tiles touch: birds of a feather
-  ring: 50, // each ring whose every tile is taken, turning to gold
+  ring: 50, // each ring whose every tile is taken, its jewel last, turning to gold
   brood: 60, // each line of six goslings, pairs each taken beside or under the one before
   swan: 50, // each swan: a tile and its own reflection in the lake, taken together
   milk: 40, // each pail of milk taken while it's fresh, its two tiles together

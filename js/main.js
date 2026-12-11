@@ -161,8 +161,13 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
   sound.hush(); // the last board's music fading
   speak({ turnSet, treatSet }, treatBar);
   game = new Game(layout, { seed, ...options });
-  for (const move of replay) redo(move);
-  moves = replay.slice();
+  // The moves already made are played back, up to any pair that no longer
+  // fits the deal, as after an update that deals a board afresh, as the
+  // fifth day of Christmas's was when its rings took jewels: the board goes
+  // on from there.
+  let kept = 0;
+  while (kept < replay.length && redo(replay[kept]) !== false) kept++;
+  moves = replay.slice(0, kept);
   $('fridge').hidden = !game.fridgeSize;
   if (!game.fridgeSize) $('fridge').querySelector('.slots').replaceChildren(); // no containers left over from a board that had them
   const fridge = game.fridgeSize ? $('fridge').querySelector('.slots') : null;
@@ -243,6 +248,10 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
     sound.ring();
     setTimeout(() => board.float(`+${n * POINTS.ring}`, b), 500); // after the pair's own points
     toast(`${n > 1 ? `${['Two', 'Three', 'Four', 'Five'][n - 2]} gold rings` : 'A gold ring'}! ${n * POINTS.ring} points.`);
+  });
+  game.on('plain', ({ plain }) => {
+    sound.sour();
+    toast(`Too soon: ${plain.length > 1 ? 'those rings' : 'that ring'} will stay plain. A jewel waits till the rest of its ring is taken.`);
   });
   game.on('gosling', ({ b, brood }) => {
     if (!brood) {
@@ -1147,8 +1156,9 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
   update();
 }
 
+// Makes a move again; false for a pair that can't be taken.
 function redo([what, a, b]) {
-  if (what === 'm') game.match(a, b);
+  if (what === 'm') return game.match(a, b) !== null;
   else if (what === 'u') game.undo();
   else if (what === 's') game.shuffle();
   else if (what === 'c') game.shuffle({ cat: true });
