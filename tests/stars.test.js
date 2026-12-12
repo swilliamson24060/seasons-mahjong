@@ -72,7 +72,7 @@ test("the 3's deals can be won in the order they were dealt, a star crossing eve
       if (star) check(wishRows(g.layout, g.present, g.faces, (f) => MATCH[f]).includes(star.row), `seed ${seed}: a star crossing a row where no wish can be made`);
       else {
         none++;
-        check(g.left <= 30, `seed ${seed}: no star with ${g.left} tiles left`);
+        check(g.left <= 40, `seed ${seed}: no star with ${g.left} tiles left`);
       }
     });
     check(g.star !== null, `seed ${seed}: no star as the board starts`);

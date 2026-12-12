@@ -48,7 +48,7 @@ test('the third board of the countdown is the 8, with the disco ball: 104 tiles,
   equal(countdownOf(EIGHT), EIGHTH, "the 8's board");
   equal(EIGHT.count, 104, 'tiles');
   equal(EIGHT.width / 2, 9, 'tiles across');
-  equal(EIGHT.height / 2, 12, 'rows for the beam to sweep down');
+  equal(EIGHT.height / 2, 10, 'rows for the beam to sweep down');
   equal(EIGHT.depth, 3, 'layers');
   equal(dayOptions(EIGHTH).disco, 1, 'rows the beam is deep');
   check(EIGHT.count > NINE.count, 'no more tiles than the 9');

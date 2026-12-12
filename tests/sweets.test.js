@@ -67,7 +67,7 @@ test("New Year's Day comes after the countdown, on January's calendar: 118 tiles
   check(!countdownOf(JANUARY) && newYearOf(COUNTDOWN[0].layout) === COUNTDOWN[0], 'one of the countdown');
   equal(JANUARY.count, 118, 'tiles');
   equal(JANUARY.width / 2, 9, 'tiles across');
-  equal(JANUARY.depth, 4, 'layers');
+  equal(JANUARY.depth, 5, 'layers');
   equal(JSON.stringify(dayOptions(NEW_YEARS_DAY).sweets), JSON.stringify({ count: 6, days: 31 }), 'six sweets, through January');
   check(JANUARY.count / 2 > 31 + 10, 'January too much of the board');
 });

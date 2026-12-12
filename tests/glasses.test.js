@@ -60,7 +60,7 @@ test('the ninth board of the countdown is the 2, a toast for two: 138 tiles, nin
   equal(TWO.depth, 4, 'layers');
   check(TWO.count > THREE.count, 'no more tiles than the 3');
   const path = pathOf(dayOptions(SECOND).toast.path);
-  equal(path.length, 31, 'places along the way');
+  equal(path.length, 29, 'places along the way');
   equal(new Set(path.map(String)).size, path.length, 'places along the way, each once');
   path.forEach(([x, y], k) => {
     check([...TWO.x.keys()].some((i) => TWO.z[i] === 0 && TWO.x[i] === x && TWO.y[i] === y), `place ${k} of the way, off the 2`);
@@ -69,9 +69,9 @@ test('the ninth board of the countdown is the 2, a toast for two: 138 tiles, nin
   const start = new Uint8Array(TWO.count).fill(1);
   check(clear(TWO, start, path[0]) && clear(TWO, start, path.at(-1)), 'the glasses standing under tiles');
   const blocked = path.map((p) => !clear(TWO, start, p));
-  equal(blocked.map((b) => (b ? '#' : '.')).join(''), '..#.#.#.#.#.#.#.#.#.#.#.#.#.#..', 'the places with a tile over them');
+  equal(blocked.map((b) => (b ? '#' : '.')).join(''), '..#.#.#.#.#.#.#.#.#.#.#.#.#..', 'the places with a tile over them');
   const way = inTheWay(TWO, path);
-  equal(way.reduce((a, b) => a + b, 0), 14, 'tiles in the way');
+  equal(way.reduce((a, b) => a + b, 0), 13, 'tiles in the way');
   check([...way.keys()].every((i) => !way[i] || TWO.z[i] === 1), 'a tile in the way above the second layer');
   check([...way.keys()].every((i) => !way[i] || path.filter((p) => over(TWO, i, p)).length === 1), 'a tile in the way over more than one place');
 });
@@ -83,8 +83,8 @@ test("the 2's deals can be won in the order they were dealt, which brings the gl
     const g = new Game(TWO, { seed, ...options });
     for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
     check(g.won, `seed ${seed}: not cleared`);
-    check(g.toastAt >= 15, `seed ${seed}: no toast, or one sooner than the glasses can meet`);
+    check(g.toastAt >= 14, `seed ${seed}: no toast, or one sooner than the glasses can meet`);
     at += g.toastAt;
   }
-  return `100 deals; their own order brings the glasses together on match ${(at / 100).toFixed(0)} of ${TWO.count / 2}, on average, the soonest 15`;
+  return `100 deals; their own order brings the glasses together on match ${(at / 100).toFixed(0)} of ${TWO.count / 2}, on average, the soonest 14`;
 });

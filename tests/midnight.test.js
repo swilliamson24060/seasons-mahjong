@@ -31,9 +31,9 @@ test('the 1 reads as a 1: its stem stands alone below its flag, which reaches ou
   // to y + 2 down.
   const rows = (from, to) => [...ONE.x.keys()].filter((i) => ONE.y[i] + 2 > from && ONE.y[i] < to);
   const across = (tiles) => [Math.min(...tiles.map((i) => ONE.x[i])), Math.max(...tiles.map((i) => ONE.x[i] + 2))].join();
-  equal(across(rows(8, 20)), '6,14', "the stem's sides, below the flag");
+  equal(across(rows(8, 16)), '6,14', "the stem's sides, below the flag");
   equal(across(rows(0, 8)), '0,14', 'the flag and the top of the stem');
-  equal(across(rows(20, 24)), '0,18', "the foot's ends");
+  equal(across(rows(16, 20)), '0,18', "the foot's ends");
 });
 
 test("midnight's deals can be won through the turn, and a player who takes pairs that match on both sides meets no sleepyheads", () => {

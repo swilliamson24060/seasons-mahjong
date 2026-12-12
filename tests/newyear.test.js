@@ -9,11 +9,14 @@ import { NOTCHES, ballAt, ballWords, ballDrop } from '../js/ui/ball.js';
 const FIRST = COUNTDOWN[0];
 const NUMBERS = ['Ten', 'Nine', 'Eight', 'Seven', 'Six', 'Five', 'Four', 'Three', 'Two', 'One'];
 
-test("New Year's countdown is counted down from ten, each board its own, none more than nine tiles across", () => {
+test("New Year's countdown is counted down from ten, each board its own, none more than nine tiles across or ten rows deep", () => {
   for (const d of COUNTDOWN) {
     check(d.layout && d.title && d.text && d.sky, `${d.name} is not made`);
     check(d.layout.width / 2 <= 9, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
   }
+  // Ten rows, as the 10 has, so that on a wide screen, where the height of a
+  // board holds its tiles down, none comes out with smaller tiles than it.
+  for (const d of NEW_YEAR) check(d.layout.height / 2 <= 10, `${d.name}'s board is ${d.layout.height / 2} rows deep`);
   check(COUNTDOWN.length <= 10, `${COUNTDOWN.length} boards, more than ten`);
   COUNTDOWN.forEach((d, k) => equal(d.name, NUMBERS[k], `board ${k + 1}'s number`));
   equal(new Set(COUNTDOWN.map((d) => d.layout)).size, COUNTDOWN.length, 'boards, one a number');

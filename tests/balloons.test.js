@@ -47,7 +47,7 @@ test('the fifth board of the countdown is the 6, with the balloon drop: 114 tile
   equal(countdownOf(SIX), SIXTH, "the 6's board");
   equal(SIX.count, 114, 'tiles');
   equal(SIX.width / 2, 9, 'tiles across');
-  equal(SIX.depth, 4, 'layers');
+  equal(SIX.depth, 5, 'layers');
   equal(JSON.stringify(dayOptions(SIXTH).balloons), JSON.stringify({ every: 6, drop: 3 }), 'the nets');
   check(SIX.count > SEVEN.count, 'no more tiles than the 7');
 });

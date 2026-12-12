@@ -75,7 +75,7 @@ test('the seventh board of the countdown is the 4, with confetti: 128 tiles, nin
   equal(countdownOf(FOUR), FOURTH, "the 4's board");
   equal(FOUR.count, 128, 'tiles');
   equal(FOUR.width / 2, 9, 'tiles across');
-  equal(FOUR.depth, 4, 'layers');
+  equal(FOUR.depth, 5, 'layers');
   equal(dayOptions(FOURTH).confetti, true, 'confetti');
   check(FOUR.count > FIVE.count, 'no more tiles than the 5');
 });

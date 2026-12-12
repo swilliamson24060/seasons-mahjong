@@ -46,12 +46,13 @@ test('a rocket taken bursts, lighting up the tiles touching it; two lit tiles ta
   check(plain.rockets === null && plain.lit === null && !plain.isRocket(1) && !row(plain), 'a board without rockets has fireworks');
 });
 
-test('the second board of the countdown is the 9, with fireworks: 98 tiles, nine across, nine rockets', () => {
+test("the second board of the countdown is the 9, with fireworks: 98 tiles, nine across and ten rows deep, as the 10 is, nine rockets", () => {
   equal(NINTH.name, 'Nine', "the second board's number");
   equal(NINTH.title, 'Fireworks', "the 9's twist");
   equal(countdownOf(NINE), NINTH, "the 9's board");
   equal(NINE.count, 98, 'tiles');
   equal(NINE.width / 2, 9, 'tiles across');
+  equal(NINE.height / 2, TEN.height / 2, "rows deep, as many as the 10's, so that its tiles are as big where the board's height holds them down");
   equal(NINE.depth, 3, 'layers');
   equal(dayOptions(NINTH).fireworks, 9, 'rockets');
   check(NINE.count > TEN.count, 'no more tiles than the 10');
