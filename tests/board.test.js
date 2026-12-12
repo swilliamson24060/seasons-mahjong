@@ -64,7 +64,7 @@ const BADGES = [
   ['zone-top'], ['zone-bottom'], ['buster'], ['frozen', {}, '12'], ['hat-up'], ['rope-holder'],
 ];
 
-test('no badge a twist puts on a tile covers its number, nor lies where a stack one layer taller on its left lies over it', async () => {
+test('no badge a twist puts on a tile covers its number, nor lies where a stack one layer taller on its left lies over it, nor the 4\'s confetti where a stack as tall as the 4 does', async () => {
   // How far a layer lifts a tile, at every width: under 14% of it.
   const stack = { x: [0, 0], y: [0, 0], z: [0, 1], depth: 2 }; // one tile on another
   const lift = (w) => tileSpots(stack, w)[1][0] - tileSpots(stack, w)[0][0];
@@ -106,6 +106,10 @@ test('no badge a twist puts on a tile covers its number, nor lies where a stack 
         check(boxes.length === 1 && boxes[0].every(Number.isFinite), `${name}: its badge not found`);
         check(!overlap(boxes[0], number), `${name}: its badge covers the number`);
         check(boxes[0][0] >= lift(w), `${name}: its badge starts ${boxes[0][0].toFixed(1)}px in, under a layer's ${lift(w)}px`);
+        // The 4's confetti, on every tile, those beside its ridges too: clear
+        // of a stack as many layers taller as the 4 has above its first.
+        const tallest = (layouts.FOUR.depth - 1) * lift(w);
+        if (data.confetti) check(boxes[0][0] >= tallest, `${name}: its fleck starts ${boxes[0][0].toFixed(1)}px in, under the 4's tallest stack's ${tallest}px`);
         tile.remove();
       }
     }

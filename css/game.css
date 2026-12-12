@@ -556,7 +556,8 @@ body.covered #board {
    tile less than 14% of its width, 13% at the most, on tiles 23px wide, so
    a stack one layer taller on its left leaves them showing. The counts,
    the sparkler's, the milk's and the ice's, too wide to sit beside the
-   number, sit under it, at the right. */
+   number, sit under it, at the right, and so does the 4's confetti, which
+   every tile catches, those beside its tallest stacks too. */
 
 /* On the crown, a lord is gilded and wears a crown: free wherever he is. */
 .tile.lord {
@@ -4995,11 +4996,14 @@ body.covered #board {
 
 /* On New Year's 4, every tile has caught a fleck of confetti: red hearts,
    gold stars, silver dots and blue diamonds, so that the colours can be
-   told apart by their shapes alone. */
+   told apart by their shapes alone. The fleck sits under the tile's
+   number, at the right, as the counts do, where no stack beside the tile
+   reaches: at its top left, where the badges go, the ridges' stacks, up
+   to four layers taller than the tiles beside them, hid it. */
 .tile[data-confetti]::after {
   position: absolute;
-  top: -8%;
-  left: 14%;
+  top: 36%;
+  right: 5%;
   font: 900 calc(var(--tile-w) * 0.34) / 1 system-ui, -apple-system, sans-serif;
   text-shadow:
     0 0 2px #fff,
@@ -5947,6 +5951,28 @@ body.covered #board {
   button,
   select {
     padding: 6px 10px;
+  }
+}
+
+/* A computer or a tablet: there the board's height, not its width, is what
+   holds its tiles down, so the bars and the twist's box keep only a little
+   room above and below, their buttons and words as big as ever, and the
+   board grows into the rest: on a screen 1280 by 800, New Year's 4 has
+   tiles 47px wide, where they were 45. A phone held upright is left as it
+   was, its board as wide as the screen already. */
+@media (min-width: 621px) and (min-height: 501px) {
+  .bar.top,
+  .bar.bottom {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  #twist {
+    margin: 0 0 3px;
+    padding-top: 4px;
+    padding-bottom: 5px;
+  }
+  #toast {
+    bottom: calc(env(safe-area-inset-bottom) + 54px);
   }
 }
 
