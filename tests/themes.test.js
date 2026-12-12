@@ -1,5 +1,5 @@
 import { test, check, equal } from './run.js';
-import { THEMES, theme, when, calendar, isOpen, openToAll, season, opensOn, today, menuList, daysToGo, lastCame, boardsFor } from '../js/themes.js';
+import { THEMES, theme, when, calendar, isOpen, openToAll, season, opensOn, today, menuList, daysToGo, lastCame, boardsFor, mendSeen } from '../js/themes.js';
 
 const day = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 const ids = (list) => list.map((e) => e.theme.id).join(' ');
@@ -86,11 +86,13 @@ test('the menu lists every holiday, in the order they come round from the curren
   }
   equal(listed(new Date(2027, 0, 10, 12), MET), 'groundhog (valentines) (spring) (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year)', "with the new year, Groundhog Day alone, open, and next to come, and New Year's, closed, last");
   equal(listed(new Date(2027, 1, 5, 12)), 'groundhog valentines (spring) (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year)', "from the 1st of February, Valentine's Day too, counting down, after Groundhog Day, just past");
-  equal(listed(new Date(2027, 2, 5, 12)), 'spring showers (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines)', "from the 1st of March, the Start of Spring and April Showers too, weeks ahead, the first of them first to a new player, Valentine's Day gone by");
-  equal(listed(new Date(2027, 2, 5, 12), { valentines: '2027-02-10' }), 'valentines spring showers (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog', "and Valentine's Day, just past, first to one who saw it");
+  equal(listed(new Date(2027, 2, 5, 12)), 'spring (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines)', "from the 1st of March, the Start of Spring too, weeks ahead, first to a new player, Valentine's Day gone by");
+  equal(listed(new Date(2027, 2, 5, 12), { valentines: '2027-02-10' }), 'valentines spring (showers) (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog', "and Valentine's Day, just past, first to one who saw it");
+  equal(listed(new Date(2027, 2, 10, 12)), 'spring showers (summer) (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines)', 'from the 8th of March, a week after, April Showers too');
   equal(listed(new Date(2027, 4, 5, 12)), 'showers summer (independence) (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines) (spring)', 'from the 1st of May, the beach season too, weeks ahead, after April Showers, on now');
   equal(listed(new Date(2027, 5, 5, 12)), 'summer independence (labor) (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines) (spring) (showers)', 'from the 1st of June, Independence Day too, a month ahead, after the beach season, on now');
-  equal(listed(new Date(2027, 7, 5, 12)), 'summer (independence) labor fall (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines) (spring) (showers)', 'from the 1st of August, Labor Day and the Start of Fall too, weeks ahead, after the beach season, on now, and Independence Day, gone by');
+  equal(listed(new Date(2027, 7, 5, 12)), 'summer (independence) labor (fall) (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines) (spring) (showers)', 'from the 1st of August, Labor Day too, weeks ahead, after the beach season, on now, and Independence Day, gone by');
+  equal(listed(new Date(2027, 7, 10, 12)), 'summer (independence) labor fall (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines) (spring) (showers)', 'from the 8th of August, a week after, the Start of Fall too');
 });
 
 test('an open holiday counts down to its day through its run-up, from the day it opens to the day before it, and once its day has come and gone, it is playable now to a player who saw it open', () => {
@@ -159,8 +161,10 @@ test("the current holiday leads the menu: the one on now, or the one whose day c
   equal(day(lastCame(theme('groundhog'), new Date(2027, 0, 10, 12))), '2026-2-2', "last year's, while this year's is still to come");
 });
 
-test("each holiday but Groundhog Day opens ahead of its day: on the first of a month, weeks before, but Christmas twelve days before Christmas Day, and New Year's fourteen before New Year's Day", () => {
-  const opens = { 'new-year': 'Dec 18', valentines: 'Feb 1', spring: 'Mar 1', showers: 'Mar 1', summer: 'May 1', independence: 'Jun 1', labor: 'Aug 1', fall: 'Aug 1', halloween: 'Oct 1', thanksgiving: 'Nov 1', christmas: 'Dec 13' };
+test("each holiday but Groundhog Day opens ahead of its day, no two on one day: on the first of a month, weeks before, but April Showers and the Start of Fall a week after the Start of Spring and Labor Day, Christmas twelve days before Christmas Day, and New Year's fourteen before New Year's Day", () => {
+  const opens = { 'new-year': 'Dec 18', valentines: 'Feb 1', spring: 'Mar 1', showers: 'Mar 8', summer: 'May 1', independence: 'Jun 1', labor: 'Aug 1', fall: 'Aug 8', halloween: 'Oct 1', thanksgiving: 'Nov 1', christmas: 'Dec 13' };
+  const shut = THEMES.filter((t) => !t.always);
+  equal(new Set(shut.map((t) => t.opens(2027).getTime())).size, shut.length, 'the days the holidays open, each a different one');
   for (const t of THEMES.filter((t) => !t.always)) {
     const o = t.opens(2026);
     equal(o.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), opens[t.id], `${t.name} opens`);
@@ -250,4 +254,19 @@ test('Groundhog Day, and it alone, is open all year, every year, once its boards
   for (const date of [new Date(2026, 11, 31, 23, 59), new Date(2027, 0, 1, 0, 1), new Date(2027, 1, 2, 6), new Date(2027, 6, 4), new Date(2030, 9, 31)]) {
     check(isOpen(groundhog, date), `Groundhog Day is shut on ${date.toDateString()}`);
   }
+});
+
+test("a save from before the holidays seen were kept has those of the ones it played that it can have seen open to all, Halloween and Thanksgiving, and one that had every holiday it had played keeps only those", () => {
+  equal(JSON.stringify(mendSeen(undefined, ['thanksgiving', 'valentines', 'showers', 'halloween'])), '{"thanksgiving":"2026-12-11","halloween":"2026-12-11"}', 'a save from before, which played four');
+  equal(JSON.stringify(mendSeen(undefined, [])), '{}', 'and one which played none');
+  const had = { valentines: '2026-12-11', showers: '2026-12-11', summer: '2026-12-11', independence: '2026-12-11', thanksgiving: '2026-12-11', christmas: '2026-12-20' };
+  const mended = mendSeen(had);
+  equal(JSON.stringify(mended), '{"thanksgiving":"2026-12-11","christmas":"2026-12-20"}', 'one that had every holiday it had played, and one seen since');
+  const note = (id) => menuList(new Date(2026, 11, 12, 12), mended).find((e) => e.theme.id === id).note;
+  equal(note('valentines'), 'Opens Feb 1.', "on the 12th of December, Valentine's Day closed till it opens");
+  equal(note('showers'), 'Opens Mar 8.', 'April Showers, likewise');
+  equal(note('summer'), 'Opens May 1.', 'the beach season, likewise');
+  equal(note('independence'), 'Opens Jun 1.', 'Independence Day, likewise');
+  equal(note('thanksgiving'), 'Playable now.', 'and Thanksgiving, played in its run, playable now');
+  equal(JSON.stringify(mendSeen({ thanksgiving: '2027-11-20', valentines: '2027-02-10' })), '{"thanksgiving":"2027-11-20","valentines":"2027-02-10"}', 'holidays seen since, as they were');
 });

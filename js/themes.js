@@ -29,7 +29,10 @@ const THURSDAY = 4;
 // years, the 20th of March and the 22nd of September, and April Showers is
 // April and May, its showers and then its flowers. Its `opens` is the day
 // its boards open, ahead of its day, to build up to it: most on the first of
-// a month, weeks before, but Christmas's twelve days before Christmas Day.
+// a month, weeks before, but April Showers' and the Start of Fall's a week
+// after the Start of Spring's and Labor Day's, on the 8th of March and of
+// August, so that no two open on one day, and Christmas's twelve days
+// before Christmas Day.
 // From then through its day, or a season's last day, anyone can start it, a
 // new player too; a player who has seen it open so in the Holidays menu
 // keeps it after that, to the end of the year. With the new year every
@@ -44,11 +47,11 @@ export const THEMES = [
   { id: 'groundhog', name: 'Groundhog Day', icon: '🦫', on: fixed(2, 2), always: true, accent: '#8ccff5', sky: ['#34546b', '#0d1820'], ready: true },
   { id: 'valentines', name: "Valentine's Day", icon: '💘', on: fixed(2, 14), opens: fixed(2, 1), accent: '#ff6b9a', sky: ['#5c2042', '#1c0913'], ready: true },
   { id: 'spring', name: 'Start of Spring', icon: '🌷', on: fixed(3, 20), opens: fixed(3, 1), accent: '#8ad66d', sky: ['#2f6650', '#0e221b'], ready: true },
-  { id: 'showers', name: 'April Showers', icon: '☔', on: fixed(4, 1), until: fixed(5, 31), opens: fixed(3, 1), accent: '#b79cff', sky: ['#4b5866', '#12171c'], ready: true },
+  { id: 'showers', name: 'April Showers', icon: '☔', on: fixed(4, 1), until: fixed(5, 31), opens: fixed(3, 8), accent: '#b79cff', sky: ['#4b5866', '#12171c'], ready: true },
   { id: 'summer', name: 'Summer Beach Season', icon: '🏖️', on: nth(-1, MONDAY, 5), until: nth(1, MONDAY, 9), opens: fixed(5, 1), accent: '#ffc857', sky: ['#1c6a9e', '#082338'], ready: true },
   { id: 'independence', name: 'Independence Day', icon: '🎆', on: fixed(7, 4), opens: fixed(6, 1), accent: '#ff5a5f', sky: ['#1d2f6e', '#060a21'], ready: true },
   { id: 'labor', name: 'Labor Day', icon: '🛠️', on: nth(1, MONDAY, 9), opens: fixed(8, 1), accent: '#f2a03d', sky: ['#3f4a6e', '#11141f'], ready: true },
-  { id: 'fall', name: 'Start of Fall', icon: '🍂', on: fixed(9, 22), opens: fixed(8, 1), accent: '#e8833a', sky: ['#69381f', '#1d0f08'], ready: true },
+  { id: 'fall', name: 'Start of Fall', icon: '🍂', on: fixed(9, 22), opens: fixed(8, 8), accent: '#e8833a', sky: ['#69381f', '#1d0f08'], ready: true },
   { id: 'halloween', name: 'Halloween', icon: '🎃', on: fixed(10, 31), opens: fixed(10, 1), accent: '#ff9f1c', sky: ['#2a1d40', '#0e0a17'], ready: true },
   { id: 'thanksgiving', name: 'Thanksgiving', icon: '🦃', on: nth(4, THURSDAY, 11), opens: fixed(11, 1), accent: '#de9445', sky: ['#5a381c', '#1b1008'], ready: true },
   { id: 'christmas', name: 'Christmas', icon: '🎄', on: fixed(12, 25), opens: fixed(12, 13), accent: '#ef4f5f', sky: ['#163f2e', '#06140e'], ready: true },
@@ -89,6 +92,26 @@ export function openToAll(t, date = today()) {
   if (t.always) return true;
   const { opens, end } = season(t, date);
   return date >= opens && midnight(date) <= end;
+}
+
+// The day the game began keeping the holidays each player has seen open to
+// all in the Holidays menu, and the holidays a save from before it can have
+// seen so: Halloween, whose run came while the game was out, from the 22nd
+// of October 2026, and Thanksgiving. Every other holiday's run had come and
+// gone before the game was, so a save that played one, open to the end of
+// the year as each was then, or by the word, never saw it open to all.
+export const SEEN_SINCE = '2026-12-11';
+const SEEN_BEFORE = ['halloween', 'thanksgiving'];
+
+// A save's seen holidays, `seen`, as they should be, given the holidays it
+// has played, `played`: a save from before they were kept, with none, has
+// those of them it can have seen, as seen on the day they came in; and one
+// that, for a day after, had every one it had played so, keeps only those.
+export function mendSeen(seen, played = []) {
+  const mended = { ...(seen || {}) };
+  if (!seen) for (const id of played) if (SEEN_BEFORE.includes(id)) mended[id] = SEEN_SINCE;
+  for (const id of Object.keys(mended)) if (mended[id] === SEEN_SINCE && !SEEN_BEFORE.includes(id)) delete mended[id];
+  return mended;
 }
 
 // Whether a holiday's boards can be played on `date` by a player who has

@@ -26,7 +26,7 @@ import { Magnifier } from './ui/magnifier.js';
 import { Sound } from './ui/sound.js';
 import { POINTS, par, scoreOf, coinWorth, toastWorth } from './score.js';
 import { Leaderboard, BOARDS, NIGHT, boardOf, nameOf, nameProblem, tidy } from './leaderboard.js';
-import { THEMES, theme, boardsFor, isOpen, openToAll, opensOn, today, short, menuList } from './themes.js';
+import { THEMES, theme, boardsFor, isOpen, openToAll, opensOn, today, short, menuList, mendSeen } from './themes.js';
 
 const MIDNIGHT = HOURS.findIndex((h) => h.name === 'Midnight');
 
@@ -1444,14 +1444,17 @@ const RUNS = {
 // with the day it last did, as '2026-11-20' (`seen`): they stay open to them
 // to the end of the year. A save from before they were kept counts each
 // holiday it has played, a board cleared or one with moves made, as seen on
-// the 11th of December 2026, the day they came in, so that one played then
-// stays open to the end of that year: Thanksgiving, for one who played its
-// week. It is kept with the rest the next time the game is.
-if (!saved.seen) {
-  saved.seen = {};
+// the 11th of December 2026, the day they came in, if it can have seen it
+// open to all, so that one played then stays open to the end of that year:
+// Thanksgiving, for one who played its week, or Halloween; the rest, played
+// when each was open to the end of the year, or by the word, had come and
+// gone before the game was (mendSeen, in themes.js). For a day, a save had
+// every holiday it had played so, and keeps only those. It is kept with
+// the rest the next time the game is.
+{
   const began = (p) => Boolean(p && (p.reached > 0 || Object.keys(p.best || {}).length || (p.playing && p.playing.moves && p.playing.moves.length)));
-  if (began(saved)) saved.seen.halloween = '2026-12-11';
-  for (const [id, r] of Object.entries(RUNS)) if (!r.daily && began(r.progress())) saved.seen[id] = '2026-12-11';
+  const played = () => [...(began(saved) ? ['halloween'] : []), ...Object.entries(RUNS).filter(([, r]) => !r.daily && began(r.progress())).map(([id]) => id)];
+  saved.seen = mendSeen(saved.seen, saved.seen ? [] : played());
 }
 
 // New Year's ball on its pole, for the countdown's card: a notch down for
