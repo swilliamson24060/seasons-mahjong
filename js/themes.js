@@ -28,15 +28,17 @@ const THURSDAY = 4;
 // The starts of spring and fall are the days the equinoxes fall on most
 // years, the 20th of March and the 22nd of September, and April Showers is
 // April and May, its showers and then its flowers. Its `opens` is the day
-// its boards open, ahead of its day, to build up to it: most on the first
-// of a month, weeks before, but Christmas's twelve days before Christmas
-// Day. They stay open to the end of the year, and with the new year every
+// its boards open, ahead of its day, to build up to it: most on the first of
+// a month, weeks before, but Christmas's twelve days before Christmas Day.
+// From then through its day, or a season's last day, anyone can start it, a
+// new player too; a player who has seen it open so in the Holidays menu
+// keeps it after that, to the end of the year. With the new year every
 // holiday closes again, until its opening day comes round. New Year's opens
-// fourteen days before New Year's Day, in the December before, and stays
-// open into the year it begins, to the day it `closes`, the 2nd of
-// January, overlapping Christmas's last days, as it should. Groundhog Day,
-// the day that comes round again and again, has no opening day: it is open
-// `always`, all year, every year.
+// fourteen days before New Year's Day, in the December before, overlapping
+// Christmas's last days, as it should, and stays open into the year it
+// begins, for those who saw it, to the day it `closes`, the 2nd of January.
+// Groundhog Day, the day that comes round again and again, has no opening
+// day: it is open `always`, all year, every year, to everyone.
 export const THEMES = [
   { id: 'new-year', name: "New Year's", icon: '🎉', on: fixed(1, 1), opens: fixed(12, 18), closes: fixed(1, 2), accent: '#f2c14e', sky: ['#243266', '#080b1f'], ready: true },
   { id: 'groundhog', name: 'Groundhog Day', icon: '🦫', on: fixed(2, 2), always: true, accent: '#8ccff5', sky: ['#34546b', '#0d1820'], ready: true },
@@ -65,13 +67,40 @@ export function today(search = location.search) {
 // The start of the day `date` falls on.
 const midnight = (date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-// Whether a holiday is still open on `date` from the year before, kept open
-// into the year it began, as New Year's is to the 2nd of January.
-const keptOpen = (t, date) => Boolean(t.closes) && midnight(date) <= t.closes(date.getFullYear());
+// A holiday's run as it stands on `date`, the one whose opening day came
+// last: its opening day; its day; the last day anyone can start it, its day,
+// or a season's last day; and the day it closes, the end of the year it
+// opened in, or for New Year's, opening in the December before its day, the
+// day it `closes` in the new year.
+export function season(t, date = today()) {
+  const year = date >= t.opens(date.getFullYear()) ? date.getFullYear() : date.getFullYear() - 1;
+  const opens = t.opens(year);
+  const day = t.on(year) >= opens ? t.on(year) : t.on(year + 1);
+  const end = t.until ? t.until(day.getFullYear()) : day;
+  const closes = t.closes ? t.closes(year + 1) : new Date(year, 11, 31);
+  return { opens, day, end, closes };
+}
 
-// Whether a holiday's boards can be played on `date`: they are made, and
-// they have opened this year, or are kept open into it, or are always open.
-export const isOpen = (t, date = today()) => Boolean(t.ready) && (Boolean(t.always) || date >= t.opens(date.getFullYear()) || keptOpen(t, date));
+// Whether anyone can start a holiday on `date`, a new player too: its boards
+// are made, and it is always open, or it has opened and its day, or a
+// season's last day, has not yet gone by.
+export function openToAll(t, date = today()) {
+  if (!t.ready) return false;
+  if (t.always) return true;
+  const { opens, end } = season(t, date);
+  return date >= opens && midnight(date) <= end;
+}
+
+// Whether a holiday's boards can be played on `date` by a player who has
+// seen, in `seen`, the day the Holidays menu last showed each holiday open to
+// all, as '2026-11-20': it is open to all, or the player saw it so in this
+// run of it, and it stays open for them, to the day it closes.
+export function isOpen(t, date = today(), seen = {}) {
+  if (openToAll(t, date)) return true;
+  if (!t.ready || t.always || !seen[t.id]) return false;
+  const { opens, closes } = season(t, date);
+  return new Date(`${seen[t.id]}T12:00`) >= opens && midnight(date) <= closes;
+}
 
 // The day a holiday's boards next open: this year's, or next year's once
 // this year's has come; for one always open, today.
@@ -92,11 +121,13 @@ export function when(t, date = today()) {
   }
 }
 
-// The day a holiday's boards are for on `date`: the next it comes round,
-// as when() gives it, or, while New Year's is kept open into the year it
-// began, New Year's Day just gone, so that its ball lands on that year.
+// The day a holiday's boards are for on `date`: the day of its run, while
+// the run is still open, as New Year's is on the 1st and 2nd of January,
+// so that its ball lands on the year just begun; or else the day it next
+// comes round, as when() gives it.
 export function boardsFor(t, date = today()) {
-  return keptOpen(t, date) ? t.on(date.getFullYear()) : when(t, date).start;
+  const { day, closes } = season(t, date);
+  return midnight(date) <= closes ? day : when(t, date).start;
 }
 
 // The themes in the order they come round from `date`: any that is on now
@@ -139,29 +170,30 @@ export function lastCame(t, date = today()) {
   }
 }
 
-// The holidays as the menu lists them on `date`, to choose one: in the order
-// they come round in the year, those not open greyed out in their places,
-// from the current one. That is the holiday on now, the one begun first if
-// two are, as the beach season is on the Fourth; or else the open one whose
-// day came last: Thanksgiving until Christmas Day, Christmas until New
-// Year's Day, and New Year's while it is kept open, to the 2nd of January. A
-// holiday counting down to its day comes after the one just past, as
-// Christmas does after Thanksgiving. With each, whether it is open and what
-// it says under its name, in sentences: its day, and in the run-up to it, on
-// a line of its own, "Starts in 14 days.", to build up to it; "Today.", or
-// "Now, to Sep 6." while a season is on; once its day has come and gone, as
-// it stays open to the end of the year, "Playable now."; or for one not
-// open, the day it opens, or soon for one whose boards are still to come.
-// Groundhog Day, open all year, the day that comes round again and again, is
-// "Always the same."
-export function menuList(date = today()) {
-  const all = calendar(date).map((e) => ({ ...e, open: isOpen(e.theme, date) }));
+// The holidays as the menu lists them on `date`, to choose one, for a player
+// who has seen those in `seen` open to all (isOpen): in the order they come
+// round in the year, those not open to the player greyed out in their
+// places, from the current one. That is the holiday on now, the one begun
+// first if two are, as the beach season is on the Fourth; or else the one
+// whose day came last, if it is open to the player, as Thanksgiving is until
+// Christmas Day to one who saw it, Christmas until New Year's Day, and New
+// Year's to the 2nd of January; or else the next to come, as Christmas is on
+// the 11th of December to a new player. So Groundhog Day, open all year,
+// keeps its place in February, and a holiday counting down to its day comes
+// after the one just past. With each, whether it is open and what it says
+// under its name, in sentences: its day, and in the run-up to it, on a line
+// of its own, "Starts in 14 days.", to build up to it; "Today.", or "Now, to
+// Sep 6." while a season is on; once its day has come and gone, as it stays
+// open to the end of the year for those who saw it, "Playable now."; or for
+// one not open, the day it opens, or soon for one whose boards are still to
+// come. Groundhog Day, open all year, the day that comes round again and
+// again, is "Always the same."
+export function menuList(date = today(), seen = {}) {
+  const all = calendar(date).map((e) => ({ ...e, open: isOpen(e.theme, date, seen) }));
   const days = (e) => daysToGo(e.theme, e.start, date);
-  // An open holiday, not on now, with no days to count down to its day,
-  // is one whose day has come and gone since it opened, or Groundhog Day.
   const on = all.filter((e) => e.open && e.now);
-  const past = all.filter((e) => e.open && !e.now && !days(e));
-  const current = on.length ? on.reduce((a, e) => (e.start < a.start ? e : a)) : past.reduce((a, e) => (a && lastCame(a.theme, date) >= lastCame(e.theme, date) ? a : e), null) || all[0];
+  const last = all.reduce((a, e) => (a && lastCame(a.theme, date) >= lastCame(e.theme, date) ? a : e), null);
+  const current = on.length ? on.reduce((a, e) => (e.start < a.start ? e : a)) : last.open ? last : all.find((e) => !e.now);
   const year = [...all].sort((a, b) => a.theme.on(date.getFullYear()) - b.theme.on(date.getFullYear()));
   const from = year.indexOf(current);
   const sentence = (s) => `${s[0].toUpperCase()}${s.slice(1)}.`;

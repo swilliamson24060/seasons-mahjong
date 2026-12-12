@@ -26,7 +26,7 @@ import { Magnifier } from './ui/magnifier.js';
 import { Sound } from './ui/sound.js';
 import { POINTS, par, scoreOf, coinWorth, toastWorth } from './score.js';
 import { Leaderboard, BOARDS, NIGHT, boardOf, nameOf, nameProblem, tidy } from './leaderboard.js';
-import { theme, boardsFor, isOpen, opensOn, today, short, menuList } from './themes.js';
+import { THEMES, theme, boardsFor, isOpen, openToAll, opensOn, today, short, menuList } from './themes.js';
 
 const MIDNIGHT = HOURS.findIndex((h) => h.name === 'Midnight');
 
@@ -155,9 +155,10 @@ try {
   everyBoard = kept === 'on';
 } catch {}
 
-// Whether a holiday's boards can be played today: it is open, or every
+// Whether a holiday's boards can be played today: it is open to this
+// player, to all or to one who has seen it so in the Holidays menu, or every
 // board is.
-const playable = (t) => everyBoard || isOpen(t);
+const playable = (t) => everyBoard || isOpen(t, today(), saved.seen);
 
 const leaderboard = new Leaderboard();
 
@@ -1439,6 +1440,20 @@ const RUNS = {
   },
 };
 
+// The holidays this player has seen in the Holidays menu, open to all, each
+// with the day it last did, as '2026-11-20' (`seen`): they stay open to them
+// to the end of the year. A save from before they were kept counts each
+// holiday it has played, a board cleared or one with moves made, as seen on
+// the 11th of December 2026, the day they came in, so that one played then
+// stays open to the end of that year: Thanksgiving, for one who played its
+// week. It is kept with the rest the next time the game is.
+if (!saved.seen) {
+  saved.seen = {};
+  const began = (p) => Boolean(p && (p.reached > 0 || Object.keys(p.best || {}).length || (p.playing && p.playing.moves && p.playing.moves.length)));
+  if (began(saved)) saved.seen.halloween = '2026-12-11';
+  for (const [id, r] of Object.entries(RUNS)) if (!r.daily && began(r.progress())) saved.seen[id] = '2026-12-11';
+}
+
 // New Year's ball on its pole, for the countdown's card: a notch down for
 // each board of the countdown cleared, and landed once the 1 is cleared, or
 // with the 1 on the table, once its clock has struck midnight; with the year
@@ -1906,21 +1921,25 @@ function wear(t) {
 // or none of these, for a holiday's board played freely by its address.
 const onTable = () => (hour >= 0 ? 'halloween' : runDay >= 0 ? runId : TURTLES.includes(freeKey) ? 'turtle' : null);
 
-// The menu: the holidays, to choose one. Those open come first, then the
-// rest, greyed out, each saying when it opens, or soon for one whose boards
-// are still to come, unless every board is open; and the turtle, always
-// there. With a board on the table, back to it or give it up; and under it
-// all, the switches, and the box for the word. On a first visit a turtle is
-// dealt behind it, to look at.
+// The menu: the holidays, to choose one, in the order they come round from
+// the current one, those not open to this player greyed out in their places,
+// each saying when it opens, or soon for one whose boards are still to come,
+// unless every board is open; and the turtle, always there, last. Each
+// holiday it shows open to all is seen, to stay open to this player to the
+// end of the year. With a board on the table, back to it or give it up; and
+// under it all, the switches, and the box for the word. On a first visit a
+// turtle is dealt behind it, to look at.
 let firstMenu = false; // whether the menu is the first visit's, shown again as it was
 function showHolidays(opening = false) {
   firstMenu = opening === true;
   hold();
+  for (const t of THEMES) if (!t.always && openToAll(t)) saved.seen[t.id] = dayKey(today());
+  store();
   if (firstMenu) cover(false);
   wear(null);
   sky();
   const here = onTable();
-  const grid = menuList().map((e) => ({
+  const grid = menuList(today(), saved.seen).map((e) => ({
     label: `${e.theme.icon} ${e.theme.name}`,
     sub: e.note,
     disabled: !e.open && !everyBoard,
@@ -1931,7 +1950,7 @@ function showHolidays(opening = false) {
   const actions = [];
   if (game && !finished && !firstMenu) actions.push(['Back to the board', () => (hideCard(), run())]);
   if (game && !finished && moves.length) actions.push(['Give up this board', giveUp]);
-  const text = "Choose a holiday to play its boards, or the turtle. Each holiday opens ahead of its day and stays open until the end of the year, New Year's until January 2. Then everything begins again. Groundhog Day is open all year.";
+  const text = "Choose a holiday to play its boards, or the turtle. Each holiday opens ahead of its day. Stop by before its day is over, and it stays open for you until the end of the year, New Year's until January 2. Then everything begins again. Groundhog Day is open all year.";
   showCard('Holidays', text, actions, grid);
   $('card-grid').classList.add('themes');
   showOptions();
