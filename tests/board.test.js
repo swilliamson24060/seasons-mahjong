@@ -1,7 +1,7 @@
 import { test, check, equal } from './run.js';
 import { tileFit, tileSpots } from '../js/ui/board.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG } from '../js/engine/layouts.js';
+import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, SCARECROW } from '../js/engine/layouts.js';
 
 // The space the board has on a phone held upright, in its browser, between
 // the bars: 384 by 720, as on a Galaxy S25+, less the bars' 135. And on a
@@ -12,6 +12,12 @@ const LAPTOP = [1280, 640];
 test('on a phone held upright, a board nine tiles across fills its width, its tiles 40px wide', () => {
   equal(tileFit(PUMPKIN, ...PHONE), 40, 'the pumpkin');
   equal(tileFit(GROUNDHOG, ...PHONE), 35, 'the groundhog, twelve down, fills its height');
+});
+
+test("the scarecrow, eight tiles across and nine down, has bigger tiles than a board nine across: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
+  equal(tileFit(SCARECROW, ...PHONE), 45, 'on a phone');
+  equal(tileFit(SCARECROW, ...LAPTOP), 51, 'on a laptop');
+  check(tileFit(SCARECROW, ...PHONE) > tileFit(PUMPKIN, ...PHONE), "not bigger than the pumpkin's, nine across");
 });
 
 test("on a phone held upright, the upright turtle's tiles are much bigger than the classic's, and on a laptop smaller", () => {
@@ -63,6 +69,39 @@ const BADGES = [
   ['sparkler'], ['sparkler burning', { burn: '5' }], ['pail', { fresh: '8' }], ['follows'], ['unlocked'], ['listed'],
   ['zone-top'], ['zone-bottom'], ['buster'], ['frozen', {}, '12'], ['hat-up'], ['rope-holder'],
 ];
+
+test("on the scarecrow, his own tiles are stitched round their edges, inside them, and no other tile is; a crow on one of his shows instead", async () => {
+  const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/game.css' });
+  const loaded = new Promise((resolve) => (link.onload = resolve));
+  document.head.append(link);
+  await loaded;
+  const place = document.createElement('div');
+  document.body.append(place);
+  try {
+    for (const w of [34, 40, 60, 88]) {
+      place.style.cssText = `position:absolute;left:-3000px;top:0;--tile-w:${w}px;--tile-h:${Math.round((w * 4) / 3)}px;--gap:${Math.max(1, Math.round(w * 0.04))}px`;
+      const after = (kind, look) => {
+        const tile = document.createElement('div');
+        tile.className = `tile ${kind}`.trim();
+        tile.dataset.look = look;
+        place.append(tile);
+        return getComputedStyle(tile, '::after');
+      };
+      for (const look of ['hat', 'brim', 'band', 'head', 'face', 'straw', 'sleeve', 'shirt', 'patch', 'trousers']) {
+        const s = after('his', `scarecrow-${look}`);
+        check(s.content !== 'none' && ['Top', 'Right', 'Bottom', 'Left'].every((side) => s[`border${side}Style`] === 'dashed'), `his ${look}, ${w}px wide: not stitched`);
+        check([s.top, s.right, s.bottom, s.left].every((v) => parseFloat(v) > 0), `his ${look}, ${w}px wide: stitched outside its edge`);
+      }
+      for (const look of ['corn', 'tall', 'tassel', 'post', 'crossbar', 'ground']) check(after('', `scarecrow-${look}`).content === 'none', `the ${look}, ${w}px wide: stitched`);
+      const crow = after('his crowed', 'scarecrow-hat');
+      check(crow.content.includes('🐦') && crow.borderTopStyle !== 'dashed', `a crow on his hat, ${w}px wide: not shown`);
+      place.replaceChildren();
+    }
+  } finally {
+    place.remove();
+    link.remove();
+  }
+});
 
 test('no badge a twist puts on a tile covers its number, nor lies where a stack one layer taller on its left lies over it, nor the 4\'s confetti where a stack as tall as the 4 does', async () => {
   // How far a layer lifts a tile, at every width: under 14% of it.

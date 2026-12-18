@@ -118,31 +118,33 @@ const WAY_PLACES = [[8, 16], [8, 14], [10, 14], [12, 14], [14, 14], [14, 12], [1
 export const WAY = WAY_PLACES.map(([x, y]) => [...MAZE.x.keys()].find((i) => MAZE.x[i] === x && MAZE.y[i] === y && MAZE.z[i] === 0));
 
 // The scarecrow's look, each tile's part by where it is, in half tiles: his
-// straw hat, its crown raised on the red band round it and its brim out
-// wide; his head, a sack, its face raised on it; his arms out along the
-// post's crossbar, his sleeves plaid and the straw of his hands out at
-// either end; his shirt, a patch raised on it, his trousers denim, and the
-// straw of his feet hanging either side of the post; and the corn round
-// him under his arms, its tassels along the top, the tall corn raised
-// either side of him, and the ground at its foot.
+// straw hat, raised, its crown raised again across it and the red band
+// round it, its brim out wide; his head, a sack, raised, its face raised on
+// it; his arms out along the post's crossbar, his sleeves plaid and the
+// straw of his hands raised at either end; his shirt, a patch raised on it,
+// and his trousers denim, three tiles wide down the middle, the straw of
+// his feet under them either side of his post, raised from between them to
+// the ground; and the corn round him, the tall corn raised either side of
+// him, its tassels along the top, and the ground at its foot.
 export function scarecrowPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  const [col, row] = [x / 2, y / 2];
-  if (z === 2) return row < 1 ? 'scarecrow-hat' : 'scarecrow-patch';
+  const row = y / 2;
+  if (z === 2) return y < 4 ? 'scarecrow-hat' : y < 8 ? 'scarecrow-face' : 'scarecrow-patch';
   if (z === 1) {
+    if (row === 0) return 'scarecrow-hat';
     if (row === 1) return 'scarecrow-band';
-    if (row === 2) return 'scarecrow-face';
-    if (row === 3) return 'scarecrow-sleeve';
-    if (col < 3 || col > 5) return 'scarecrow-tall';
-    if (row === 7) return 'scarecrow-straw';
-    return row === 6 ? 'scarecrow-trousers' : 'scarecrow-shirt';
+    if (row === 2) return 'scarecrow-head';
+    if (row === 3) return x === 0 || x === 14 ? 'scarecrow-straw' : 'scarecrow-sleeve';
+    if (row === 7) return x === 7 ? 'scarecrow-post' : x === 5 || x === 9 ? 'scarecrow-straw' : 'scarecrow-tall';
+    if (row === 8) return x === 7 ? 'scarecrow-post' : 'scarecrow-tall';
+    if (x >= 5 && x <= 9) return row === 6 ? 'scarecrow-trousers' : 'scarecrow-shirt';
+    return row === 4 ? 'scarecrow-tassel' : 'scarecrow-tall';
   }
   if (row === 0) return 'scarecrow-hat';
   if (row === 1) return 'scarecrow-brim';
   if (row === 2) return 'scarecrow-head';
-  if (row === 3) return col === 0 || col === 8 ? 'scarecrow-straw' : 'scarecrow-crossbar';
-  if (col === 4) return 'scarecrow-post';
-  return row === 4 ? 'scarecrow-tassel' : row === 9 ? 'scarecrow-ground' : 'scarecrow-corn';
+  if (row === 3) return 'scarecrow-crossbar';
+  return row === 8 ? 'scarecrow-ground' : 'scarecrow-corn';
 }
 
 // The scarecrow himself, by the look: his hat, his head, his arms, his

@@ -3626,20 +3626,21 @@ body.covered #board {
     inset 0 0 0 1px #e0b050;
 }
 
-/* The Start of Fall's scarecrow, out in the cornfield: his straw hat gold,
-   its brim deeper and its band red; his head and face burlap, and the
-   straw of his hands and feet pale; his shirt and sleeves red flannel, a
-   calico patch on its front, and his trousers denim; his crossbar and post
-   weathered wood; and round him the corn green, its tassels gold, the tall
-   corn either side of him green going gold, on brown earth. */
+/* The Start of Fall's scarecrow, out in the cornfield: his straw hat a
+   bright gold, its brim deeper and its band red; his head and face pale
+   burlap, and the straw of his hands and feet bright; his shirt and sleeves
+   red flannel, a calico patch on its front, and his trousers denim. Round
+   him, darker, so that he stands out from it: his crossbar and post dark
+   weathered wood, the corn a deep green, its tassels paler, the tall corn
+   either side of him deeper still, on dark earth. */
 .tile[data-look='scarecrow-hat'] {
-  --face-1: #fbecb0;
-  --face-2: #c8962c;
+  --face-1: #fff2b0;
+  --face-2: #e8a820;
 }
 
 .tile[data-look='scarecrow-brim'] {
-  --face-1: #f6dfa0;
-  --face-2: #a87a22;
+  --face-1: #fff0a8;
+  --face-2: #d89a18;
 }
 
 .tile[data-look='scarecrow-band'] {
@@ -3648,18 +3649,18 @@ body.covered #board {
 }
 
 .tile[data-look='scarecrow-head'] {
-  --face-1: #f2e2c4;
-  --face-2: #a88458;
+  --face-1: #fff0d8;
+  --face-2: #d8a870;
 }
 
 .tile[data-look='scarecrow-face'] {
-  --face-1: #f8ead0;
-  --face-2: #b8946a;
+  --face-1: #fff8ea;
+  --face-2: #e2b680;
 }
 
 .tile[data-look='scarecrow-straw'] {
-  --face-1: #fdf3cc;
-  --face-2: #d6ae48;
+  --face-1: #fff6c8;
+  --face-2: #f0c040;
 }
 
 .tile[data-look='scarecrow-sleeve'] {
@@ -3683,33 +3684,48 @@ body.covered #board {
 }
 
 .tile[data-look='scarecrow-crossbar'] {
-  --face-1: #ecdabe;
-  --face-2: #8a6840;
+  --face-1: #c0ac90;
+  --face-2: #523a24;
 }
 
 .tile[data-look='scarecrow-post'] {
-  --face-1: #e4d0b2;
-  --face-2: #76562e;
+  --face-1: #b8a48a;
+  --face-2: #4a3420;
 }
 
 .tile[data-look='scarecrow-tassel'] {
-  --face-1: #f6f2bc;
-  --face-2: #b4a234;
+  --face-1: #d8e6a0;
+  --face-2: #5a8a22;
 }
 
 .tile[data-look='scarecrow-corn'] {
-  --face-1: #e4f0bc;
-  --face-2: #6a9030;
+  --face-1: #cfe3a0;
+  --face-2: #3f7a1e;
 }
 
 .tile[data-look='scarecrow-tall'] {
-  --face-1: #eef0b6;
-  --face-2: #8c9a2c;
+  --face-1: #c8e098;
+  --face-2: #2f6a18;
 }
 
 .tile[data-look='scarecrow-ground'] {
-  --face-1: #eedcc0;
-  --face-2: #9a7448;
+  --face-1: #b8a07c;
+  --face-2: #4e3a22;
+}
+
+/* His own tiles stitched round their edges, like the patches he's sewn
+   from, so that a tile of him shows as his by its look as well as its
+   colour, dimmed or not, to a player who can't tell the colours apart too;
+   the corn, his post and crossbar and the ground aren't. A crow on one of
+   his, as one lands there only once every tile left of the corn and his
+   post has one, shows instead. */
+.tile.his:not(.crowed)::after {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  border: max(1.5px, calc(var(--tile-w) * 0.045)) dashed rgba(110, 52, 24, 0.85);
+  border-radius: calc(var(--tile-w) * 0.09);
+  pointer-events: none;
 }
 
 /* A crow sitting in the corner of its tile, black on a pale ground so that

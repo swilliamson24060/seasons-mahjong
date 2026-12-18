@@ -1268,8 +1268,10 @@ export class Board {
       // On its corn maze, a tile of the way through, and the next step.
       el.classList.toggle('on-way', g.onWay(i));
       el.classList.toggle('way-next', g.isNextStep(i));
-      // On its scarecrow, a crow sitting on a tile; and with the flock
-      // whole, his tiles that could be taken in a pair now to scatter it.
+      // On its scarecrow, his own tiles, stitched round their edges; a crow
+      // sitting on a tile; and with the flock whole, his tiles that could be
+      // taken in a pair now to scatter it.
+      el.classList.toggle('his', g.isHim(i));
       el.classList.toggle('crowed', g.hasCrow(i));
       el.classList.toggle('can-scare', scaring.has(i));
       // On its luck of the Irish, the tile a four-leaf clover shows on
