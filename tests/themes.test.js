@@ -1,5 +1,5 @@
 import { test, check, equal } from './run.js';
-import { THEMES, theme, when, calendar, isOpen, openToAll, season, opensOn, today, menuList, daysToGo, lastCame, boardsFor, mendSeen } from '../js/themes.js';
+import { THEMES, theme, when, calendar, isOpen, openToAll, season, opensOn, today, menuList, lastCame, boardsFor, mendSeen } from '../js/themes.js';
 
 const day = (date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
 const ids = (list) => list.map((e) => e.theme.id).join(' ');
@@ -61,7 +61,7 @@ test('the menu lists every holiday, in the order they come round from the curren
   equal(listed(new Date(2026, 10, 18, 12), MET), 'halloween thanksgiving (christmas) (new-year) groundhog valentines spring showers summer independence labor fall', 'on the 18th of November, to a player who saw each open in its turn: Halloween, just past, then Thanksgiving, counting down to its day, then the rest in the order they come round');
   equal(listed(new Date(2026, 10, 18, 12)), 'thanksgiving (christmas) (new-year) groundhog (valentines) (spring) (showers) (summer) (independence) (labor) (fall) (halloween)', 'and to a new player, Thanksgiving, counting down, first, and only it and Groundhog Day open, Halloween gone by');
   const note = (id) => november.find((e) => e.theme.id === id).note;
-  equal(note('thanksgiving'), 'Board now open.', 'an open holiday, its boards open ahead of its day');
+  equal(note('thanksgiving'), 'Playable now.', 'an open holiday, its boards open ahead of its day');
   equal(note('christmas'), 'Opens Dec 13.', 'a holiday whose boards are made, not yet open');
   equal(note('new-year'), 'Opens Dec 18.', "New Year's, likewise");
   equal(note('valentines'), 'Playable now.', "another, its day come and gone, open to the year's end to a player who saw it");
@@ -95,41 +95,53 @@ test('the menu lists every holiday, in the order they come round from the curren
   equal(listed(new Date(2027, 7, 10, 12)), 'summer (independence) labor fall (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines) (spring) (showers)', 'from the 8th of August, a week after, the Start of Fall too');
 });
 
-test('an open holiday says its board is open through its run-up, from the day it opens to the day before its day, and once its day has come and gone, it is playable now to a player who saw it open', () => {
+test('an open holiday is playable now, from the day it opens, through the run-up to its day, on its day and after it, to the end of the year to a player who saw it open', () => {
   const note = (date, id, seen = {}) => menuList(date, seen).find((e) => e.theme.id === id).note;
-  equal(note(new Date(2027, 9, 1, 9), 'halloween'), 'Board now open.', 'Halloween, the day it opens');
-  equal(note(new Date(2027, 9, 12, 9), 'halloween'), 'Board now open.', 'Halloween, in the run-up');
-  equal(note(new Date(2027, 9, 30, 9), 'halloween'), 'Board now open.', "Halloween's eve");
-  equal(note(new Date(2027, 9, 31, 9), 'halloween'), 'Today.', 'Halloween itself');
+  equal(note(new Date(2027, 9, 1, 9), 'halloween'), 'Playable now.', 'Halloween, the day it opens');
+  equal(note(new Date(2027, 9, 12, 9), 'halloween'), 'Playable now.', 'Halloween, in the run-up');
+  equal(note(new Date(2027, 9, 30, 9), 'halloween'), 'Playable now.', "Halloween's eve");
+  equal(note(new Date(2027, 9, 31, 9), 'halloween'), 'Playable now.', 'Halloween itself');
   equal(note(new Date(2026, 10, 18, 12), 'halloween', MET), 'Playable now.', 'Halloween, still open, its day come and gone, to a player who saw it');
   equal(note(new Date(2026, 10, 18, 12), 'halloween'), 'Opens Oct 1.', 'and to a new player, closed till next year');
-  equal(note(new Date(2026, 10, 26, 12), 'thanksgiving'), 'Today.', 'Thanksgiving itself');
+  equal(note(new Date(2026, 10, 26, 12), 'thanksgiving'), 'Playable now.', 'Thanksgiving itself');
   equal(note(new Date(2026, 10, 27, 12), 'thanksgiving', MET), 'Playable now.', 'Thanksgiving, the day after');
   equal(note(new Date(2026, 10, 27, 12), 'thanksgiving'), 'Opens Nov 1.', 'but not to a new player');
   equal(note(new Date(2026, 11, 31, 12), 'thanksgiving', MET), 'Playable now.', "and to the year's end");
   equal(note(new Date(2026, 11, 12, 12), 'christmas'), 'Opens Dec 13.', 'Christmas, the day before it opens');
-  equal(note(new Date(2026, 11, 13, 12), 'christmas'), 'Board now open.', 'Christmas, the day it opens, twelve days before');
-  equal(note(new Date(2026, 11, 18, 12), 'christmas'), 'Board now open.', 'and a week before, the same, with no days counted');
-  equal(note(new Date(2026, 11, 24, 12), 'christmas'), 'Board now open.', 'and on Christmas Eve');
-  equal(note(new Date(2026, 11, 25, 12), 'christmas'), 'Today.', 'Christmas Day');
+  equal(note(new Date(2026, 11, 13, 12), 'christmas'), 'Playable now.', 'Christmas, the day it opens, twelve days before');
+  equal(note(new Date(2026, 11, 18, 12), 'christmas'), 'Playable now.', 'and a week before, the same, with no days counted');
+  equal(note(new Date(2026, 11, 24, 12), 'christmas'), 'Playable now.', 'and on Christmas Eve');
+  equal(note(new Date(2026, 11, 25, 12), 'christmas'), 'Playable now.', 'Christmas Day');
   equal(note(new Date(2026, 11, 31, 12), 'christmas', MET), 'Playable now.', "and to New Year's Eve, six days more, to a player who saw it");
   equal(note(new Date(2026, 11, 26, 12), 'christmas'), 'Opens Dec 13.', 'but not to a new player, from the day after Christmas Day');
   equal(note(new Date(2027, 0, 1, 12), 'christmas', MET), 'Opens Dec 13.', "and on New Year's Day, closed");
   equal(note(new Date(2026, 11, 17, 12), 'new-year'), 'Opens Dec 18.', "New Year's, the day before it opens");
-  equal(note(new Date(2026, 11, 18, 12), 'new-year'), 'Board now open.', "New Year's, the day it opens, fourteen days before, in the December before its day");
-  equal(note(new Date(2026, 11, 31, 12), 'new-year'), 'Board now open.', "New Year's Eve");
-  equal(note(new Date(2027, 0, 1, 12), 'new-year'), 'Today.', "New Year's Day");
+  equal(note(new Date(2026, 11, 18, 12), 'new-year'), 'Playable now.', "New Year's, the day it opens, fourteen days before, in the December before its day");
+  equal(note(new Date(2026, 11, 31, 12), 'new-year'), 'Playable now.', "New Year's Eve");
+  equal(note(new Date(2027, 0, 1, 12), 'new-year'), 'Playable now.', "New Year's Day");
   equal(note(new Date(2027, 0, 2, 12), 'new-year', MET), 'Playable now.', 'the 2nd of January, its last day, to a player who saw it');
   equal(note(new Date(2027, 0, 2, 12), 'new-year'), 'Opens Dec 18.', 'but not to a new player');
   equal(note(new Date(2027, 0, 3, 12), 'new-year', MET), 'Opens Dec 18.', 'and the day after, closed');
-  equal(note(new Date(2027, 4, 5, 12), 'summer'), 'Board now open.', 'a season, before its first day');
-  equal(note(new Date(2027, 6, 10, 12), 'summer'), 'Now, to Sep 6.', 'a season, while it is on');
+  equal(note(new Date(2027, 4, 5, 12), 'summer'), 'Playable now.', 'a season, before its first day');
+  equal(note(new Date(2027, 6, 10, 12), 'summer'), 'Playable now.', 'a season, while it is on');
   equal(note(new Date(2027, 8, 7, 12), 'summer', { summer: '2027-07-10' }), 'Playable now.', 'and once it is over, to a player who saw it');
   equal(note(new Date(2027, 8, 7, 12), 'summer'), 'Opens May 1.', 'but not to a new player');
-  equal(note(new Date(2027, 0, 20, 12), 'groundhog'), 'Always the same.', 'Groundhog Day, open all year, with no day to count down to');
+  equal(note(new Date(2027, 0, 20, 12), 'groundhog'), 'Always the same.', 'Groundhog Day, open all year, as it is');
   equal(note(new Date(2027, 1, 2, 12), 'groundhog'), 'Always the same.', 'and on its day, the same');
-  equal(daysToGo(theme('groundhog'), theme('groundhog').on(2027), new Date(2027, 0, 20)), 0, 'Groundhog Day, open all year, counting down to nothing');
   equal(note(new Date(2027, 8, 30, 20), 'halloween'), 'Opens Oct 1.', 'Halloween, not yet open');
+});
+
+test('every open holiday but Groundhog Day says "Playable now." on every day of the year, to a new player and to one who saw each open, and every one not open when it opens', () => {
+  let days = 0;
+  for (let d = new Date(2026, 11, 1, 12); d < new Date(2028, 0, 4, 12); d.setDate(d.getDate() + 1), days++) {
+    for (const seen of [{}, MET]) {
+      for (const e of menuList(new Date(d), seen)) {
+        const want = !e.open ? /^Opens [A-Z][a-z]{2} \d{1,2}\.$/ : e.theme.always ? /^Always the same\.$/ : /^Playable now\.$/;
+        check(want.test(e.note), `${e.theme.name} on ${day(d)}${seen === MET ? ', to one who saw it' : ''} says "${e.note}"`);
+      }
+    }
+  }
+  return `${days} days`;
 });
 
 test("the current holiday leads the menu: the one on now, or the one whose day came last, if it is open to the player, or else the next to come; Groundhog Day keeps its place in February, and a holiday counting down to its day comes after the one just past", () => {
