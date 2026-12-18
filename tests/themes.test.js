@@ -61,7 +61,7 @@ test('the menu lists every holiday, in the order they come round from the curren
   equal(listed(new Date(2026, 10, 18, 12), MET), 'halloween thanksgiving (christmas) (new-year) groundhog valentines spring showers summer independence labor fall', 'on the 18th of November, to a player who saw each open in its turn: Halloween, just past, then Thanksgiving, counting down to its day, then the rest in the order they come round');
   equal(listed(new Date(2026, 10, 18, 12)), 'thanksgiving (christmas) (new-year) groundhog (valentines) (spring) (showers) (summer) (independence) (labor) (fall) (halloween)', 'and to a new player, Thanksgiving, counting down, first, and only it and Groundhog Day open, Halloween gone by');
   const note = (id) => november.find((e) => e.theme.id === id).note;
-  equal(note('thanksgiving'), 'Nov 26\nStarts in 8 days.', "an open holiday's day, and when it starts");
+  equal(note('thanksgiving'), 'Board now open.', 'an open holiday, its boards open ahead of its day');
   equal(note('christmas'), 'Opens Dec 13.', 'a holiday whose boards are made, not yet open');
   equal(note('new-year'), 'Opens Dec 18.', "New Year's, likewise");
   equal(note('valentines'), 'Playable now.', "another, its day come and gone, open to the year's end to a player who saw it");
@@ -95,11 +95,11 @@ test('the menu lists every holiday, in the order they come round from the curren
   equal(listed(new Date(2027, 7, 10, 12)), 'summer (independence) labor fall (halloween) (thanksgiving) (christmas) (new-year) groundhog (valentines) (spring) (showers)', 'from the 8th of August, a week after, the Start of Fall too');
 });
 
-test('an open holiday counts down to its day through its run-up, from the day it opens to the day before it, and once its day has come and gone, it is playable now to a player who saw it open', () => {
+test('an open holiday says its board is open through its run-up, from the day it opens to the day before its day, and once its day has come and gone, it is playable now to a player who saw it open', () => {
   const note = (date, id, seen = {}) => menuList(date, seen).find((e) => e.theme.id === id).note;
-  equal(note(new Date(2027, 9, 1, 9), 'halloween'), 'Oct 31\nStarts in 30 days.', 'Halloween, the day it opens');
-  equal(note(new Date(2027, 9, 12, 9), 'halloween'), 'Oct 31\nStarts in 19 days.', 'Halloween, in the run-up');
-  equal(note(new Date(2027, 9, 30, 9), 'halloween'), 'Oct 31\nStarts in 1 day.', "Halloween's eve");
+  equal(note(new Date(2027, 9, 1, 9), 'halloween'), 'Board now open.', 'Halloween, the day it opens');
+  equal(note(new Date(2027, 9, 12, 9), 'halloween'), 'Board now open.', 'Halloween, in the run-up');
+  equal(note(new Date(2027, 9, 30, 9), 'halloween'), 'Board now open.', "Halloween's eve");
   equal(note(new Date(2027, 9, 31, 9), 'halloween'), 'Today.', 'Halloween itself');
   equal(note(new Date(2026, 10, 18, 12), 'halloween', MET), 'Playable now.', 'Halloween, still open, its day come and gone, to a player who saw it');
   equal(note(new Date(2026, 10, 18, 12), 'halloween'), 'Opens Oct 1.', 'and to a new player, closed till next year');
@@ -108,19 +108,21 @@ test('an open holiday counts down to its day through its run-up, from the day it
   equal(note(new Date(2026, 10, 27, 12), 'thanksgiving'), 'Opens Nov 1.', 'but not to a new player');
   equal(note(new Date(2026, 11, 31, 12), 'thanksgiving', MET), 'Playable now.', "and to the year's end");
   equal(note(new Date(2026, 11, 12, 12), 'christmas'), 'Opens Dec 13.', 'Christmas, the day before it opens');
-  equal(note(new Date(2026, 11, 13, 12), 'christmas'), 'Dec 25\nStarts in 12 days.', 'Christmas, the day it opens, twelve days before');
+  equal(note(new Date(2026, 11, 13, 12), 'christmas'), 'Board now open.', 'Christmas, the day it opens, twelve days before');
+  equal(note(new Date(2026, 11, 18, 12), 'christmas'), 'Board now open.', 'and a week before, the same, with no days counted');
+  equal(note(new Date(2026, 11, 24, 12), 'christmas'), 'Board now open.', 'and on Christmas Eve');
   equal(note(new Date(2026, 11, 25, 12), 'christmas'), 'Today.', 'Christmas Day');
   equal(note(new Date(2026, 11, 31, 12), 'christmas', MET), 'Playable now.', "and to New Year's Eve, six days more, to a player who saw it");
   equal(note(new Date(2026, 11, 26, 12), 'christmas'), 'Opens Dec 13.', 'but not to a new player, from the day after Christmas Day');
   equal(note(new Date(2027, 0, 1, 12), 'christmas', MET), 'Opens Dec 13.', "and on New Year's Day, closed");
   equal(note(new Date(2026, 11, 17, 12), 'new-year'), 'Opens Dec 18.', "New Year's, the day before it opens");
-  equal(note(new Date(2026, 11, 18, 12), 'new-year'), 'Jan 1\nStarts in 14 days.', "New Year's, the day it opens, fourteen days before, in the December before its day");
-  equal(note(new Date(2026, 11, 31, 12), 'new-year'), 'Jan 1\nStarts in 1 day.', "New Year's Eve");
+  equal(note(new Date(2026, 11, 18, 12), 'new-year'), 'Board now open.', "New Year's, the day it opens, fourteen days before, in the December before its day");
+  equal(note(new Date(2026, 11, 31, 12), 'new-year'), 'Board now open.', "New Year's Eve");
   equal(note(new Date(2027, 0, 1, 12), 'new-year'), 'Today.', "New Year's Day");
   equal(note(new Date(2027, 0, 2, 12), 'new-year', MET), 'Playable now.', 'the 2nd of January, its last day, to a player who saw it');
   equal(note(new Date(2027, 0, 2, 12), 'new-year'), 'Opens Dec 18.', 'but not to a new player');
   equal(note(new Date(2027, 0, 3, 12), 'new-year', MET), 'Opens Dec 18.', 'and the day after, closed');
-  equal(note(new Date(2027, 4, 5, 12), 'summer'), 'May 31 – Sep 6\nStarts in 26 days.', 'a season, to its first day');
+  equal(note(new Date(2027, 4, 5, 12), 'summer'), 'Board now open.', 'a season, before its first day');
   equal(note(new Date(2027, 6, 10, 12), 'summer'), 'Now, to Sep 6.', 'a season, while it is on');
   equal(note(new Date(2027, 8, 7, 12), 'summer', { summer: '2027-07-10' }), 'Playable now.', 'and once it is over, to a player who saw it');
   equal(note(new Date(2027, 8, 7, 12), 'summer'), 'Opens May 1.', 'but not to a new player');

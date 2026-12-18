@@ -169,10 +169,10 @@ export function dated({ theme: t, start, end, now }) {
   return t.until ? `${short(start)} – ${short(end)}` : short(start);
 }
 
-// The days until a holiday's next day, start, as when() gives it, counted
-// down in the run-up to it: from the day its boards opened for it to the
-// day before it; 0 at any other time, and for a holiday always open. New
-// Year's opens in the December before its day; the rest in its own year.
+// The days until a holiday's next day, start, as when() gives it, in the
+// run-up to it: from the day its boards opened for it to the day before it;
+// 0 at any other time, and for a holiday always open. New Year's opens in
+// the December before its day; the rest in its own year.
 export function daysToGo(t, start, date = today()) {
   if (t.always) return 0;
   const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -202,15 +202,15 @@ export function lastCame(t, date = today()) {
 // Christmas Day to one who saw it, Christmas until New Year's Day, and New
 // Year's to the 2nd of January; or else the next to come, as Christmas is on
 // the 11th of December to a new player. So Groundhog Day, open all year,
-// keeps its place in February, and a holiday counting down to its day comes
+// keeps its place in February, and a holiday in the run-up to its day comes
 // after the one just past. With each, whether it is open and what it says
-// under its name, in sentences: its day, and in the run-up to it, on a line
-// of its own, "Starts in 14 days.", to build up to it; "Today.", or "Now, to
-// Sep 6." while a season is on; once its day has come and gone, as it stays
-// open to the end of the year for those who saw it, "Playable now."; or for
-// one not open, the day it opens, or soon for one whose boards are still to
-// come. Groundhog Day, open all year, the day that comes round again and
-// again, is "Always the same."
+// under its name, in sentences: once its boards have opened, through the
+// run-up to its day, "Board now open."; "Today.", or "Now, to Sep 6." while
+// a season is on; once its day has come and gone, as it stays open to the
+// end of the year for those who saw it, "Playable now."; or for one not
+// open, the day it opens, or soon for one whose boards are still to come.
+// Groundhog Day, open all year, the day that comes round again and again,
+// is "Always the same."
 export function menuList(date = today(), seen = {}) {
   const all = calendar(date).map((e) => ({ ...e, open: isOpen(e.theme, date, seen) }));
   const days = (e) => daysToGo(e.theme, e.start, date);
@@ -223,8 +223,7 @@ export function menuList(date = today(), seen = {}) {
   const counted = (e) => {
     if (e.theme.always) return 'Always the same.';
     if (e.now) return sentence(dated(e));
-    const n = days(e);
-    return n ? `${dated(e)}\nStarts in ${n} ${n === 1 ? 'day' : 'days'}.` : 'Playable now.';
+    return days(e) ? 'Board now open.' : 'Playable now.';
   };
   return [...year.slice(from), ...year.slice(0, from)].map((e) => ({
     ...e,
