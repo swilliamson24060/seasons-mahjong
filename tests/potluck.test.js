@@ -27,12 +27,12 @@ test('pairs of the faces a board names leave treats, and an undo never earns a s
   equal(count(h), 1, "unless a board says otherwise, only jack-o'-lanterns leave treats");
 });
 
-test("Wednesday is Friendsgiving, on a potluck table of 100 tiles, nine across, whose dishes leave gifts", () => {
+test("Wednesday is Friendsgiving, on a potluck table of 96 tiles, eight across, whose dishes leave gifts", () => {
   equal(WEDNESDAY.title, 'Friendsgiving', "Wednesday's theme");
   equal(dayOf(POTLUCK), WEDNESDAY, "the table's day");
   equal(WEDNESDAY.gifts, 'potluck', 'its treats are the potluck');
-  equal(POTLUCK.count, 100, 'tiles');
-  equal(POTLUCK.width / 2, 9, 'tiles across');
+  equal(POTLUCK.count, 96, 'tiles');
+  equal(POTLUCK.width / 2, 8, 'tiles across');
   const options = dayOptions(WEDNESDAY);
   check(options.treats && !options.ghostsFloat, "Wednesday's rules: treats, and no floating ghosts");
   equal(options.treatFaces.map((f) => FACE.lantern === f || FACE.brew === f || FACE.ghost === f).join(), 'true,true,true', 'the three dishes');

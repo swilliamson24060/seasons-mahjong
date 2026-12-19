@@ -29,11 +29,12 @@ test('a pair with a tile in each end zone is a touchdown, and undo takes it back
   equal(g.touchdowns, 0, 'taken back with an undo');
 });
 
-test("Saturday is rivalry football, on a football of 100 tiles, seven across, with end zones of fourteen tiles", () => {
+test("Saturday is rivalry football, on a football of 98 tiles, seven across, with end zones two rows deep, of fourteen tiles each", () => {
   equal(SATURDAY.title, 'Rivalry football', "Saturday's theme");
   equal(dayOf(FOOTBALL), SATURDAY, "the ball's day");
-  equal(FOOTBALL.count, 100, 'tiles');
+  equal(FOOTBALL.count, 98, 'tiles');
   equal(FOOTBALL.width / 2, 7, 'tiles across');
+  equal(dayOptions(SATURDAY).touchdown, 2, 'rows in each end zone');
   const zones = endZones(FOOTBALL, dayOptions(SATURDAY).touchdown);
   equal(zones.filter((z) => z === -1).length, 14, 'tiles in the top end zone');
   equal(zones.filter((z) => z === 1).length, 14, 'tiles in the bottom end zone');

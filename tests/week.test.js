@@ -5,10 +5,10 @@ import { DAYS, dayOf, dayOptions } from '../js/thanksgiving.js';
 
 const SUNDAY = DAYS[0];
 
-test('every day of Thanksgiving week has its board, none more than nine tiles across, each its own', () => {
+test('every day of Thanksgiving week has its board, none more than eight tiles across, each its own', () => {
   for (const d of DAYS) {
     check(d.layout && d.title && d.text && d.sky, `${d.name} is not made`);
-    check(d.layout.width / 2 <= 9, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
+    check(d.layout.width / 2 <= 8, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
   }
   equal(new Set(DAYS.map((d) => d.layout)).size, 8, 'boards, one a day');
 });
@@ -16,8 +16,8 @@ test('every day of Thanksgiving week has its board, none more than nine tiles ac
 test("the first Sunday is traffic, on the highway, the week's gentle start: its fewest tiles, and no twist", () => {
   equal(SUNDAY.title, 'Traffic', "the first Sunday's theme");
   equal(dayOf(HIGHWAY), SUNDAY, "the highway's day");
-  equal(HIGHWAY.count, 84, 'tiles');
-  equal(HIGHWAY.width / 2, 9, 'tiles across');
+  equal(HIGHWAY.count, 78, 'tiles');
+  equal(HIGHWAY.width / 2, 8, 'tiles across');
   check(DAYS.every((d) => d === SUNDAY || !d.layout || d.layout.count > HIGHWAY.count), 'the fewest tiles of the week');
   equal(JSON.stringify(dayOptions(SUNDAY)), JSON.stringify({ treats: false, ghostsFloat: false }), 'no twist');
 });

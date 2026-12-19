@@ -51,11 +51,11 @@ test('another shopper only grabs a doorbuster when both its tiles are free', () 
   equal(states(g), 'open', 'still hemmed in');
 });
 
-test('Friday is Black Friday, on a sale tag of 110 tiles, seven across, with four doorbusters', () => {
+test('Friday is Black Friday, on a sale tag of 98 tiles, eight across, with four doorbusters', () => {
   equal(FRIDAY.title, 'Black Friday', "Friday's theme");
   equal(dayOf(SALE), FRIDAY, "the tag's day");
-  equal(SALE.count, 110, 'tiles');
-  equal(SALE.width / 2, 7, 'tiles across');
+  equal(SALE.count, 98, 'tiles');
+  equal(SALE.width / 2, 8, 'tiles across');
   const options = dayOptions(FRIDAY);
   check(options.doorbusters && options.doorbusters.pairs === 4 && options.doorbusters.every === 5 && !options.treats, "Friday's rules");
 });

@@ -37,11 +37,11 @@ test('stuck means nothing can be taken, and nothing more can go in the fridge', 
   check(!row(1).stuck, 'with room in the fridge');
 });
 
-test('Thursday is the feast, on a Thanksgiving table of 108 tiles, nine across, with a fridge of three and a nap', () => {
+test('Thursday is the feast, on a Thanksgiving table of 102 tiles, eight across, with a fridge of three and a nap', () => {
   equal(THURSDAY.title, 'The Feast', "Thursday's theme");
   equal(dayOf(FEAST), THURSDAY, "the table's day");
-  equal(FEAST.count, 108, 'tiles');
-  equal(FEAST.width / 2, 9, 'tiles across');
+  equal(FEAST.count, 102, 'tiles');
+  equal(FEAST.width / 2, 8, 'tiles across');
   const options = dayOptions(THURSDAY);
   check(options.fridge === 3 && !options.treats && !options.ghostsFloat, "Thursday's rules: a fridge of three, and no treats or ghosts");
   equal(JSON.stringify(THURSDAY.nap), JSON.stringify({ by: 1 / 2, matches: 10 }), 'the nap: halfway through, for ten matches');
@@ -51,7 +51,7 @@ test("Thursday's deals can be won in the order they were dealt", () => {
   const options = dayOptions(THURSDAY);
   for (let seed = 1; seed <= 200; seed++) {
     const g = new Game(FEAST, { seed, ...options });
-    equal(g.layout.count, 111, `seed ${seed}: places, the containers with the table`);
+    equal(g.layout.count, 105, `seed ${seed}: places, the containers with the table`);
     for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
     check(g.won, `seed ${seed}: not cleared`);
   }
@@ -93,5 +93,5 @@ test("the score counts the table's tiles, not the fridge's places", () => {
   const g = new Game(FEAST, { seed: 3, ...dayOptions(THURSDAY) });
   for (let n = 0; n < 5; n++) g.match(...g.suggest());
   equal(scoreOf(g, 0).rows[0][2], 50, 'five pairs');
-  equal(par(g), 108 * 5, 'par, five seconds a tile');
+  equal(par(g), 102 * 5, 'par, five seconds a tile');
 });

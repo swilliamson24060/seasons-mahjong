@@ -8,13 +8,13 @@ import { DAYS, dayOf, dayOptions } from '../js/thanksgiving.js';
 const SCARIES = DAYS.find((d) => d.name === 'Second Sunday');
 const SUNDOWN = { night: 'Sundown', day: 'Sundown', souls: 'Worries', none: 'no worries' };
 
-test('the second Sunday is the Sunday Scaries, on an alarm clock of 102 tiles, nine across, turning over to Monday halfway through', () => {
+test('the second Sunday is the Sunday Scaries, on an alarm clock of 94 tiles, eight across, turning over to Monday halfway through', () => {
   equal(SCARIES.title, 'The Sunday Scaries', "the second Sunday's theme");
   equal(dayOf(ALARM), SCARIES, "the clock's day");
-  equal(ALARM.count, 102, 'tiles');
-  equal(ALARM.width / 2, 9, 'tiles across');
+  equal(ALARM.count, 94, 'tiles');
+  equal(ALARM.width / 2, 8, 'tiles across');
   const options = dayOptions(SCARIES);
-  equal(options.turnAt, 26, 'the matches before sundown');
+  equal(options.turnAt, 24, 'the matches before sundown');
   check(!options.treats && !options.ghostsFloat, 'no treats or floating ghosts');
   equal(SCARIES.words, 'sundown', 'told as sundown');
 });

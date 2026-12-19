@@ -87,7 +87,7 @@ export const DAYS = [
     name: 'Saturday',
     title: 'Rivalry football',
     layout: FOOTBALL,
-    rules: { treats: false, ghostsFloat: false, touchdown: 3 },
+    rules: { treats: false, ghostsFloat: false, touchdown: 2 },
     sky: ['#2f5a3a', '#0e1a11'],
     text: "It's the big game. The field runs from the end zone at the top to the one at the bottom, and each end zone's tiles carry its team's pennant. A pair taken with a tile in each end zone is a touchdown, for 60 points.",
     twist: "A pair taken with a tile in each end zone, the one at the top and the one at the bottom, each flying its team's pennant, is a touchdown 🏈: 60 points.",

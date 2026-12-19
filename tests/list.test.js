@@ -51,11 +51,11 @@ test('the list scores 25 for each thing crossed off, and 100 more for the whole 
   equal(row(whole)[1], '2 of 2, the lot', 'in words');
 });
 
-test("Tuesday is the grocery run, on a shopping cart of 94 tiles, nine across", () => {
+test("Tuesday is the grocery run, on a shopping cart of 94 tiles, eight across", () => {
   equal(TUESDAY.title, 'The grocery run', "Tuesday's theme");
   equal(dayOf(CART), TUESDAY, "the cart's day");
   equal(CART.count, 94, 'tiles');
-  equal(CART.width / 2, 9, 'tiles across');
+  equal(CART.width / 2, 8, 'tiles across');
   const options = dayOptions(TUESDAY);
   check(options.list && !options.treats && !options.ghostsFloat, "Tuesday's rules: a list, and no treats or ghosts");
 });

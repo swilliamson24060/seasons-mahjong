@@ -46,10 +46,10 @@ test('the frozen turkey thaws from the outside in: its outline from the start, t
   const ice = outsideIn(TURKEY, 8);
   const tally = {};
   for (const t of ice) tally[t] = (tally[t] || 0) + 1;
-  equal(JSON.stringify(tally), '{"0":42,"8":40,"16":8}', 'tiles thawing after so many matches');
+  equal(JSON.stringify(tally), '{"0":42,"8":42,"16":6}', 'tiles thawing after so many matches');
   for (let i = 0; i < TURKEY.count; i++) {
-    if (TURKEY.y[i] >= 12) equal(ice[i], 0, 'the drumsticks are thawed');
-    if (TURKEY.z[i] === 3 && TURKEY.x[i] === 8) equal(ice[i], 16, 'the top of the breast thaws last');
+    if (TURKEY.y[i] >= 14) equal(ice[i], 0, 'the drumsticks are thawed');
+    if (TURKEY.z[i] === 2 && TURKEY.y[i] === 6 && (TURKEY.x[i] === 6 || TURKEY.x[i] === 8)) equal(ice[i], 16, 'the top of the breast thaws last');
   }
 });
 
@@ -61,7 +61,7 @@ test('Thanksgiving week has eight days, from the first Sunday to the second, and
   equal(MONDAY.title, 'Thawing the turkey', "Monday's theme");
   check(dayOptions(MONDAY).ice && !dayOptions(MONDAY).treats && !dayOptions(MONDAY).ghostsFloat, "Monday's rules: ice, and no treats or ghosts");
   equal(TURKEY.count, 90, 'tiles');
-  equal(TURKEY.width / 2, 9, 'tiles across');
+  equal(TURKEY.width / 2, 8, 'tiles across');
 });
 
 test("Monday's deals can be won through the thaw, in the order they were dealt", () => {
