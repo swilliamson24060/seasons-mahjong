@@ -99,25 +99,21 @@ test('with jewels, a ring turns to gold only if its jewel goes in the pair that 
   check(!without.isJewel(1) && without.match(0, 2).plain.length === 0 && without.match(1, 3).gold.length === 2, 'jewels on rings without them');
 });
 
-test('the fifth day is five gold rings, linked as the five spots on a die are: 100 tiles, nine across', () => {
+test('the fifth day is five gold rings, lying apart as the five spots on a die are: 72 tiles, eight across', () => {
   equal(FIFTH.title, 'Five gold rings', "the fifth day's gift");
   equal(dayOfChristmas(RINGS), FIFTH, "the rings' day");
-  equal(RINGS.count, 100, 'tiles');
-  equal(RINGS.width / 2, 9, 'tiles across');
+  equal(RINGS.count, 72, 'tiles');
+  equal(RINGS.width / 2, 8, 'tiles across');
   equal(RINGS.depth, 3, 'layers');
   check(TWELVE_DAYS[3].layout.count < RINGS.count, 'no more tiles than the fourth day');
   const rings = ringTiles(RINGS, dayOptions(FIFTH).rings);
   equal(rings.length, 5, 'rings');
-  equal(rings.map((r) => r.length).join(' '), '22 22 36 22 22', "the rings' tiles, the middle one's most");
+  equal(rings.map((r) => r.length).join(' '), '16 16 8 16 16', "the rings' tiles, the middle one's fewest");
   equal(new Set(rings.flat()).size, RINGS.count, 'tiles in a ring');
-  const middle = new Set(rings[2]);
-  for (const k of [0, 1, 3, 4]) {
-    equal(rings[k].filter((i) => middle.has(i)).length, 6, `ring ${k}'s tiles where it crosses the middle one: two places, three high`);
-    for (const j of [0, 1, 3, 4]) if (j !== k) equal(rings[k].filter((i) => rings[j].includes(i)).length, 0, `rings ${k} and ${j} cross`);
-  }
+  for (const k of rings.keys()) for (const j of rings.keys()) if (j !== k) equal(rings[k].filter((i) => rings[j].includes(i)).length, 0, `rings ${k} and ${j} cross`);
 });
 
-test("each of the fifth day's rings has a jewel, a tile of its own on the bottom layer with nothing on it, free from the start: a corner ring's in a row of its own tiles, the middle ring's on one of its corners", () => {
+test("each of the fifth day's rings has a jewel, a tile of its own on the bottom layer with nothing on it, free from the start, in a row of its own tiles", () => {
   const options = dayOptions(FIFTH);
   const places = [new Set(), new Set(), new Set(), new Set(), new Set()];
   for (let seed = 1; seed <= 200; seed++) {
@@ -128,10 +124,6 @@ test("each of the fifth day's rings has a jewel, a tile of its own on the bottom
       check(g.rings.every((r, j) => j === k || !r.tiles.includes(jewel)), `seed ${seed}: ring ${k}'s jewel is where it crosses another ring`);
       check(L.z[jewel] === 0 && L.above[jewel].length === 0 && g.isFree(jewel) && g.isJewel(jewel), `seed ${seed}: ring ${k}'s jewel is not a free tile on the bottom layer`);
       places[k].add(jewel);
-      if (k === 2) {
-        check([4, 12].includes(L.x[jewel]) && [4, 12].includes(L.y[jewel]), `seed ${seed}: the middle ring's jewel is not on a corner`);
-        return;
-      }
       for (const side of [L.left, L.right]) for (let u = side[jewel][0]; u !== undefined; u = side[u][0]) check(tiles.includes(u) && g.rings.every((r, j) => j === k || !r.tiles.includes(u)), `seed ${seed}: ring ${k}'s jewel is in a row with another ring's tile`);
     });
   }
@@ -139,25 +131,30 @@ test("each of the fifth day's rings has a jewel, a tile of its own on the bottom
   return `200 deals; the places each ring's jewel was on: ${places.map((p) => p.size).join(', ')}`;
 });
 
-test("the fifth day's deals can be won in the order they were dealt, a ring at a time, turning all five to gold", () => {
+test("the fifth day's deals can be won in the order they were dealt, a ring at a time, the smallest first, turning all five to gold", () => {
   const options = dayOptions(FIFTH);
   const sum = [0, 0, 0, 0, 0];
-  const firstRings = new Set();
+  const firstCorners = new Set();
   for (let seed = 1; seed <= 200; seed++) {
     const g = new Game(RINGS, { seed, ...options });
     const when = [];
+    const gold = [];
     for (const [a, b] of g.plan) {
       check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
-      if (!when.length && g.goldRings) firstRings.add(g.rings.findIndex((r) => r.gold));
+      g.rings.forEach((r, k) => r.gold && !gold.includes(k) && gold.push(k));
       if (g.goldRings > when.length) when.push(...Array(g.goldRings - when.length).fill(g.matches));
     }
+    // The middle ring, with the fewest tiles, goes first; the four round
+    // it, each as big as the others, in an order of the deal's own.
+    equal(gold[0], 2, `seed ${seed}: the ring that turns to gold first`);
+    firstCorners.add(gold[1]);
     check(g.won && g.goldRings === 5, `seed ${seed}: ${g.goldRings} gold rings on a cleared board, every jewel set last`);
     equal(scoreOf(g, 0).rows.find((r) => r[0] === 'Gold rings')[2], 5 * POINTS.ring, `seed ${seed}: what they score`);
     check(when[0] <= 15, `seed ${seed}: the first ring turns to gold only after ${when[0]} matches`);
     when.forEach((m, k) => (sum[k] += m));
   }
-  check(firstRings.size > 1, 'the deal takes the same ring first every time');
-  return `200 deals; on the deal's own order of 50 matches, the rings turn to gold after ${sum.map((s) => (s / 200).toFixed(0)).join(', ')}`;
+  check(firstCorners.size > 1, 'the deal takes the same corner ring first every time');
+  return `200 deals; on the deal's own order of ${RINGS.count / 2} matches, the rings turn to gold after ${sum.map((s) => (s / 200).toFixed(0)).join(', ')}`;
 });
 
 test('a shuffle on the board of gold rings deals the tiles left so the board can still be won, and every jewel still on it set last', () => {

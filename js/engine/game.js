@@ -100,7 +100,10 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'crows', 'lead', 'moonlight', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
-// Options: the seed for the deal; faces, or sides for a board that turns
+// Options: the seed for the deal, and wholeKinds, whether it takes both
+// pairs of every kind it takes, so that on a board of 72 tiles or fewer,
+// where it would otherwise take every kind once, a pair can still be taken
+// with the wrong partner (tiles.js); faces, or sides for a board that turns
 // over, to set the tiles instead of dealing them; turnAt, the number of
 // matches after which the tiles turn over, and firstSide, 'day' or 'night',
 // the side they start on; whether ghosts float, and whether lost souls do
@@ -300,7 +303,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, jewels = false, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null, lead = null, moonlight = 0 } = {},
+    { seed = 1, wholeKinds = false, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, jewels = false, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null, lead = null, moonlight = 0 } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -620,10 +623,9 @@ export class Game {
       this.plan = null;
     } else {
       // On a football board, dealt again until the deal's own order scores
-      // a touchdown, on a board of turtle doves until it takes a kind's two
-      // pairs in a row, as when only those were lovebirds, so its deals stay
-      // as they were, and on a board of songbirds until it takes a pair that
-      // flocks, so that one can always be had; on the board of the swan
+      // a touchdown, on a board of turtle doves until it takes a pair of
+      // lovebirds, two pairs of a suit in a row, and on a board of songbirds
+      // until it takes a pair that flocks, so that one can always be had; on the board of the swan
       // until it has its swans, no more and no fewer, each a pair of the
       // deal's own order and of a kind with another pair on the board, which
       // can take a while; on the milk pail until it has enough pairs that
@@ -660,7 +662,7 @@ export class Game {
       };
       const wanted = ({ order, sides }) =>
         (!this.zones || order.some(([a, b]) => isTouchdown(this.zones, a, b))) &&
-        (!lovebirds || order.some(([a], k) => k > 0 && MATCH[sides[0][a]] === MATCH[sides[0][order[k - 1][0]]])) &&
+        (!lovebirds || order.some(([a], k) => k > 0 && SUIT[MATCH[sides[0][a]]] !== null && SUIT[MATCH[sides[0][a]]] === SUIT[MATCH[sides[0][order[k - 1][0]]]])) &&
         (!flock || order.some(([a, b]) => touching(layout, a, b))) &&
         (!swans || swansAsWanted(sides[0], order)) &&
         (!milk || possiblePails(table, order, milk.keeps).length >= milk.pails) &&
@@ -685,9 +687,15 @@ export class Game {
         (!this.way || stepsIn(this.way, this.wayAt, order, onTable).wrong === 0) &&
         (!this.him || scattersAll(order, this.him)) &&
         (!this.geese || leadAlong(this.geese, this.goose, order, this.leading, 0, onTable, this.leadEvery, pairs).ragged === 0);
+      // Both pairs of every kind the deal takes, where the board's rules
+      // ask for it, as Christmas's do from the second day on; and always on
+      // the swan's and the bagpipes', so that every swan, and every piper,
+      // is of a kind with another pair on the board, small as it is
+      // (tiles.js).
+      const wholeDeal = wholeKinds || Boolean(swans || pipers);
       let dealt = null;
       for (let tries = 0; ; tries++) {
-        dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
+        dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs, wholeDeal)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
         if (!dealt) throw new Error(`${table.name} cannot be dealt`);
         if (tries >= (swans ? 400 : 50) || wanted(dealt)) break;
       }

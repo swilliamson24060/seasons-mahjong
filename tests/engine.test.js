@@ -61,6 +61,12 @@ test('a small board deals one pair of every kind before any kind twice', () => {
   equal(new Set(kinds).size, 36, 'kinds');
 });
 
+test('dealt whole, a board takes both pairs of every kind it takes', () => {
+  const kinds = dealPairs(seeded(2), 30, true).map(([a]) => MATCH[a]);
+  equal(new Set(kinds).size, 15, 'kinds');
+  check(kinds.every((k) => kinds.filter((x) => x === k).length === 2), 'a kind with only one pair');
+});
+
 // ---------------------------------------------------------------- layouts
 
 test('the turtle has 144 tiles on layers of 87, 36, 16, 4 and 1, 15 tiles across', () => {

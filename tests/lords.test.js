@@ -38,12 +38,12 @@ test("a lord is free wherever he is, hemmed in or under another tile; taken whil
   check(!plain.canMatch(0, 1) && plain.lords === null && !row(plain), 'two tiles one on top of the other taken without a lord');
 });
 
-test('the tenth day is ten lords a-leaping, on a crown of 120 tiles, nine across, with ten lords', () => {
+test('the tenth day is ten lords a-leaping, on a crown of 92 tiles, eight across, with ten lords', () => {
   equal(TENTH.title, 'Ten lords a-leaping', "the tenth day's gift");
   equal(dayOfChristmas(CROWN), TENTH, "the crown's day");
-  equal(CROWN.count, 120, 'tiles');
-  equal(CROWN.width / 2, 9, 'tiles across');
-  equal(CROWN.depth, 4, 'layers');
+  equal(CROWN.count, 92, 'tiles');
+  equal(CROWN.width / 2, 8, 'tiles across');
+  equal(CROWN.depth, 3, 'layers');
   equal(dayOptions(TENTH).lords, 10, 'lords');
   check(TWELVE_DAYS[8].layout.count < CROWN.count, 'no more tiles than the ninth day');
 });

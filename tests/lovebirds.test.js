@@ -44,13 +44,13 @@ test('the winds, the dragons, the flowers and the moons are of no suit, so two p
   check(!scoreOf(plain, 0).rows.some((r) => r[0] === 'Lovebirds'), 'a Lovebirds row on a board without them');
 });
 
-test('the second day is two turtle doves, on a heart of 88 tiles, nine across, with lovebirds', () => {
+test('the second day is two turtle doves, on a heart of 60 tiles, eight across, with lovebirds', () => {
   equal(SECOND.title, 'Two turtle doves', "the second day's gift");
   equal(dayOfChristmas(DOVES), SECOND, "the heart's day");
-  equal(DOVES.count, 88, 'tiles');
-  equal(DOVES.width / 2, 9, 'tiles across');
+  equal(DOVES.count, 60, 'tiles');
+  equal(DOVES.width / 2, 8, 'tiles across');
   equal(DOVES.depth, 3, 'layers');
-  equal(JSON.stringify(dayOptions(SECOND)), JSON.stringify({ treats: false, ghostsFloat: false, lovebirds: true }), 'its rules');
+  equal(JSON.stringify(dayOptions(SECOND)), JSON.stringify({ treats: false, ghostsFloat: false, wholeKinds: true, lovebirds: true }), 'its rules');
   check(TWELVE_DAYS[0].layout.count < DOVES.count, 'no more tiles than the first day');
 });
 
@@ -61,9 +61,6 @@ test("the second day's deals can be won in the order they were dealt, and that o
   for (let seed = 1; seed <= 200; seed++) {
     const g = new Game(DOVES, { seed, ...options });
     const kinds = g.plan.map(([a]) => MATCH[g.faces[a]]);
-    // Dealt as it always was: its own order takes a kind's two pairs one
-    // straight after the other.
-    check(kinds.some((k, i) => i > 0 && k === kinds[i - 1]), `seed ${seed}: no kind's two pairs in a row in the deal's order`);
     // Its lovebirds: pairs of a suit straight after a pair of the same
     // suit, in couples.
     let inPlan = 0;

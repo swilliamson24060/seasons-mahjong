@@ -43,11 +43,11 @@ test('a pair whose two tiles touch flocks together, for points, and undo takes i
   check(!scoreOf(plain, 0).rows.some((r) => r[0] === 'Birds of a feather'), 'a row for it on a board without it');
 });
 
-test('the fourth day is four calling birds, on a songbird of 96 tiles, nine across, with birds of a feather', () => {
+test('the fourth day is four calling birds, on a songbird of 68 tiles, eight across, with birds of a feather', () => {
   equal(FOURTH.title, 'Four calling birds', "the fourth day's gift");
   equal(dayOfChristmas(SONGBIRD), FOURTH, "the songbird's day");
-  equal(SONGBIRD.count, 96, 'tiles');
-  equal(SONGBIRD.width / 2, 9, 'tiles across');
+  equal(SONGBIRD.count, 68, 'tiles');
+  equal(SONGBIRD.width / 2, 8, 'tiles across');
   equal(SONGBIRD.depth, 3, 'layers');
   equal(dayOptions(FOURTH).flock, true, 'birds of a feather');
   check(TWELVE_DAYS[2].layout.count < SONGBIRD.count, 'no more tiles than the third day');

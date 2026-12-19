@@ -74,12 +74,12 @@ test('a shuffle does not part the line, and the free tiles that would follow on 
   check(g.match(2, 11).gosling && g.trail === 2, 'the line did not go on after a shuffle');
 });
 
-test('the sixth day is six geese a-laying, on a goose of 104 tiles, nine across, with goslings in a line', () => {
+test('the sixth day is six geese a-laying, on a goose of 76 tiles, eight across, with goslings in a line', () => {
   equal(SIXTH.title, 'Six geese a-laying', "the sixth day's gift");
   equal(dayOfChristmas(GOOSE), SIXTH, "the goose's day");
-  equal(GOOSE.count, 104, 'tiles');
-  equal(GOOSE.width / 2, 9, 'tiles across');
-  equal(GOOSE.depth, 4, 'layers');
+  equal(GOOSE.count, 76, 'tiles');
+  equal(GOOSE.width / 2, 8, 'tiles across');
+  equal(GOOSE.depth, 3, 'layers');
   equal(dayOptions(SIXTH).goslings, 6, 'goslings to a line');
   check(TWELVE_DAYS[4].layout.count < GOOSE.count, 'no more tiles than the fifth day');
   // The eggs on the front of the nest lie half a tile lower, each on its own.

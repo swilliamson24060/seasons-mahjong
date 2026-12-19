@@ -36,11 +36,11 @@ test('a piper taken plays: the rest of his kind follow him out from wherever the
   check(plain.match(0, 3).piped.length === 0 && plain.left === 4 && !row(plain), 'tiles followed out on a board without pipers');
 });
 
-test('the eleventh day is eleven pipers piping, on bagpipes of 124 tiles, nine across, with eleven pipers', () => {
+test('the eleventh day is eleven pipers piping, on bagpipes of 96 tiles, eight across, with eleven pipers', () => {
   equal(ELEVENTH.title, 'Eleven pipers piping', "the eleventh day's gift");
   equal(dayOfChristmas(BAGPIPES), ELEVENTH, "the bagpipes' day");
-  equal(BAGPIPES.count, 124, 'tiles');
-  equal(BAGPIPES.width / 2, 9, 'tiles across');
+  equal(BAGPIPES.count, 96, 'tiles');
+  equal(BAGPIPES.width / 2, 8, 'tiles across');
   equal(BAGPIPES.depth, 3, 'layers');
   equal(dayOptions(ELEVENTH).pipers, 11, 'pipers');
   check(TWELVE_DAYS[9].layout.count < BAGPIPES.count, 'no more tiles than the tenth day');

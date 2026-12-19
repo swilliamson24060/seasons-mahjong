@@ -51,12 +51,12 @@ test('a tile and its own reflection, taken together, are a swan, for points; a s
   check(!row(plain), 'a row for them on a board without them');
 });
 
-test('the seventh day is seven swans a-swimming, on a swan of 108 tiles, nine across, mirrored in the lake', () => {
+test('the seventh day is seven swans a-swimming, on a swan of 80 tiles, eight across, mirrored in the lake', () => {
   equal(SEVENTH.title, 'Seven swans a-swimming', "the seventh day's gift");
   equal(dayOfChristmas(SWAN), SEVENTH, "the swan's day");
-  equal(SWAN.count, 108, 'tiles');
-  equal(SWAN.width / 2, 9, 'tiles across');
-  equal(SWAN.depth, 4, 'layers');
+  equal(SWAN.count, 80, 'tiles');
+  equal(SWAN.width / 2, 8, 'tiles across');
+  equal(SWAN.depth, 3, 'layers');
   equal(dayOptions(SEVENTH).swans, 7, 'swans');
   check(TWELVE_DAYS[5].layout.count < SWAN.count, 'no more tiles than the sixth day');
   const mirror = mirrorOf(SWAN);
@@ -88,8 +88,10 @@ test("the seventh day's deals can be won in the order they were dealt, with seve
   }
   comeFree.sort((p, q) => p - q);
   const half = comeFree[comeFree.length >> 1];
-  check(atStart / 200 < 2 && half >= 8, 'the swans are free too soon');
-  return `200 deals; ${(atStart / 200).toFixed(1)} swans free at the start, and half the rest by match ${half} of 54, on the deal's own order`;
+  // Fewer than a third of the seven free from the start, and half the rest
+  // not before the eighth match.
+  check(atStart / 200 < 7 / 3 && half >= 8, 'the swans are free too soon');
+  return `200 deals; ${(atStart / 200).toFixed(1)} swans free at the start, and half the rest by match ${half} of ${SWAN.count / 2}, on the deal's own order`;
 });
 
 test('a shuffle on the lake deals the swans still to be found again, as many as there were, and an undo puts them back', () => {

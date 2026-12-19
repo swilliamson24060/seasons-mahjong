@@ -60,12 +60,12 @@ test("a pail's two tiles taken together take it, for points; either taken with a
   check(!row(plain), 'a row for them on a board without them');
 });
 
-test('the eighth day is eight maids a-milking, on a milk pail of 112 tiles, nine across, with eight pails of fresh milk', () => {
+test('the eighth day is eight maids a-milking, on a milk pail of 84 tiles, eight across, with eight pails of fresh milk', () => {
   equal(EIGHTH.title, 'Eight maids a-milking', "the eighth day's gift");
   equal(dayOfChristmas(PAIL), EIGHTH, "the pail's day");
-  equal(PAIL.count, 112, 'tiles');
-  equal(PAIL.width / 2, 9, 'tiles across');
-  equal(PAIL.depth, 4, 'layers');
+  equal(PAIL.count, 84, 'tiles');
+  equal(PAIL.width / 2, 8, 'tiles across');
+  equal(PAIL.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(EIGHTH).milk), JSON.stringify({ pails: 8, keeps: 8 }), 'pails, and how long each keeps');
   check(TWELVE_DAYS[6].layout.count < PAIL.count, 'no more tiles than the seventh day');
 });
@@ -88,8 +88,11 @@ test("the eighth day's deals can be won in the order they were dealt, and that o
   }
   starts.sort((p, q) => p - q);
   const [first, half, last] = [0.1, 0.5, 0.9].map((q) => starts[Math.floor(starts.length * q)]);
-  check(first < 12 && last > 36, 'the pails do not come free all through the board');
-  return `200 deals; on the deal's own order, the pails begin to keep after ${first}, ${half} and ${last} of 56 matches (a tenth, half and nine tenths of them)`;
+  // A tenth of them keeping within the first fifth of the matches, and a
+  // tenth not till the last third.
+  const matches = PAIL.count / 2;
+  check(first < matches / 5 && last > (matches * 2) / 3, 'the pails do not come free all through the board');
+  return `200 deals; on the deal's own order, the pails begin to keep after ${first}, ${half} and ${last} of ${PAIL.count / 2} matches (a tenth, half and nine tenths of them)`;
 });
 
 test('a shuffle on the milk pail keeps each fresh pail a pair that matches, and an undo puts the pails back', () => {

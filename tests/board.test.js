@@ -3,6 +3,7 @@ import { tileFit, tileSpots, footprint, ROOM } from '../js/ui/board.js';
 import * as layouts from '../js/engine/layouts.js';
 import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, TOMBSTONE, SCARECROW, GEESE } from '../js/engine/layouts.js';
 import { NEW_YEAR } from '../js/newyear.js';
+import { TWELVE_DAYS } from '../js/christmas.js';
 
 // The space the board has on a phone held upright, in its browser, between
 // the bars: 384 by 720, as on a Galaxy S25+, less the bars' 135. And on a
@@ -16,10 +17,10 @@ test('on a phone held upright, a board nine tiles across fills its width, its ti
 });
 
 // The boards drawn for the room every board is drawn for so far: New
-// Year's, the scarecrow and the geese.
-const ROOMY = [...NEW_YEAR.map((d) => d.layout), SCARECROW, GEESE];
+// Year's, Christmas's, the scarecrow and the geese.
+const ROOMY = [...NEW_YEAR.map((d) => d.layout), ...TWELVE_DAYS.map((d) => d.layout), SCARECROW, GEESE];
 
-test("New Year's boards, the scarecrow and the geese take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
+test("New Year's boards, Christmas's, the scarecrow and the geese take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
   for (const L of ROOMY) {
     for (let w = 17; w <= 88; w++) {
       const [across, down] = footprint(L, w);

@@ -89,8 +89,10 @@ export const LOST = FACE['lost-soul'];
 
 // The pairs a deal is made from: n of the 72 pairs in a full set. A board of
 // fewer than 144 tiles takes one pair of every kind before any kind twice, so
-// a small board still shows the whole set.
-export function dealPairs(r, n) {
+// a small board still shows the whole set; or, whole, both pairs of every
+// kind it takes, as many kinds as that needs, so that every kind on the
+// board has two pairs.
+export function dealPairs(r, n, whole = false) {
   if (n > 72) throw new Error(`A set has 72 pairs, not ${n}`);
   const first = [];
   const second = [];
@@ -105,5 +107,6 @@ export function dealPairs(r, n) {
       second.push([c, d]);
     }
   }
+  if (whole) return r.shuffle([...first.keys()]).slice(0, Math.ceil(n / 2)).flatMap((k) => [first[k], second[k]]).slice(0, n);
   return r.shuffle(first).concat(r.shuffle(second)).slice(0, n);
 }

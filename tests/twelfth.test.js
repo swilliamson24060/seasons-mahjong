@@ -10,14 +10,14 @@ const TWELFTH = TWELVE_DAYS[11];
 // Twelfth Night's words for the score, as main.js tells it.
 const WORDS = { night: 'Twelfth Night', day: 'Twelfth Night', souls: 'Lumps of coal', none: 'no coal' };
 
-test('the twelfth day is twelve drummers drumming, on a drum of 128 tiles, nine across, the most of the twelve, turning over halfway on Twelfth Night', () => {
+test('the twelfth day is twelve drummers drumming, on a drum of 100 tiles, eight across, the most of the twelve, turning over halfway on Twelfth Night', () => {
   equal(TWELFTH.title, 'Twelve drummers drumming', "the twelfth day's gift");
   equal(dayOfChristmas(DRUM), TWELFTH, "the drum's day");
-  equal(DRUM.count, 128, 'tiles');
-  equal(DRUM.width / 2, 9, 'tiles across');
-  equal(DRUM.depth, 4, 'layers');
+  equal(DRUM.count, 100, 'tiles');
+  equal(DRUM.width / 2, 8, 'tiles across');
+  equal(DRUM.depth, 3, 'layers');
   const options = dayOptions(TWELFTH);
-  equal(options.turnAt, 32, 'the matches before Twelfth Night');
+  equal(options.turnAt, 25, 'the matches before Twelfth Night');
   check(!options.treats && !options.ghostsFloat, 'no treats or floating ghosts');
   equal(TWELFTH.words, 'twelfth', 'told as Twelfth Night');
   equal(TWELVE_DAYS.length, 12, 'the days made');

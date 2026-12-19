@@ -34,12 +34,12 @@ test('when the music changes, each free tile changes places with a tile held dow
   check(!plain.match(0, 3).dance && plain.untilDance === Infinity, 'a dance on a board without one');
 });
 
-test('the ninth day is nine ladies dancing, on a dancer of 116 tiles, nine across, changing partners every nine matches', () => {
+test('the ninth day is nine ladies dancing, on a dancer of 88 tiles, eight across, changing partners every nine matches', () => {
   equal(NINTH.title, 'Nine ladies dancing', "the ninth day's gift");
   equal(dayOfChristmas(DANCER), NINTH, "the dancer's day");
-  equal(DANCER.count, 116, 'tiles');
-  equal(DANCER.width / 2, 9, 'tiles across');
-  equal(DANCER.depth, 5, 'layers');
+  equal(DANCER.count, 88, 'tiles');
+  equal(DANCER.width / 2, 8, 'tiles across');
+  equal(DANCER.depth, 3, 'layers');
   equal(dayOptions(NINTH).dance, 9, 'matches between dances');
   check(TWELVE_DAYS[7].layout.count < DANCER.count, 'no more tiles than the eighth day');
 });
@@ -65,6 +65,9 @@ test("the ninth day's boards can be won through every dance, following the hints
     }
     check(g.won, `seed ${seed}: not cleared`);
   }
-  check(dances >= 20 * 4, `only ${dances} dances in 20 boards`);
+  // Two in three times the music changes, at least, the dancers change
+  // partners.
+  const changes = Math.floor((DANCER.count / 2 - 1) / 9);
+  check(dances >= (20 * changes * 2) / 3, `only ${dances} dances in 20 boards`);
   return `20 boards; ${(dances / 20).toFixed(1)} dances a board, each moving ${((moved * 2) / dances).toFixed(0)} tiles, and ${sat} times the dancers kept their partners`;
 });

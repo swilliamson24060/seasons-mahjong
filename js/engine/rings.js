@@ -33,10 +33,10 @@ export function ringTiles(L, squares) {
 // holds none of its ring down. Waiting till last, a jewel keeps a side shut
 // on the tiles in a row with it, which must then go from the row's other
 // end: so where it can be, it is one whose row is all its own ring's, and
-// keeps back no other ring; and where it can't, as with the middle of the
-// five gold rings, whose every such tile is a corner beside a tile where it
-// crosses another ring, one beside the ring that comes latest in rank, the
-// order the deal takes the rings in. -1 for a ring with no such tile.
+// keeps back no other ring; and where it can't, as with a ring whose every
+// such tile lies beside a tile where it crosses another, one beside the
+// ring that comes latest in rank, the order the deal takes the rings in. -1
+// for a ring with no such tile.
 export function jewelsOf(L, rings, r, rank = rings.map((_, k) => k)) {
   const inRings = new Map(); // how many rings each tile is in
   for (const tiles of rings) for (const t of tiles) inRings.set(t, (inRings.get(t) || 0) + 1);

@@ -36,11 +36,11 @@ test('a board shows an egg in place of the tile inside it, and names it so', () 
   equal(nest(0).eggs, null, 'eggs on a board without them');
 });
 
-test('the third day is three French hens, on a hen of 92 tiles, nine across, with a dozen eggs', () => {
+test('the third day is three French hens, on a hen of 64 tiles, eight across, with a dozen eggs', () => {
   equal(THIRD.title, 'Three French hens', "the third day's gift");
   equal(dayOfChristmas(HEN), THIRD, "the hen's day");
-  equal(HEN.count, 92, 'tiles');
-  equal(HEN.width / 2, 9, 'tiles across');
+  equal(HEN.count, 64, 'tiles');
+  equal(HEN.width / 2, 8, 'tiles across');
   equal(HEN.depth, 3, 'layers');
   equal(dayOptions(THIRD).eggs, 12, 'eggs');
   check(TWELVE_DAYS[1].layout.count < HEN.count, 'no more tiles than the second day');
