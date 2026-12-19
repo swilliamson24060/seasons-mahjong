@@ -138,7 +138,7 @@ test("a shuffle keeps the roses where they are and deals again so that each stil
   for (let seed = 1; seed <= 40; seed++) {
     const h = new Game(ROSES, { seed, ...OPTIONS });
     const r = seeded(seed * 7919 + 13);
-    for (let m = 0; m < 6; m++) h.match(...calm(h, r));
+    for (let m = 0; m < 6 && h.pairs().some(([a, b]) => h.roseOf(a) < 0 && h.roseOf(b) < 0); m++) h.match(...calm(h, r));
     if (!h.wayAhead()) continue; // the board itself lost
     boards++;
     while (h.left) h.match(...h.suggest());

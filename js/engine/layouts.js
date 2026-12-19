@@ -1,4 +1,4 @@
-import { parseLayout, parseParts } from './layout.js';
+import { parseLayout } from './layout.js';
 import { withStairs } from './stairs.js';
 import { withHazards } from './hazards.js';
 
@@ -1750,403 +1750,333 @@ export const GROUNDHOG = parseLayout('Groundhog', [
 
 // Valentine's Day's first board: Cupid's bow drawn, an arrow on its string
 // pointing up, ready to fly. The arrowhead at the top, the bow's arc beneath
-// it, its limbs coming down to the tips, and the string pulled back to a V;
-// the arrow up the middle from its feathers at the foot, raised three high,
-// and its head piled up to a point. 72 tiles on four layers, nine across:
-// the gentle first board of the love story.
+// it, raised three high beside the arrow, where a bow is thickest, its limbs
+// coming down to the tips, raised, and the string pulled back to a V, every
+// tile of it free from the start; the arrow up the middle from its feathers
+// at the foot, raised three high, and its head piled up. 58 tiles on three
+// layers, eight across and nine down, the room every board is drawn for: the
+// gentle first board of the love story.
 export const BOW = parseLayout("Cupid's bow", [
   `
-  ....#....
-  ...###...
-  ..#####..
-  ....#....
-  ..#####..
-  .##.#.##.
-  ##..#..##
-  #...#...#
-  .#..#..#.
-  ..#.#.#..
-  ...###...
+  ...>....
+  ..>>>...
+  .>>>>>..
+  .vv>.vv.
+  v..>...v
+  v..>...v
+  .v.>..v.
+  ..v>.v..
+  ...##...
   `,
   `
-  ....#....
-  ...>>....
-  ..>>>>...
-  ....#....
-  ..>.#>...
-  .>..#.>..
-  >...#..>.
-  ....#....
-  ....#....
-  ....#....
-  ...>>....
+  ...>....
+  ...##...
+  ..####..
+  .+.>.+..
+  ...>....
+  #..>...#
+  ...>....
+  ...>....
+  ...>....
   `,
   `
-  ....#....
-  ....#....
-  ...>>....
-  ....#....
-  ....#....
-  ....#....
-  ....#....
-  ....#....
-  ....#....
-  ....#....
-  ....#....
-  `,
-  `
-  .........
-  ....#....
+  ...>....
+  ...>....
+  ..>>>...
+  .+.>.+..
+  ...>....
+  ...>....
+  ...>....
+  ...>....
+  ...>....
   `,
 ]);
 
 // Valentine's Day's second board: love at first sight, a heart pierced by
-// Cupid's arrow. The heart's two lobes and its point, raised in the
-// middle; the arrow across it, raised along its way through, from its
-// feathers sticking out at the upper left to its head at the lower right,
-// where a heart leaves room. 92 tiles on three layers, nine across.
+// Cupid's arrow. The heart's two lobes and its point, raised in the middle;
+// the arrow across it, raised along its way through, from its feathers
+// sticking out at the upper left to its head at the lower right, where a
+// heart leaves room. 86 tiles on three layers, eight across.
 export const HEART = parseLayout('Pierced heart', [
   `
-  .#.......
-  ##.......
-  .###.###.
-  #########
-  #########
-  .#######.
-  ..#####.#
-  ...###.##
-  ....#.###
+  .#......
+  ##......
+  .##..##.
+  ########
+  ########
+  .######.
+  ..#####.
+  ...##.##
+  .....###
   `,
   `
-  .#.......
-  ##.......
-  ..#......
-  .###.###.
-  .#######.
-  ..#####..
-  ...####.#
-  ....#..##
-  ......###
+  .#......
+  ##......
+  .##..##.
+  .######.
+  .######.
+  ..####..
+  ..#####.
+  ......##
+  .....###
   `,
   `
-  .........
-  .#.......
-  ..#......
-  ...#.....
-  ....#....
-  .....#...
-  ......#.#
-  .......#.
-  ......#.#
+  .#......
+  .#......
+  ..#.....
+  ...#....
+  ...##...
+  ....##..
+  ......#.
+  .......#
+  .....#.#
   `,
 ]);
 
 // Valentine's Day's third board: a secret admirer's valentine in its
 // envelope. The flap closed in a V down to the middle, a gap along its
-// edges, raised over the envelope and sealed with a heart at its point, the
-// heart on top. 100 tiles on three layers, nine across and seven down.
+// edges, raised over the envelope, which is raised its whole width below it,
+// and sealed with a heart at its point, the heart on top and its point
+// filling the foot of the V. 92 tiles on three layers, eight across and
+// seven down.
 export const ENVELOPE = parseLayout('Envelope', [
   `
-  .#######.
-  #.#####.#
-  ##.###.##
-  ###.#.###
-  ####.####
-  #########
-  #########
+  .######.
+  #.####.#
+  ##.##.##
+  ###>.###
+  ########
+  ########
+  ########
   `,
   `
-  .#######.
-  ..#####..
-  .#.###.#.
-  .##.#.##.
-  .###.###.
-  .#######.
+  .######.
+  ..####..
+  .#.##.#.
+  .##>.##.
+  ########
+  ########
   `,
   `
-  ..#####..
-  ...###...
-  ...++....
-  ....v....
+  .>>>>>..
+  ........
+  ...##...
+  ...>....
   `,
 ]);
 
-// Valentine's Day's fourth board: a dozen roses in a vase. The twelve
-// roses raised two high over the bouquet, in four rows from the top down;
-// its leaves hanging at the sides; and the vase beneath, its neck narrow
-// and its belly round, raised at its middle. 102 tiles on three layers,
-// nine across and eleven down.
+// Valentine's Day's fourth board: a dozen roses in a vase. The twelve roses
+// raised two high over the bouquet, in four rows from the top down; its
+// leaves hanging at the sides, two each side; and the vase beneath, its neck
+// narrow and its belly round, raised at its middle. 94 tiles on three
+// layers, eight across and nine down.
 export const ROSES = parseLayout('Vase of roses', [
   `
-  ..#.#.#..
-  .#######.
-  #########
-  #########
-  .#######.
-  .#.###.#.
-  ..#####..
-  ...###...
-  ..#####..
-  .#######.
-  ..#####..
+  .######.
+  ########
+  ########
+  ########
+  .######.
+  #.####.#
+  #..##..#
+  .######.
+  ..####..
   `,
   `
-  ..v.v.v..
-  .........
-  .#.#.#.#.
-  ..v.v.v..
-  ...v.v...
-  .........
-  .........
-  .........
-  ..>>>>...
-  .>>>>>>..
+  .+.+.+..
+  ........
+  >.>.>.>.
+  .+.+.+..
+  ........
+  #.>.>..#
+  ...>....
+  .>>>>>..
+  ..>>>...
   `,
   `
-  ..v.v.v..
-  .........
-  .#.#.#.#.
-  ..v.v.v..
-  ...v.v...
-  .........
-  .........
-  .........
-  .........
-  ...###...
+  .+.+.+..
+  ........
+  >.>.>.>.
+  .+.+.+..
+  ........
+  ..>.>...
+  ........
+  ..>>>...
   `,
 ]);
 
 // Valentine's Day's fifth board: the first date, dinner by candlelight. Two
-// tall candles, raised four high, his on the left and hers on the right,
-// their flames above them, standing in their candlesticks on the table,
-// which is raised along its far edge. 108 tiles on four layers, nine across
-// and ten and a half down.
+// tall candles, raised three high, his on the left and hers on the right,
+// their flames above them, standing in their candlesticks, the drip trays
+// raised, on the table, which is raised two high across its middle. 98 tiles
+// on three layers, eight across and nine down.
 export const CANDLES = parseLayout('Candlelight', [
   `
-  .>....>..
-  .vv...vv.
-  .vv...vv.
-  .vv...vv.
-  .vv...vv.
-  .vv...vv.
-  +++..+++.
-  .+....+..
-  vvvvvvvvv
-  vvvvvvvvv
+  .>...>..
+  .##..##.
+  .##..##.
+  .##..##.
+  .##..##.
+  >>>.>>>.
+  .>...>..
+  ########
+  ########
   `,
   `
-  .>....>..
-  .+....+..
-  .+....+..
-  .+....+..
-  .+....+..
-  .+....+..
-  .vv...vv.
-  .........
-  .........
-  >>>>>>>>.
+  .>...>..
+  .##..##.
+  .##..##.
+  .##..##.
+  .##..##.
+  >>>.>>>.
+  ........
+  +++++++.
   `,
   `
-  .>....>..
-  .+....+..
-  .+....+..
-  .+....+..
-  .+....+..
-  .+....+..
-  .........
-  .........
-  .........
-  .#######.
-  `,
-  `
-  .>....>..
-  .+....+..
-  .+....+..
-  .+....+..
-  .+....+..
-  .+....+..
-  .........
-  .........
-  .........
-  ..#####..
+  .>...>..
+  .##..##.
+  .##..##.
+  .##..##.
+  .##..##.
+  ........
+  ........
+  +++++++.
   `,
 ]);
 
 // Valentine's Day's sixth board: a box of chocolates, its lid off. Nine
-// chocolates in three rows, each its top, the chocolate under it and its
-// paper cup of four tiles under that, inside the box's walls, two high all
-// round. 118 tiles on three layers, nine across and nine down.
+// chocolates in three rows, side by side, each its top, the chocolate under
+// it and its paper cup of four tiles under that, inside the box's walls, two
+// high at its top and bottom and one high at its sides. 100 tiles on three
+// layers, eight across and nine down.
 export const CHOCOLATES = parseLayout('Box of chocolates', [
   `
-  #########
-  ###>>.###
-  ###>>.###
-  #vv++.vv#
-  #vv++.vv#
-  #.......#
-  ###>>.###
-  ###>>.###
-  #########
+  ########
+  ########
+  ########
+  #vvvvvv#
+  #vvvvvv#
+  #......#
+  ########
+  ########
+  ########
   `,
   `
-  #########
-  #+..v.+.#
-  #.......#
-  #.......#
-  #>..#.>.#
-  #.......#
-  #+..v.+.#
-  #.......#
-  #########
+  ########
+  .+.+.+..
+  ........
+  ........
+  .>.>.>..
+  ........
+  .+.+.+..
+  ........
+  ########
   `,
   `
-  .........
-  .+..v.+..
-  .........
-  .........
-  .>..#.>..
-  .........
-  .+..v.+..
+  ........
+  .+.+.+..
+  ........
+  ........
+  .>.>.>..
+  ........
+  .+.+.+..
   `,
 ]);
 
 // Valentine's Day's seventh board: hugs and kisses, an X over an O, bold,
-// with a ridge along their strokes and a crest along the ridge, the O half
-// a tile below the X: kisses taken from the X and hugs from the O. 132
-// tiles on four layers, nine across.
-export const XO = parseParts('X and O', [
-  {
-    layers: [
-      `
-      ###...###
-      .###.###.
-      ..#####..
-      .###.###.
-      ###...###
-      `,
-      `
-      >>....>>.
-      .>>..>>..
-      ..>>>>...
-      .>>..>>..
-      >>....>>.
-      `,
-      `
-      .#.....#.
-      ..#...#..
-      ...###...
-      ..#...#..
-      .#.....#.
-      `,
-      `
-      .........
-      .........
-      ...>>....
-      `,
-    ],
-  },
-  {
-    dy: 11,
-    layers: [
-      `
-      .#######.
-      ###...###
-      ##.....##
-      ###...###
-      .#######.
-      `,
-      `
-      .++++++..
-      ++....++.
-      +......+.
-      ++....++.
-      .++++++..
-      `,
-      `
-      ..#####..
-      .#.....#.
-      .#.....#.
-      .#.....#.
-      ..#####..
-      `,
-      `
-      ....#....
-      .........
-      .........
-      .........
-      ....#....
-      `,
-    ],
-  },
+// their strokes two high with a crest along them, the O just below the X:
+// kisses taken from the X and hugs from the O. 104 tiles on three layers,
+// eight across.
+export const XO = parseLayout('X and O', [
+  `
+  ##....##
+  .##..##.
+  ..####..
+  .##..##.
+  ##....##
+  .######.
+  ##....##
+  ##....##
+  .######.
+  `,
+  `
+  ##....##
+  .##..##.
+  ..####..
+  .##..##.
+  ##....##
+  .######.
+  ##....##
+  ##....##
+  .######.
+  `,
+  `
+  >.....>.
+  .>...>..
+  ...##...
+  .>...>..
+  >.....>.
+  .>>>>>..
+  >.....>.
+  >.....>.
+  .>>>>>..
+  `,
 ]);
 
 // Valentine's Day's eighth and last board: be mine, a diamond ring. Its band
-// round an open middle, and on top the diamond, raised high, its crown
-// broad and its point coming down to where it sits on the band. Under the
-// crown the bottom layer is hollow beside the diamond's middle, so that its
-// peak never stands over a number. The full set of 144 on six layers, nine
-// across and eleven down.
+// round an open middle, raised four high, and on top the diamond, raised six
+// high, its crown broad and its point coming down to where it sits on the
+// band. The full set of 144 on six layers, seven across and eight down, as
+// New Year's 1 is: a board on more than three layers, lifted higher, is
+// drawn for a room seven and a half across and eight and a half down.
 export const RING = parseLayout('Ring', [
   `
-  ..#####..
-  .##.#.##.
-  ..#####..
-  ....#....
-  ..#####..
-  .#######.
-  ###...###
-  ##.....##
-  ###...###
-  .#######.
-  ..#####..
+  .#####.
+  #######
+  .#####.
+  ..###..
+  .#####.
+  ##...##
+  ##...##
+  .#####.
   `,
   `
-  ..>>>>...
-  .>>>>>>..
-  ..>>>>...
-  ...>>....
-  ..>>>>...
-  .>....>..
-  >>....>>.
-  >......>.
-  >>....>>.
-  .>....>..
-  ..>>>>...
+  .#####.
+  #######
+  .#####.
+  ...#...
+  .#####.
+  ##...##
+  ##...##
+  .#####.
   `,
   `
-  ..#####..
-  ..#####..
-  ...###...
-  ....#....
-  ...###...
-  ..#...#..
-  .#.....#.
-  .#.....#.
-  .#.....#.
-  ..#...#..
-  ...###...
+  ..###..
+  #######
+  ..###..
+  ...#...
+  .#####.
+  ##...##
+  ##...##
+  .#####.
   `,
   `
-  ...>>....
-  .>>>>>>..
-  ...>>....
-  .........
-  ...>>....
-  .........
-  .........
-  .........
-  .........
-  .........
-  ...>>....
+  ..###..
+  .#####.
+  ...#...
+  ...#...
+  .#####.
+  ##...##
+  ##...##
+  .#####.
   `,
   `
-  ....#....
-  ...###...
-  ....#....
+  ..###..
+  ..###..
   `,
   `
-  .........
-  ....#....
+  ..>>...
+  ..>>...
   `,
 ]);
 

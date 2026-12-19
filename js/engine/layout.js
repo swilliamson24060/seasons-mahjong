@@ -16,8 +16,9 @@ export function parseLayout(name, layers) {
 }
 
 // Reads a layout drawn as parts, each drawn as parseLayout() reads a
-// layout and moved by dx and dy half tiles, joined into one board: the X
-// and the O of hugs and kisses.
+// layout and moved by dx and dy half tiles, joined into one board, as the X
+// and the O of hugs and kisses were, drawn nine across, the O half a tile
+// below the X.
 export function parseParts(name, parts) {
   return makeLayout(name, parts.flatMap(({ layers, dx = 0, dy = 0 }) => cellsOf(layers).map(([x, y, z]) => [x + dx, y + dy, z])));
 }

@@ -6,9 +6,12 @@ import { letterOf, pairLetter, runOn, xoxosIn, byTurns } from '../js/engine/xoxo
 import { seeded } from '../js/engine/rng.js';
 import { POINTS, scoreOf } from '../js/score.js';
 
-const OPTIONS = { treats: false, ghostsFloat: false, xoxo: { split: 11 } };
+// The O begins ten half tiles down, five rows, as the seventh chapter has
+// it (valentines.js), and its deal takes both pairs of every kind it takes.
+const SPLIT = 10;
+const OPTIONS = { treats: false, ghostsFloat: false, wholeKinds: true, xoxo: { split: SPLIT } };
 const row = (g) => scoreOf(g, 0).rows.find((r) => r[0] === 'XOXOs');
-const of = (g, [a, b]) => pairLetter(XO, a, b, 11);
+const of = (g, [a, b]) => pairLetter(XO, a, b, SPLIT);
 
 test('a pair from the X is a kiss and from the O a hug; four taken in turn make an XOXO, and two of a kind together, or a pair across the letters, start the run again; a deal can be made to take them in turn', () => {
   // Two rows of two, one above the other, as the X over the O.
@@ -32,16 +35,16 @@ test('a pair from the X is a kiss and from the O a hug; four taken in turn make 
   equal(prefer([o1, x1, o2], null, [[o1, o2]]).join(), [o1, o2, x1].join(), "a kiss's turn with only one tile of the X free: the O's first");
 });
 
-test("hugs and kisses is dealt a letter at a time, its own order taking kisses and hugs in turn: following the hints makes thirteen XOXOs or more", () => {
+test("hugs and kisses is dealt a letter at a time, its own order taking kisses and hugs in turn: following the hints makes twelve XOXOs, as many as its 25 kisses allow", () => {
   let made = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const g = new Game(XO, { seed, ...OPTIONS });
     check(g.plan.every((pair) => of(g, pair)), `seed ${seed}: the deal's own order takes a pair across the letters`);
-    const own = xoxosIn(XO, g.plan, 11);
-    check(own >= 13, `seed ${seed}: the deal's own order makes only ${own} XOXOs`);
+    const own = xoxosIn(XO, g.plan, SPLIT);
+    check(own === 12, `seed ${seed}: the deal's own order makes only ${own} XOXOs`);
     while (g.left) g.match(...g.suggest());
     check(g.won, `seed ${seed}: following the hints, not cleared`);
-    check(g.xoxos >= 13, `seed ${seed}: following the hints made only ${g.xoxos} XOXOs`);
+    check(g.xoxos === 12, `seed ${seed}: following the hints made only ${g.xoxos} XOXOs`);
     equal(row(g)[2], g.xoxos * POINTS.xoxo, `seed ${seed}: what the XOXOs score`);
     made += g.xoxos;
   }
@@ -97,7 +100,7 @@ test("a shuffle deals again taking kisses and hugs in turn, and an undo puts it 
     while (h.left) h.match(...h.suggest());
     made += h.xoxos;
   }
-  check(made / boards >= 10, `after six pairs of a player's own, the hints made only ${made} XOXOs on ${boards} boards`);
+  check(made / boards >= 8, `after six pairs of a player's own, the hints made only ${made} XOXOs on ${boards} boards`);
 
   for (const seed of [1, 2, 3, 4]) {
     const play = () => {

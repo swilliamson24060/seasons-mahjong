@@ -56,11 +56,11 @@ test("Cupid's arrows strike as the board starts and every eight matches, each a 
     g.on('arrow', ({ arrow }) => arrow && look(arrow));
     while (g.left) g.match(...g.suggest());
     check(g.won, `seed ${seed}: following the hints, not cleared`);
-    equal(g.arrowsFlown, 6, `seed ${seed}: arrows over 46 matches`);
+    equal(g.arrowsFlown, 6, `seed ${seed}: arrows over 43 matches`);
     equal(g.loves, 6, `seed ${seed}: couples taken together, following the hints`);
     equal(row(g)[2], 6 * POINTS.love, `seed ${seed}: what love at first sight scores`);
   }
-  check(dug / arrows > 0.85, `only ${dug} of ${arrows} couples had to be dug for`);
+  check(dug / arrows > 0.75, `only ${dug} of ${arrows} couples had to be dug for`);
   return `60 deals; ${dug} of ${arrows} couples dug for, the rest free already when struck`;
 });
 

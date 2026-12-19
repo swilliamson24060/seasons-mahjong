@@ -3,7 +3,7 @@ import { BOW, HEART, ENVELOPE, ROSES, CANDLES, CHOCOLATES, XO, RING } from './en
 // Valentine's Day: a love story, eight boards told from Cupid taking aim to
 // "be mine", each board a moment of it, to be reached in turn as Christmas's
 // twelve days are. Each board is shaped by its moment, and the boards grow
-// through the story, from 72 tiles to the full set of 144. The first,
+// through the story, from 58 tiles to the full set of 144. The first,
 // Cupid's bow, is the gentle start, with no twist, as the first day's and
 // the 10 are; on the second his arrow has struck, and goes on striking
 // couples to be taken together (engine/cupid.js); on the third a secret
@@ -17,9 +17,15 @@ import { BOW, HEART, ENVELOPE, ROSES, CANDLES, CHOCOLATES, XO, RING } from './en
 // mine, the ring, when the question is popped halfway and every tile turns
 // over, told in its own words (main.js), as Twelfth Night is. Each chapter
 // is as Thanksgiving's days are (thanksgiving.js says what each part is
-// for). PLAN.md has the story's boards and twists, and
-// tools/valentine-drafts.js has them drawn as they were planned. Its boards wear Valentine's own tiles (ui/valentine-faces.js)
-// and play its music, Liszt's Liebestraum on a harp (ui/sound.js).
+// for). The fifth's and the seventh's deals take both pairs of every kind
+// they take (wholeKinds, game.js), as Christmas's days from the second on
+// do: drawn eight across, the candles and the X and O would otherwise take
+// more kinds only once, leaving fewer pairs to be taken with the wrong
+// partner, and be far easier than they were. PLAN.md has the story's
+// boards and twists, and tools/valentine-drafts.js has them drawn as they
+// were planned. Its boards wear Valentine's own tiles
+// (ui/valentine-faces.js) and play its music, Liszt's Liebestraum on a
+// harp (ui/sound.js).
 
 export const LOVE_STORY = [
   {
@@ -61,7 +67,7 @@ export const LOVE_STORY = [
     name: 'The fifth chapter',
     title: 'The first date',
     layout: CANDLES,
-    rules: { treats: false, ghostsFloat: false, candles: { every: 6, deep: 3, pairs: 6 } },
+    rules: { treats: false, ghostsFloat: false, wholeKinds: true, candles: { every: 6, deep: 3, pairs: 6 } },
     sky: ['#5e2f3e', '#1c0b12'],
     text: "Dinner by candlelight, the first date. Each candle's glow tinges the tiles round its flame gold, his on the left and hers on the right. Take a pair with a tile in each glow, a table for two, and it's a candlelit pair: 20 points. Every six matches the candles burn down and their glow sinks a row toward the table, until they gutter out near the end.",
     twist: "Take a pair with a tile in each candle's golden glow, his on the left and hers on the right: a candlelit pair 🕯️, 20 points. Every six matches the candles burn down, and their glow sinks a row.",
@@ -79,7 +85,7 @@ export const LOVE_STORY = [
     name: 'The seventh chapter',
     title: 'Hugs and kisses',
     layout: XO,
-    rules: { treats: false, ghostsFloat: false, xoxo: { split: 11 } },
+    rules: { treats: false, ghostsFloat: false, wholeKinds: true, xoxo: { split: 10 } },
     sky: ['#7a2f5c', '#260d1d'],
     text: 'Hugs and kisses. A pair from the X, both its tiles in it, is a kiss; from the O, a hug. Take kisses and hugs in turn, four in a row, kiss, hug, kiss, hug or the other way round, and it makes an XOXO: 15 points. Two kisses or two hugs together, or a pair with a tile in each letter, start it again.',
     twist: 'A pair from the X, both its tiles in it, is a kiss; from the O, a hug. Kisses and hugs in turn, four in a row, make an XOXO 💋: 15 points. Two kisses or two hugs together, or a pair with a tile in each letter, start it again.',

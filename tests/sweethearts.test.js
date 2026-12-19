@@ -168,7 +168,7 @@ test("a shuffle puts the messages on the new deal, a message begun to be said ne
   for (let seed = 1; seed <= 40; seed++) {
     const h = new Game(ENVELOPE, { seed, ...OPTIONS });
     const r = seeded(seed * 7919 + 13);
-    for (let k = 0; k < 6; k++) h.match(...calm(h, r));
+    for (let k = 0; k < 6 && h.pairs().some(([a, b]) => !h.wordOn(a) && !h.wordOn(b)); k++) h.match(...calm(h, r));
     if (!h.wayAhead()) continue; // the board itself lost
     boards++;
     while (h.left) h.match(...h.suggest());

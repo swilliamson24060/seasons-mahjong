@@ -61,15 +61,35 @@ export function eat(chocolates, states, [a, b], gone) {
 // then the walls and any other tiles, and the tops of chocolates still
 // whole last; with none bitten into, one top first, to bite into it. `skip`
 // holds the chocolates left just eaten, for a shuffle: their tiles are as
-// the walls'.
-export const oneAtATime = (chocolates, skip = []) => (free, present) => {
+// the walls'. Given the layout L, the top bitten into is one whose cup can
+// be eaten from one side or the other, with no other chocolate's tiles
+// still beside it there (reachable): where the cups stand side by side in
+// their rows, as eight tiles across they do, a chocolate between two whole
+// ones can't be finished until one of them has been.
+export const oneAtATime = (chocolates, skip = [], L = null) => (free, present) => {
   const open = chocolates.findIndex((c, k) => !skip.includes(k) && !present[c.top] && c.tiles.some((t) => present[t]));
   const tops = free.filter((t) => chocolates.some((c) => c.top === t));
   const rest = free.filter((t) => !tops.includes(t));
-  if (open < 0) return [...tops.slice(0, 1), ...rest, ...tops.slice(1)];
+  if (open < 0) {
+    const first = L ? tops.findIndex((t) => reachable(L, chocolates, chocolates.findIndex((c) => c.top === t), present, skip)) : 0;
+    const bite = first < 0 ? 0 : first;
+    return [...tops.slice(bite, bite + 1), ...rest, ...tops.filter((_, k) => k !== bite)];
+  }
   const mine = rest.filter((t) => chocolates[open].tiles.includes(t));
   return [...mine, ...rest.filter((t) => !mine.includes(t)), ...tops];
 };
+
+// Whether chocolate k's cup, its bottom layer's tiles, can be eaten from
+// its left or its right: every tile beside it on that side is its own,
+// gone, or not another chocolate's still to eat, a wall's or one of a
+// chocolate left just eaten, which `skip` holds, its tiles as the walls'.
+export function reachable(L, chocolates, k, present, skip = []) {
+  const mine = new Set(chocolates[k].tiles);
+  const cup = chocolates[k].tiles.filter((t) => L.z[t] === 0);
+  const others = new Set(chocolates.flatMap((c, j) => (j === k || skip.includes(j) ? [] : c.tiles)));
+  const clear = (side) => cup.every((t) => L[side][t].every((n) => mine.has(n) || !present[n] || !others.has(n)));
+  return clear('left') || clear('right');
+}
 
 // Whether an order of pairs savours every chocolate not yet savoured or
 // eaten: from their states before it, and the tiles present before it.
@@ -90,15 +110,18 @@ export function savoursAll(order, chocolates, states = chocolates.map(() => 'who
 // its kind that can, the two tiles left by the swap taking each other where
 // the later of their two pairs was, unless one lies over the other; or else
 // the first pair of the way that can be taken without biting into another,
-// or with none bitten into, into two at once; or, failing those, the first
+// or with none bitten into, into two at once, or into one whose cup can't
+// be reached from either side (reachable); or, failing those, the first
 // that can be taken. Should that come to a stop, it is played again without
 // the swaps. The board is given as { L, present, free, kindOf, holds,
 // chocolates, states }: the layout, the tiles still on it, whether a tile
 // can be taken with those present, a tile's kind, whether a way wins from
 // where the tiles lie, and the chocolates and their states. Returns the way
-// as played, if it wins, or else null.
+// as played, if it wins, or else null; or the way given as it is, if it
+// savours them already, as a deal's own order does.
 export function savour(way, board) {
   if (!board.states.some((s) => s === 'whole' || s === 'bitten')) return way;
+  if (savoursAll(way, board.chocolates, board.states, board.present)) return way;
   return played(way, board, true) || played(way, board, false);
 }
 
@@ -144,7 +167,11 @@ function played(way, { L, present, free, kindOf, holds, chocolates, states }, sw
       break;
     }
     if (taken) continue;
-    let j = todo.findIndex((pair) => can(pair) && (open >= 0 ? !pair.some(whole) : pair.filter(whole).length < 2));
+    const eaten = now.map((s, k) => (s === 'eaten' ? k : -1)).filter((k) => k >= 0);
+    const bites = (pair) => pair.filter(whole);
+    const reached = (pair) => bites(pair).every((t) => reachable(L, chocolates, tops.get(t), p, eaten));
+    let j = todo.findIndex((pair) => can(pair) && (open >= 0 ? !pair.some(whole) : bites(pair).length < 2 && reached(pair)));
+    if (j < 0 && open < 0) j = todo.findIndex((pair) => can(pair) && bites(pair).length < 2);
     if (j < 0) j = todo.findIndex(can);
     if (j < 0) return null;
     take(j);

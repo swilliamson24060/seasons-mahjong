@@ -14,12 +14,13 @@ const WORDS = { night: 'The answer is yes,', day: 'The answer is yes,', souls: '
 // where each starts across.
 const across = (y) => [...RING.x.keys()].filter((i) => RING.z[i] === 0 && RING.y[i] === y).map((i) => RING.x[i]);
 
-test('the eighth chapter is be mine, a diamond ring: the full set of 144 tiles on six layers, nine across, the most of the eight, turning over halfway when the question is popped', () => {
+test('the eighth chapter is be mine, a diamond ring: the full set of 144 tiles on six layers, seven across and eight down, the most of the eight, turning over halfway when the question is popped', () => {
   equal(EIGHTH.name, 'The eighth chapter', "the eighth chapter's name");
   equal(EIGHTH.title, 'Be mine', "the eighth chapter's title");
   equal(chapterOf(RING), EIGHTH, "the ring's chapter");
   equal(RING.count, 144, 'tiles');
-  equal(RING.width / 2, 9, 'tiles across');
+  equal(RING.width / 2, 7, 'tiles across');
+  equal(RING.height / 2, 8, 'tiles down');
   equal(RING.depth, 6, 'layers');
   const options = dayOptions(EIGHTH);
   equal(options.turnAt, 36, 'the matches before the question');
@@ -31,15 +32,18 @@ test('the eighth chapter is be mine, a diamond ring: the full set of 144 tiles o
 });
 
 test('the ring reads as a diamond raised high on a band round an open middle, coming to a point where it sits on the band', () => {
-  equal(across(0).join(), '4,6,8,10,12', "the diamond's table");
-  equal(across(2).join(), '2,4,8,12,14', "the diamond's foot, hollow under its crown beside its middle");
-  equal([...RING.x.keys()].filter((i) => RING.z[i] === 3 && RING.y[i] === 2).map((i) => RING.x[i]).join(), '3,5,7,9,11,13', 'the crown at its widest, raised');
-  equal(across(6).join(), '8', 'the point, where the diamond sits on the band');
-  equal(across(12).join(), '0,2,4,12,14,16', "the band's shoulders");
-  equal(across(14).join(), '0,2,14,16', "the band's sides, round its open middle");
-  check(![...RING.x.keys()].some((i) => RING.x[i] + 2 > 6 && RING.x[i] < 12 && RING.y[i] + 2 > 12 && RING.y[i] < 18), 'a tile in the open middle of the band');
+  equal(across(0).join(), '2,4,6,8,10', "the diamond's table");
+  equal(across(2).join(), '0,2,4,6,8,10,12', 'the diamond at its widest');
+  equal([...RING.x.keys()].filter((i) => RING.z[i] === 3 && RING.y[i] === 2).map((i) => RING.x[i]).join(), '2,4,6,8,10', 'the crown at its widest, raised four high');
+  equal(across(6).join(), '4,6,8', 'the foot of the diamond, where it sits on the band');
+  equal([4, 6].map((y) => [...RING.x.keys()].filter((i) => RING.z[i] === 3 && RING.y[i] === y).map((i) => RING.x[i]).join()).join(' '), '6 6', 'the point, raised four high');
+  equal(across(8).join(), '2,4,6,8,10', "the band's top");
+  equal(across(10).join(), '0,2,10,12', "the band's sides, round its open middle");
+  equal(across(14).join(), '2,4,6,8,10', "the band's foot");
+  check(![...RING.x.keys()].some((i) => RING.x[i] + 2 > 4 && RING.x[i] < 10 && RING.y[i] + 2 > 10 && RING.y[i] < 14), 'a tile in the open middle of the band');
+  check([...RING.x.keys()].filter((i) => RING.y[i] >= 8).every((i) => RING.z[i] < 4), 'the band raised over four high');
   const peak = [...RING.x.keys()].filter((i) => RING.z[i] === 5);
-  check(peak.length === 1 && RING.x[peak[0]] === 8 && RING.y[peak[0]] === 2, 'the diamond not raised six high at its middle');
+  equal(peak.map((i) => `${RING.x[i]},${RING.y[i]}`).join(' '), '5,0 7,0 5,2 7,2', 'the diamond raised six high at its middle');
 });
 
 test("be mine's deals can be won through the turn, and a player who takes pairs that match on both sides meets no broken hearts", () => {

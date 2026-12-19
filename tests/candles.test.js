@@ -7,7 +7,7 @@ import { seeded } from '../js/engine/rng.js';
 import { POINTS, scoreOf } from '../js/score.js';
 
 const RULES = { every: 6, deep: 3, pairs: 6 };
-const OPTIONS = { treats: false, ghostsFloat: false, candles: RULES };
+const OPTIONS = { treats: false, ghostsFloat: false, wholeKinds: true, candles: RULES };
 const row = (g) => scoreOf(g, 0).rows.find((r) => r[0] === 'Candlelit pairs');
 const tileAt = (L, x, y, z = 0) => [...L.x.keys()].find((i) => L.x[i] === x && L.y[i] === y && L.z[i] === z);
 
@@ -64,7 +64,7 @@ test('a pair with a tile in each glow is candlelit; every six matches the glow s
   }
   check(said, 'no candlelit pair taken');
   equal(row(g)[1], `${g.candlelitPairs} × ${POINTS.candlelit}`, 'candlelit pairs, told');
-  equal(sinks.join(), '6,12,18,24,30,36,42,out at 48', 'the glow sinking, and the candles guttering out');
+  equal(sinks.join(), '6,12,18,24,30,36,out at 42', 'the glow sinking, and the candles guttering out');
   equal(`${g.glowTop} ${g.untilSink}`, `-1 ${Infinity}`, 'the glow, once the candles are out');
 
   const plain = new Game(CANDLES, { seed: 3, treats: false });

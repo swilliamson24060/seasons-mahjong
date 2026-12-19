@@ -532,7 +532,7 @@ export class Game {
               : this.roses
                 ? inBloom(this.roses, roses.every, roses.lasts)
                 : this.chocolates
-                  ? oneAtATime(this.chocolates)
+                  ? oneAtATime(this.chocolates, [], table)
                   : xoxo
                     ? byTurns(table, xoxo.split)
                     : this.rain
@@ -4900,7 +4900,7 @@ export class Game {
           : this.roses
             ? inBloom(this.roses, this.bloom.every, this.bloom.lasts, this.matches)
             : this.chocolates
-              ? oneAtATime(this.chocolates, this.chocolateStates.map((s, k) => (s === 'eaten' ? k : -1)).filter((k) => k >= 0))
+              ? oneAtATime(this.chocolates, this.chocolateStates.map((s, k) => (s === 'eaten' ? k : -1)).filter((k) => k >= 0), this.layout)
               : this.xoxo
                 ? byTurns(this.layout, this.xoxo.split, this.run ? this.run.at(-1) : 'O')
                 : this.rain
