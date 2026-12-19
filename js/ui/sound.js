@@ -2722,15 +2722,22 @@ export class Sound {
     this.rustle(at, 0.2, 2200, 1500, gain * 0.5);
   }
 
-  // On its flying south, the geese: a pair flown in formation, two geese
-  // honking back and forth, a minor third apart, and their wings beating
-  // together, steady; and a goose's tile taken out of formation, a lone
-  // honk, lower, falling away.
-  formation(flew = true) {
+  // On its flying south, the geese changing the lead: the goose next in
+  // line readied, a bright honk from it, lifting and holding; the lead
+  // handed over smoothly, two geese honking back and forth, a minor third
+  // apart, and their wings beating together, steady; and the lead changing
+  // raggedly, a lone honk, lower, falling away, and wings beating out of
+  // step.
+  lead(change = 'ready') {
     if (!this.on) return;
     const at = this.now;
-    if (!flew) {
+    if (change === 'ready') {
+      this.goose(at, 523, 0.045, 1);
+      return;
+    }
+    if (change === 'ragged') {
       this.goose(at, 330, 0.04, 0.8);
+      [0.18, 0.31, 0.62, 0.7].forEach((t) => this.rustle(at + t, 0.12, 500, 1100, 0.04));
       return;
     }
     [[0, 440], [0.2, 523], [0.46, 440], [0.62, 523]].forEach(([t, f]) => this.goose(at + t, f, 0.05));

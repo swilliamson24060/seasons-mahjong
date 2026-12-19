@@ -62,7 +62,7 @@ import { PECK, weightOf, weighed, layPecks } from './weigh.js';
 import { duskAfter, carsOf, carsIn } from './dusk.js';
 import { wayPlaces, nextStep, walk, stepsIn, following, keptInTurn } from './maze.js';
 import { EVERY, FLOCK, himOf, flaps, crowsAfter, scattersAll, scaring, wayWithAt, perchOf } from './crows.js';
-import { inFormation, outOfFormation, formationIn, mostInFormation, flying, layFormation } from './formation.js';
+import { EVERY as TIRES, gooseOf, geeseLeft, firstLead, leadAfter, leadAlong, turnsToCome, relaying } from './lead.js';
 import { moonRowAt, rising, inMoonlight, broughtIn, broughtInBy, moonlit, forTheMoon } from './moonlight.js';
 import { solve } from './solver.js';
 import { seeded } from './rng.js';
@@ -85,7 +85,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // nails, the lunch pail's sandwiches, the tractor's furrows, the gears'
 // meshing, the locomotive's steam, the apple picking's pecks, the county
 // fair's rides after dark, the corn maze's way through, the scarecrow's
-// crows, the geese flying in formation and the harvest moon's light.
+// crows, the geese's changes of lead and the harvest moon's light.
 // Nothing here
 // touches the page; the board listens with on() for what happens: 'match', 'thaw',
 // 'list', 'checkout', 'bought', 'grab', 'touchdown', 'lovebirds', 'flock',
@@ -97,7 +97,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 // 'clover', 'sweep', 'equinox', 'tide', 'crab', 'wave', 'cherry', 'sun',
 // 'count', 'step', 'crack', 'roll', 'chains', 'ropes', 'safe', 'nails',
 // 'sandwich', 'furrow', 'mesh', 'steam', 'weigh', 'ride', 'dusk', 'walk',
-// 'crows', 'formation', 'moonlight', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
+// 'crows', 'lead', 'moonlight', 'resolution', 'save', 'turn', 'treat', 'key', 'shuffle', 'undo', 'win'
 // and 'stuck'.
 //
 // Options: the seed for the deal; faces, or sides for a board that turns
@@ -284,13 +284,15 @@ export const TREATS = ['candle', 'key', 'cat'];
 // from him, both its tiles in him, scattering every crow at once, for
 // points, a whole flock of six more, and a seventh landing meaning
 // they've eaten their fill, flying off for nothing (crows.js); and on its
-// flying south, formation: { places, lead }, the geese's places in their
-// V, tile by tile, and the lead goose's tiles, at its point, a pair with a
-// tile from each arm, from the two geese the same place back from the
-// point, flying in formation, for points (formation.js); and on its
-// harvest moon, moonlight, the matches the moon stays on a row as it rises
-// up the board and sets again, a pair with both its tiles in the moonlit
-// row brought in, for points (moonlight.js).
+// flying south, lead: { geese, every }, the geese in the order they take
+// the point of their V, each its tiles from the bottom up, the first
+// leading as the board starts: every `every` matches the lead goose tires
+// and the goose next in line takes the point, a pair with a tile of it
+// before then handing the lead over smoothly, for points (lead.js), five
+// if `every` isn't given; and on its harvest moon, moonlight, the matches
+// the moon stays on a row as it rises up the board and sets again, a pair
+// with both its tiles in the moonlit row brought in, for points
+// (moonlight.js).
 //
 // On a board with a fridge, the game's layout has the containers after the
 // table's tiles: tableCount is how many tiles the table has, and the places
@@ -298,7 +300,7 @@ export const TREATS = ['candle', 'key', 'cat'];
 export class Game {
   constructor(
     table,
-    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, jewels = false, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null, formation = null, moonlight = 0 } = {},
+    { seed = 1, faces = null, sides = null, turnAt = Infinity, firstSide = 'day', ghostsFloat = true, soulsFloat = false, treats = true, treatFaces = [LANTERN], ice = null, list = null, fridge = 0, doorbusters = null, touchdown = 0, lovebirds = false, eggs = 0, flock = false, rings = null, jewels = false, goslings = 0, swans = 0, milk = null, dance = 0, lords = 0, pipers = 0, fireworks = 0, disco = 0, balloons = null, coin = null, sparklers = null, confetti = false, stars = 0, toast = null, sweets = null, arrows = 0, sweethearts = false, roses = null, candles = null, chocolates = false, xoxo = null, raindrops = null, splash = null, colours = null, watering = null, pour = null, bees = null, snowballs = null, song = false, wind = null, clover = null, sweep = false, equinox = false, tide = null, crab = null, waves = null, cherry = false, sunburn = 0, countOff = false, march = false, crack = null, roll = null, chains = null, ropes = false, nails = 0, sandwiches = 0, furrows = 0, gears = null, steam = null, weighIn = false, dusk = null, maze = null, crows = null, lead = null, moonlight = 0 } = {},
   ) {
     const n = table.count;
     const layout = fridge ? withFridge(table, fridge) : table;
@@ -433,15 +435,18 @@ export class Game {
     this.crowsScattered = 0;
     this.wholeFlocks = 0;
     this.crowsFed = 0;
-    // On its flying south, the geese's places in their V, tile by tile:
-    // -k for a tile of the kth goose back from the point on the left arm, k
-    // on the right, and 0 for the rest; the lead goose's tiles, at the
-    // point; and the pairs that flew in formation, and those that took a
-    // goose's tile out of it (formation.js).
-    this.places = formation ? Int8Array.from({ length: layout.count }, (_, i) => formation.places[i] || 0) : null;
-    this.lead = formation ? (formation.lead || []).slice() : null;
-    this.formations = 0;
-    this.strays = 0;
+    // On its flying south, the geese in the order they take the point,
+    // each its tiles from the bottom up, and the goose each tile is, -1 for
+    // one not a goose's; the matches a goose leads before it tires; the
+    // lead: the goose at the point, the goose next in line, ringed, and
+    // whether a pair with a tile of it has readied it; and the changes of
+    // lead, smooth and ragged (lead.js).
+    this.geese = lead ? lead.geese.map((tiles) => tiles.slice()) : null;
+    this.goose = lead ? gooseOf(layout.count, this.geese) : null;
+    this.leadEvery = lead ? lead.every || TIRES : 0;
+    this.leading = lead ? firstLead(this.geese, onTable) : null;
+    this.leadSmooth = 0;
+    this.leadRagged = 0;
     // On its harvest moon, the matches the moon stays on a row, 0 on a
     // board without it, and the pairs brought in by its light
     // (moonlight.js).
@@ -507,9 +512,10 @@ export class Game {
     // till after dark (dusk.js), its corn maze taking the way through it
     // in turn, clearing the row each step lies in to reach it (maze.js),
     // its scarecrow keeping his pairs till the flock is whole (crows.js),
-    // its flying south flying the geese in formation where it can
-    // (formation.js), and its harvest moon bringing pairs in by moonlight
-    // as the moon moves, keeping the rows it's coming to (moonlight.js).
+    // its flying south keeping each goose's tiles for its turns at the
+    // point, taking one in each (lead.js), and its harvest moon bringing
+    // pairs in by moonlight as the moon moves, keeping the rows it's coming
+    // to (moonlight.js).
     this.prefer = this.rings
       ? ringByRing(layout, this.rings.map((r) => r.tiles), ringRank, jewels ? this.rings.map((r) => r.jewel) : null)
       : swans
@@ -568,8 +574,8 @@ export class Game {
                                                             ? following(layout, this.way, this.wayAt)
                                                             : this.him
                                                               ? scaring(this.him)
-                                                              : this.places
-                                                                ? flying(this.places)
+                                                              : this.geese
+                                                                ? relaying(layout, this.geese, this.goose, { lead: this.leading, present: onTable, total: pairs, every: this.leadEvery, seed })
                                                                 : this.moonEvery
                                                                   ? moonlit(layout, this.moonEvery)
                                                                   : null;
@@ -643,8 +649,8 @@ export class Game {
       // keeps every car round the Ferris wheel till after dark, on its corn
       // maze until its own order takes the way through in turn, on its
       // scarecrow until its own order scatters every whole flock it can,
-      // and on its flying south until its own order flies as many pairs in
-      // formation as the geese's tiles allow.
+      // and on its flying south until its own order hands every lead over
+      // smoothly.
       const dropPairs = this.can ? [...table.x.keys()].filter((i) => partOf(table, i, this.can) === 'drops').length / 2 : 0;
       const puddlePairs = splash ? [...table.x.keys()].filter((i) => inPuddle(table, i, splash.edge)).length / 2 : 0;
       const swansAsWanted = (faces, order) => {
@@ -678,7 +684,7 @@ export class Game {
         (!this.cars || holdsOut(order, this.cars, this.duskAt)) &&
         (!this.way || stepsIn(this.way, this.wayAt, order, onTable).wrong === 0) &&
         (!this.him || scattersAll(order, this.him)) &&
-        (!this.places || formationIn(this.places, order) === mostInFormation(this.places, onTable));
+        (!this.geese || leadAlong(this.geese, this.goose, order, this.leading, 0, onTable, this.leadEvery, pairs).ragged === 0);
       let dealt = null;
       for (let tries = 0; ; tries++) {
         dealt = deal(layout, (turns ? [0, 1] : [0]).map(() => dealPairs(this.r, pairs)), this.r, { present: onTable, turnAt, ice: this.ice, prefer: this.prefer, arrive: this.roll && arrivals(table, this.rollCols, this.roll, this.rollEvery), chains: this.chains });
@@ -699,11 +705,6 @@ export class Game {
       // deal's own order so that it fills as many pecks as it can
       // (weigh.js).
       if (weighIn && !turns) dealt.sides[0] = layPecks(dealt.order, dealt.sides[0], 0, seeded(seed ^ 0x6c8e9cf5));
-      // On its flying south, the faces are laid along the deal's own order
-      // so that each pair of it that flies in formation has the other pair
-      // of its kind free as it's taken, the player's to pair across the V
-      // or not (formation.js).
-      if (this.places && !turns) dealt.sides[0] = layFormation(layout, dealt.order, dealt.sides[0], this.places, onTable, seeded(seed ^ 0x4b1d7e23));
       this.sides = dealt.sides;
       this.plan = dealt.order; // the order the deal was made in, which wins
     }
@@ -2034,12 +2035,37 @@ export class Game {
     return free.filter((t) => free.some((u) => u !== t && MATCH[this.faces[u]] === MATCH[this.faces[t]]));
   }
 
-  // On the Start of Fall's flying south, whether a tile still on the board
-  // is the lead goose's, at the V's point, on neither arm; and the free
-  // tiles that would fly in formation with a goose's tile still on the
-  // board: its wingmate's, of its kind.
-  isLead(i) {
-    return this.lead !== null && this.present[i] === 1 && this.lead.includes(i);
+  // On the Start of Fall's flying south, a goose's top tile still on the
+  // board, the one of its that can be taken, or -1 with none; whether the
+  // lead still changes, a goose next in line and a change to come before
+  // the board is cleared; the matches until the lead goose tires; whether
+  // a tile still on the board is the top one of the goose next in line,
+  // ringed, or of the goose at the point; and the goose a tile is, by its
+  // place in the line, or -1.
+  gooseTop(k) {
+    if (this.geese === null || k < 0) return -1;
+    for (let j = this.geese[k].length - 1; j >= 0; j--) if (this.present[this.geese[k][j]]) return this.geese[k][j];
+    return -1;
+  }
+
+  get leadChanges() {
+    return this.geese !== null && this.leading.ringed >= 0 && this.matches + this.untilLeadTires <= this.tableCount / 2;
+  }
+
+  get untilLeadTires() {
+    return this.leadEvery ? this.leadEvery - (this.matches % this.leadEvery) : Infinity;
+  }
+
+  isNextInLine(i) {
+    return this.leadChanges && this.present[i] === 1 && i === this.gooseTop(this.leading.ringed);
+  }
+
+  isLeading(i) {
+    return this.geese !== null && this.present[i] === 1 && i === this.gooseTop(this.leading.leader);
+  }
+
+  gooseAt(i) {
+    return this.geese === null ? -1 : this.goose[i];
   }
 
   // On its harvest moon, the row the moon lights now, or -1 on a board
@@ -2066,11 +2092,6 @@ export class Game {
   moonMoved() {
     if (!this.moonEvery || this.left === 0 || this.matches % this.moonEvery !== 0) return null;
     return moonRowAt(this.layout, this.matches, this.moonEvery) < moonRowAt(this.layout, this.matches - 1, this.moonEvery) ? 'rises' : 'sets';
-  }
-
-  wingmatesOf(i) {
-    if (this.places === null || this.places[i] === 0 || this.present[i] !== 1) return [];
-    return this.freeTiles().filter((t) => this.places[t] === -this.places[i] && MATCH[this.faces[t]] === MATCH[this.faces[i]]);
   }
 
   // On its scarecrow, where a crow lands or hops to: a free tile of the
@@ -2548,49 +2569,84 @@ export class Game {
     return way;
   }
 
-  // On the Start of Fall's flying south, the hints' way flying in formation
-  // when it can: the way given, if its next pair flies in formation
-  // already; or else one of its pairs further along that does, free now,
-  // taken first, if the way still holds then; or else two free tiles of a
-  // kind from wingmates, the two geese the same place back, made into a
-  // pair to take first, as Cupid's couples are (cupid.js). Failing those, a
-  // next pair that would take a goose's tile out of formation, while its
-  // wingmate still has a tile of its kind on the board, is put off: the
-  // first pair further along, free now, that takes no goose's tile out of
-  // formation, taken first instead, if the way still holds then. Or the
-  // way given.
-  flyInFormation(way) {
-    if (!way.length || inFormation(this.places, ...way[0])) return way;
-    for (let k = 1; k < way.length; k++) {
-      if (!inFormation(this.places, ...way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
-      const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
-      if (this.holds(tried)) return tried;
-    }
-    const free = this.freeTiles();
-    for (let i = 0; i < free.length; i++) {
-      for (let j = i + 1; j < free.length; j++) {
-        if (MATCH[this.faces[free[i]]] !== MATCH[this.faces[free[j]]] || !inFormation(this.places, free[i], free[j])) continue;
-        const made = wayWith(way, [free[i], free[j]], 1, (l) => this.holds(l));
-        if (made) return made;
+  // On the Start of Fall's flying south, the hints' way handing the lead
+  // over smoothly. A way that hands every lead still to change over
+  // smoothly is kept as it is, as the deal's own order does. Otherwise,
+  // with the goose next in line not ready yet, a pair with its top tile is
+  // taken before the lead tires, if it can be (inTurn); and the geese's
+  // tiles are kept for their turns: a next pair taking a tile of a goose
+  // with turns at the point to come, or a pair of the kind of its top tile
+  // with all three of the tile's partners still on the board, not its
+  // goose's, which would leave it only one, put off for the first pair
+  // further down the way, free now, that does neither, where the way still
+  // holds; a pair with the goose next in line's top tile in its turn is
+  // never put off. The way mended is kept if it hands as many leads over
+  // smoothly as the way given, or more.
+  handOver(way) {
+    if (!way.length || !this.leadChanges) return way;
+    const ahead = (l) => leadAlong(this.geese, this.goose, l, this.leading, this.matches, this.present, this.leadEvery, this.tableCount / 2);
+    const given = ahead(way);
+    if (given.ragged === 0) return way;
+    const top = this.leading.ready ? -1 : this.gooseTop(this.leading.ringed);
+    let mended = top >= 0 ? this.inTurn(way, top) : way;
+    const turns = turnsToCome(this.leading, geeseLeft(this.geese, this.present), this.matches, this.tableCount / 2, this.leadEvery);
+    const kept = (t) => t !== top && this.goose[t] >= 0 && turns[this.goose[t]] > 0;
+    const tops = new Set();
+    this.geese.forEach((_, g) => {
+      const t = this.gooseTop(g);
+      if (t < 0 || turns[g] === 0) return;
+      let kin = 0;
+      for (let u = 0; u < this.layout.count; u++) if (this.present[u] && MATCH[this.faces[u]] === MATCH[this.faces[t]]) kin++;
+      if (kin === 4) tops.add(MATCH[this.faces[t]]);
+    });
+    const spares = ([a, b]) => kept(a) || kept(b) || (this.goose[a] < 0 && this.goose[b] < 0 && tops.has(MATCH[this.faces[a]]));
+    if (!mended[0].includes(top) && spares(mended[0])) {
+      for (let k = 1; k < mended.length; k++) {
+        const [a, b] = mended[k];
+        if (spares(mended[k]) || !this.isFree(a) || !this.isFree(b)) continue;
+        const tried = [mended[k], ...mended.slice(0, k), ...mended.slice(k + 1)];
+        if (this.holds(tried)) {
+          mended = tried;
+          break;
+        }
       }
     }
-    if (this.couldFly(...way[0])) {
-      for (let k = 1; k < way.length; k++) {
-        if (outOfFormation(this.places, ...way[k]) || !this.isFree(way[k][0]) || !this.isFree(way[k][1])) continue;
-        const tried = [way[k], ...way.slice(0, k), ...way.slice(k + 1)];
+    return mended !== way && ahead(mended).smooth >= given.smooth ? mended : way;
+  }
+
+  // On its flying south, the way with a pair with the goose next in line's
+  // top tile taken before the lead tires, if it can be: the way given, if
+  // it takes one in time already; or else its pair with the top tile
+  // brought up from further down it, to the soonest match the way still
+  // holds at; or else the top tile made into a pair with another tile of
+  // its kind, one not a goose's first, the tiles the way paired them with
+  // paired with each other, taken as soon as the way still holds, as
+  // Cupid's couples are (cupid.js), or, the two of them free now, taken
+  // first with a new way from the board after them, if the solver finds
+  // one. Failing those, the way given.
+  inTurn(way, top) {
+    const within = Math.min(this.untilLeadTires, way.length);
+    const at = way.findIndex((p) => p.includes(top));
+    if (at >= 0 && at < within) return way;
+    if (at >= 0) {
+      const rest = [...way.slice(0, at), ...way.slice(at + 1)];
+      for (let k = 0; k < within; k++) {
+        const tried = [...rest.slice(0, k), way[at], ...rest.slice(k)];
         if (this.holds(tried)) return tried;
       }
     }
+    const kin = [];
+    for (let t = 0; t < this.layout.count; t++) if (t !== top && this.present[t] && MATCH[this.faces[t]] === MATCH[this.faces[top]]) kin.push(t);
+    for (const t of [...kin.filter((u) => this.goose[u] < 0), ...kin.filter((u) => this.goose[u] >= 0)]) {
+      const made = wayWith(way, [top, t], within, (l) => this.holds(l));
+      if (made) return made;
+      if (!this.isFree(top) || !this.isFree(t)) continue;
+      const present = Uint8Array.from(this.present);
+      present[top] = present[t] = 0;
+      const { result, line } = solve(this.layout, { ...this.position(), present }, { budget: 20000 });
+      if (result === 'win') return [[top, t], ...line];
+    }
     return way;
-  }
-
-  // On the Start of Fall's flying south, whether a pair would take a
-  // goose's tile out of formation that could still fly: its wingmate has a
-  // tile of its kind still on the board.
-  couldFly(a, b) {
-    if (!outOfFormation(this.places, a, b)) return false;
-    const could = (t) => this.places[t] !== 0 && this.places.some((k, u) => k === -this.places[t] && this.present[u] === 1 && MATCH[this.faces[u]] === MATCH[this.faces[t]]);
-    return could(a) || could(b);
   }
 
   // On the Start of Fall's harvest moon, the hints' way bringing pairs in
@@ -3526,20 +3582,6 @@ export class Game {
       this.equinoxPairs++;
       entry.equinox = true;
     }
-    // On the Start of Fall's flying south, a pair with a tile from each arm
-    // of the V, from the two geese the same place back from the point,
-    // flies in formation; a goose's tile on an arm taken with any other is
-    // out of formation.
-    const formed = this.places !== null && inFormation(this.places, a, b);
-    const strayed = this.places !== null && outOfFormation(this.places, a, b);
-    if (formed) {
-      this.formations++;
-      entry.formation = true;
-    }
-    if (strayed) {
-      this.strays++;
-      entry.strayed = true;
-    }
     // On its harvest moon, a pair taken with both its tiles in the moonlit
     // row is brought in by moonlight.
     const moonPair = this.moonEvery > 0 && broughtIn(this.layout, a, b, this.moonRow);
@@ -4103,6 +4145,19 @@ export class Game {
       this.crowsFed += c.fed;
       crowing = { scattered: c.scattered, whole: c.whole, from: c.scattered ? entry.crows.perches : flown, landed, hopped, fed: c.fed, flock: this.perches.length };
     }
+    // On its flying south, a pair with a tile of the goose next in line
+    // readies it to take the point; and every few matches the lead goose
+    // tires and the lead changes, smoothly if the goose next in line was
+    // ready and raggedly if not, the next after it ringed.
+    let leading = null;
+    if (this.geese) {
+      entry.leading = { ...this.leading, smooth: this.leadSmooth, ragged: this.leadRagged }; // as it was, for an undo
+      const next = leadAfter(this.leading, this.goose, geeseLeft(this.geese, this.present), a, b, this.matches, this.leadEvery, this.tableCount / 2);
+      this.leading = { leader: next.leader, ringed: next.ringed, ready: next.ready };
+      if (next.change === 'smooth') this.leadSmooth++;
+      if (next.change === 'ragged') this.leadRagged++;
+      leading = { readied: next.readied, change: next.change, from: entry.leading.leader, leader: next.leader, ringed: next.ringed };
+    }
     // On its luck of the Irish, the clover found, or blown away once it has
     // kept as long as it does, another hides; the tile the clover hides on,
     // come free, shows it; and one hidden too long, its tile not coming
@@ -4395,8 +4450,7 @@ export class Game {
       ride: riding,
       walk: walking,
       crows: crowing,
-      formation: formed,
-      outOfFormation: strayed,
+      lead: leading,
       moonlight: moonPair,
       moonMoved: this.moonMoved(),
     };
@@ -4466,7 +4520,7 @@ export class Game {
     if (riding && riding.dusk) this.emit('dusk', result);
     if (walking && (walking.steps || walking.wrong)) this.emit('walk', result);
     if (crowing && (crowing.scattered || crowing.landed >= 0 || crowing.fed || crowing.hopped.length)) this.emit('crows', result);
-    if (formed || strayed) this.emit('formation', result);
+    if (leading && (leading.readied || leading.change)) this.emit('lead', result);
     if (moonPair || result.moonMoved) this.emit('moonlight', result);
     if (gaveIn || keptMonth) this.emit('resolution', result);
     if (turned) this.emit('turn', result);
@@ -4552,8 +4606,12 @@ export class Game {
         this.wholeFlocks = last.crows.whole;
         this.crowsFed = last.crows.fed;
       }
-      if (last.formation) this.formations--;
-      if (last.strayed) this.strays--;
+      if (last.leading) {
+        const { smooth, ragged, ...lead } = last.leading;
+        this.leading = lead;
+        this.leadSmooth = smooth;
+        this.leadRagged = ragged;
+      }
       if (last.moonlight) this.harvest--;
       if (last.leaps) this.leaps -= last.leaps;
       if (last.followers) {
@@ -4705,7 +4763,7 @@ export class Game {
   // fair to one that keeps the cars till after dark; on its corn maze to
   // one that takes the way through in turn; on its scarecrow to one that
   // keeps his pairs till the flock is whole, and then scatters it; on its
-  // flying south to one that flies in formation when it can; and on its
+  // flying south to one that hands the lead over smoothly; and on its
   // harvest moon to one that brings a pair in by moonlight when it can, and
   // keeps the tiles the moon is coming to.
   wayAhead() {
@@ -4738,7 +4796,7 @@ export class Game {
     if (this.line && this.cloverWithin) this.line = this.pickClover(this.line);
     if (this.line && this.sweepRows) this.line = this.sweepDown(this.line);
     if (this.line && this.rules.equinox) this.line = this.meetHalfway(this.line);
-    if (this.line && this.places) this.line = this.flyInFormation(this.line);
+    if (this.line && this.geese) this.line = this.handOver(this.line);
     if (this.line && this.moonEvery) this.line = this.byMoonlight(this.line);
     if (this.line && this.crab) this.line = this.startleCrab(this.line);
     if (this.line && this.cherry >= 0 && this.present[this.cherry]) this.line = this.saveCherry(this.line);
@@ -4820,10 +4878,9 @@ export class Game {
     // cars till after dark, as the deal does; on its corn maze, a shuffle
     // deals what's left of the way through in turn; on its scarecrow, a
     // shuffle keeps his pairs till the flock is whole, from the crows in the
-    // corn now; and on its flying south, a shuffle flies the geese still on
-    // the board in formation, as many pairs as their tiles allow, its faces
-    // laid as the deal's are, the other pair of each one's kind free beside
-    // it.
+    // corn now; and on its flying south, a shuffle keeps each goose's
+    // tiles for its turns at the point still to come, handing every lead
+    // over smoothly from here, as the deal does.
     const january = this.resolving ? this.january - this.matches : 0;
     for (let tries = 0; ; tries++) {
       const prefer = this.mirror
@@ -4878,7 +4935,9 @@ export class Game {
                                                     ? following(this.layout, this.way, this.wayAt)
                                                     : this.him
                                                       ? scaring(this.him, this.perches.length, this.matches)
-                                                      : this.moonEvery
+                                                      : this.geese
+                                                        ? relaying(this.layout, this.geese, this.goose, { lead: this.leading, matches: this.matches, present: this.present, total: this.tableCount / 2, every: this.leadEvery, seed: this.seed + this.matches })
+                                                        : this.moonEvery
                                                         ? moonlit(this.layout, this.moonEvery, this.matches)
                                                         : this.prefer;
       // On the fire engine, the tiles still to come are dealt again too,
@@ -4900,14 +4959,13 @@ export class Game {
         (!this.cars || holdsOut(d.order, this.cars, this.untilDusk)) &&
         (!this.way || stepsIn(this.way, this.wayAt, d.order, this.present).wrong === 0) &&
         (!this.him || scattersAll(d.order, this.him, this.perches.length, this.matches)) &&
-        (!this.places || formationIn(this.places, d.order) === mostInFormation(this.places, this.present));
+        (!this.geese || leadAlong(this.geese, this.goose, d.order, this.leading, this.matches, this.present, this.leadEvery, this.tableCount / 2).ragged === 0);
       if (!dealt || tries >= 30 || fine(dealt)) break;
     }
     if (!dealt) return false;
     if (this.robin && this.sides.length === 1) dealt.sides[this.side] = compose(dealt.order, dealt.sides[this.side], (f) => MATCH[f], this.robin, this.seed, this.r);
     if (this.countOff && this.sides.length === 1) dealt.sides[this.side] = layCount(dealt.order, dealt.sides[this.side], this.countNext, this.r);
     if (this.weighIn && this.sides.length === 1) dealt.sides[this.side] = layPecks(dealt.order, dealt.sides[this.side], this.basket, this.r);
-    if (this.places && this.sides.length === 1) dealt.sides[this.side] = layFormation(this.layout, dealt.order, dealt.sides[this.side], this.places, this.present, this.r);
     const busterTiles = this.busters && this.busters.map((d) => d.tiles.slice());
     const pails = this.pails && this.pails.map((p) => ({ ...p, tiles: p.tiles.slice() }));
     this.history.push({ type: 'shuffle', sides: this.sides, line: this.line && this.line.slice(), outlook: this.outlook, busterTiles, swans: this.swans, pails, confetti: this.confetti, couple: this.couple, messages: this.messages, tideFrom: this.tideFrom, crab: this.crab });

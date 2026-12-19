@@ -1,5 +1,6 @@
 import { SCHOOLBUS, APPLE, FAIR, MAZE, SCARECROW, GEESE, MOON, MAPLE } from './engine/layouts.js';
 import { EVERY } from './engine/moonlight.js';
+import { EVERY as TIRES } from './engine/lead.js';
 
 // The Start of Fall: from green to gold, September's turn from summer into
 // fall, from the first day of school to the equinox on the 22nd, its signs
@@ -14,9 +15,9 @@ import { EVERY } from './engine/moonlight.js';
 // through it marked, from the gate to the middle, its steps taken in turn
 // (engine/maze.js); the fifth, the scarecrow, has crows landing in the
 // corn, scattered by a pair from the scarecrow himself (engine/crows.js);
-// the sixth, flying south, has the geese in their V, a pair from the two
-// geese the same place back from the point, one on each arm, flying in
-// formation (engine/formation.js); the seventh, the harvest moon, has the
+// the sixth, flying south, has the geese in their V taking turns at its
+// point, a pair with a tile of the goose next in line handing the lead
+// over smoothly (engine/lead.js); the seventh, the harvest moon, has the
 // moon's light on a row at a time, rising up the board and setting again,
 // a pair from the moonlit row brought in by moonlight
 // (engine/moonlight.js); and the last, the leaves turn, a maple in its
@@ -182,17 +183,22 @@ export function geesePart(L, i) {
   return row === 6 ? 'geese-hills' : row === 7 ? 'geese-pasture' : row === 8 ? 'geese-plowed' : 'geese-stubble';
 }
 
-// The geese's places in the V, tile by tile: -k for a tile of the kth goose
-// back from the point on the left arm, k for one of the kth on the right,
-// and 0 for the lead goose, at the point, and every tile not a goose's
-// (engine/formation.js).
-export const PLACES = [...GEESE.x.keys()].map((i) => {
-  const [col, row] = [GEESE.x[i] / 2, GEESE.y[i] / 2];
-  return isGoose(col, row) ? Math.sign(col - 4) * (5 - row) : 0;
-});
-
-// The lead goose's tiles, at the V's point, on neither arm.
-export const LEAD = [...GEESE.x.keys()].filter((i) => GEESE.x[i] === 8 && GEESE.y[i] === 10);
+// The geese in the order they take the point of their V, each its tiles
+// from the bottom up, its wings, its body and its head: the lead goose, at
+// the point, leading as the board starts; then the first goose back on the
+// left arm and the first on the right, the second back on each, and so on
+// down the arms to the fourth (engine/lead.js).
+export const LINE = [
+  [4, 5],
+  [3, 4],
+  [5, 4],
+  [2, 3],
+  [6, 3],
+  [1, 2],
+  [7, 2],
+  [0, 1],
+  [8, 1],
+].map(([col, row]) => [...GEESE.x.keys()].filter((i) => GEESE.x[i] === col * 2 && GEESE.y[i] === row * 2).sort((a, b) => GEESE.z[a] - GEESE.z[b]));
 
 // The harvest moon's stars in the night sky, its seas on its face, and its
 // glow on the sky round it, by column and row, in whole tiles; and whether
@@ -299,11 +305,11 @@ export const FALL = [
     name: 'The sixth chapter',
     title: 'Flying south',
     layout: GEESE,
-    rules: { treats: false, ghostsFloat: false, formation: { places: PLACES, lead: LEAD } },
+    rules: { treats: false, ghostsFloat: false, lead: { geese: LINE, every: TIRES } },
     look: geesePart,
     sky: ['#a9cbe8', '#8e6c36'],
-    text: "Then the geese 🪿, honking high over the fields as they fly south in their V: the lead goose at its point, and four more back along each arm. The two the same place back, one on each arm, are wingmates: take a pair with a tile from each arm, both from wingmates, and it flies in formation, for 20 points. Choose a goose's tile, and its wingmate's tiles that match it are ringed. The lead goose is on neither arm.",
-    twist: 'In formation 🪿: the geese fly south in a V. A pair with a tile from each arm, both from the two geese the same place back from the point, flies in formation, 20 points. The lead goose, at the point, is on neither arm.',
+    text: "Then the geese 🪿, honking high over the fields as they fly south in their V, the lead goose at its point breaking the wind for the rest. Every five matches it tires and drops back, and the goose next in line takes the point, ringed till then: the first back on the left arm, then on the right, and so on down the arms. Take a pair with its tile before the lead tires, the other tile any of its kind, and the lead is handed over smoothly, for 15 points. Miss it, and the lead changes anyway, raggedly, for nothing.",
+    twist: 'Changing the lead 🪿: every five matches the lead goose tires and drops back, and the goose next in line, ringed, takes the point. A pair with its tile before then, the other tile any of its kind, hands the lead over smoothly, 15 points.',
   },
   {
     name: 'The seventh chapter',

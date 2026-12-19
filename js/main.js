@@ -1097,22 +1097,29 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
       toast(`A crow lands in the corn, and another will every ${COUNT_WORDS[EVERY]} matches. A pair from the scarecrow himself, both its tiles in him, scatters them all, ${POINTS.crow} points a crow.`);
     }
   });
-  // On its flying south: a pair flown in formation, two geese honking back
-  // and forth and their wings beating together, its points floating up
-  // over its second tile; and a goose's tile taken out of formation, a
-  // lone goose's honk. The first pair in formation is told, and the first
-  // out of it.
-  let toldFormation = game.formations > 0;
-  let toldStray = game.strays > 0;
-  game.on('formation', ({ b, formation }) => {
-    sound.formation(formation);
-    if (formation) setTimeout(() => board.float(`+${POINTS.formation} 🪿`, b), 450); // after the pair's own points
-    if (formation && !toldFormation) {
-      toldFormation = true;
-      toast(`In formation 🪿! A pair with a tile from each arm of the V, from the two geese the same place back from the point: ${POINTS.formation} points.`);
-    } else if (!formation && !toldStray) {
-      toldStray = true;
-      toast(`Out of formation: a goose's tile flies in formation only with a tile of its wingmate, the goose the same place back on the other arm. Taken with any other, it's just a pair.`);
+  // On its flying south: the goose next in line readied by a pair with its
+  // tile, a bright honk from it; the lead handed over smoothly, two geese
+  // honking back and forth and their wings beating together, its points
+  // floating up over the pair's second tile; and the lead changing
+  // raggedly, a lone honk and wings beating out of step. The first goose
+  // readied is told, the first smooth handover and the first ragged one.
+  let toldReady = game.leadSmooth > 0 || game.leading?.ready;
+  let toldSmooth = game.leadSmooth > 0;
+  let toldRagged = game.leadRagged > 0;
+  game.on('lead', ({ b, lead }) => {
+    const { readied, change } = lead;
+    sound.lead(change || 'ready');
+    if (change === 'smooth') setTimeout(() => board.float(`+${POINTS.handover} 🪿`, b), 450); // after the pair's own points
+    const next = game.leadChanges ? ` The goose after it in line is ringed now.` : '';
+    if (change === 'smooth' && !toldSmooth) {
+      toldSmooth = toldReady = true;
+      toast(`The lead handed over smoothly 🪿, ${POINTS.handover} points! The lead goose drops back, and the goose you readied takes the point.${next}`);
+    } else if (change === 'ragged' && !toldRagged) {
+      toldRagged = true;
+      toast(`The lead goose tired, and the lead changed raggedly: the goose next in line wasn't ready. To hand the lead over smoothly, take a pair with the ringed goose's tile, any tile of its kind with it, before the lead tires.${next}`);
+    } else if (readied && !change && !toldReady) {
+      toldReady = true;
+      toast(`The goose next in line is ready 🪿! When the lead goose tires, in ${game.untilLeadTires} ${game.untilLeadTires === 1 ? 'match' : 'matches'}, it takes the point smoothly, for ${POINTS.handover} points.`);
     }
   });
   // On its harvest moon: a pair brought in by moonlight, a soft peal of
@@ -2509,11 +2516,17 @@ function update() {
     $('crows').classList.toggle('whole', g.flockWhole);
     $('crows').setAttribute('aria-label', `${n ? `${n} ${n === 1 ? 'crow' : 'crows'} in the corn` : 'No crows in the corn'}${g.flockWhole ? ': a whole flock, to scatter with a pair from the scarecrow before a seventh lands' : `, of a whole flock of ${COUNT_WORDS[FLOCK]}`}; ${g.crowsScattered} scattered`);
   }
-  // On its flying south, the pairs flown in formation.
-  $('formation').hidden = !g.places;
-  if (g.places) {
-    $('formation').innerHTML = `🪿 <b>${g.formations}</b>`;
-    $('formation').setAttribute('aria-label', `${g.formations} ${g.formations === 1 ? 'pair' : 'pairs'} flown in formation`);
+  // On its flying south, the leads handed over smoothly, and while the
+  // lead still changes, the matches until the lead goose tires, lit up
+  // once the goose next in line is ready.
+  $('lead').hidden = !g.geese;
+  if (g.geese) {
+    const k = g.untilLeadTires;
+    const smooth = `${g.leadSmooth} ${g.leadSmooth === 1 ? 'lead' : 'leads'} handed over smoothly`;
+    const changes = g.leadChanges;
+    $('lead').innerHTML = changes ? `🪿 <b>${g.leadSmooth}</b> · <span class="lead-tires">${g.leading.ready ? '✓' : '⏳'} <b>${k}</b></span>` : `🪿 <b>${g.leadSmooth}</b>`;
+    $('lead').classList.toggle('ready', changes && g.leading.ready);
+    $('lead').setAttribute('aria-label', changes ? `${smooth}; the lead goose tires in ${k} ${k === 1 ? 'match' : 'matches'}, ${g.leading.ready ? 'the goose next in line ready to take the point smoothly' : 'the goose next in line, ringed, not yet ready: a pair with its tile readies it'}` : smooth);
   }
   // On its harvest moon, the pairs brought in by moonlight, and the
   // matches until the moon moves a row.

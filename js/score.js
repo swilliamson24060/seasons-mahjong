@@ -69,10 +69,10 @@
 // ride in lights, a car taken after dark; on its corn maze, each step
 // along the way through, and the middle reached; on its scarecrow, each
 // crow scattered by a pair from the scarecrow himself, and each whole flock
-// of six scattered at once; on its flying south, each pair flown in
-// formation, a tile from each arm of the V, from the two geese the same
-// place back from the point; and on its harvest moon, each pair brought in
-// by moonlight, both its tiles in the moonlit row.
+// of six scattered at once; on its flying south, each lead handed over
+// smoothly, a pair with a tile of the goose next in line taken before the
+// lead goose tires; and on its harvest moon, each pair brought in by
+// moonlight, both its tiles in the moonlit row.
 // Treats are free, and so is undo, though a pair taken back takes its points
 // with it.
 
@@ -146,7 +146,7 @@ export const POINTS = {
   middle: 50, // and the step onto the middle, the way through found
   crow: 10, // on its scarecrow, each crow scattered: a pair from the scarecrow himself flapping his arms
   wholeFlock: 30, // and each whole flock of six scattered at once, before a seventh lands
-  formation: 20, // on its flying south, each pair flown in formation: a tile from each arm of the V, from the two geese the same place back
+  handover: 15, // on its flying south, each lead handed over smoothly: a pair with a tile of the goose next in line before the lead goose tires
   moonlight: 10, // on its harvest moon, each pair brought in by moonlight: both its tiles in the moonlit row
 };
 
@@ -268,7 +268,7 @@ export function scoreOf(game, seconds, words = TURN) {
   if (game.coal) rows.push(['Under steam', [`${game.underSteam} of ${game.matches} ${game.matches === 1 ? 'pair' : 'pairs'}`, `stoked ${game.stokings} ${game.stokings === 1 ? 'time' : 'times'}`].join(', '), game.underSteam * POINTS.steam]);
   if (game.weighIn) rows.push(['Weighed in', [`${game.pecks} ${game.pecks === 1 ? 'peck' : 'pecks'}`, game.spills && `spilled ${game.spills} ${game.spills === 1 ? 'time' : 'times'}`].filter(Boolean).join(', '), game.pecks * POINTS.peck]);
   if (game.way) rows.push(['The way through', [`${game.steps} of ${game.way.length} steps`, game.wayFound && 'the middle reached', game.wrongTurns && `${game.wrongTurns} wrong ${game.wrongTurns === 1 ? 'turn' : 'turns'}`].filter(Boolean).join(', '), game.steps * POINTS.footstep + (game.wayFound ? POINTS.middle : 0)]);
-  if (game.places) rows.push(['In formation', [`${game.formations} ${game.formations === 1 ? 'pair' : 'pairs'}`, game.strays && `${game.strays} out of formation`].filter(Boolean).join(', '), game.formations * POINTS.formation]);
+  if (game.geese) rows.push(['Changes of lead', [`${game.leadSmooth} smooth`, game.leadRagged && `${game.leadRagged} ragged`].filter(Boolean).join(', '), game.leadSmooth * POINTS.handover]);
   if (game.moonEvery) rows.push(['By moonlight', `${game.harvest} ${game.harvest === 1 ? 'pair' : 'pairs'} brought in`, game.harvest * POINTS.moonlight]);
   if (game.him) rows.push(['Crows scattered', [`${game.crowsScattered} ${game.crowsScattered === 1 ? 'crow' : 'crows'}`, game.wholeFlocks && `${game.wholeFlocks} whole ${game.wholeFlocks === 1 ? 'flock' : 'flocks'}`, game.crowsFed && `${game.crowsFed} ate their fill`].filter(Boolean).join(', '), game.crowsScattered * POINTS.crow + game.wholeFlocks * POINTS.wholeFlock]);
   if (game.cars) rows.push(['Rides in lights', [`${game.rides} ${game.rides === 1 ? 'ride' : 'rides'}`, game.carsByDay && `${game.carsByDay} ${game.carsByDay === 1 ? 'car' : 'cars'} taken by day`].filter(Boolean).join(', '), game.rides * POINTS.ride]);

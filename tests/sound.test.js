@@ -517,10 +517,11 @@ test("the Start of Fall's scarecrow is heard, and not too loud: a crow landing, 
   return `peaks ${peaks.map((p) => p.toFixed(2)).join(', ')}`;
 });
 
-test("the Start of Fall's flying south is heard, and not too loud: a pair flown in formation, two geese honking back and forth and their wings beating together; and a goose's tile taken out of formation, a lone honk", async () => {
+test("the Start of Fall's flying south is heard, and not too loud: the goose next in line readied, a bright honk; the lead handed over smoothly, two geese honking back and forth and their wings beating together; and the lead changing raggedly, a lone honk and wings out of step", async () => {
   const sounds = {
-    'a pair in formation': [1.1, (s) => s.formation(true)],
-    'a goose out of formation': [0.5, (s) => s.formation(false)],
+    'the goose next in line readied': [0.5, (s) => s.lead('ready')],
+    'the lead handed over smoothly': [1.1, (s) => s.lead('smooth')],
+    'the lead changing raggedly': [1, (s) => s.lead('ragged')],
   };
   const peaks = [];
   for (const [name, [seconds, play]] of Object.entries(sounds)) {
