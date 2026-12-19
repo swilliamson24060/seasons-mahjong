@@ -1,7 +1,7 @@
 import { test, check, equal } from './run.js';
 import { tileFit, tileSpots, footprint, ROOM } from '../js/ui/board.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, TOMBSTONE, SCARECROW, GEESE } from '../js/engine/layouts.js';
+import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, FACTORY, TOMBSTONE, SCARECROW, GEESE } from '../js/engine/layouts.js';
 import { NEW_YEAR } from '../js/newyear.js';
 import { TWELVE_DAYS } from '../js/christmas.js';
 
@@ -13,14 +13,14 @@ const LAPTOP = [1280, 640];
 
 test('on a phone held upright, a board nine tiles across fills its width, its tiles 40px wide', () => {
   equal(tileFit(PUMPKIN, ...PHONE), 40, 'the pumpkin');
-  equal(tileFit(GROUNDHOG, ...PHONE), 35, 'the groundhog, twelve down, fills its height');
+  equal(tileFit(FACTORY, ...PHONE), 35, 'the factory, twelve down, fills its height');
 });
 
 // The boards drawn for the room every board is drawn for so far: New
-// Year's, Christmas's, the scarecrow and the geese.
-const ROOMY = [...NEW_YEAR.map((d) => d.layout), ...TWELVE_DAYS.map((d) => d.layout), SCARECROW, GEESE];
+// Year's, Christmas's, Groundhog Day's, the scarecrow and the geese.
+const ROOMY = [...NEW_YEAR.map((d) => d.layout), ...TWELVE_DAYS.map((d) => d.layout), GROUNDHOG, SCARECROW, GEESE];
 
-test("New Year's boards, Christmas's, the scarecrow and the geese take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
+test("New Year's boards, Christmas's, Groundhog Day's, the scarecrow and the geese take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
   for (const L of ROOMY) {
     for (let w = 17; w <= 88; w++) {
       const [across, down] = footprint(L, w);

@@ -1,6 +1,8 @@
 import { test, check, equal } from './run.js';
 import { GROUNDHOG } from '../js/engine/layouts.js';
 import { Game } from '../js/engine/game.js';
+import { MATCH } from '../js/engine/tiles.js';
+import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
 import { GROUNDHOG_DAY, groundhogOf, dayKey, dayBefore, daySeed, streakOf, weekTo } from '../js/groundhog.js';
 
@@ -36,14 +38,16 @@ test("the days in a row cleared count back from today once today's is cleared, a
   equal(streakOf({ '2027-02-02': { clears: 0 } }, '2027-02-02'), 0, 'played, not cleared');
 });
 
-test("Groundhog Day's board is a groundhog peeking out of his burrow: 118 tiles, nine across, his eyes two holes", () => {
+test("Groundhog Day's board is a groundhog peeking out of his burrow: 88 tiles, eight across and nine down, his eyes two holes", () => {
   equal(groundhogOf(GROUNDHOG), GROUNDHOG_DAY, "the groundhog's board");
   equal(GROUNDHOG_DAY.name, 'Groundhog Day', 'its name');
-  equal(GROUNDHOG.count, 118, 'tiles');
-  equal(GROUNDHOG.width / 2, 9, 'tiles across');
+  equal(GROUNDHOG.count, 88, 'tiles');
+  equal(GROUNDHOG.width / 2, 8, 'tiles across');
+  equal(GROUNDHOG.height / 2, 9, 'tiles down');
   equal(GROUNDHOG.depth, 3, 'layers');
-  // In half tiles: his eyes, on the fourth row, the third tile in from each side.
-  for (const x of [4, 12]) check(![...GROUNDHOG.x.keys()].some((i) => Math.abs(GROUNDHOG.x[i] - x) < 2 && Math.abs(GROUNDHOG.y[i] - 6) < 2), `a tile in his eye at ${x}`);
+  // In half tiles: his eyes, on the third row, the third tile in from each side.
+  for (const x of [4, 10]) check(![...GROUNDHOG.x.keys()].some((i) => Math.abs(GROUNDHOG.x[i] - x) < 2 && Math.abs(GROUNDHOG.y[i] - 4) < 2), `a tile in his eye at ${x}`);
+  for (const x of [2, 12]) check([...GROUNDHOG.x.keys()].some((i) => GROUNDHOG.x[i] === x && GROUNDHOG.y[i] === 4), `his face beside his eye at ${x}`);
   check(!options.treats && !options.ghostsFloat && !options.turnAt, 'a twist, but for the day itself');
 });
 
@@ -57,4 +61,21 @@ test("every day's board through a year can be won in the order it was dealt", ()
     check(g.won, `${key}: not cleared`);
   }
   return `365 days; ${(free / 365).toFixed(0)} tiles free at the start`;
+});
+
+test("the board of the day is dealt both pairs of every kind it takes, so that a pair can be taken with the wrong partner, and a day's board lost", () => {
+  let won = 0;
+  let key = '2027-12-31';
+  const r = seeded(7);
+  for (let k = 0; k < 100; k++, key = dayBefore(key)) {
+    const g = new Game(GROUNDHOG, { seed: daySeed(key), ...options });
+    const tiles = new Map();
+    for (const f of g.faces) if (f >= 0) tiles.set(MATCH[f], (tiles.get(MATCH[f]) || 0) + 1);
+    equal([...new Set(tiles.values())].join(), '4', `${key}: the tiles of each kind`);
+    // A player taking pairs at random.
+    for (let pairs = g.pairs(); pairs.length && !g.won; pairs = g.pairs()) g.match(...pairs[r.int(pairs.length)]);
+    won += g.won ? 1 : 0;
+  }
+  check(won < 100, 'every day won at random');
+  return `a player taking pairs at random wins ${won} of 100 days`;
 });

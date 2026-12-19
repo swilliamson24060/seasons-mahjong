@@ -9,13 +9,16 @@ import { GROUNDHOG } from './engine/layouts.js';
 // Its board is as Thanksgiving's days are (thanksgiving.js says what each
 // part is for), a groundhog peeking out of his burrow, with no twist but
 // the day itself, and it wears Groundhog Day's own tiles
-// (ui/groundhog-faces.js).
+// (ui/groundhog-faces.js). Its deal takes both pairs of every kind it takes
+// (wholeKinds, game.js), as Christmas's days from the second on do: drawn
+// eight across, it is small enough that a deal would otherwise take most
+// kinds only once, and be won by nearly any way of playing it.
 
 export const GROUNDHOG_DAY = {
   name: 'Groundhog Day',
   title: 'The same day, again',
   layout: GROUNDHOG,
-  rules: { treats: false, ghostsFloat: false },
+  rules: { treats: false, ghostsFloat: false, wholeKinds: true },
   sky: ['#34546b', '#0d1820'],
   text: "It's Groundhog Day, again: one board a day, the same deal for everyone. Play it as often as you like, the same tiles in the same places every time, until you get it just right; tomorrow brings a new one. Clear it under par, and the groundhog sees no shadow: an early spring.",
 };
