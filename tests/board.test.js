@@ -1,7 +1,8 @@
 import { test, check, equal } from './run.js';
-import { tileFit, tileSpots } from '../js/ui/board.js';
+import { tileFit, tileSpots, footprint, ROOM } from '../js/ui/board.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, SCARECROW, GEESE } from '../js/engine/layouts.js';
+import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, TOMBSTONE, SCARECROW, GEESE } from '../js/engine/layouts.js';
+import { NEW_YEAR } from '../js/newyear.js';
 
 // The space the board has on a phone held upright, in its browser, between
 // the bars: 384 by 720, as on a Galaxy S25+, less the bars' 135. And on a
@@ -14,12 +15,27 @@ test('on a phone held upright, a board nine tiles across fills its width, its ti
   equal(tileFit(GROUNDHOG, ...PHONE), 35, 'the groundhog, twelve down, fills its height');
 });
 
-test("the scarecrow and the geese, eight tiles across and nine down, have bigger tiles than a board nine across: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
-  for (const [L, name] of [[SCARECROW, 'the scarecrow'], [GEESE, 'the geese']]) {
-    equal(tileFit(L, ...PHONE), 45, `${name}, on a phone`);
-    equal(tileFit(L, ...LAPTOP), 51, `${name}, on a laptop`);
-    check(tileFit(L, ...PHONE) > tileFit(PUMPKIN, ...PHONE), `${name}: not bigger than the pumpkin's, nine across`);
+// The boards drawn for the room every board is drawn for so far: New
+// Year's, the scarecrow and the geese.
+const ROOMY = [...NEW_YEAR.map((d) => d.layout), SCARECROW, GEESE];
+
+test("New Year's boards, the scarecrow and the geese take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
+  for (const L of ROOMY) {
+    for (let w = 17; w <= 88; w++) {
+      const [across, down] = footprint(L, w);
+      const [roomAcross, roomDown] = footprint(ROOM, w);
+      check(across <= roomAcross && down <= roomDown, `${L.name}, its tiles ${w}px wide, ${across} by ${down}, where the room is ${roomAcross} by ${roomDown}`);
+    }
+    equal(tileFit(L, ...PHONE), 45, `${L.name}, on a phone`);
+    equal(tileFit(L, ...LAPTOP), 51, `${L.name}, on a laptop`);
   }
+  check(tileFit(PUMPKIN, ...PHONE) < 45, "the pumpkin's, nine across, not smaller");
+});
+
+test("a board smaller than the room has its tiles no bigger than a board as big as the room would: the tombstone, seven across, 45px wide on a phone, not 46, and the 1, seven across and eight down on six layers, 51 on a laptop", () => {
+  equal(tileFit(TOMBSTONE, ...PHONE), 45, 'the tombstone, on a phone');
+  equal(tileFit(NEW_YEAR[9].layout, ...LAPTOP), 51, 'the 1, on a laptop');
+  equal(tileFit(ROOM, ...PHONE), 45, 'the room, on a phone');
 });
 
 test("on a phone held upright, the upright turtle's tiles are much bigger than the classic's, and on a laptop smaller", () => {

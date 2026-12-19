@@ -104,19 +104,41 @@ const SWEETS = ['🍩', '🍪', '🧁', '🍫', '🍬', '🍰'];
 // A tile w pixels wide: how tall it is, and how far each layer lifts it.
 const sizes = (w) => ({ h: Math.round((w * 4) / 3), lift: Math.max(2, Math.round(w * LIFT)) });
 
-// How wide a layout's tiles are drawn in a space of width by height, in
-// whole pixels: the widest at which the board, with its layers lifted and
-// their sides showing, fits in it, but for a margin round it, up to a
-// limit, and never under 16. The board is drawn as wide as this says.
-export function tileFit(layout, width, height) {
-  const cols = layout.width / 2;
-  const rows = layout.height / 2;
+// The room every board is drawn for: eight tiles across and nine down, on
+// three layers, as the scarecrow is, which fills a phone held upright. A
+// board on more layers is narrower and shorter, so as to take no more
+// room with its layers lifted: seven and a half across and eight and a
+// half down, on up to six.
+export const ROOM = { width: 16, height: 18, depth: 3 };
+
+// How much room a layout's board takes, its tiles w pixels wide, with its
+// layers lifted and their sides showing: its width and height, in whole
+// pixels.
+export function footprint(layout, w) {
+  const { h, lift } = sizes(w);
   const deep = layout.depth - 1;
+  return [Math.ceil((layout.width / 2) * w + (deep + 1.6) * lift), Math.ceil((layout.height / 2) * h + (deep + 1.6) * lift)];
+}
+
+// The widest tiles, in whole pixels, at which a layout's board fits in a
+// space of width by height, but for a margin round it, up to a limit, and
+// never under 16.
+function widest(layout, width, height) {
   for (let w = BIGGEST; w > 16; w--) {
-    const { h, lift } = sizes(w);
-    if (Math.ceil(cols * w + (deep + 1.6) * lift) <= width - 2 * MARGIN && Math.ceil(rows * h + (deep + 1.6) * lift) <= height - 2 * MARGIN) return w;
+    const [across, down] = footprint(layout, w);
+    if (across <= width - 2 * MARGIN && down <= height - 2 * MARGIN) return w;
   }
   return 16;
+}
+
+// How wide a layout's tiles are drawn in a space of width by height, in
+// whole pixels: as wide as the room every board is drawn for fits in it,
+// so that on a screen every board's tiles are the same size, a board
+// smaller than the room sitting in the middle of it; and a board too big
+// for the room, as the classic turtle is, smaller, to fit. The board is
+// drawn as wide as this says.
+export function tileFit(layout, width, height) {
+  return Math.min(widest(ROOM, width, height), widest(layout, width, height));
 }
 
 // Where each of a layout's tiles goes on the board, tiles w pixels wide: its
@@ -455,8 +477,6 @@ export class Board {
   fit() {
     const L = this.game.layout;
     const box = this.el.parentElement.getBoundingClientRect();
-    const cols = L.width / 2;
-    const rows = L.height / 2;
     const deep = L.depth - 1;
     const w = tileFit(L, box.width, box.height);
     const { h, lift } = sizes(w);
@@ -466,8 +486,9 @@ export class Board {
     s.setProperty('--tile-h', `${h}px`);
     s.setProperty('--lift', `${lift}px`);
     s.setProperty('--gap', `${Math.max(1, Math.round(w * 0.04))}px`);
-    s.width = `${Math.ceil(cols * w + (deep + 1.6) * lift)}px`;
-    s.height = `${Math.ceil(rows * h + (deep + 1.6) * lift)}px`;
+    const [across, down] = footprint(L, w);
+    s.width = `${across}px`;
+    s.height = `${down}px`;
     const spots = tileSpots(L, w);
     for (let i = 0; i < this.tableCount; i++) {
       const t = this.tiles[i].el.style;

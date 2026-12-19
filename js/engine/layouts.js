@@ -1405,31 +1405,31 @@ export const DRUM = parseLayout('Drum', [
 
 // New Year's first board, the start of the countdown: the number 10, the 1
 // with its flag and its foot beside the 0, a tall ring, each with a ridge
-// along it on the second layer, sitting across the join of the two tiles
-// beneath: 88 tiles on two layers, nine across and ten rows deep.
+// along it on the second layer, raised on the 1's stem and sitting across
+// the join of the two tiles beneath round the 0: 72 tiles on two layers,
+// eight across and nine rows deep, the room every board is drawn for, so
+// that its tiles are big enough to read on a phone.
 export const TEN = parseLayout('Ten', [
   `
-  .##..###.
-  ###.#####
-  .##.##.##
-  .##.##.##
-  .##.##.##
-  .##.##.##
-  .##.##.##
-  .##.##.##
-  .##.#####
-  ###..###.
+  .#..###.
+  ##.#####
+  .#.##.##
+  .#.##.##
+  .#.##.##
+  .#.##.##
+  .#.##.##
+  .#.#####
+  ###.###.
   `,
   `
-  .....vvv.
-  .>.......
-  .>..>..>.
-  .>..>..>.
-  .>..>..>.
-  .>..>..>.
-  .>..>..>.
-  .>..>..>.
-  .>...vvv.
+  .#..vvv.
+  .#......
+  .#.>..>.
+  .#.>..>.
+  .#.>..>.
+  .#.>..>.
+  .#.>..>.
+  .#..vvv.
   `,
 ]);
 
@@ -1437,397 +1437,282 @@ export const TEN = parseLayout('Ten', [
 // middle, its stem coming down on the right and curling round to the left
 // at the foot, with a ridge along it all on the second layer, two tiles
 // wide down the sides of the loop, and a crest on the third along the top of
-// the loop, its bottom, and the curl: 98 tiles on three layers, nine across
-// and ten rows deep, as the 10 is, so that its tiles come out as big as the
-// 10's on a wide screen, where the height of the board is what holds them
-// down.
+// the loop, its bottom, and the curl: 80 tiles on three layers, eight
+// across and nine rows deep.
 export const NINE = parseLayout('Nine', [
   `
-  ..#####..
-  .#######.
-  ###...###
-  ###...###
-  .########
-  ..#######
-  .....####
-  ....####.
-  .#######.
-  ..#####..
+  ..####..
+  .######.
+  ###..###
+  ###..###
+  .#######
+  ..######
+  ....###.
+  .######.
+  ..####..
   `,
   `
-  ..vvvvv..
-  .........
-  >>....>>.
-  >>....>>.
-  ..vvvvv#.
-  .......#.
-  ......>..
-  .....>...
-  ..vvvvv..
+  ..vvvv..
+  ........
+  >>...>>.
+  >>...>>.
+  ..vvvv#.
+  ......#.
+  .....>..
+  ..vvvv..
   `,
   `
-  ..++++...
-  .........
-  .........
-  .........
-  ..++++...
-  .........
-  .........
-  .........
-  ..++++...
+  ..+++...
+  ........
+  ........
+  ........
+  ..+++...
+  ........
+  ........
+  ..+++...
   `,
 ]);
 
 // New Year's third board: the number 8, two rings stacked, the top one the
 // smaller, each round an open middle and joined at the waist, with a ridge
 // along them on the second layer and a crest on the third along the top,
-// the waist, the foot and the sides: 104 tiles on three layers, nine across
-// and ten rows deep, as all of New Year's boards are, for the disco ball's
-// light to sweep down.
+// the waist, the foot and the sides: 88 tiles on three layers, eight
+// across and nine rows deep, for the disco ball's light to sweep down.
 export const EIGHT = parseLayout('Eight', [
   `
-  ..#####..
-  .#######.
-  ###...###
-  .#######.
-  ..#####..
-  .#######.
-  ###...###
-  ###...###
-  .#######.
-  ..#####..
+  ..####..
+  .######.
+  ###..###
+  .######.
+  .######.
+  ###..###
+  ###..###
+  .######.
+  ..####..
   `,
   `
-  ..vvvvv..
-  .........
-  .#.....#.
-  ..vvvvv..
-  .........
-  .#.....#.
-  .#.....#.
-  .#.....#.
-  ..vvvvv..
+  ..vvvv..
+  ........
+  >>...>>.
+  ..vvvv..
+  ........
+  >>...>>.
+  >>...>>.
+  ..vvvv..
   `,
   `
-  ..++++...
-  .........
-  .#.....#.
-  ..++++...
-  .........
-  .#.....#.
-  .#.....#.
-  .#.....#.
-  ..++++...
+  ..+++...
+  ........
+  .#....#.
+  ...vv...
+  ........
+  .#....#.
+  .#....#.
+  ..+++...
   `,
 ]);
 
 // New Year's fourth board: the number 7, its bar across the top, a tick
 // hanging from its left end, and its stem slanting down to the left, four
-// tiles wide. Along the bar runs a ridge on the second layer, sitting across
-// the join of its two rows, a crest on the third, and a tile at its middle
-// on the fourth; along the stem, a ridge two tiles wide on the second layer
-// and the third, and a crest on the fourth: 110 tiles on four layers, nine
-// across and ten rows deep.
+// tiles wide, half a tile further left each row. Along the bar runs a
+// ridge on the second layer, sitting across the join of its two rows, and
+// a crest on the third; down the stem, a ridge three tiles wide on the
+// second layer and a crest on the third: 90 tiles on three layers, eight
+// across and nine rows deep.
 export const SEVEN = parseLayout('Seven', [
   `
-  #########
-  #########
-  ##...####
-  .....####
-  ....####.
-  ....####.
-  ...####..
-  ...####..
-  ..####...
-  ..####...
+  ########
+  ########
+  ##..####
+  ...>>>>.
+  ...####.
+  ..>>>>..
+  ..####..
+  .>>>>...
+  .####...
   `,
   `
-  vvvvvvvvv
-  .........
-  ......##.
-  ......##.
-  .....##..
-  .....##..
-  ....##...
-  ....##...
-  ...##....
-  ...##....
+  vvvvvvvv
+  ........
+  >...>>>.
+  ....###.
+  ...>>>..
+  ...###..
+  ..>>>...
+  ..###...
+  .>>>....
   `,
   `
-  ++++++++.
-  .........
-  ......##.
-  ......##.
-  .....##..
-  .....##..
-  ....##...
-  ....##...
-  ...##....
-  ...##....
-  `,
-  `
-  ....v....
-  .........
-  ......>..
-  ......>..
-  .....>...
-  .....>...
-  ....>....
-  ....>....
-  ...>.....
-  ...>.....
+  +++++++.
+  ........
+  .....>..
+  .....#..
+  ....>...
+  ....#...
+  ...>....
+  ...#....
+  ..>.....
   `,
 ]);
 
-// New Year's fifth board: the number 6, its stem coming down on the left
-// from a curl at the top into a ring round an open middle at the foot, with
-// a ridge along it all on the second layer, a crest on the third and the
-// fourth, and on the fifth a crest along the top and the foot of the ring:
-// 114 tiles on five layers, nine across and ten rows deep.
+// New Year's fifth board: the number 6, its stem curling down from the top
+// right, half a tile further left a row, and down the left into a ring
+// round an open middle at the foot, with a ridge along it all on the
+// second layer and a crest on the third: 92 tiles on three layers, eight
+// across and nine rows deep.
 export const SIX = parseLayout('Six', [
   `
-  ...####..
-  ..######.
-  .###.....
-  ###......
-  #######..
-  ########.
-  ###...###
-  ###...###
-  .#######.
-  ..#####..
+  ...>>>>.
+  .>>>>...
+  ###.....
+  #######.
+  ########
+  ###..###
+  ###..###
+  .######.
+  ..####..
   `,
   `
-  ...vvvv..
-  .........
-  .#.......
-  .#.......
-  .vvvvvv..
-  .........
-  .#.....#.
-  .#.....#.
-  ..vvvvv..
+  ....###.
+  ..###...
+  >>......
+  vvvvvvv.
+  ........
+  >>...>>.
+  >>...>>.
+  ..vvvv..
   `,
   `
-  ...+++...
-  .........
-  .#.......
-  .#.......
-  .+++++...
-  .........
-  .#.....#.
-  .#.....#.
-  ..++++...
-  `,
-  `
-  ....vv...
-  .........
-  .#.......
-  .#.......
-  ..vvvv...
-  .........
-  .#.....#.
-  .#.....#.
-  ...vvv...
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  ...+++...
-  .........
-  .........
-  .........
-  ...++....
+  ....>>..
+  ..>>....
+  ........
+  ++++++..
+  ........
+  .#....#.
+  .#....#.
+  ..+++...
   `,
 ]);
 
 // New Year's sixth board: the number 5, its flag across the top, its stem
 // coming down on the left into its belly, which bulges out to the right and
 // round to the foot, its tail turned up at the left; with a ridge along it
-// all on the second layer, a crest on the third, and on the fourth three
-// tiles on the flag's crest and a crest along the top and the foot of the
-// belly: 122 tiles on four layers, nine across and ten rows deep.
+// all on the second layer, and a crest on the third along the flag, the top
+// of the belly and the foot: 96 tiles on three layers, eight across and
+// nine rows deep.
 export const FIVE = parseLayout('Five', [
   `
-  #########
-  #########
-  ###......
-  #######..
-  ########.
-  .....####
-  ......###
-  ##...####
-  ########.
-  .######..
+  ########
+  ########
+  ###.....
+  #######.
+  ########
+  .....###
+  ##...###
+  #######.
+  .#####..
   `,
   `
-  vvvvvvvvv
-  .........
-  .#.......
-  .vvvvvv..
-  .........
-  .......#.
-  .......#.
-  >......#.
-  .vvvvvv..
+  vvvvvvvv
+  ........
+  >>......
+  vvvvvvv.
+  ........
+  .....>>.
+  .....>>.
+  .vvvvv..
   `,
   `
-  ++++++++.
-  .........
-  .#.......
-  .+++++...
-  .........
-  .......#.
-  .......#.
-  .......#.
-  .+++++...
-  `,
-  `
-  ..v.v.v..
-  .........
-  .........
-  ..vvvv...
-  .........
-  .........
-  .........
-  .........
-  ..vvvv...
+  +++++++.
+  ........
+  ........
+  ++++++..
+  ........
+  ........
+  ........
+  ..+++...
   `,
 ]);
 
 // New Year's seventh board: the number 4, its left stroke coming down to
 // its crossbar, which runs right across, past its stem, standing the full
 // height on a foot; with a ridge down the strokes and along the bar on the
-// second layer, a crest on the third and the fourth, and on the fifth the
-// tops of the strokes and a tile on the stem below the bar: 128 tiles on
-// five layers, nine across and ten rows deep.
+// second layer, and a crest on the third down the strokes above the bar,
+// along it, and on the stem below it: 98 tiles on three layers, eight
+// across and nine rows deep.
 export const FOUR = parseLayout('Four', [
   `
-  ###..###.
-  ###..###.
-  ###..###.
-  ###..###.
-  ###..###.
-  #########
-  #########
-  .....###.
-  .....###.
-  ....#####
+  ###.###.
+  ###.###.
+  ###.###.
+  ###.###.
+  ########
+  ########
+  ....###.
+  ....###.
+  ...#####
   `,
   `
-  .#....#..
-  .#....#..
-  .#....#..
-  .#....#..
-  .#....#..
-  vvvvvvvvv
-  .........
-  ......#..
-  ......#..
-  ......#..
+  >>..>>..
+  >>..>>..
+  >>..>>..
+  >>..>>..
+  vvvvvvvv
+  ........
+  ....>>..
+  ....>>..
+  ....>>..
   `,
   `
-  .#....#..
-  .#....#..
-  .#....#..
-  .#....#..
-  .#....#..
-  ++++++++.
-  .........
-  ......#..
-  ......#..
-  ......#..
-  `,
-  `
-  .#....#..
-  .#....#..
-  .#....#..
-  .#....#..
-  .#....#..
-  .v.v.v.v.
-  .........
-  ......#..
-  ......#..
-  ......#..
-  `,
-  `
-  .#....#..
-  .#....#..
-  .#....#..
-  .#....#..
-  .........
-  .........
-  .........
-  ......#..
+  .#...#..
+  .#...#..
+  .#...#..
+  .#...#..
+  +++++++.
+  ........
+  .....#..
+  .....#..
+  ........
   `,
 ]);
 
 // New Year's eighth board: the number 3, its bar across the top, curling
 // down at the left, its two bowls bulging out to the right on either side
 // of its middle bar, and its foot across the bottom, curling up at the
-// left; a ridge along its bars and its right side on the second layer, a
-// crest on the third and the fourth, and on the fifth the tops of the
-// bars' crests and of the right side above and below the middle bar: 134
-// tiles on five layers, nine across and ten rows deep, ten rows for the
-// stars to cross.
+// left; a ridge along its bars and its right side on the second layer, and
+// a crest on the third: 102 tiles on three layers, eight across and nine
+// rows deep, nine rows for the stars to cross.
 export const THREE = parseLayout('Three', [
   `
-  .#######.
-  #########
-  #.....###
-  ......###
-  ...######
-  ...######
-  ......###
-  #.....###
-  #########
-  .#######.
+  .######.
+  ########
+  ##..####
+  ....####
+  ..######
+  ....####
+  ##..####
+  ########
+  .######.
   `,
   `
-  vvvvvvvvv
-  .........
-  .......#.
-  .......#.
-  ...vvvvv.
-  .........
-  .......#.
-  .......#.
-  vvvvvvvvv
+  .vvvvvv.
+  ........
+  ....>>>.
+  ....>>>.
+  ..>>>>>.
+  ....>>>.
+  ....>>>.
+  .vvvvvv.
   `,
   `
-  ++++++++.
-  .........
-  .......#.
-  .......#.
-  ...++++..
-  .........
-  .......#.
-  .......#.
-  ++++++++.
-  `,
-  `
-  .v.v.v.v.
-  .........
-  .......#.
-  .......#.
-  ....vvv..
-  .........
-  .......#.
-  .......#.
-  .v.v.v.v.
-  `,
-  `
-  ..+..+...
-  .........
-  .......#.
-  .......#.
-  ....++...
-  .........
-  .......#.
-  .......#.
-  ..+..+...
+  .+++++..
+  ........
+  .....##.
+  .....>..
+  ...>>>..
+  .....>..
+  .....##.
+  .+++++..
   `,
 ]);
 
@@ -1835,168 +1720,144 @@ export const THREE = parseLayout('Three', [
 // at the left, coming down the right and slanting down to the left to its
 // broad foot across the bottom. Along its stroke runs the way the toast's
 // two glasses glide, a rail of tiles beside it on the second layer, and on
-// every other place of it a tile in their way; the 2's crest is piled over
-// the top of its arc, and along its foot, to the fourth layer: 138 tiles on
-// four layers, nine across and ten rows deep.
+// every other place of it a tile in their way; on the third, the 2's crest
+// runs over the top of its arc and along its foot, and a tile stands on
+// the rail beside each turn of the way: 104 tiles on three layers, eight
+// across and nine rows deep.
 export const TWO = parseLayout('Two', [
   `
-  .#######.
-  #########
-  ###..####
-  ###..####
-  ....####.
-  ...####..
-  ..####...
-  #####....
-  #########
-  #########
+  .######.
+  ########
+  ###..###
+  ....###.
+  ...###..
+  ..###...
+  .###....
+  ########
+  ########
   `,
   `
-  .#######.
-  ##.#.#.##
-  #.#..##.#
-  #.#..#.##
-  ....#.##.
-  ...#.##..
-  ..#.##...
-  ##.##....
-  #.#.#.#..
-  #########
+  .######.
+  #.#.#.##
+  #.#..#.#
+  ....#.#.
+  ...#.#..
+  ..#.#...
+  .#.#....
+  #.######
+  ##.#.#..
   `,
   `
-  .>>>>>>..
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  >>>>>>>>.
-  `,
-  `
-  ..#####..
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  ..#####..
+  .######.
+  #......#
+  #.#....#
+  ......#.
+  .....#..
+  ....#...
+  ...#....
+  #.>>>>>.
+  #.......
   `,
 ]);
 
-// New Year's last board: the number 1, its stem four tiles thick, its flag
-// slanting down to the left from the top, and its broad foot across the
-// bottom; a ridge down the stem on the second layer, three tiles across,
-// sitting across the joins beneath, and two tiles across on the third and
-// the fourth, flat along its top all the way down; a ridge along the flag;
-// and the foot piled up to the fifth: the full set of 144 tiles on five
-// layers, nine across and ten rows deep, the most of the ten.
+// New Year's last board: the number 1, its stem four tiles thick, a little
+// right of the middle of its broad foot across the bottom, and its flag
+// slanting down to the left from the top; the stem piled up six layers
+// high, three tiles across on the third and the fourth, sitting across the
+// joins beneath, two on the fifth and one on the sixth, and the foot piled
+// up to the fifth, narrowing as it rises: the full set of 144 tiles on six
+// layers, the most of the ten, seven across and eight rows deep, so that
+// on six layers it takes no more room than a board eight across and nine
+// down on three.
 export const ONE = parseLayout('One', [
   `
-  ..#####..
-  .######..
-  ##.####..
-  #..####..
-  ...####..
-  ...####..
-  ...####..
-  ...####..
-  #########
-  #########
+  .#####.
+  ######.
+  #.####.
+  ..####.
+  ..####.
+  ..####.
+  #######
+  #######
   `,
   `
-  ...>>>...
-  .>.>>>...
-  >..>>>...
-  ...>>>...
-  ...>>>...
-  ...>>>...
-  ...>>>...
-  ...>>>...
-  vvvvvvvvv
+  .#####.
+  >.####.
+  ..####.
+  ..####.
+  ..####.
+  ..####.
+  vvvvvvv
   `,
   `
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  ++++++++.
+  ..>>>..
+  ..>>>..
+  ..>>>..
+  ..>>>..
+  ..>>>..
+  ..>>>..
+  ++++++.
   `,
   `
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  ....##...
-  .vvvvvvv.
+  ..>>>..
+  ..>>>..
+  ..>>>..
+  ..>>>..
+  ..>>>..
+  ..>>>..
+  .vvvvv.
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .++++++..
+  ...##..
+  ...##..
+  ...##..
+  ...##..
+  ...##..
+  ...##..
+  .++++..
+  `,
+  `
+  ...>...
+  ...>...
+  ...>...
+  ...>...
+  ...>...
+  ...>...
   `,
 ]);
 
-// New Year's Day: a wall calendar turned to January. Its rings hook
-// through the top of the page, over the month's band, which is piled up to
-// the fifth layer as a crest; below, the month's five weeks, a row of days
+// New Year's Day: a wall calendar turned to January. Its rings, two tiles
+// high, hook over the top of the page, over the month's band, raised to
+// the third layer as a crest; below, the month's five weeks, a row of days
 // each, with half a tile of paper showing between them, and on each week
 // four days marked on the layer above, where the sweets of its resolution
-// can sit: 118 tiles on five layers, nine across and ten rows deep.
+// can sit: 90 tiles on three layers, eight across and nine rows deep.
 export const JANUARY = parseLayout('January', [
   `
-  .#.#.#.#.
-  #########
-  #########
-  #########
-  vvvvvvvvv
-  .........
-  #########
-  vvvvvvvvv
-  .........
-  #########
+  >.>.>.>.
+  ########
+  ########
+  vvvvvvvv
+  ........
+  ########
+  vvvvvvvv
+  ........
+  ########
   `,
   `
-  .v.v.v.v.
-  vvvvvvvvv
-  .........
-  .#.#.#.#.
-  .v.v.v.v.
-  .........
-  .#.#.#.#.
-  .v.v.v.v.
-  .........
-  .#.#.#.#.
+  >.>.>.>.
+  ########
+  .#.##.#.
+  .v.vv.v.
+  ........
+  .#.##.#.
+  .v.vv.v.
+  ........
+  .#.##.#.
   `,
   `
-  .........
-  ++++++++.
-  `,
-  `
-  .........
-  .vvvvvvv.
-  `,
-  `
-  .........
-  ..v.v.v..
+  ........
+  .######.
   `,
 ]);
 

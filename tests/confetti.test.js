@@ -69,13 +69,13 @@ test('a shuffle scatters the confetti again, a couple to each kind with two pair
   equal(g.confetti.join(), before.join(), 'the confetti, after an undo');
 });
 
-test('the seventh board of the countdown is the 4, with confetti: 128 tiles, nine across', () => {
+test('the seventh board of the countdown is the 4, with confetti: 98 tiles, eight across', () => {
   equal(FOURTH.name, 'Four', "the seventh board's number");
   equal(FOURTH.title, 'Confetti', "the 4's twist");
   equal(countdownOf(FOUR), FOURTH, "the 4's board");
-  equal(FOUR.count, 128, 'tiles');
-  equal(FOUR.width / 2, 9, 'tiles across');
-  equal(FOUR.depth, 5, 'layers');
+  equal(FOUR.count, 98, 'tiles');
+  equal(FOUR.width / 2, 8, 'tiles across');
+  equal(FOUR.depth, 3, 'layers');
   equal(dayOptions(FOURTH).confetti, true, 'confetti');
   check(FOUR.count > FIVE.count, 'no more tiles than the 5');
 });

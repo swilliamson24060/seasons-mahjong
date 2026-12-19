@@ -41,13 +41,13 @@ test('balloons drop on free tiles with no other of their kind free; one pops whe
   check(plain.balloons === null && !plain.hasBalloon(0) && plain.untilDrop === Infinity && !row(plain), 'a board without a net has balloons');
 });
 
-test('the fifth board of the countdown is the 6, with the balloon drop: 114 tiles, nine across, three balloons every six matches', () => {
+test('the fifth board of the countdown is the 6, with the balloon drop: 92 tiles, eight across, three balloons every six matches', () => {
   equal(SIXTH.name, 'Six', "the fifth board's number");
   equal(SIXTH.title, 'The balloon drop', "the 6's twist");
   equal(countdownOf(SIX), SIXTH, "the 6's board");
-  equal(SIX.count, 114, 'tiles');
-  equal(SIX.width / 2, 9, 'tiles across');
-  equal(SIX.depth, 5, 'layers');
+  equal(SIX.count, 92, 'tiles');
+  equal(SIX.width / 2, 8, 'tiles across');
+  equal(SIX.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(SIXTH).balloons), JSON.stringify({ every: 6, drop: 3 }), 'the nets');
   check(SIX.count > SEVEN.count, 'no more tiles than the 7');
 });

@@ -52,13 +52,13 @@ test('a sparkler not taken while it burns burns out, and scores nothing when its
   check(plain.sparklers === null && plain.sparklerOf(1) === undefined && plain.match(0, 4).kindled.length === 0 && !row(plain), 'a board without sparklers has them');
 });
 
-test('the sixth board of the countdown is the 5, with sparklers: 122 tiles, nine across, five sparklers burning five matches', () => {
+test('the sixth board of the countdown is the 5, with sparklers: 96 tiles, eight across, five sparklers burning five matches', () => {
   equal(FIFTH.name, 'Five', "the sixth board's number");
   equal(FIFTH.title, 'Sparklers', "the 5's twist");
   equal(countdownOf(FIVE), FIFTH, "the 5's board");
-  equal(FIVE.count, 122, 'tiles');
-  equal(FIVE.width / 2, 9, 'tiles across');
-  equal(FIVE.depth, 4, 'layers');
+  equal(FIVE.count, 96, 'tiles');
+  equal(FIVE.width / 2, 8, 'tiles across');
+  equal(FIVE.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(FIFTH).sparklers), JSON.stringify({ count: 5, burns: 5 }), 'the sparklers');
   check(FIVE.count > SIX.count, 'no more tiles than the 6');
 });

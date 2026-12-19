@@ -58,16 +58,16 @@ test("a sweet taken in January breaks the resolution; each match held out scores
   check(plain.sweets === null && !plain.isSweet(7) && !plain.tempting(7) && plain.daysHeld === 0 && !row(plain), 'a board without sweets has them');
 });
 
-test("New Year's Day comes after the countdown, on January's calendar: 118 tiles, nine across, six sweets to leave alone for 31 matches", () => {
+test("New Year's Day comes after the countdown, on January's calendar: 90 tiles, eight across, six sweets to leave alone for 31 matches", () => {
   equal(NEW_YEARS_DAY.name, "New Year's Day", 'the day');
   equal(NEW_YEARS_DAY.title, 'Resolutions', 'its twist');
   equal(NEW_YEAR.length, COUNTDOWN.length + 1, "New Year's boards");
   equal(NEW_YEAR.at(-1), NEW_YEARS_DAY, 'the last of them');
   equal(newYearOf(JANUARY), NEW_YEARS_DAY, "January's day");
   check(!countdownOf(JANUARY) && newYearOf(COUNTDOWN[0].layout) === COUNTDOWN[0], 'one of the countdown');
-  equal(JANUARY.count, 118, 'tiles');
-  equal(JANUARY.width / 2, 9, 'tiles across');
-  equal(JANUARY.depth, 5, 'layers');
+  equal(JANUARY.count, 90, 'tiles');
+  equal(JANUARY.width / 2, 8, 'tiles across');
+  equal(JANUARY.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(NEW_YEARS_DAY).sweets), JSON.stringify({ count: 6, days: 31 }), 'six sweets, through January');
   check(JANUARY.count / 2 > 31 + 10, 'January too much of the board');
 });

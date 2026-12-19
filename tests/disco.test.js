@@ -42,13 +42,13 @@ test('a pair taken with both its tiles in the beam dances in the spotlight, for 
   check(plain.lightTop === -1 && !plain.inSpotlight(0) && !plain.match(0, 1).spotlight && !row(plain), 'a board without a disco ball has a spotlight');
 });
 
-test('the third board of the countdown is the 8, with the disco ball: 104 tiles, nine across, its beam a row deep', () => {
+test('the third board of the countdown is the 8, with the disco ball: 88 tiles, eight across, its beam a row deep', () => {
   equal(EIGHTH.name, 'Eight', "the third board's number");
   equal(EIGHTH.title, 'The disco ball', "the 8's twist");
   equal(countdownOf(EIGHT), EIGHTH, "the 8's board");
-  equal(EIGHT.count, 104, 'tiles');
-  equal(EIGHT.width / 2, 9, 'tiles across');
-  equal(EIGHT.height / 2, 10, 'rows for the beam to sweep down');
+  equal(EIGHT.count, 88, 'tiles');
+  equal(EIGHT.width / 2, 8, 'tiles across');
+  equal(EIGHT.height / 2, 9, 'rows for the beam to sweep down');
   equal(EIGHT.depth, 3, 'layers');
   equal(dayOptions(EIGHTH).disco, 1, 'rows the beam is deep');
   check(EIGHT.count > NINE.count, 'no more tiles than the 9');

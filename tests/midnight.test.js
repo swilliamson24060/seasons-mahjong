@@ -10,13 +10,13 @@ const LAST = COUNTDOWN[9];
 // Midnight's words for the score, as main.js tells it.
 const WORDS = { night: 'Midnight', day: 'Midnight', souls: 'Sleepyheads', none: 'everyone awake' };
 
-test('the last board of the countdown is the 1, midnight: the full set of 144 tiles, nine across, turning over halfway', () => {
+test('the last board of the countdown is the 1, midnight: the full set of 144 tiles, seven across on six layers, turning over halfway', () => {
   equal(LAST.name, 'One', "the last board's number");
   equal(LAST.title, 'Midnight', "the 1's twist");
   equal(countdownOf(ONE), LAST, "the 1's board");
   equal(ONE.count, 144, 'tiles: the full set');
-  equal(ONE.width / 2, 9, 'tiles across');
-  equal(ONE.depth, 5, 'layers');
+  equal(ONE.width / 2, 7, 'tiles across');
+  equal(ONE.depth, 6, 'layers');
   check(ONE.count > TWO.count, 'no more tiles than the 2');
   const options = dayOptions(LAST);
   equal(options.turnAt, 36, 'the matches before midnight');
@@ -31,9 +31,9 @@ test('the 1 reads as a 1: its stem stands alone below its flag, which reaches ou
   // to y + 2 down.
   const rows = (from, to) => [...ONE.x.keys()].filter((i) => ONE.y[i] + 2 > from && ONE.y[i] < to);
   const across = (tiles) => [Math.min(...tiles.map((i) => ONE.x[i])), Math.max(...tiles.map((i) => ONE.x[i] + 2))].join();
-  equal(across(rows(8, 16)), '6,14', "the stem's sides, below the flag");
-  equal(across(rows(0, 8)), '0,14', 'the flag and the top of the stem');
-  equal(across(rows(16, 20)), '0,18', "the foot's ends");
+  equal(across(rows(6, 12)), '4,12', "the stem's sides, below the flag");
+  equal(across(rows(0, 6)), '0,12', 'the flag and the top of the stem');
+  equal(across(rows(12, 16)), '0,14', "the foot's ends");
 });
 
 test("midnight's deals can be won through the turn, and a player who takes pairs that match on both sides meets no sleepyheads", () => {

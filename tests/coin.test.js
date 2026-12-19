@@ -43,13 +43,13 @@ test('the lucky coin says how close each pair came to it, hot, warm or cold, unt
   check(plain.coin === -1 && plain.match(6, 7).heat === null && !row(plain), 'a board without a coin has one');
 });
 
-test('the fourth board of the countdown is the 7, a lucky seven: 110 tiles, nine across, a coin hidden in it', () => {
+test('the fourth board of the countdown is the 7, a lucky seven: 90 tiles, eight across, a coin hidden in it', () => {
   equal(SEVENTH.name, 'Seven', "the fourth board's number");
   equal(SEVENTH.title, 'Lucky seven', "the 7's twist");
   equal(countdownOf(SEVEN), SEVENTH, "the 7's board");
-  equal(SEVEN.count, 110, 'tiles');
-  equal(SEVEN.width / 2, 9, 'tiles across');
-  equal(SEVEN.depth, 4, 'layers');
+  equal(SEVEN.count, 90, 'tiles');
+  equal(SEVEN.width / 2, 8, 'tiles across');
+  equal(SEVEN.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(SEVENTH).coin), JSON.stringify({ hot: 1, warm: 3 }), 'how near is hot, and how near warm');
   check(SEVEN.count > EIGHT.count, 'no more tiles than the 8');
 });

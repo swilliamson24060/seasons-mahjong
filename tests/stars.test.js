@@ -50,13 +50,13 @@ test('a pair taken from the row the star crossed makes its wish, one to a star, 
   check(plain.star === null && plain.untilStar === Infinity && !plain.match(0, 1).wish && !row(plain), 'a board without stars has them');
 });
 
-test('the eighth board of the countdown is the 3, with shooting stars: 134 tiles, nine across, a star every three matches', () => {
+test('the eighth board of the countdown is the 3, with shooting stars: 102 tiles, eight across, a star every three matches', () => {
   equal(THIRD.name, 'Three', "the eighth board's number");
   equal(THIRD.title, 'Shooting stars', "the 3's twist");
   equal(countdownOf(THREE), THIRD, "the 3's board");
-  equal(THREE.count, 134, 'tiles');
-  equal(THREE.width / 2, 9, 'tiles across');
-  equal(THREE.depth, 5, 'layers');
+  equal(THREE.count, 102, 'tiles');
+  equal(THREE.width / 2, 8, 'tiles across');
+  equal(THREE.depth, 3, 'layers');
   equal(dayOptions(THIRD).stars, 3, 'a star every three matches');
   check(THREE.count > FOUR.count, 'no more tiles than the 4');
 });
