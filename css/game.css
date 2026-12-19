@@ -3809,8 +3809,8 @@ body.covered #board {
    one; the sky deepest blue at the top and hazy over the horizon, a cloud
    or two in it; the far hills blue-green, the woodlot on them red maples
    and gold aspens; the farm's silo galvanized grey, its cap brighter, and
-   its barn red under a dark roof; and the fields green pasture, plowed
-   brown and gold stubble, the hay bales gold on it. */
+   its barn red under a dark roof, its door white-trimmed; and the fields
+   green pasture, plowed brown and gold stubble, the hay bales gold on it. */
 .tile[data-look='geese-head'] {
   --face-1: #dcd8d2;
   --face-2: #26231f;
@@ -3879,6 +3879,11 @@ body.covered #board {
 .tile[data-look='geese-roof'] {
   --face-1: #e2dcd6;
   --face-2: #5c4e48;
+}
+
+.tile[data-look='geese-door'] {
+  --face-1: #fff6ec;
+  --face-2: #7c2620;
 }
 
 .tile[data-look='geese-pasture'] {

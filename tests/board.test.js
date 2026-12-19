@@ -1,7 +1,7 @@
 import { test, check, equal } from './run.js';
 import { tileFit, tileSpots } from '../js/ui/board.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, SCARECROW } from '../js/engine/layouts.js';
+import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, SCARECROW, GEESE } from '../js/engine/layouts.js';
 
 // The space the board has on a phone held upright, in its browser, between
 // the bars: 384 by 720, as on a Galaxy S25+, less the bars' 135. And on a
@@ -14,10 +14,12 @@ test('on a phone held upright, a board nine tiles across fills its width, its ti
   equal(tileFit(GROUNDHOG, ...PHONE), 35, 'the groundhog, twelve down, fills its height');
 });
 
-test("the scarecrow, eight tiles across and nine down, has bigger tiles than a board nine across: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
-  equal(tileFit(SCARECROW, ...PHONE), 45, 'on a phone');
-  equal(tileFit(SCARECROW, ...LAPTOP), 51, 'on a laptop');
-  check(tileFit(SCARECROW, ...PHONE) > tileFit(PUMPKIN, ...PHONE), "not bigger than the pumpkin's, nine across");
+test("the scarecrow and the geese, eight tiles across and nine down, have bigger tiles than a board nine across: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
+  for (const [L, name] of [[SCARECROW, 'the scarecrow'], [GEESE, 'the geese']]) {
+    equal(tileFit(L, ...PHONE), 45, `${name}, on a phone`);
+    equal(tileFit(L, ...LAPTOP), 51, `${name}, on a laptop`);
+    check(tileFit(L, ...PHONE) > tileFit(PUMPKIN, ...PHONE), `${name}: not bigger than the pumpkin's, nine across`);
+  }
 });
 
 test("on a phone held upright, the upright turtle's tiles are much bigger than the classic's, and on a laptop smaller", () => {

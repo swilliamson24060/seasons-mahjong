@@ -101,8 +101,8 @@ test("the deal tries the goose next in line's free tile first from its stretch's
     others += pairsIn(sky);
     equal(leadAlong(g.geese, g.goose, g.plan, firstLead(g.geese, new Uint8Array(GEESE.count).fill(1)), 0, new Uint8Array(GEESE.count).fill(1), EVERY, GEESE.count / 2).smooth, 12, `seed ${seed}: the deal's own order's smooth handovers`);
   }
-  check(heads <= others, `the geese's heads matching each other ${heads} times in 100 deals, nine other tiles ${others}`);
-  return `the geese's heads matching each other ${(heads / 100).toFixed(2)} times a deal, nine other tiles ${(others / 100).toFixed(2)}`;
+  check(heads <= others, `the geese's heads matching each other ${heads} times in 100 deals, as many other tiles ${others}`);
+  return `the geese's heads matching each other ${(heads / 100).toFixed(2)} times a deal, as many other tiles ${(others / 100).toFixed(2)}`;
 });
 
 test("following the hints from the deal's own order hands every lead over smoothly, and from a way of their own most of them; after pairs taken anyhow, most still to come; a shuffle deals what's left to hand every lead over; and a player taking pairs at random hands over few", () => {

@@ -157,47 +157,46 @@ export const HIM = [...SCARECROW.x.keys()].filter((i) => HIMSELF.includes(scarec
 
 // Whether a tile is a goose's, in the V: the lead goose at its point, over
 // the middle of the horizon, and the rest back along its arms, a row higher
-// and a tile further out each, in whole tiles.
-const isGoose = (col, row) => row >= 1 && row <= 5 && Math.abs(col - 4) === 5 - row;
+// and a tile further out each, in whole tiles, the rows they fly in half a
+// tile over.
+const isGoose = (col, row) => row >= 1 && row <= 4 && Math.abs(col - 3.5) === 4 - row;
 
 // The geese's look, each tile's part by where it is, in half tiles: the
 // geese in their V, each its wings spread in the sky, its body raised on
 // them and its head on that; the sky, deepest at the top and hazy over the
-// horizon, a cloud or two in it; along the horizon the far hills, the
-// woodlot raised on them in its fall colours, maples and aspens by turns,
-// and the farm, its silo and the cap on it, and its red barn, its roof on
-// it; and the fields, green pasture, then plowed, then the stubble, its
-// hay bales raised on it.
+// horizon, a low cloud raised in it either side under the arms; along the
+// horizon the far hills, the woodlot raised on them in its fall colours,
+// maples and aspens by turns, its nearer trees raised again, and the farm,
+// its silo and the cap on it, and its red barn, its roof and its door on
+// it; and the fields, green pasture, then plowed, then the stubble, raised,
+// its hay bales raised on it.
 export function geesePart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
   const [col, row] = [x / 2, y / 2];
   if (isGoose(col, row)) return z === 2 ? 'geese-head' : z === 1 ? 'geese-body' : 'geese-wings';
-  if (row === 0) return col >= 5 && col <= 7 ? 'geese-cloud' : 'geese-high';
-  if (row < 6) return (row === 3 && col === 0) || (row === 4 && col === 7) ? 'geese-cloud' : row >= 4 ? 'geese-haze' : 'geese-sky';
-  if (z === 2) return row === 6 ? 'geese-cap' : 'geese-roof';
-  if (z === 1) {
-    if (row === 6 && col < 4) return col % 2 ? 'geese-aspen' : 'geese-maple';
-    if (col === 8) return 'geese-silo';
-    return row === 9 ? 'geese-bale' : 'geese-barn';
+  if (row < 5) return z > 0 ? 'geese-cloud' : row === 0 ? 'geese-high' : row < 3 ? 'geese-sky' : 'geese-haze';
+  if (row === 5) {
+    if (col === 7) return z === 2 ? 'geese-cap' : z === 1 ? 'geese-silo' : 'geese-hills';
+    return z > 0 ? ((col + z) % 2 ? 'geese-aspen' : 'geese-maple') : 'geese-hills';
   }
-  return row === 6 ? 'geese-hills' : row === 7 ? 'geese-pasture' : row === 8 ? 'geese-plowed' : 'geese-stubble';
+  if (z === 2) return row === 6 ? 'geese-roof' : row === 7 ? 'geese-door' : 'geese-bale';
+  if (z === 1) return row === 8 ? 'geese-stubble' : col === 7 ? 'geese-silo' : 'geese-barn';
+  return row === 6 ? 'geese-pasture' : row === 7 ? 'geese-plowed' : 'geese-stubble';
 }
 
 // The geese in the order they take the point of their V, each its tiles
 // from the bottom up, its wings, its body and its head: the lead goose, at
 // the point, leading as the board starts; then the first goose back on the
 // left arm and the first on the right, the second back on each, and so on
-// down the arms to the fourth (engine/lead.js).
+// down the arms to the third (engine/lead.js).
 export const LINE = [
-  [4, 5],
-  [3, 4],
-  [5, 4],
-  [2, 3],
-  [6, 3],
-  [1, 2],
-  [7, 2],
-  [0, 1],
-  [8, 1],
+  [3.5, 4],
+  [2.5, 3],
+  [4.5, 3],
+  [1.5, 2],
+  [5.5, 2],
+  [0.5, 1],
+  [6.5, 1],
 ].map(([col, row]) => [...GEESE.x.keys()].filter((i) => GEESE.x[i] === col * 2 && GEESE.y[i] === row * 2).sort((a, b) => GEESE.z[a] - GEESE.z[b]));
 
 // The harvest moon's stars in the night sky, its seas on its face, and its
