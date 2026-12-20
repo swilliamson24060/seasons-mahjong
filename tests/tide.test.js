@@ -67,7 +67,7 @@ test("the sandcastle's deals can be won in their own order through the tide, nev
     check(g.won, `seed ${seed}: not cleared`);
   }
   check(wentOut > 0, 'the tide never went out at once');
-  return `100 deals; the tide covering ${(held / 100 / 46).toFixed(1)} rows a match on average, and going out at once ${(wentOut / 100).toFixed(1)} times a board`;
+  return `100 deals; the tide covering ${(held / 100 / (SANDCASTLE.count / 2)).toFixed(1)} rows a match on average, and going out at once ${(wentOut / 100).toFixed(1)} times a board`;
 });
 
 test('following the hints wins the sandcastle through the tide, and a shuffle keeps a way through it', () => {

@@ -77,7 +77,7 @@ test("the beach ball's deals keep cool in their own order and win, following the
     check(g.won, `seed ${seed}: the deal's own order not winning`);
     least = Math.min(least, g.coolPairs);
   }
-  check(least >= 40, `a deal's own order with only ${least} cool pairs of 62`);
+  check(least >= 31, `a deal's own order with only ${least} cool pairs of ${BEACHBALL.count / 2}`);
   let total = 0;
   for (let seed = 1; seed <= 8; seed++) {
     const own = new Game(BEACHBALL, { seed, ...OPTIONS });
@@ -97,6 +97,6 @@ test("the beach ball's deals keep cool in their own order and win, following the
   check(g.shuffle(), 'the shuffle');
   equal([...g.sunAt].join(), sunAt, 'the sun moved by the shuffle');
   for (const [a, b] of g.line.slice()) check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
-  check(g.won && g.coolPairs >= 40, `after the shuffle, ${g.won ? 'won' : 'not won'} with ${g.coolPairs} cool pairs`);
-  return `${least} cool pairs of 62 at the least in a deal's own order; ${(total / 8).toFixed(1)} following the hints`;
+  check(g.won && g.coolPairs >= 31, `after the shuffle, ${g.won ? 'won' : 'not won'} with ${g.coolPairs} cool pairs`);
+  return `${least} cool pairs of ${BEACHBALL.count / 2} at the least in a deal's own order; ${(total / 8).toFixed(1)} following the hints`;
 });

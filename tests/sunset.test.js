@@ -14,14 +14,14 @@ const OPTIONS = dayOptions(EIGHTH);
 // across.
 const at = (z, y) => [...SUNSET.x.keys()].filter((i) => SUNSET.z[i] === z && SUNSET.y[i] === y).map((i) => SUNSET.x[i]).join();
 
-test("the eighth chapter is the sunset, the sun going down into the sea: the full set of 144 tiles on four layers, nine across, the most of the eight, turning over halfway from the day's side to the evening's", () => {
+test("the eighth chapter is the sunset, the sun going down into the sea: the full set of 144 tiles on three layers, eight across, the most of the eight, turning over halfway from the day's side to the evening's", () => {
   equal(EIGHTH.name, 'The eighth chapter', "the eighth chapter's name");
   equal(EIGHTH.title, 'Sunset', "the eighth chapter's title");
   equal(summerOf(SUNSET), EIGHTH, "the sunset's chapter");
   equal(SUNSET.count, 144, 'tiles');
-  equal(SUNSET.width / 2, 9, 'tiles across');
-  equal(SUNSET.height / 2, 11, 'tiles down');
-  equal(SUNSET.depth, 4, 'layers');
+  equal(SUNSET.width / 2, 8, 'tiles across');
+  equal(SUNSET.height / 2, 9, 'tiles down');
+  equal(SUNSET.depth, 3, 'layers');
   check(SUNSET.count > LIGHTHOUSE.count, 'no more tiles than the lighthouse');
   equal(OPTIONS.turnAt, 36, 'the matches before sunset');
   equal(new Game(SUNSET, { seed: 1, ...OPTIONS }).sideName, 'day', 'the side it starts on, the day');
@@ -32,19 +32,19 @@ test("the eighth chapter is the sunset, the sun going down into the sea: the ful
   check(['turns over', 'match on both sides', 'lost flip-flop', 'stay where they were left'].every((w) => EIGHTH.text.includes(w)), "the card doesn't tell the turn, or what a tile left alone becomes");
 });
 
-test('the sunset reads as a sunset: the sun a half-disc on the horizon, domed, highest where it meets the sea, its beams round it, and the sea below, the sun\'s reflection raised on it', () => {
-  equal([0, 2, 4].map((y) => at(0, y)).join(' | '), '8 | 2,8,14 | 4,12', 'the sunbeams, straight up and aslant');
-  equal(at(0, 6), '0,6,8,10,16', "the sun's top, and a beam either side");
-  equal([8, 10].map((y) => at(0, y)).join(' | '), '4,6,8,10,12 | 2,4,6,8,10,12,14', 'the sun, widest on the horizon');
-  equal(at(3, 10), '6,8,10', 'the sun, highest where it meets the sea');
-  equal([12, 20].map((y) => at(0, y)).join(' | '), '0,2,4,6,8,10,12,14,16 | 0,2,4,6,8,10,12,14,16', 'the sea, across the board');
-  equal([12, 20].map((y) => at(2, y)).join(' | '), '4,6,8,10,12 | 8', "the sun's reflection, narrowing away down the water");
+test('the sunset reads as a sunset: the sun a half-disc on the horizon, domed, its core widest where it meets the sea, its beams round it, two high, and the sea below, the sun\'s reflection raised on it', () => {
+  equal([0, 2].map((y) => at(0, y)).join(' | '), '0,4,7,10,14 | 0,4,6,8,10,14', "the sunbeams, straight up, aslant and either side, and the sun's top between them");
+  equal([0, 2].map((y) => at(1, y)).join(' | '), [0, 2].map((y) => at(0, y)).join(' | '), 'the sunbeams, two high');
+  equal([4, 6].map((y) => at(0, y)).join(' | '), '1,3,5,7,9,11,13 | 0,2,4,6,8,10,12,14', 'the sun, widest on the horizon');
+  equal([2, 4, 6].map((y) => at(2, y)).join(' | '), '6,8 | 5,7,9 | 2,4,6,8,10,12', "the sun's core, widest where it meets the sea");
+  equal([8, 16].map((y) => at(0, y)).join(' | '), '0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14', 'the sea, across the board');
+  equal([8, 16].map((y) => at(2, y)).join(' | '), '3,5,7,9,11 | 7', "the sun's reflection, narrowing away down the water");
   const parts = {};
   for (let i = 0; i < SUNSET.count; i++) {
     const p = sunsetPart(SUNSET, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['sunbeam', 'setting-sun', 'sun-glow', 'sun-core', 'horizon', 'evening-sea', 'glint'].map((p) => `${p} ${parts[p]}`).join(', '), 'sunbeam 9, setting-sun 30, sun-glow 9, sun-core 3, horizon 16, evening-sea 64, glint 13', 'its parts, for its look');
+  equal(['sunbeam', 'setting-sun', 'sun-glow', 'sun-core', 'horizon', 'evening-sea', 'glint'].map((p) => `${p} ${parts[p]}`).join(', '), 'sunbeam 14, setting-sun 19, sun-glow 15, sun-core 11, horizon 16, evening-sea 56, glint 13', 'its parts, for its look');
   equal(EIGHTH.look, sunsetPart, 'the sunset not tinted as its parts are');
 });
 

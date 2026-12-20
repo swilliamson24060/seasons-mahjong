@@ -3,12 +3,12 @@ import { SANDPAIL, SANDCASTLE, FOOTPRINTS, SAILBOAT, ICECREAM, BEACHBALL, LIGHTH
 // The Summer Beach Season: a day at the beach, eight boards from a pail and
 // spade in the morning to the sun setting into the sea, to be reached in
 // turn as the Start of Spring's and April Showers' chapters are. The boards
-// are to grow from 84 tiles to the full set of 144, all nine across. The
-// first, a pail and spade, is the gentle start, with no twist, as in like a
-// lion is; on the second, the sandcastle, the tide comes in a row up the
-// board every few matches and goes back out, and the rows under the water
-// can't be taken from (engine/tide.js); on the third, footprints in the
-// sand, a sand crab scuttles along its row, the tile it's on not to be
+// grow from 78 tiles to the full set of 144, none more than eight across.
+// The first, a pail and spade, is the gentle start, with no twist, as in
+// like a lion is; on the second, the sandcastle, the tide comes in a row up
+// the board every few matches and goes back out, and the rows under the
+// water can't be taken from (engine/tide.js); on the third, footprints in
+// the sand, a sand crab scuttles along its row, the tile it's on not to be
 // taken, until a pair taken right beside it sends it back into its burrow
 // (engine/crab.js); on the fourth, sailing, every six matches a wave rolls
 // in over the bottom row and its tiles turn round among themselves, so long
@@ -16,14 +16,13 @@ import { SANDPAIL, SANDCASTLE, FOOTPRINTS, SAILBOAT, ICECREAM, BEACHBALL, LIGHTH
 // cream, the cherry on top, saved for the last pair, scores (engine/
 // cherry.js); on the sixth, a beach ball, a tile left free in the sun for
 // six matches burns, and a pair taken before either of its tiles does is a
-// cool pair, for points (engine/sunburn.js); on the seventh, the
-// lighthouse, the stairs in its tower run up and down, so that a tile there
-// is free when there's no tile above it or none below it, rather than to
-// its left or right (engine/stairs.js); and the last, the sunset, turns
-// over halfway as the sun sets into the sea, from the day's side to the
-// evening's, a tile left without a partner there a lost flip-flop, held
-// where it's left, as the Long Night's lost souls are, told in its own
-// words (words.js).
+// cool pair, for points (engine/sunburn.js); on the seventh, the lighthouse,
+// the stairs in its tower run up and down, so that a tile there is free when
+// there's no tile above it or none below it, rather than to its left or
+// right (engine/stairs.js); and the last, the sunset, turns over halfway as
+// the sun sets into the sea, from the day's side to the evening's, a tile
+// left without a partner there a lost flip-flop, held where it's left, as
+// the Long Night's lost souls are, told in its own words (words.js).
 // Each chapter is as Thanksgiving's days are (thanksgiving.js says what each
 // part is for), and PLAN.md has its boards and twists. Its boards wear the
 // beach season's own tiles (ui/summer-faces.js) wherever they're played.
@@ -34,12 +33,12 @@ import { SANDPAIL, SANDCASTLE, FOOTPRINTS, SAILBOAT, ICECREAM, BEACHBALL, LIGHTH
 // rim, the band round it, and the starfish on the band.
 export function pailPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (x >= 14 && y <= 16) return y === 0 ? 'spade-grip' : 'spade';
+  if (x >= 12 && y <= 14) return y === 0 ? 'spade-grip' : 'spade';
   if (y >= 16) return z ? 'shell' : 'sand';
   if (y <= 2) return 'pail-handle';
   if (y === 4) return 'pail-rim';
   if (z === 2) return 'starfish';
-  if (z === 1) return 'pail-band';
+  if (z === 1 && y === 8) return 'pail-band';
   return 'pail';
 }
 
@@ -49,11 +48,11 @@ export function pailPart(L, i) {
 // moat, and the beach.
 export function castlePart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (y >= 18) return 'sand';
-  if (y === 16) return 'moat';
+  if (y >= 16) return 'sand';
+  if (y === 14) return 'moat';
   if (y === 0) return 'flag';
-  if (y === 12 && x >= 6 && x <= 10) return 'gate';
-  if (z > 0 || y === 8) return 'castle-top';
+  if (y === 10 && x >= 6 && x <= 8) return 'gate';
+  if (z > 0 || y === 6) return 'castle-top';
   return 'castle';
 }
 
@@ -62,10 +61,10 @@ export function castlePart(L, i) {
 // the wet sand at the water's edge, and the dry sand.
 export function printPart(L, i) {
   const [y, z] = [L.y[i], L.z[i]];
-  if (z > 0) return 'footprint';
   if (y === 0) return 'dune';
-  if (y >= 18) return 'sea';
-  if (y === 16) return 'wet-sand';
+  if (z > 0) return 'footprint';
+  if (y >= 16) return 'sea';
+  if (y === 14) return 'wet-sand';
   return 'dry-sand';
 }
 
@@ -76,14 +75,14 @@ export function printPart(L, i) {
 // raised.
 export function sailPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (y >= 18) return 'wave';
-  if (y === 16) return 'sea';
-  if (y === 14) return z ? 'hull-top' : 'hull';
-  if (y === 12) return 'deck';
+  if (y >= 16) return 'wave';
+  if (y === 14) return 'sea';
+  if (y === 12) return z ? 'hull-top' : 'hull';
+  if (y === 10) return 'deck';
   if (y === 0) return 'pennant';
-  if (x === 8 && z === 0) return 'mast';
+  if (x === 6 && z === 0) return 'mast';
   if (z > 0) return 'sail-full';
-  return x < 8 ? 'sail' : 'jib';
+  return x < 6 ? 'sail' : 'jib';
 }
 
 // The ice cream's look, each tile's part by where it is, in half tiles: the
@@ -93,57 +92,57 @@ export function sailPart(L, i) {
 export function scoopPart(L, i) {
   const [x, y] = [L.x[i], L.y[i]];
   if (y === 0) return 'cherry';
-  if (y <= 4) return 'strawberry';
-  if (y <= 8) return 'vanilla';
-  if (y <= 12) return 'chocolate';
-  if (y === 14) return 'cone-rim';
-  if ((y === 16 && (x === 2 || x === 14)) || (y === 18 && (x === 4 || x === 12))) return 'drip';
+  if (y <= 2) return 'strawberry';
+  if (y <= 6) return 'vanilla';
+  if (y <= 10) return 'chocolate';
+  if (y === 12) return 'cone-rim';
+  if (y === 14 && (x === 4 || x === 10)) return 'drip';
   return 'cone';
 }
 
-// The beach ball's look, each tile's part by where it is, in half tiles:
-// the white cap raised on top, and round it the ball's six panels, blue,
-// white, yellow, white, green and white from the top round to the right,
-// by the way each tile lies from the ball's middle (tiles being a third
-// taller than they are wide); and under the ball the sand, with the ball's
-// shadow on it.
+// The beach ball's look, each tile's part by where it is, in half tiles: the
+// white cap at the top of its dome, and round it the ball's six panels,
+// blue, white, yellow, white, green and white from the top round to the
+// right, by the way each tile lies from the ball's middle (tiles being a
+// third taller than they are wide); and under the ball the sand, with the
+// ball's shadow on it.
 const PANELS = ['panel-blue', 'panel-white', 'panel-yellow', 'panel-white', 'panel-green', 'panel-white'];
 export function ballPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (y >= 16) return y === 16 && x >= 4 && x <= 12 ? 'ball-shadow' : 'sand';
-  if (z === 2) return 'ball-cap';
-  const turn = (Math.atan2(((y + 1 - 7) * 4) / 3, x + 1 - 9) * 180) / Math.PI + 450; // from the top, round to the right
+  if (y >= 14) return y === 14 && x >= 4 && x <= 10 ? 'ball-shadow' : 'sand';
+  if (z === 2 && x >= 6 && x <= 8 && y >= 4 && y <= 6) return 'ball-cap';
+  const turn = (Math.atan2(((y + 1 - 6) * 4) / 3, x + 1 - 8) * 180) / Math.PI + 450; // from the top, round to the right
   return PANELS[Math.floor(turn / 60) % 6];
 }
 
-// The lighthouse's look, each tile's part by where it is, in half tiles:
-// its roof, the lamp raised in the lantern room, the gallery round that,
-// the tower in bands of red and white from the top down, its door at its
-// foot, the rocks, and the sea about them.
+// The lighthouse's look, each tile's part by where it is, in half tiles: its
+// roof, the lamp raised in the lantern room, the gallery round that, the
+// tower in bands of red and white from the top down, its door at its foot,
+// the rocks, and the sea at their foot.
 export function lightPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
   if (y === 0) return 'light-roof';
   if (y === 2) return z === 2 ? 'lamp' : 'lantern';
   if (y === 4) return 'gallery';
-  if (y === 14 && x === 8) return 'tower-door';
-  if (y <= 14) return (y / 2) % 2 ? 'tower-red' : 'tower-white';
-  if (y === 20 || (y === 18 && (x === 0 || x === 16))) return 'sea';
+  if (y === 12 && (x === 6 || x === 8)) return 'tower-door';
+  if (y <= 12) return (y / 2) % 2 ? 'tower-red' : 'tower-white';
+  if (y === 16) return 'sea';
   return 'rocks';
 }
 
 // The sunset's look, each tile's part by where it is, in half tiles: the
 // sunbeams standing out round the sun, the setting sun, brighter as it's
-// raised, to its core where it meets the sea; and the sea, the horizon's
-// row where the sun touches it, and the sun's reflection raised on it.
-// Once the sun has set, every tile is the evening's, dark.
+// raised, to its core on top; and the sea, the horizon's row where the sun
+// touches it, and the sun's reflection raised on it. Once the sun has set,
+// every tile is the evening's, dark.
 export function sunsetPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (y >= 12) {
+  if (y >= 8) {
     if (z >= 2) return 'glint';
-    return y === 12 ? 'horizon' : 'evening-sea';
+    return y === 8 ? 'horizon' : 'evening-sea';
   }
-  if (y < 6 || x < 2 || x > 14) return 'sunbeam';
-  return z <= 1 ? 'setting-sun' : z === 2 ? 'sun-glow' : 'sun-core';
+  if (y === 0 || (y === 2 && (x < 4 || x > 10))) return 'sunbeam';
+  return z === 0 ? 'setting-sun' : z === 1 ? 'sun-glow' : 'sun-core';
 }
 
 export const SUMMER = [

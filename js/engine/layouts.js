@@ -2875,351 +2875,305 @@ export const LAMB = parseLayout('Lamb', [
   `,
 ]);
 
-// The Summer Beach Season's first board: a pail and spade, a sand pail, its
-// handle up in an arc over it, its rim and a band round it raised, and a
-// starfish on the band, and beside it its spade, its grip at the top of its
-// handle and its blade sunk in the sand, with shells along the sand at the
-// foot (summer.js has their parts, for their look). 84 tiles on three
-// layers, nine across and ten down.
+// The Summer Beach Season's first board: a pail and spade, a sand pail two
+// layers thick, its handle up in an arc over it, its rim and a band round
+// it, a starfish raised on the band, and beside it its spade, its grip at
+// the top of its handle and its blade sunk in the sand, with shells on the
+// sand at the foot (summer.js has their parts, for their look). 78 tiles on
+// three layers, eight across and nine down.
 export const SANDPAIL = parseLayout('Sand pail', [
   `
-  ..###..##
-  >....>.>.
-  #######>.
-  >>>>>>.>.
-  >>>>>>.>.
-  .#####.>.
-  .#####.>.
-  .>>>>..##
-  #########
-  #########
+  .>>>..##
+  >...>.>.
+  ######>.
+  >>>>>.>.
+  >>>>>.>.
+  .####.>.
+  .####.>.
+  .>>>..##
+  ########
   `,
   `
-  .........
-  .........
-  #######..
-  .........
-  >>>>>>...
-  .........
-  .........
-  .........
-  .........
-  .#..#..#.
+  ........
+  ........
+  ######..
+  >>>>>...
+  >>>>>...
+  .####...
+  .####...
+  ........
+  .#..#...
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  ..>>.....
+  ........
+  ........
+  ........
+  ........
+  ..##....
   `,
 ]);
 
 // The Summer Beach Season's second board: the sandcastle, two towers and a
-// keep between them, each with a flag flying over it and its top raised,
-// the battlements along the wall below them, and the wall, the gateway
-// through its foot under the gate's lintel, over the moat and the beach
-// (summer.js has their parts, for their look). Every tile lies on a whole
-// row, for the tide to cover row by row. 92 tiles on two layers, nine
-// across and ten down.
+// keep between them, each with a flag flying over it and its top raised, the
+// keep's highest, the battlements along the top of the wall below them, and
+// the wall, the gateway through its foot under the gate's lintel, over the
+// moat and the beach (summer.js has their parts, for their look). Every tile
+// lies on a whole row, for the tide to cover row by row. 82 tiles on three
+// layers, eight across and nine down.
 export const SANDCASTLE = parseLayout('Sandcastle', [
   `
-  .#..#..#.
-  ##.###.##
-  ##.###.##
-  ##.###.##
-  #.#.#.#.#
-  #########
-  #########
-  ###...###
-  #########
-  #########
+  >..>..>.
+  ##>>>.##
+  ##>>>.##
+  ########
+  ########
+  ########
+  ###..###
+  ########
+  ########
   `,
   `
-  .........
-  ##.###.##
-  ##.###.##
-  ##.###.##
+  ........
+  ##>>>.##
+  ##>>>.##
+  >.>.>.>.
+  `,
+  `
+  ........
+  ...>....
   `,
 ]);
 
 // The Summer Beach Season's third board: footprints in the sand, the beach
-// from the dunes at the top down to the sea at the foot, the wet sand at
-// the water's edge, and two lines of footprints winding up it from the
-// water, a foot to a row, each raised on the sand (summer.js has their
+// from the dunes at the top, raised, down to the sea at the foot, the wet
+// sand at the water's edge, and two lines of footprints winding up it from
+// the water, a foot to a row, each raised on the sand (summer.js has their
 // parts, for their look). Every tile lies on a whole row, for the sand crab
-// to scuttle along. 100 tiles on two layers, nine across and ten down.
+// to scuttle along. 88 tiles on two layers, eight across and nine down.
 export const FOOTPRINTS = parseLayout('Footprints', [
   `
-  .#######.
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  .#######.
+  .######.
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  .######.
   `,
   `
-  .........
-  .........
-  ..#...#..
-  ...#.#...
-  ..#...#..
-  .#.....#.
-  ..#...#..
-  .#.....#.
-  ..#...#..
+  .######.
+  .>...>..
+  ..>.>...
+  .>...>..
+  >.....>.
+  .>...>..
+  >.....>.
+  .>...>..
   `,
 ]);
 
 // The Summer Beach Season's fourth board: sailing, a sailboat, the pennant
-// flying at its masthead, the mast, the mainsail to its left and the jib
-// to its right, each full of wind, billowing where it's raised, the deck
-// raised over the hull, the hull's middle raised higher, and the sea under
-// it, the waves along the foot (summer.js has their parts, for their
-// look). Every tile lies on a whole row; the waves roll in over the
-// bottom one. 108 tiles on three layers, nine across and ten down.
+// flying at its masthead, the mast, the mainsail to its left and the jib to
+// its right, each full of wind, billowing where it's raised, the deck raised
+// over the hull and again in its middle, the hull's middle raised higher,
+// and the sea under it, the waves along the foot (summer.js has their parts,
+// for their look). Every tile lies on a whole row; the waves roll in over
+// the bottom one. 100 tiles on three layers, eight across and nine down.
 export const SAILBOAT = parseLayout('Sailboat', [
   `
-  ....#....
-  ...##....
-  ..###.#..
-  .####.##.
-  #####.###
-  #########
-  #########
-  .#######.
-  #########
-  #########
+  ...#....
+  ..##....
+  .###.#..
+  ####.##.
+  ########
+  ########
+  .######.
+  ########
+  ########
   `,
   `
-  .........
-  ...#.....
-  ..##..#..
-  .###..#..
-  ####..##.
-  .###..##.
-  #########
-  .#######.
+  ........
+  ..#.....
+  .##..#..
+  ###..##.
+  ###..###
+  ########
+  .######.
   `,
   `
-  .........
-  .........
-  ...#.....
-  ..##.....
-  ..##..#..
-  .........
-  .........
-  ...###...
+  ........
+  ........
+  ..#..#..
+  ###..##.
+  ###..###
+  ..####..
+  ..>>>...
   `,
 ]);
 
 // The Summer Beach Season's fifth board: an ice cream, three scoops high,
 // strawberry, vanilla and chocolate from the top down, each raised to a
-// dome, the chocolate the widest and highest; the cone below them, its rim
-// raised, narrowing to its tip, the chocolate dripping down its sides; and
-// the cherry on top, a tile on its own over the top scoop (summer.js has
-// their parts, for their look). 116 tiles on four layers, nine across and
-// eleven down.
+// dome, wider down; the cone below them, its rim raised, narrowing to its
+// tip, the chocolate dripping down its sides; and the cherry on top, a tile
+// on its own over the top scoop (summer.js has their parts, for their look).
+// 102 tiles on three layers, eight across and nine down.
 export const ICECREAM = parseLayout('Ice cream', [
   `
-  ....#....
-  ...###...
-  ..#####..
-  .#######.
-  .#######.
-  #########
-  #########
-  .#######.
-  .#######.
-  ..#####..
-  ...###...
+  ...>....
+  ..>>>...
+  .######.
+  ########
+  ########
+  ########
+  .######.
+  ..####..
+  ...##...
   `,
   `
-  .........
-  .........
-  ...###...
-  ..#####..
-  ..#####..
-  .#######.
-  .#######.
-  ...###...
+  ........
+  ...##...
+  ..####..
+  ########
+  ########
+  ########
+  .######.
+  ...##...
   `,
   `
-  .........
-  .........
-  ....#....
-  ...###...
-  ...###...
-  ..#####..
-  ..#####..
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  .........
-  ...###...
-  ...###...
+  ........
+  ........
+  ...##...
+  ..####..
+  ..####..
+  ..####..
+  ..####..
   `,
 ]);
 
-// The Summer Beach Season's sixth board: a beach ball, bouncing on the
-// sand, two layers thick, its panels blue, yellow and green with white
-// between them round the white cap on top, the cap four tiles raised over
-// the ball's middle; and under it, clear of it as it bounces, two rows of
-// sand with the ball's shadow on them (summer.js has their parts, for
-// their look). The upper layer covers the ends of the rows under it, so
-// that few tiles are free at once, out in the sun. 124 tiles on three
-// layers, nine across and ten down.
+// The Summer Beach Season's sixth board: a beach ball, bouncing on the sand,
+// two layers thick and domed on top, its panels blue, yellow and green with
+// white between them round the white cap at the top of its dome, over the
+// ball's middle; and under it, clear of it as it bounces, two rows of sand
+// with the ball's shadow on them (summer.js has their parts, for their
+// look). The upper layers cover the ends of the rows under them, so that few
+// tiles are free at once, out in the sun. 108 tiles on three layers, eight
+// across and nine down.
 export const BEACHBALL = parseLayout('Beach ball', [
   `
-  ..#####..
-  .#######.
-  #########
-  #########
-  #########
-  .#######.
-  ..#####..
-  .........
-  #########
-  #########
+  ..####..
+  .######.
+  ########
+  ########
+  .######.
+  ..####..
+  ........
+  ########
+  ########
   `,
   `
-  ..#####..
-  .#######.
-  #########
-  #########
-  #########
-  .#######.
-  ..#####..
+  ..####..
+  .######.
+  ########
+  ########
+  .######.
+  ..####..
   `,
   `
-  .........
-  .........
-  ...++....
-  ...++....
+  ........
+  ..####..
+  .######.
+  .######.
+  ..####..
   `,
 ]);
 
 // The Summer Beach Season's seventh board: the lighthouse on the rocks, its
 // roof at the top, the lamp raised in its lantern room, the gallery round
-// that, and below it the tower in bands of red and white, wider at its
-// foot, its door there, four layers thick; under it the rocks, and the sea
-// about them (summer.js has their parts, for their look). In the tower the
-// stairs run up and down: a tile there is free when there's no tile above
-// it or none below it on its layer, nothing lying on it (stairs.js). 132
-// tiles on four layers, nine across and eleven down.
+// that, and below it the tower in bands of red and white, widening to its
+// foot, its door there, three layers thick; under it the rocks, heaped, and
+// the sea at their foot (summer.js has their parts, for their look). In the
+// tower the stairs run up and down: a tile there is free when there's no
+// tile above it or none below it on its layer, nothing lying on it
+// (stairs.js). 110 tiles on three layers, eight across and nine down.
 export const LIGHTHOUSE = withStairs(
   parseLayout('Lighthouse', [
     `
-    ....#....
-    ...###...
-    ..#####..
-    ...###...
-    ...###...
-    ...###...
-    ..#####..
-    ..#####..
-    .#######.
-    #########
-    #########
+    ...>....
+    ..>>>...
+    .>>>>>..
+    ..####..
+    ..####..
+    .>>>>>..
+    .######.
+    ########
+    ########
     `,
     `
-    .........
-    ...###...
-    ..#####..
-    ...###...
-    ...###...
-    ...###...
-    ..#####..
-    ..#####..
-    .#######.
-    .#######.
+    ........
+    ..>>>...
+    .>>>>>..
+    ..####..
+    ..####..
+    .>>>>>..
+    .######.
+    >>>>>>>.
+    .######.
     `,
     `
-    .........
-    ....#....
-    .........
-    ...###...
-    ...###...
-    ...###...
-    ..#####..
-    ..#####..
-    ...###...
-    `,
-    `
-    .........
-    .........
-    .........
-    ...###...
-    ...###...
-    ...###...
-    ...###...
-    ...###...
+    ........
+    ...>....
+    ........
+    ..####..
+    ..####..
+    .>>>>>..
+    .######.
+    .######.
     `,
   ]),
-  (L, i) => L.y[i] >= 6 && L.y[i] <= 14, // the tower, between the gallery and the rocks
+  (L, i) => L.y[i] >= 6 && L.y[i] <= 12,
 );
 
-// The Summer Beach Season's last board: the sunset, the sun sinking into
-// the sea, a half-disc on the horizon, domed, highest where it meets the
-// water; its beams standing out round it in the sky, straight up, either
-// way aslant and either side; and the sea below, two layers deep, the
-// sun's reflection raised on it, narrowing away down the water (summer.js
-// has their parts, for their look). The full set of 144 tiles on four
-// layers, nine across and eleven down.
+// The Summer Beach Season's last board: the sunset, the sun sinking into the
+// sea, a half-disc on the horizon, domed; its beams standing out round it in
+// the sky, two high, straight up, either way aslant and either side; and the
+// sea below, two layers deep, the sun's reflection raised on it, narrowing
+// away down the water (summer.js has their parts, for their look). The full
+// set of 144 tiles on three layers, eight across and nine down.
 export const SUNSET = parseLayout('Sunset', [
   `
-  ....#....
-  .#..#..#.
-  ..#...#..
-  #..###..#
-  ..#####..
-  .#######.
-  #########
-  #########
-  #########
-  #########
-  #########
+  #.#>.#.#
+  #.####.#
+  >>>>>>>.
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
   `,
   `
-  .........
-  ....#....
-  .........
-  ...###...
-  ..#####..
-  .#######.
-  .#######.
-  .#######.
-  .#######.
-  .#######.
-  .#######.
+  #.#>.#.#
+  #.####.#
+  .>>>>>..
+  .######.
+  ########
+  .######.
+  .######.
+  .######.
+  .######.
   `,
   `
-  .........
-  .........
-  .........
-  ....#....
-  ...###...
-  ..#####..
-  ..#####..
-  ...###...
-  ...###...
-  ....#....
-  ....#....
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  .........
-  ...###...
+  ........
+  ...##...
+  ..>>>...
+  .######.
+  .>>>>>..
+  ..>>>...
+  ..>>>...
+  ...>....
+  ...>....
   `,
 ]);
 
