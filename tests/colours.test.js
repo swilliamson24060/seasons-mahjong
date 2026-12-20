@@ -57,23 +57,24 @@ test('a deal chasing colours tries first two free tiles of the band lit, if two 
   equal(coloursIn(ARCH, [[2, 3], [0, 1], [4, 5]], 4), 1, 'the colours another order catches');
 });
 
-test('the fourth chapter is the rainbow, arching between two clouds: 104 tiles on six layers, nine across, each band a layer, red on top, half a tile outside the band under it', () => {
+test('the fourth chapter is the rainbow, arching between two clouds: 70 tiles on six layers, seven across, each band a layer, red on top, half a tile outside the band under it', () => {
   equal(FOURTH.name, 'The fourth chapter', "the fourth chapter's name");
   equal(FOURTH.title, 'The rainbow', "the fourth chapter's title");
   equal(showerOf(RAINBOW), FOURTH, "the rainbow's chapter");
-  equal(RAINBOW.count, 104, 'tiles');
-  equal(RAINBOW.width / 2, 9, 'tiles across');
+  equal(RAINBOW.count, 70, 'tiles');
+  equal(RAINBOW.width / 2, 7, 'tiles across');
+  equal(RAINBOW.height / 2, 8.5, 'tiles down');
   equal(RAINBOW.depth, 6, 'layers');
   check(RAINBOW.count > BOOTS.count, 'no more tiles than the rain boots');
   const tiles = [...RAINBOW.x.keys()];
   const of = (band) => tiles.filter((i) => bandOf(RAINBOW, i, CLOUDS) === band);
-  equal(BANDS.map((_, band) => of(band).length).join(), '15,15,13,13,11,11', "the bands' tiles, from red to violet");
-  equal(of(-1).length, 26, "the clouds' tiles");
-  check(of(-1).every((i) => RAINBOW.z[i] <= 2), 'a cloud more than three high');
-  check(of(-1).filter((i) => RAINBOW.x[i] < 8).length === 13 && of(-1).filter((i) => RAINBOW.x[i] > 8).length === 13, 'a cloud at each foot');
+  equal(BANDS.map((_, band) => of(band).length).join(), '7,9,9,9,7,7', "the bands' tiles, from red to violet, red and orange running off the board's sides above the clouds");
+  equal(of(-1).length, 22, "the clouds' tiles");
+  check(of(-1).every((i) => RAINBOW.z[i] <= 3), 'a cloud more than four high');
+  check(of(-1).filter((i) => RAINBOW.x[i] < 6).length === 11 && of(-1).filter((i) => RAINBOW.x[i] > 6).length === 11, 'a cloud at each foot');
   // Each band rests on the one inside it, and lies outside it: its tiles'
   // middles further from the middle of the arch's feet.
-  const middle = (i) => Math.hypot(RAINBOW.x[i] + 1 - 9, (RAINBOW.y[i] + 1 - 16) * 0.55);
+  const middle = (i) => Math.hypot(RAINBOW.x[i] + 1 - 7, (RAINBOW.y[i] + 1 - CLOUDS) * 0.55);
   const reach = BANDS.map((_, band) => of(band).reduce((s, i) => s + middle(i), 0) / of(band).length);
   for (let band = 1; band < BANDS.length; band++) check(reach[band] < reach[band - 1], `the ${BANDS[band]} band not inside the ${BANDS[band - 1]}`);
   for (const i of tiles) if (RAINBOW.z[i] > 0 && bandOf(RAINBOW, i, CLOUDS) >= 0) check(RAINBOW.below[i].some((j) => bandOf(RAINBOW, j, CLOUDS) === bandOf(RAINBOW, i, CLOUDS) + 1), `a ${BANDS[bandOf(RAINBOW, i, CLOUDS)]} tile not resting on the band inside it`);
@@ -82,7 +83,7 @@ test('the fourth chapter is the rainbow, arching between two clouds: 104 tiles o
   check(of(0).every((i) => g.isFree(i)), 'a red tile not free at the start');
 });
 
-test("the rainbow's deals can be won in their own order, which catches fourteen colours or more; following the hints catches as many, and a player taking pairs at random few", () => {
+test("the rainbow's deals can be won in their own order, which catches seven colours or more; following the hints catches as many, and a player taking pairs at random few", () => {
   let own = 0;
   let hinted = 0;
   let random = 0;
@@ -90,7 +91,7 @@ test("the rainbow's deals can be won in their own order, which catches fourteen 
   for (let seed = 1; seed <= 60; seed++) {
     const g = new Game(RAINBOW, { seed, ...OPTIONS });
     const n = coloursIn(RAINBOW, g.plan, CLOUDS);
-    check(n >= 14, `seed ${seed}: the deal's own order catches only ${n} colours`);
+    check(n >= 7, `seed ${seed}: the deal's own order catches only ${n} colours`);
     own += n;
     while (g.left) g.match(...g.suggest());
     check(g.won, `seed ${seed}: following the hints, not cleared`);

@@ -65,27 +65,27 @@ test('a deal tending the tray tries first the seedlings in bloom, then the leave
   equal(tending(BED, [2], 3, [3], [null])([4, 2, 1, 0], all, []).join(), '2,4,1,0', 'the free tiles to try, the seedling in bloom');
 });
 
-test('the fifth chapter is seedlings, a seed tray: 112 tiles on two layers, nine across, its soil filling the tray, and on it eight sprouts, each a seedling with its first leaves raised round it', () => {
+test('the fifth chapter is seedlings, a seed tray: 86 tiles on two layers, eight across, its soil filling the tray, and on it six sprouts, each a seedling with its first leaves raised round it', () => {
   equal(FIFTH.name, 'The fifth chapter', "the fifth chapter's name");
   equal(FIFTH.title, 'Seedlings', "the fifth chapter's title");
   equal(showerOf(TRAY), FIFTH, "the tray's chapter");
-  equal(TRAY.count, 112, 'tiles');
-  equal(TRAY.width / 2, 9, 'tiles across');
-  equal(TRAY.height / 2, 8, 'tiles down');
+  equal(TRAY.count, 86, 'tiles');
+  equal(TRAY.width / 2, 8, 'tiles across');
+  equal(TRAY.height / 2, 7, 'tiles down');
   equal(TRAY.depth, 2, 'layers');
   check(TRAY.count > RAINBOW.count, 'no more tiles than the rainbow');
   const { seedlings, drinks } = OPTIONS.watering;
   equal(drinks, 3, 'waterings to bloom');
   const tiles = seedlingsOf(TRAY, seedlings);
-  equal(tiles.length, 8, 'seedlings');
+  equal(tiles.length, 6, 'seedlings');
   const all = [...TRAY.x.keys()];
-  equal(all.filter((i) => TRAY.z[i] === 0).length, 72, 'the soil, nine by eight');
+  equal(all.filter((i) => TRAY.z[i] === 0).length, 56, 'the soil, eight by seven');
   for (const s of tiles) {
     const leaves = all.filter((i) => plotOf(TRAY, i, tiles) === 'leaf' && waters(TRAY, s, i, i));
     equal(leaves.length, 4, `the leaves round the seedling at ${TRAY.x[s] / 2}, ${TRAY.y[s] / 2}`);
     check(TRAY.z[s] === 1 && leaves.every((i) => TRAY.z[i] === 1), 'a seedling or its leaves not raised');
   }
-  equal(all.filter((i) => TRAY.z[i] === 1).length, 40, 'the sprouts, eight crosses of five');
+  equal(all.filter((i) => TRAY.z[i] === 1).length, 30, 'the sprouts, six crosses of five');
   for (let a = 0; a < tiles.length; a++) for (let b = a + 1; b < tiles.length; b++) check(!waters(TRAY, tiles[a], tiles[b], tiles[b]), 'two seedlings touching');
   const g = new Game(TRAY, { seed: 1, ...OPTIONS });
   check(tiles.every((s) => !g.isFree(s)), 'a seedling free at the start');
@@ -95,17 +95,17 @@ test("the tray's deals can be won in their own order, which waters every seedlin
   let random = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const g = new Game(TRAY, { seed, ...OPTIONS });
-    equal(bloomsIn(TRAY, g.plan, g.garden.seedlings, g.garden.drinks), 8, `seed ${seed}: blooms picked in the deal's own order`);
+    equal(bloomsIn(TRAY, g.plan, g.garden.seedlings, g.garden.drinks), 6, `seed ${seed}: blooms picked in the deal's own order`);
     while (g.left) g.match(...g.suggest());
     check(g.won, `seed ${seed}: following the hints, not cleared`);
-    equal(`${g.seedlingsIn('picked')} ${row(g)[2]}`, `8 ${8 * POINTS.bloom}`, `seed ${seed}: following the hints, the blooms picked and what they score`);
+    equal(`${g.seedlingsIn('picked')} ${row(g)[2]}`, `6 ${6 * POINTS.bloom}`, `seed ${seed}: following the hints, the blooms picked and what they score`);
     const p = new Game(TRAY, { seed, ...OPTIONS });
     const r = seeded(seed * 41);
     while (p.left && p.pairs().length) p.match(...r.pick(p.pairs()));
     random += p.seedlingsIn('picked');
   }
-  check(random < 60 * 8 * 0.8, `taking pairs at random picked ${random} blooms`);
-  return `60 deals: following the hints, all eight every time; pairs at random, ${(random / 60).toFixed(1)}`;
+  check(random < 60 * 6 * 0.8, `taking pairs at random picked ${random} blooms`);
+  return `60 deals: following the hints, all six every time; pairs at random, ${(random / 60).toFixed(1)}`;
 });
 
 test('a shuffle leaves the seedlings as they were; a board played the same way waters the same', () => {

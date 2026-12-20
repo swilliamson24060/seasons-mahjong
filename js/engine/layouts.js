@@ -2081,341 +2081,283 @@ export const RING = parseLayout('Ring', [
 ]);
 
 // April Showers' first board: the first shower, a rain cloud. Its biggest
-// puff billows up in the middle, raised four high, and a smaller one at its
-// left, over a broad body; beneath it, half a tile below, its raindrops fall
-// in three slanting lines, each drop free from the start. 84 tiles on four
-// layers, nine across and ten and a half down: the gentle first board of
-// the season.
+// puff billows up at the right, raised three high, and a smaller one at its
+// left, over a broad body; beneath it its raindrops fall in three slanting
+// lines, each drop free from the start. 56 tiles on three layers, eight
+// across and nine down: the gentle first board of the season.
 export const CLOUD = parseLayout('Rain cloud', [
   `
-  ....##...
-  .##.###..
-  ########.
-  #########
-  #########
-  .#######.
-  ..v..v..v
-  .+..+..+.
-  .v..v..v.
-  +..+..+..
+  ....##..
+  .##.###.
+  ########
+  ########
+  ..####..
+  .>..#.>.
+  .#.>..#.
+  >..#.>..
+  #.>..#..
   `,
   `
-  ....>....
-  .>..>>...
-  .>..>>>>.
-  .>>>>>>>.
-  ..>>>>>..
+  ....>...
+  .>..>>..
+  >>>>>>>.
+  .>>>>>..
   `,
   `
-  .........
-  ....##...
-  ....##.#.
-  ..#####..
-  `,
-  `
-  .........
-  .........
-  ....>....
+  ........
+  ....>...
   `,
 ]);
 
 // April Showers' second board: umbrella weather, an open umbrella. Its
-// canopy is a dome, peaked at the top in a single tile and rising four high
+// canopy is a dome, peaked at the top in a single tile and rising three high
 // at its middle; its rim is scalloped, five points hanging below it where
-// the ribs end, the outer four two high; and its handle runs down the
-// middle from the middle point, two high, hooked at the foot. The drops of
-// its rain run down the ribs, from the peak to the points (showers.js). 92
-// tiles on four layers, nine across and ten down.
+// the ribs end, the outer four two high; and its handle runs down the middle
+// from the middle point, two high, hooked at the foot. The drops of its rain
+// run down the ribs, from the peak to the points (showers.js). 64 tiles on
+// three layers, eight across and nine down.
 export const UMBRELLA = parseLayout('Umbrella', [
   `
-  ....#....
-  ..#####..
-  .#######.
-  #########
-  #########
-  #.#.#.#.#
-  ....#....
-  ....#....
-  ..#.#....
-  ..###....
+  ...>....
+  ..>>>...
+  .>>>>>..
+  >>>>>>>.
+  ########
+  #.#>.#.#
+  ...>....
+  .>.>....
+  .>>>....
   `,
   `
-  .........
-  ...###...
-  ..#####..
-  .#######.
-  .#######.
-  #.#...#.#
-  ....#....
-  ....#....
-  ....#....
-  ....#....
+  ........
+  ........
+  ..>>>...
+  .>>>>>..
+  .######.
+  #.#..#.#
+  ...>....
+  ...>....
+  ...>....
   `,
   `
-  .........
-  .........
-  ...###...
-  ..#####..
-  ..#####..
-  `,
-  `
-  .........
-  .........
-  .........
-  ...###...
-  ...###...
+  ........
+  ........
+  ...>....
+  ..>>>...
+  ..####..
   `,
 ]);
 
-// April Showers' third board: puddle jumping, a pair of rain boots side by
-// side, their toes to the left, standing in a puddle. Each boot is a shaft
-// three across over a foot four across, two high, with a ridge down the
-// middle of its shaft a layer higher, its cuff higher still, and its toe
-// raised; its sole stands in the puddle, with the arch under it between
-// the ball of the foot and the heel. The puddle lies flat on the table, a
-// tile deep, nine across under the soles and seven below: the splash zone
-// (showers.js). 100 tiles on four layers, nine across and seven down.
+// April Showers' third board: puddle jumping, a pair of rain boots a tile
+// apart, their toes to the left, standing in a puddle. Each boot is a shaft
+// two across and four down over a foot three across, two high, its cuff a
+// layer higher and its heel raised; its sole stands in the puddle, toe and
+// heel, with the arch under it between them. The puddle lies flat on the
+// table, a tile deep, seven across under the soles and five below: the
+// splash zone (showers.js). 66 tiles on three layers, seven across and seven
+// down.
 export const BOOTS = parseLayout('Rain boots', [
   `
-  .###..###
-  .###..###
-  .###..###
-  .###..###
-  ####.####
-  #########
-  .#######.
+  .##..##
+  .##..##
+  .##..##
+  .##..##
+  ###.###
+  #######
+  .#####.
   `,
   `
-  .###..###
-  .###..###
-  .###..###
-  .###..###
-  ####.####
-  ##.#.##.#
+  .##..##
+  .##..##
+  .##..##
+  .##..##
+  ###.###
+  #.#.#.#
   `,
   `
-  ..#....#.
-  ..#....#.
-  ..#....#.
-  ..#....#.
-  ##...##..
-  `,
-  `
-  ..#....#.
+  .##..##
+  .......
+  .......
+  .......
+  ..#...#
   `,
 ]);
 
-// April Showers' fourth board: the rainbow, arching between two clouds.
-// Each of its six bands is a layer, laid along a half ellipse, the violet
-// band on the table on the inside and each band outside it a layer higher
-// and half a tile further out, resting on the one inside it, up to the red
-// band on top, on the outside; its feet stand on a cloud each, puffed up
-// two high. The bands' tiles were placed along their curves on the half
-// tile grid, none overlapping, each resting on the band under it. 104
-// tiles on six layers, nine across and ten and a half down.
+// April Showers' fourth board: the rainbow, arching between two clouds. Each
+// of its six bands is a layer, the violet band on the table on the inside
+// and each band outside it a layer higher and half a tile further out,
+// resting on the one inside it, up to the red band on top, on the outside.
+// Seven across is too narrow for all six to come down to the clouds with
+// room under the arch, so the red and orange bands run off the board's sides
+// above them, and the yellow, green, blue and violet bands stand on a cloud
+// each, puffed up four high. Drawn from the rainbow as it was nine across,
+// its sides trimmed and its feet shortened. 70 tiles on six layers, seven
+// across and eight and a half down.
 export const RAINBOW = parseLayout('Rainbow', [
   `
-  .........
-  .........
-  ....v....
-  ...++....
-  ...v.v...
-  ..+..+...
-  ..+..+...
-  ..+..+...
-  vvvv.vvvv
-  vvvv.vvvv
+  .......
+  .......
+  ...v...
+  ..++...
+  ..v.v..
+  .+..+..
+  vvv.vvv
+  vvv.vvv
   `,
   `
-  .........
-  .........
-  ....#....
-  ...#.#...
-  ..>..>...
-  ..>..>...
-  ..#...#..
-  ..#...#..
-  .........
-  >>>..>>>.
+  .......
+  .......
+  ...#...
+  ..#.#..
+  .>..>..
+  .#...#.
+  .......
+  >>..>>.
   `,
   `
-  .........
-  ....v....
-  ...v.v...
-  ..+..+...
-  ..v...v..
-  ..v...v..
-  .+....+..
-  .+....+..
-  .vv...vv.
-  .........
+  .......
+  ...v...
+  ..v.v..
+  .+..+..
+  .v...v.
+  +....+.
+  vv...vv
+  .......
   `,
   `
-  .........
-  ....#....
-  ..>..>...
-  ..#...#..
-  .>....>..
-  .>....>..
-  .#.....#.
-  .#.....#.
-  .........
-  .........
+  .......
+  ...#...
+  .>..>..
+  .#...#.
+  >....>.
+  #.....#
+  >....>.
+  .......
   `,
   `
-  ....v....
-  ..+..+...
-  ..v...v..
-  .+....+..
-  .v.....v.
-  .v.....v.
-  +......+.
-  +......+.
-  .........
-  .........
+  ...v...
+  .+..+..
+  .v...v.
+  +....+.
+  v.....v
+  .......
+  .......
+  .......
   `,
   `
-  ....#....
-  ..>..>...
-  .>....>..
-  .#.....#.
-  >......>.
-  >......>.
-  #.......#
-  #.......#
-  .........
-  .........
+  ...#...
+  .>..>..
+  >....>.
+  #.....#
+  .......
+  .......
+  .......
+  .......
   `,
 ]);
 
 // April Showers' fifth board: seedlings, a seed tray seen from above. Its
-// soil fills the tray, nine across and eight down, and on it stand eight
-// sprouts, each a seedling with its first leaves raised round it in a
-// cross, staggered so that they fit nine across: three, then two, then
-// three (showers.js). 112 tiles on two layers, nine across and eight down.
+// soil fills the tray, eight across and seven down, and on it stand six
+// sprouts, each a seedling with its first leaves raised round it in a cross:
+// two at the top corners, two in the middle and two at the bottom corners,
+// each leaf touching its own seedling and no other (showers.js). 86 tiles on
+// two layers, eight across and seven down.
 export const TRAY = parseLayout('Seed tray', [
   `
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
   `,
   `
-  .#..#..#.
-  #########
-  .#..#..#.
-  ..#..#...
-  .######..
-  .##.##.#.
-  #########
-  .#..#..#.
+  .#....#.
+  ###..###
+  .##..##.
+  .######.
+  .##..##.
+  ###..###
+  .#....#.
   `,
 ]);
 
 // April Showers' sixth board: the watering can. Its body is a box on the
-// left, five across and seven down with its corners off, rising in steps
-// to five high; its handle arches over it; its spout rises steeply from
-// the body's foot to the rose at the top right; and from the rose a
-// curtain of drops falls down the right, in two lines and the start of a
-// third (showers.js). Placed by a script on the half tile grid, none
-// overlapping. 116 tiles on five layers, nine across and ten down.
+// left, five across and seven down with its bottom corners off, rising in
+// steps to three high; its handle arches over it; its spout rises from the
+// body's foot to the rose at the top right; and from the rose six drops fall
+// down the right, in a line and the start of another (showers.js). 92 tiles
+// on three layers, eight across and nine down.
 export const CAN = parseLayout('Watering can', [
   `
-  .>>....+.
-  >..>...vv
-  #...#....
-  .###..>.#
-  #####.#v#
-  #####.#v#
-  #####>.v#
-  #####>.v#
-  #######v#
-  .###..#.#
+  .###....
+  #...#...
+  #####..#
+  #####..#
+  #####.>.
+  #####.##
+  #####>.#
+  ########
+  .###..##
   `,
   `
-  ..v......
-  +..+...>.
-  .........
-  ++++.....
-  ++++..v..
-  ++++.....
-  ++++.+...
-  ++++.....
-  ++++.....
+  .>>.....
+  ........
+  .vvvv..v
+  .vvvv...
+  .vvvv...
+  .vvvv...
+  .vvvv...
+  .vvvv...
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  .###.....
-  .###.....
-  .###.....
-  .###.....
-  .###.....
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  .++......
-  .++......
-  .++......
-  .++......
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  .........
-  ..#......
-  ..#......
-  ..#......
+  ........
+  ........
+  ........
+  .###....
+  .###....
+  .###....
+  .###....
+  .###....
   `,
 ]);
 
-// April Showers' seventh board: the flower bed, rows of tulips in it,
-// four rows of four, staggered. Each tulip stands on a block two across and
-// two down, its leaves; its head is the block's top two raised, and the top
-// of its head sits between them a layer higher, where the bee lands
-// (showers.js). Below the tulips lies the bed's soil, two rows of nine.
-// 130 tiles on three layers, nine across and ten down.
+// April Showers' seventh board: the flower bed, rows of tulips in it, four
+// rows, of four and three in turn, staggered. Each tulip stands on a block
+// two across and two down, its leaves; its head is the block's top two
+// raised, and the top of its head sits between them a layer higher, where
+// the bee lands (showers.js). Below the tulips lies the bed's soil, a row of
+// eight. 106 tiles on three layers, eight across and nine down.
 export const BED = parseLayout('Flower bed', [
   `
-  ########.
-  ########.
-  .########
-  .########
-  ########.
-  ########.
-  .########
-  .########
-  #########
-  #########
+  ########
+  ########
+  .######.
+  .######.
+  ########
+  ########
+  .######.
+  .######.
+  ########
   `,
   `
-  ########.
-  .........
-  .########
-  .........
-  ########.
-  .........
-  .########
+  ########
+  ........
+  .######.
+  ........
+  ########
+  ........
+  .######.
   `,
   `
-  >.>.>.>..
-  .........
-  .>.>.>.>.
-  .........
-  >.>.>.>..
-  .........
-  .>.>.>.>.
+  >.>.>.>.
+  ........
+  .>.>.>..
+  ........
+  >.>.>.>.
+  ........
+  .>.>.>..
   `,
 ]);
 
@@ -2533,53 +2475,65 @@ export const UPRIGHT_TURTLE = parseLayout('Turtle', [
 // April Showers' eighth board: May Day, a May basket brimming with flowers,
 // hung on the door by its handle. The handle arches over the flowers with a
 // window under it, a ribbon bow tied at its top; the flowers are heaped in
-// the arch over the rim, six high in the middle, with leaves at their edges;
-// and the basket is woven, round-bellied, its rim two high (showers.js has
-// its parts, for its look). The full set of 144 tiles on six layers, nine
-// across and ten down.
+// the arch over the rim, four high at its sides and five in the middle, and
+// on the lower row two more, half a tile either side of the middle, six
+// high, rather than a stack six high beside one five high, which would hide
+// the numbers of the tiles at its foot; leaves are at their sides; and the
+// basket is woven, its rim three high and its body four, each course of the
+// weave half a tile over from the one under it (showers.js has its parts,
+// for its look). The full set of 144 tiles on six layers, seven across and
+// eight down, as Valentine's ring is.
 export const BASKET = parseLayout('May basket', [
   `
-  ..v###v..
-  .v.....v.
-  v.#####.v
-  .#######.
-  #########
-  #########
-  #########
-  #########
-  >>>>>>>>.
-  .#######.
+  ..###..
+  .#...#.
+  #######
+  #######
+  #######
+  #######
+  #######
+  .#####.
   `,
   `
-  ...>>....
-  ..++++...
-  .++++++..
-  .........
-  #########
-  >>>>>>>>.
-  >>>>>>>>.
-  >>>>>>>>.
-  .#######.
+  ..>>...
+  .#...#.
+  #######
+  #######
+  #######
+  >>>>>>.
+  >>>>>>.
+  .>>>>..
   `,
   `
-  ....#....
-  .........
-  ..#####..
-  ..#####..
+  ...#...
+  .......
+  .#####.
+  .#####.
+  #######
+  .#####.
+  .#####.
+  ..###..
   `,
   `
-  .........
-  .........
-  ..++++...
+  ...#...
+  .......
+  .#####.
+  .#####.
+  .......
+  .>>>>..
+  .>>>>..
   `,
   `
-  .........
-  .........
-  ...###...
+  .......
+  .......
+  ..###..
+  ..###..
   `,
   `
-  .........
-  ...++....
+  .......
+  .......
+  .......
+  ..>>...
   `,
 ]);
 

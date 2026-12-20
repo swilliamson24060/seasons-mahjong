@@ -62,19 +62,19 @@ test('a deal foraging takes first the tulip the bee is on, if it is free, and la
   equal(honeyIn(tulips, [[5, 4]], all, 3, bee).honey, 1, 'the honey an order makes');
 });
 
-test('the seventh chapter is the flower bed: 130 tiles on three layers, nine across, sixteen tulips in staggered rows, each a head raised over its leaves, over two rows of soil', () => {
+test('the seventh chapter is the flower bed: 106 tiles on three layers, eight across, fourteen tulips in staggered rows, each a head raised over its leaves, over a row of soil', () => {
   equal(SEVENTH.name, 'The seventh chapter', "the seventh chapter's name");
   equal(SEVENTH.title, 'The flower bed', "the seventh chapter's title");
   equal(showerOf(BED), SEVENTH, "the bed's chapter");
-  equal(BED.count, 130, 'tiles');
-  equal(BED.width / 2, 9, 'tiles across');
-  equal(BED.height / 2, 10, 'tiles down');
+  equal(BED.count, 106, 'tiles');
+  equal(BED.width / 2, 8, 'tiles across');
+  equal(BED.height / 2, 9, 'tiles down');
   equal(BED.depth, 3, 'layers');
   check(BED.count > CAN.count, 'no more tiles than the watering can');
   const tulips = tulipsOf(BED, OPTIONS.bees.tops);
-  equal(tulips.length, 16, 'tulips');
+  equal(tulips.length, 14, 'tulips');
   for (const t of tulips) equal(BED.below[t].filter((j) => BED.z[j] === 1).length, 2, "a tulip's top not resting on the two halves of its head");
-  equal([...BED.x.keys()].filter((i) => BED.z[i] === 0 && BED.y[i] >= 16).length, 18, 'the soil, two rows of nine');
+  equal([...BED.x.keys()].filter((i) => BED.z[i] === 0 && BED.y[i] >= 16).length, 8, 'the soil, a row of eight');
   const g = new Game(BED, { seed: 1, ...OPTIONS });
   check(tulips.every((t) => g.isFree(t)), 'a tulip not free at the start');
 });
@@ -83,17 +83,17 @@ test("the bed's deals can be won in their own order, which makes honey at every 
   let random = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const g = new Game(BED, { seed, ...OPTIONS });
-    equal(honeyIn(g.tulips, g.plan, new Uint8Array(BED.count).fill(1), seed).honey, 16, `seed ${seed}: honey in the deal's own order`);
+    equal(honeyIn(g.tulips, g.plan, new Uint8Array(BED.count).fill(1), seed).honey, 14, `seed ${seed}: honey in the deal's own order`);
     while (g.left) g.match(...g.suggest());
     check(g.won, `seed ${seed}: following the hints, not cleared`);
-    equal(`${g.honey} ${row(g)[2]}`, `16 ${16 * POINTS.honey}`, `seed ${seed}: following the hints, the honey and what it scores`);
+    equal(`${g.honey} ${row(g)[2]}`, `14 ${14 * POINTS.honey}`, `seed ${seed}: following the hints, the honey and what it scores`);
     const p = new Game(BED, { seed, ...OPTIONS });
     const r = seeded(seed * 47);
     while (p.left && p.pairs().length) p.match(...r.pick(p.pairs()));
     random += p.honey;
   }
-  check(random < 60 * 16 * 0.5, `taking pairs at random made ${random} honey`);
-  return `60 deals: following the hints, honey at all sixteen every time; pairs at random, ${(random / 60).toFixed(1)}`;
+  check(random < 60 * 14 * 0.5, `taking pairs at random made ${random} honey`);
+  return `60 deals: following the hints, honey at all fourteen every time; pairs at random, ${(random / 60).toFixed(1)}`;
 });
 
 test('a shuffle leaves the bee where she was; a board played the same way sees the same bee', () => {

@@ -59,22 +59,23 @@ test('a deal keeping out of the puddle takes two tiles out of it together while 
   equal(dryFirst(POND, 2)([5, 2]).join(), '5,2', 'the free tiles to try, all in the puddle');
 });
 
-test("the third chapter is puddle jumping, a pair of rain boots standing in a puddle: 100 tiles on four layers, nine across, the boots' soles in the puddle, which lies flat, sixteen tiles", () => {
+test("the third chapter is puddle jumping, a pair of rain boots standing in a puddle: 66 tiles on three layers, seven across, the boots a tile apart, their soles in the puddle, which lies flat, twelve tiles", () => {
   equal(THIRD.name, 'The third chapter', "the third chapter's name");
   equal(THIRD.title, 'Puddle jumping', "the third chapter's title");
   equal(showerOf(BOOTS), THIRD, "the boots' chapter");
-  equal(BOOTS.count, 100, 'tiles');
-  equal(BOOTS.width / 2, 9, 'tiles across');
+  equal(BOOTS.count, 66, 'tiles');
+  equal(BOOTS.width / 2, 7, 'tiles across');
   equal(BOOTS.height / 2, 7, 'tiles down');
-  equal(BOOTS.depth, 4, 'layers');
+  equal(BOOTS.depth, 3, 'layers');
   check(BOOTS.count > UMBRELLA.count, 'no more tiles than the umbrella');
   const puddle = puddleOf(BOOTS);
-  equal(puddle.length, 16, "the puddle's tiles");
+  equal(puddle.length, 12, "the puddle's tiles");
   check(puddle.every((i) => BOOTS.z[i] === 0) && puddle.every((i) => BOOTS.above[i].every((j) => !puddle.includes(j))), 'the puddle not lying flat');
   // The soles stand on the puddle's top row, the arch under each foot
   // and the gap between the boots open to it.
+  equal([...BOOTS.x.keys()].filter((i) => BOOTS.z[i] === 0 && BOOTS.y[i] === EDGE - 2).map((i) => BOOTS.x[i]).join(), '0,2,4,8,10,12', 'the feet, the boots a tile apart');
   const soles = [...BOOTS.x.keys()].filter((i) => BOOTS.z[i] === 1 && BOOTS.y[i] === EDGE);
-  equal(soles.map((i) => BOOTS.x[i]).join(), '0,2,6,10,12,16', 'the soles');
+  equal(soles.map((i) => BOOTS.x[i]).join(), '0,4,8,12', 'the soles, toe and heel');
   check(soles.every((i) => puddle.some((j) => BOOTS.above[j].includes(i))), 'a sole not standing in the puddle');
 });
 
@@ -83,11 +84,11 @@ test("the boots' deals can be won in their own order, which keeps the puddle til
   let patient = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const g = new Game(BOOTS, { seed, ...OPTIONS });
-    equal(runsIn(BOOTS, g.plan, EDGE).join(), '8', `seed ${seed}: the runs of splashes in the deal's own order`);
-    check(g.plan.slice(-8).every(([a, b]) => isSplash(BOOTS, a, b, EDGE)), `seed ${seed}: the deal's own order not leaving the puddle till last`);
+    equal(runsIn(BOOTS, g.plan, EDGE).join(), '6', `seed ${seed}: the runs of splashes in the deal's own order`);
+    check(g.plan.slice(-6).every(([a, b]) => isSplash(BOOTS, a, b, EDGE)), `seed ${seed}: the deal's own order not leaving the puddle till last`);
     while (g.left) g.match(...g.suggest());
     check(g.won, `seed ${seed}: following the hints, not cleared`);
-    equal(`${g.splashBest} ${row(g)[2]}`, `8 ${36 * POINTS.splash}`, `seed ${seed}: following the hints, the best run and what the splashes score`);
+    equal(`${g.splashBest} ${row(g)[2]}`, `6 ${21 * POINTS.splash}`, `seed ${seed}: following the hints, the best run and what the splashes score`);
     // splashing whenever a pair from the puddle can be had, and otherwise
     // taking pairs at random
     const h = new Game(BOOTS, { seed, ...OPTIONS });
@@ -100,7 +101,7 @@ test("the boots' deals can be won in their own order, which keeps the puddle til
     patient += g.splashHeights * POINTS.splash;
   }
   check(greedy < patient * 0.6, `splashing as soon as a pair can be had scored ${greedy}, keeping the puddle till last ${patient}`);
-  return `60 deals: following the hints, 360 every time; splashing as soon as a pair can be had, ${(greedy / 60).toFixed(0)}`;
+  return `60 deals: following the hints, ${21 * POINTS.splash} every time; splashing as soon as a pair can be had, ${(greedy / 60).toFixed(0)}`;
 });
 
 test('a shuffle leaves the run as it was and deals what is left of the puddle to go last; a board played the same way splashes the same', () => {

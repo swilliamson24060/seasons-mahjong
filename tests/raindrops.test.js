@@ -66,24 +66,24 @@ test("a deal catching the rain takes the tile a drop is on first, and last the t
   equal(catching(RIBS, 2, 1, 0, [{ rib: 0, at: 0, state: 'caught' }])(free, present, []).join(), free.join(), 'with no drop running');
 });
 
-test("the second chapter is umbrella weather, an open umbrella: 92 tiles on four layers, nine across, its canopy peaked at the top, its rim scalloped in five points, its handle hooked at the foot, and the drops' five ribs fanning out from the peak to the points", () => {
+test("the second chapter is umbrella weather, an open umbrella: 64 tiles on three layers, eight across, its canopy peaked at the top, its rim scalloped in five points, its handle hooked at the foot, and the drops' five ribs fanning out from the peak to the points", () => {
   equal(SECOND.name, 'The second chapter', "the second chapter's name");
   equal(SECOND.title, 'Umbrella weather', "the second chapter's title");
   equal(showerOf(UMBRELLA), SECOND, "the umbrella's chapter");
-  equal(UMBRELLA.count, 92, 'tiles');
-  equal(UMBRELLA.width / 2, 9, 'tiles across');
-  equal(UMBRELLA.height / 2, 10, 'tiles down');
-  equal(UMBRELLA.depth, 4, 'layers');
+  equal(UMBRELLA.count, 64, 'tiles');
+  equal(UMBRELLA.width / 2, 8, 'tiles across');
+  equal(UMBRELLA.height / 2, 9, 'tiles down');
+  equal(UMBRELLA.depth, 3, 'layers');
   check(UMBRELLA.count > CLOUD.count, 'no more tiles than the first shower');
   // In half tiles: a tile at x covers x to x + 2 across, its row y to y + 2.
-  equal(across(UMBRELLA, 0).join(), '8', 'the peak, a single tile');
-  equal(across(UMBRELLA, 8).join(), '0,2,4,6,8,10,12,14,16', 'the canopy at its widest');
-  equal(across(UMBRELLA, 10).join(), '0,4,8,12,16', "the rim's five points");
-  equal(across(UMBRELLA, 10, 1).join(), '0,4,12,16', 'the outer four points, two high');
-  for (const y of [12, 14, 16, 18]) check(across(UMBRELLA, y, 0).includes(8) && across(UMBRELLA, y, 1).join() === '8', `the handle, two high, ${y} half tiles down`);
-  equal(across(UMBRELLA, 18).join(), '4,6,8', "the hook's foot");
-  equal(across(UMBRELLA, 16).join(), '4,8', "the hook's tip, beside the handle");
-  equal(Math.max(...[...UMBRELLA.z.keys()].filter((i) => UMBRELLA.z[i] === 3).map((i) => UMBRELLA.x[i])) - Math.min(...[...UMBRELLA.z.keys()].filter((i) => UMBRELLA.z[i] === 3).map((i) => UMBRELLA.x[i])), 4, 'the top of the dome, three across');
+  equal(across(UMBRELLA, 0).join(), '7', 'the peak, a single tile');
+  equal(across(UMBRELLA, 8).join(), '0,2,4,6,8,10,12,14', 'the canopy at its widest');
+  equal(across(UMBRELLA, 10).join(), '0,4,7,10,14', "the rim's five points");
+  equal(across(UMBRELLA, 10, 1).join(), '0,4,10,14', 'the outer four points, two high');
+  for (const y of [12, 14, 16]) check(across(UMBRELLA, y, 0).includes(7) && across(UMBRELLA, y, 1).join() === '7', `the handle, two high, ${y} half tiles down`);
+  equal(across(UMBRELLA, 16).join(), '3,5,7', "the hook's foot");
+  equal(across(UMBRELLA, 14).join(), '3,7', "the hook's tip, beside the handle");
+  equal([4, 6, 8].map((y) => across(UMBRELLA, y, 2).join()).join(' '), '7 5,7,9 4,6,8,10', 'the dome, three high, rising to a tile under the peak');
 
   const { every, ribs } = OPTIONS.raindrops;
   equal(every, 4, 'matches between drops');
@@ -91,28 +91,28 @@ test("the second chapter is umbrella weather, an open umbrella: 92 tiles on four
   const start = all(UMBRELLA);
   const spots = ribsOf(UMBRELLA, ribs);
   ribs.forEach((rib, r) => {
-    equal(rib[0].join(), '4,0', `rib ${r}, from the peak`);
+    equal(rib[0].join(), '3.5,0', `rib ${r}, from the peak`);
     rib.forEach(([, y], k) => equal(y, k, `rib ${r}'s place ${k}, a row down from the one before`));
     spots[r].forEach((spot, k) => check(topOf(spot, start) >= 0, `rib ${r}'s place ${k}, over no tile`));
   });
-  equal(ribs.map((rib) => rib.at(-1)[0]).join(), '0,2,4,6,8', 'the ribs ending at the five points');
+  equal(ribs.map((rib) => rib.at(-1)[0] * 2).join(), across(UMBRELLA, 10).join(), 'the ribs ending at the five points');
 });
 
-test("the umbrella's deals can be won in their own order, which catches at least ten of the eleven drops; following the hints catches as many, while a player taking pairs at random catches few", () => {
+test("the umbrella's deals can be won in their own order, which catches at least six of the seven drops; following the hints catches as many, while a player taking pairs at random catches few", () => {
   let own = 0;
   let hinted = 0;
   let random = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const g = new Game(UMBRELLA, { seed, ...OPTIONS });
     const n = caughtIn(g.rain.ribs, OPTIONS.raindrops.every, seed, g.plan, all(UMBRELLA));
-    check(n >= 10, `seed ${seed}: the deal's own order catches only ${n} drops`);
+    check(n >= 6, `seed ${seed}: the deal's own order catches only ${n} drops`);
     own += n;
     while (g.left) g.match(...g.suggest());
     check(g.won, `seed ${seed}: following the hints, not cleared`);
-    equal(g.dropsLanded, 11, `seed ${seed}: drops landed`);
-    check(g.dropsCaught >= 10, `seed ${seed}: following the hints caught only ${g.dropsCaught}`);
+    equal(g.dropsLanded, 7, `seed ${seed}: drops landed`);
+    check(g.dropsCaught >= 6, `seed ${seed}: following the hints caught only ${g.dropsCaught}`);
     hinted += g.dropsCaught;
-    equal(row(g)[1], `${g.dropsCaught} of 11 caught`, `seed ${seed}: the raindrops, told`);
+    equal(row(g)[1], `${g.dropsCaught} of 7 caught`, `seed ${seed}: the raindrops, told`);
     equal(row(g)[2], g.dropsCaught * POINTS.raindrop, `seed ${seed}: what the raindrops score`);
     const p = new Game(UMBRELLA, { seed, ...OPTIONS });
     const r = seeded(seed * 31);
@@ -120,7 +120,7 @@ test("the umbrella's deals can be won in their own order, which catches at least
     random += p.dropsCaught;
   }
   check(random < hinted / 2, `taking pairs at random caught ${random}, following the hints ${hinted}`);
-  return `60 deals: their own orders catch ${(own / 60).toFixed(2)} of 11 drops, following the hints ${(hinted / 60).toFixed(2)}, and pairs at random ${(random / 60).toFixed(2)}`;
+  return `60 deals: their own orders catch ${(own / 60).toFixed(2)} of 7 drops, following the hints ${(hinted / 60).toFixed(2)}, and pairs at random ${(random / 60).toFixed(2)}`;
 });
 
 test('a drop lands on the peak as the board starts and every four matches; a pair with the tile it is on catches it; an undo takes back a catch, a drip and a landing; and a shuffle leaves the drops where they are', () => {

@@ -64,25 +64,25 @@ test('a deal pouring the can tries first two drops with water in the can, or els
   equal(pouring(LITTLE, PARTS, 2)([8, 4, 0, 5], all, []).join(), '8,0,4,5', 'the free tiles to try, the can empty and one tile of its body free');
 });
 
-test('the sixth chapter is the watering can: 116 tiles on five layers, nine across, its body a box rising in steps, its handle arching over it, its spout rising to the rose, and fourteen drops falling from it', () => {
+test('the sixth chapter is the watering can: 92 tiles on three layers, eight across, its body a box rising in steps, its handle arching over it, its spout rising to the rose, and six drops falling from it', () => {
   equal(SIXTH.name, 'The sixth chapter', "the sixth chapter's name");
   equal(SIXTH.title, 'The watering can', "the sixth chapter's title");
   equal(showerOf(CAN), SIXTH, "the can's chapter");
-  equal(CAN.count, 116, 'tiles');
-  equal(CAN.width / 2, 9, 'tiles across');
-  equal(CAN.height / 2, 10, 'tiles down');
-  equal(CAN.depth, 5, 'layers');
+  equal(CAN.count, 92, 'tiles');
+  equal(CAN.width / 2, 8, 'tiles across');
+  equal(CAN.height / 2, 9, 'tiles down');
+  equal(CAN.depth, 3, 'layers');
   check(CAN.count > TRAY.count, 'no more tiles than the seed tray');
   const { body, drops, most } = OPTIONS.pour;
   equal(most, 5, 'the most the can holds');
   const tiles = [...CAN.x.keys()];
   const of = (part) => tiles.filter((i) => partOf(CAN, i, { body, drops }) === part);
-  equal(of('body').length, 81, "the body's tiles");
-  equal(of('drops').length, 14, 'the drops');
+  equal(of('body').length, 72, "the body's tiles");
+  equal(of('drops').length, 6, 'the drops');
   check(of('drops').every((i) => CAN.z[i] === 0), 'a drop raised');
   check(of('drops').every((i) => CAN.x[i] >= 12), 'a drop not to the right of the body');
   const g = new Game(CAN, { seed: 1, ...OPTIONS });
-  check(of('drops').filter((i) => g.isFree(i)).length >= 7, 'fewer than half the drops free at the start');
+  check(of('drops').filter((i) => g.isFree(i)).length >= 3, 'fewer than half the drops free at the start');
   check(of('body').some((i) => g.isFree(i)), 'none of the body free at the start');
 });
 
@@ -91,18 +91,18 @@ test("the can's deals can be won in their own order, which pours every pair of d
   let dry = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const g = new Game(CAN, { seed, ...OPTIONS });
-    equal(pourIn(CAN, g.plan, g.can, g.canMost).pours, 7, `seed ${seed}: pours in the deal's own order`);
+    equal(pourIn(CAN, g.plan, g.can, g.canMost).pours, 3, `seed ${seed}: pours in the deal's own order`);
     while (g.left) g.match(...g.suggest());
     check(g.won, `seed ${seed}: following the hints, not cleared`);
-    equal(`${g.pours} ${g.dryPours} ${row(g)[2]}`, `7 0 ${7 * POINTS.pour}`, `seed ${seed}: following the hints, the pours, those dry and what they score`);
+    equal(`${g.pours} ${g.dryPours} ${row(g)[2]}`, `3 0 ${3 * POINTS.pour}`, `seed ${seed}: following the hints, the pours, those dry and what they score`);
     const p = new Game(CAN, { seed, ...OPTIONS });
     const r = seeded(seed * 43);
     while (p.left && p.pairs().length) p.match(...r.pick(p.pairs()));
     random += p.pours;
     dry += p.dryPours;
   }
-  check(random < 60 * 7 * 0.7 && dry > 0, `taking pairs at random poured ${random}, ${dry} dry`);
-  return `60 deals: following the hints, all seven pours every time; pairs at random, ${(random / 60).toFixed(1)} pours and ${(dry / 60).toFixed(1)} dry`;
+  check(random < 60 * 3 * 0.7 && dry > 0, `taking pairs at random poured ${random}, ${dry} dry`);
+  return `60 deals: following the hints, all three pours every time; pairs at random, ${(random / 60).toFixed(1)} pours and ${(dry / 60).toFixed(1)} dry`;
 });
 
 test('a shuffle leaves the can as it was; a board played the same way pours the same', () => {
