@@ -66,7 +66,7 @@ test("the marching band's deals keep in step in their own order and win, followi
     least = Math.min(least, g.marchSteps);
     total += g.marchSteps;
   }
-  check(least >= 40, `a deal's own order keeping in step only ${least} times of 50`);
+  check(least >= 36, `a deal's own order keeping in step only ${least} times of 45`);
   let hinted = 0;
   for (let seed = 1; seed <= 8; seed++) {
     const g = new Game(BAND, { seed, ...OPTIONS });
@@ -77,14 +77,14 @@ test("the marching band's deals keep in step in their own order and win, followi
     }
     hinted += g.marchSteps;
   }
-  check(hinted / 8 >= 45, `the hints keeping in step only ${hinted / 8} times a board`);
+  check(hinted / 8 >= 40, `the hints keeping in step only ${hinted / 8} times a board`);
   const g = new Game(BAND, { seed: 4, ...OPTIONS });
   for (const [a, b] of g.plan.slice(0, 15)) g.match(a, b);
   const foot = g.marchFoot;
   check(g.shuffle(), 'the shuffle');
   equal(g.marchFoot, foot, 'the foot moved by the shuffle');
-  check(stepsIn(BAND, g.line, foot) >= 25, `the shuffle's new deal keeping in step only ${stepsIn(BAND, g.line, foot)} times of 35`);
+  check(stepsIn(BAND, g.line, foot) >= 21, `the shuffle's new deal keeping in step only ${stepsIn(BAND, g.line, foot)} times of 30`);
   for (const [a, b] of g.line.slice()) check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
   check(g.won, "the shuffle's new deal not won");
-  return `${(total / 100).toFixed(1)} steps in step of 50 pairs in a deal's own order, ${least} at the least; ${(hinted / 8).toFixed(1)} following the hints`;
+  return `${(total / 100).toFixed(1)} steps in step of 45 pairs in a deal's own order, ${least} at the least; ${(hinted / 8).toFixed(1)} following the hints`;
 });

@@ -2,9 +2,8 @@ import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY, BALLOON, FIREWORKS } from 
 
 // Independence Day: the parade, eight boards from the fife and drum at its
 // head to the fireworks after dark, a float or a band of marchers each, to
-// be reached in turn as the beach season's chapters are. The boards are to
-// grow from 84 tiles to the full set of 144, nine across, but for the
-// marching band, eight across, so that no tile lies on its middle. The
+// be reached in turn as the beach season's chapters are. The boards grow
+// from 78 tiles to the full set of 144, none more than eight across. The
 // first, the fife and drum, is the gentle start, with no twist; on the
 // second, the flag, the marchers count off, one to nine, a pair of the
 // next number in turn counting off (engine/countoff.js); on the third, the
@@ -34,11 +33,11 @@ import { FIFEDRUM, FLAG, BAND, BELL, ENGINE, LIBERTY, BALLOON, FIREWORKS } from 
 // the middle of it.
 export function drumPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (y === 20) return x >= 6 && x <= 10 ? 'fife-hole' : 'fife';
-  if (y < 6) return y === 0 ? 'drumstick-tip' : 'drumstick';
-  if (y === 6 || y === 16) return 'drum-hoop';
+  if (y === 16) return x >= 4 && x <= 10 ? 'fife-hole' : 'fife';
+  if (y < 4) return y === 0 ? 'drumstick-tip' : 'drumstick';
+  if (y === 4 || y === 12) return 'drum-hoop';
   if (z === 2) return 'drum-eagle';
-  const row = (y - 6) / 2;
+  const row = (y - 4) / 2;
   const col = x / 2;
   return (col + row) % 4 === 0 || (col - row + 40) % 4 === 0 ? 'drum-rope' : 'drum-shell';
 }
@@ -49,7 +48,7 @@ export function drumPart(L, i) {
 // stripes, red and white by turns from the top.
 export function flagPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (y === 20) return 'flag-stand';
+  if (y === 16) return 'flag-stand';
   if (x === 0) return y === 0 ? 'finial' : 'flagpole';
   if (z === 2) return 'flag-star';
   if (x <= 8 && y <= 8) return 'canton';
@@ -63,9 +62,8 @@ export function flagPart(L, i) {
 export function bandPart(L, i) {
   const [y, z] = [L.y[i], L.z[i]];
   if (y === 0) return 'shako';
-  if (y === 20) return 'band-shoe';
-  if (y === 18) return 'band-spat';
-  if (y >= 14) return 'band-trousers';
+  if (y === 16) return z > 0 ? 'band-spat' : 'band-shoe';
+  if (y === 14) return 'band-trousers';
   if (z >= 2) return 'bass-star';
   return z === 1 ? 'bass-head' : 'drum-hoop';
 }
@@ -79,9 +77,9 @@ export function bellPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
   if (y === 0) return 'yoke';
   if (y === 2) return 'bell-crown';
-  if (y === 20) return ['bunting-red', 'bunting-white', 'bunting-blue'][(x / 2) % 3];
+  if (y === 16) return ['bunting-red', 'bunting-white', 'bunting-blue'][(x / 2) % 3];
   if (y === 6) return 'bell-band';
-  if (y >= 14) return 'bell-lip';
+  if (y >= 10) return 'bell-lip';
   return z > 0 ? 'bell-face' : 'bell-side';
 }
 
@@ -95,18 +93,18 @@ export function enginePart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
   const col = x / 2;
   const row = y / 2;
-  if (row === 10) return 'wheel';
-  if (row < 5) return z > 0 ? 'ladder-rung' : 'ladder';
-  if (row === 8 && z === 2) return 'engine-stripe';
-  if (col >= 6) {
-    if (row === 5) return z === 2 ? 'light-bar' : 'cab';
-    if (row === 6 && col > 6) return 'cab-window';
-    if (row === 9 && col === 8) return z > 0 ? 'fire-bell' : 'bumper';
+  if (row === 8) return 'wheel';
+  if (row < 3) return z > 0 ? 'ladder-rung' : 'ladder';
+  if (row === 6 && z === 2) return 'engine-stripe';
+  if (col >= 5) {
+    if (row === 3) return z === 2 ? 'light-bar' : 'cab';
+    if (row === 4 && z === 2) return 'cab-window';
+    if (row === 7 && col === 7) return z > 0 ? 'fire-bell' : 'bumper';
     return 'cab';
   }
-  if (row === 5) return 'turntable';
-  if (row === 6 && z === 2) return 'engine-rail';
-  return z === 1 ? 'compartment' : 'engine-red';
+  if (row === 3) return 'turntable';
+  if (row === 4 && z === 2) return 'engine-rail';
+  return z > 0 ? 'compartment' : 'engine-red';
 }
 
 // Lady Liberty's look, each tile's part by where it is: the torch's flame,
@@ -117,32 +115,32 @@ export function enginePart(L, i) {
 // the float's deck, hung with bunting, raised in the middle.
 export function libertyPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  const col = x / 2;
+  const col = x >> 1;
   const row = y / 2;
-  if (row === 10) return z > 0 ? 'liberty-plinth' : ['bunting-red', 'bunting-white', 'bunting-blue'][col % 3];
+  if (row === 8) return z > 0 ? 'liberty-plinth' : ['bunting-red', 'bunting-white', 'bunting-blue'][col % 3];
   if (col === 1 && row <= 1) return 'liberty-flame';
   if (col === 1 && row === 2) return 'liberty-torch';
-  if ((col === 1 && row === 3) || (col === 2 && row === 4)) return 'liberty-arm';
+  if (col === 2 && row === 3) return 'liberty-arm';
   if (row === 1 || (row === 2 && (col === 3 || col === 7))) return 'liberty-ray';
   if (row === 2) return 'liberty-crown';
   if (row === 3) return 'liberty-face';
-  if (col >= 7 && row >= 4 && row <= 7) return 'liberty-tablet';
-  if (row === 9) return z === 0 && (col <= 2 || col >= 6) ? 'liberty-chain' : 'liberty-robe';
+  if (col >= 7 && row >= 4 && row <= 6) return 'liberty-tablet';
+  if (row === 7) return z === 0 && (col <= 1 || col >= 6) ? 'liberty-chain' : 'liberty-robe';
   return z === 1 ? 'liberty-fold' : 'liberty-robe';
 }
 
 // The big balloon's look, each tile's part by where it is, in half tiles:
 // Uncle Sam's top hat, its top pale; its crown in red and white stripes,
-// running up it; the band round its foot blue, the stars raised on it
-// white; and its brim navy; and below, the street grey, the handlers
-// standing in it in gold.
+// running up it; the band round its foot blue, the stars on it white;
+// and its brim navy; and below, the street grey, the handlers standing in
+// it in gold.
 export function hatPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (y === 20) return z > 0 ? 'handler' : 'street';
-  if (y === 16) return 'hat-brim';
+  if (y === 16) return z > 0 ? 'handler' : 'street';
+  if (y === 12) return 'top-hat-brim';
   if (y === 0) return 'hat-top';
-  if (y === 14) return z === 3 || (z === 1 && (x === 4 || x === 12)) ? 'hat-star' : 'hat-band';
-  return (x / 2) % 2 ? 'hat-white' : 'hat-red';
+  if (y === 10) return z === 2 && (x === 3 || x === 7 || x === 11) ? 'hat-star' : 'hat-band';
+  return ((x - 3) / 2) % 2 ? 'hat-white' : 'hat-red';
 }
 
 // The fireworks' look, each tile's part by where it is, in half tiles: the
@@ -156,17 +154,16 @@ export function hatPart(L, i) {
 // its reflection in the river and the windows (game.css).
 export function fireworksPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (y >= 18) return z >= 2 ? 'reflection' : 'river';
-  if (y === 10 && x === 16) return 'steeple';
-  if (y === 12) return 'roof';
-  if (y >= 14) {
-    if (y === 14 && !L.above[i].length) return 'window';
+  if (y === 16) return z >= 2 ? 'reflection' : 'river';
+  if (y === 10) return z === 2 ? 'steeple' : 'roof';
+  if (y >= 12) {
+    if (y === 12 && !L.above[i].length) return 'window';
     return x <= 4 ? 'brick' : x <= 10 ? 'clapboard' : 'stone';
   }
-  const [dx, dy] = [x - 8, y - 6];
-  if (z >= 2 && Math.abs(dx) <= 2 && Math.abs(dy) <= 2) return 'burst-core';
-  if (y === 0 || y === 10 || Math.abs(dx) === 6) return 'burst-white';
-  return dx === 0 || dy === 0 ? 'burst-red' : 'burst-blue';
+  const [dx, dy] = [x - 7, y - 4];
+  if (z === 2 && Math.abs(dx) <= 3 && Math.abs(dy) <= 2) return 'burst-core';
+  if (y === 0 || y === 8 || Math.abs(dx) === 7) return 'burst-white';
+  return Math.abs(dx) === 1 || dy === 0 ? 'burst-red' : 'burst-blue';
 }
 
 export const INDEPENDENCE = [
@@ -203,7 +200,7 @@ export const INDEPENDENCE = [
     name: 'The fourth chapter',
     title: 'The Liberty Bell',
     layout: BELL,
-    rules: { treats: false, ghostsFloat: false, crack: { every: 3, lip: 16, crown: 2 } },
+    rules: { treats: false, ghostsFloat: false, crack: { every: 3, lip: 12, crown: 2 } },
     look: bellPart,
     sky: ['#7eb0e0', '#12264a'],
     text: "Here comes the Liberty Bell on its float, the bell that rang for the Declaration of Independence. Its famous crack creeps up from the lip, a tile every three matches: take the tile at its tip, in a pair, and you drill the crack to a stop, as the bell's founders did, for 20 points 🔔. Let it climb past the crown and the bell's cracked through. Either way, a new crack starts at the lip.",

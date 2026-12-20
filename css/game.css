@@ -2381,8 +2381,9 @@ body.covered #board {
 
 /* Independence Day's big balloon, Uncle Sam's top hat: its top pale; its
    crown in red and white stripes; the band round its foot blue, the stars
-   raised on it white; and its brim navy; and below it, the street grey,
-   the handlers standing in it in gold. */
+   on it white; and its brim navy, a top hat's, apart from Labor Day's hard
+   hat's yellow brim; and below it, the street grey, the handlers standing
+   in it in gold. */
 .tile[data-look='hat-top'] {
   --face-1: #ffffff;
   --face-2: #cdd3de;
@@ -2408,7 +2409,7 @@ body.covered #board {
   --face-2: #d8e2f0;
 }
 
-.tile[data-look='hat-brim'] {
+.tile[data-look='top-hat-brim'] {
   --face-1: #dfe6f2;
   --face-2: #1d2f5c;
 }

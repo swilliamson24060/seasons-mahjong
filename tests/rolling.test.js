@@ -20,7 +20,7 @@ const LITTLE = parseLayout('little', ['####\n####']);
 test('a board rolls in a column at a time from the front, its right, to the back, the columns still to come off it, the next after `every` matches, and the board drawn to the left while they come', () => {
   const cols = columnsOf(LITTLE);
   equal(cols.map((c) => c.join(' ')).join(', '), '3 7, 2 6, 1 5, 0 4', 'the columns, from the front');
-  equal(columnsOf(ENGINE).map((c) => c.length).join(), '12,14,12,13,13,13,15,14,10', "the fire engine's columns, from its cab back");
+  equal(columnsOf(ENGINE).map((c) => c.length).join(), '14,15,9,13,14,16,15,12', "the fire engine's columns, from its cab back");
   let roll = firstRoll(cols, { start: 2, every: 2 });
   equal(`${roll.in} ${roll.wait}`, '2 2', 'two columns in, and two matches until the next');
   equal(ones(toCome(LITTLE, cols, roll)), '0,1,4,5', 'the tiles still to come');
@@ -78,15 +78,15 @@ test('with no pair left to take while columns are still to come, the next rolls 
   equal(`${none.rolledEarly} ${none.rollLeft} ${none.untilRoll}`, '1 1 3', 'no pair at the start, and no column rolled in at once');
 });
 
-test("the fire engine's deals win in their own order, each column rolling in on time, all of it in after eighteen matches; the hints win; and a shuffle with columns still to come deals them too, and still wins", () => {
+test("the fire engine's deals win in their own order, each column rolling in on time, all of it in after fifteen matches; the hints win; and a shuffle with columns still to come deals them too, and still wins", () => {
   let free = 0;
   for (let seed = 1; seed <= 100; seed++) {
     const g = new Game(ENGINE, { seed, ...OPTIONS });
-    if (seed === 1) equal(`${g.rollLeft} ${g.untilRoll} ${g.rollShift} ${g.present.reduce((n, p) => n + p, 0)} ${g.left}`, '6 3 6 38 116', 'six columns to come, three matches until the next, the board drawn six tiles left, and 38 of its 116 tiles on it');
+    if (seed === 1) equal(`${g.rollLeft} ${g.untilRoll} ${g.rollShift} ${g.present.reduce((n, p) => n + p, 0)} ${g.left}`, '5 3 5 38 108', 'five columns to come, three matches until the next, the board drawn five tiles left, and 38 of its 108 tiles on it');
     free += g.freeTiles().length;
     g.plan.forEach(([a, b], k) => {
       check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
-      if (k === 17) equal(g.rollLeft, 0, `seed ${seed}: columns still to come after eighteen matches`);
+      if (k === 14) equal(g.rollLeft, 0, `seed ${seed}: columns still to come after fifteen matches`);
     });
     check(g.won, `seed ${seed}: the deal's own order not winning`);
     equal(g.rolledEarly, 0, `seed ${seed}: a column rolling in at once in the deal's own order`);

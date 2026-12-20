@@ -3179,97 +3179,86 @@ export const SUNSET = parseLayout('Sunset', [
 
 // Independence Day's first board: the fife and drum at the head of the
 // parade, the drummer's sticks crossed over his drum; the drum, its red
-// hoops top and bottom, its blue shell laced round with its rope, the gold
-// eagle painted on its middle raised; and the fife lying in front of it
-// (independence.js has their parts, for their look). Christmas's drummers
-// have DRUM, so this is FIFEDRUM. 84 tiles on three layers, nine across
-// and eleven down.
+// hoops top and bottom, its blue shell laced round with its rope, raised,
+// the gold eagle painted on its middle raised again; and the fife lying in
+// front of it (independence.js has their parts, for their look). Christmas's
+// drummers have DRUM, so this is FIFEDRUM. 78 tiles on three layers, eight
+// across and nine down.
 export const FIFEDRUM = parseLayout('Fife and drum', [
   `
-  ..#...#..
-  ...#.#...
-  ....#....
-  .#######.
-  #########
-  #########
-  #########
-  #########
-  .#######.
-  .........
-  .#######.
+  ..#..#..
+  ...##...
+  .######.
+  ########
+  ########
+  ########
+  .######.
+  ........
+  .######.
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
+  ........
+  ........
+  .######.
+  .######.
+  .######.
+  .######.
+  .######.
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  .........
-  ....#....
-  ....#....
+  ........
+  ........
+  ........
+  ...>....
+  ...>....
   `,
 ]);
 
-// Independence Day's second board: the flag, Old Glory flying from its
-// pole, the gold ball at the pole's top and its stand at its foot; the
-// canton raised at the flag's top left, nearest the pole, the stars raised
-// on it; and seven stripes, red and white by turns, for its thirteen
-// (independence.js has their parts, for their look). 92 tiles on three
-// layers, nine across and eleven down.
+// Independence Day's second board: the flag, Old Glory flying from its pole,
+// the gold ball at the pole's top and its stand at its foot; the canton
+// raised at the flag's top left, nearest the pole, six stars raised on it,
+// set half a tile in from its tiles' edges; and seven stripes, red and white
+// by turns, for its thirteen (independence.js has their parts, for their
+// look). 84 tiles on three layers, eight across and nine down.
 export const FLAG = parseLayout('Flag', [
   `
-  #........
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #........
-  #........
-  ####.....
+  #.......
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ###.....
   `,
   `
-  .........
-  .####....
-  .####....
-  .####....
-  .####....
-  .........
-  .........
-  .........
-  .........
-  .........
-  .##......
+  ........
+  .####...
+  .####...
+  .####...
+  .####...
+  ........
+  ........
+  ........
+  .##.....
   `,
   `
-  .........
-  .........
-  ..##.....
-  ..##.....
-  .........
+  ........
+  .+.+....
+  .+.+....
+  .+.+....
   `,
 ]);
 
 // Independence Day's third board: the marching band, its big bass drum
-// marching by, its head to the crowd: the drummer's tall shako over it;
-// the drum's red hoop round its white head, and the blue star raised on
-// it; and the drummer's legs under it, in the band's trousers, white
-// spats and black shoes, left, right. Every row has an even number of
-// tiles, so that none lies on the board's middle: each is on its left
-// side or its right, 50 a side, for left, right (march.js), and so the
-// board is eight across (independence.js has its parts, for its look).
-// 100 tiles on four layers, eight across and eleven down.
+// marching by, its head to the crowd: the drummer's tall shako over it; the
+// drum's red hoop round its white head, and the blue star raised on it; and
+// the drummer's legs under it, in the band's trousers, white spats and black
+// shoes, left, right. Every row has an even number of tiles, so that none
+// lies on the board's middle: each is on its left side or its right, 45 a
+// side, for left, right (march.js) (independence.js has its parts, for its
+// look). 90 tiles on three layers, eight across and nine down.
 export const BAND = parseLayout('Marching band', [
   `
   ...##...
@@ -3279,8 +3268,6 @@ export const BAND = parseLayout('Marching band', [
   ########
   .######.
   ..####..
-  ..#..#..
-  ..#..#..
   ..#..#..
   .##..##.
   `,
@@ -3303,275 +3290,220 @@ export const BAND = parseLayout('Marching band', [
   ..####..
   ..#..#..
   `,
-  `
-  ........
-  ........
-  ........
-  ..####..
-  ...##...
-  `,
 ]);
 
 // Independence Day's fourth board: the Liberty Bell on its float, the bell
 // that rang for the Declaration of Independence: its wooden yoke across the
 // top, the crown and its iron straps under it; the bell widening from its
 // shoulder, the inscription band round it, to its lip, flared, its face
-// raised; and below it, hanging clear, the float's deck hung with red,
-// white and blue bunting (independence.js has its parts, for its look).
-// Its crack climbs from the lip to the crown (crack.js). 108 tiles on two
-// layers, nine across and eleven down.
+// raised, and raised again in its middle; and below it, hanging clear, the
+// float's deck hung with red, white and blue bunting (independence.js has
+// its parts, for its look). Its crack climbs from the lip to the crown
+// (crack.js). 100 tiles on three layers, eight across and nine down.
 export const BELL = parseLayout('Liberty Bell', [
   `
-  #########
-  ...###...
-  ..#####..
-  ..#####..
-  .#######.
-  .#######.
-  .#######.
-  #########
-  #########
-  .........
-  #########
+  ########
+  ..####..
+  .######.
+  .######.
+  .######.
+  ########
+  ########
+  ........
+  ########
   `,
   `
-  ....#....
-  .........
-  ...###...
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  .#######.
-  .#######.
+  ...##...
+  ...##...
+  ..####..
+  ..####..
+  ..####..
+  .######.
+  .######.
+  `,
+  `
+  ........
+  ........
+  ...##...
+  ..####..
+  ..####..
+  ..####..
+  ..####..
   `,
 ]);
 
 // Independence Day's fifth board: the fire engine rolling along, facing
 // right, its cab at the front, the light bar on its roof, its windows, the
 // gold stripe along its side and its bell on the front bumper; its body
-// behind, the compartments raised, and the turntable at the back; its
-// wheels, raised; and its aerial ladder up, from the turntable
-// over the cab, its rungs raised (independence.js has its parts, for its
-// look). It rolls in from the left, cab first, a column at a time
-// (rolling.js). 116 tiles on three layers, nine across and eleven down.
+// behind, the compartments raised, the chrome rail along its top, and the
+// turntable at the back; its wheels, raised; and its aerial ladder up, from
+// the turntable over the cab, its rungs raised (independence.js has its
+// parts, for its look). It rolls in from the left, cab first, a column at a
+// time (rolling.js). 108 tiles on three layers, eight across and nine down.
 export const ENGINE = parseLayout('Fire engine', [
   `
-  .....###.
-  ....###..
-  ...###...
-  ..###....
-  .###.....
-  ###...###
-  #########
-  #########
-  #########
-  #########
-  .##...##.
+  ...###..
+  ..###...
+  .###....
+  ###..###
+  ########
+  ########
+  ########
+  ########
+  .##..##.
   `,
   `
-  ......#..
-  .....#...
-  ....#....
-  ...#.....
-  ..#......
-  .#....###
-  ######.##
-  ######.##
-  ######.##
-  ........#
-  .##...##.
+  ....#...
+  ...#....
+  ..#.....
+  ##...###
+  #####.##
+  #####.##
+  #####.##
+  .......#
+  .##..##.
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  .........
-  ......###
-  ######...
-  .........
-  ######.##
-  .........
-  .........
+  ........
+  ........
+  ........
+  ......##
+  #####.##
+  #####.##
+  #####.##
   `,
 ]);
 
 // Independence Day's sixth board: Lady Liberty on her float, her torch
-// raised high on the left, its flame raised over its gold cup and her
-// hand; the crown's spikes round her head, her face under it, and her
-// tablet held on the right, its corner raised; her robe falling in folds to
-// her feet, the folds raised, and the broken chain either side of them;
-// and the float's deck, hung with bunting (independence.js has her parts,
-// for her look). A few of her tiles start in chains, each broken by a pair
-// of its kind (chains.js). 124 tiles on three layers, nine across and
-// eleven down.
+// raised high on the left, its flame raised over its gold cup and her hand;
+// the crown's spikes round her head, her face under it, and her tablet held
+// on the right, its corner raised; her robe falling in folds to her feet,
+// the folds raised, and the broken chain either side of them; and her
+// plinth, raised, on the float's deck, hung with bunting (independence.js
+// has her parts, for her look). A few of her tiles start in chains, each
+// broken by a pair of its kind (chains.js). 114 tiles on three layers, eight
+// across and nine down.
 export const LIBERTY = parseLayout('Lady Liberty', [
   `
-  .#.......
-  .#.#.#.#.
-  .#.#####.
-  .#..###..
-  ..######.
-  ..#######
-  ..#######
-  .########
-  .#######.
-  .#######.
-  #########
+  .#......
+  .#.#.#.#
+  .#.#####
+  ..#.###.
+  ..######
+  .#######
+  .#######
+  ########
+  ########
   `,
   `
-  .#.......
-  .#...#...
-  ....###..
-  .....#...
-  ...###...
-  ..#####..
-  ..######.
-  .#######.
-  .#######.
-  ...###...
-  ...###...
+  .#......
+  .#...#..
+  ....###.
+  ....>>..
+  ..#####.
+  .#######
+  .#######
+  .######.
+  ..#####.
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  .........
-  ...###...
-  ...###.#.
-  ..#####..
-  ..#####..
-  .........
-  .........
+  ........
+  ........
+  ........
+  ........
+  ..####..
+  ..####.#
+  .######.
+  .######.
+  ..####..
   `,
 ]);
 
 // Independence Day's seventh board: the big balloon, Uncle Sam's top hat,
 // floating high over the parade: its top, flaring a little wider than the
-// crown under it; the crown, tall, its red and white stripes running up it,
-// rounded, raised to its middle, as a hat is; the band round its foot, its
-// stars raised; and the brim, broad, raised in the middle. Below it the
-// open air its ropes run down through, and the street at the foot of the
-// board, four handlers standing in it, each over two of its tiles, holding
-// a rope (independence.js has its parts, for its look; ropes.js, the
-// ropes). 132 tiles on four layers, nine across and eleven down.
+// crown under it; the crown, tall, three layers deep, its red and white
+// stripes running up it; the band round its foot, white stars on it; and the
+// brim, broad, raised, and raised again to its middle. Below it the open air
+// its ropes run down through, and the street at the foot of the board, four
+// handlers standing in it, each over two of its tiles, holding a rope
+// (independence.js has its parts, for its look; ropes.js, the ropes). 116
+// tiles on three layers, eight across and nine down.
 export const BALLOON = parseLayout('Big balloon', [
   `
-  .#######.
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  #########
-  .........
-  #########
+  >>>>>>>.
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  ########
+  ........
+  ########
   `,
   `
-  .........
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  .........
-  >.>..>.>.
+  ........
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  ########
+  ........
+  >.>.>.>.
   `,
   `
-  .........
-  ...###...
-  ...###...
-  ...###...
-  ...###...
-  ...###...
-  ...###...
-  ...###...
-  .........
-  .........
-  .........
-  `,
-  `
-  .........
-  ....#....
-  ....#....
-  ....#....
-  ....#....
-  ....#....
-  ....#....
-  ....#....
-  .........
-  .........
-  .........
+  ........
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  .######.
   `,
 ]);
 
-// Independence Day's last board: the fireworks over the town after dark.
-// One great burst high in the sky, its core raised to its gold middle,
-// its rays standing out round it, red straight out and blue aslant, their
-// tips white, its lower rays falling short over the rooftops; the town
-// under it, three houses side by side, their roofs apart, the church at
+// Independence Day's last board: the fireworks over the town after dark. One
+// great burst filling the sky, its eight rays standing out round its core,
+// red straight out and blue aslant, their tips white, two layers deep, and
+// rising to its gold core, raised in its middle; the town under it, three
+// houses side by side, their roofs apart, their peaks raised, the church at
 // the right with its steeple; and the river along the foot of the board,
-// two layers deep, the burst's reflection raised on it (independence.js
-// has their parts, for their look). The full set of 144 tiles on four
-// layers, nine across and eleven down.
+// three layers deep, the burst's reflection on it (independence.js has their
+// parts, for their look). The full set of 144 tiles on three layers, eight
+// across and nine down.
 export const FIREWORKS = parseLayout('Fireworks', [
   `
-  .#..#..#.
-  ..#.#.#..
-  ...###...
-  .#######.
-  ...###...
-  ..#.#.#.#
-  ##.###.##
-  #########
-  #########
-  #########
-  #########
+  #..##..#
+  .#.##.#.
+  ########
+  .#.##.#.
+  #..##..#
+  ##.##.##
+  ########
+  ########
+  ########
   `,
   `
-  ....#....
-  ....#....
-  ...###...
-  .#######.
-  ...###...
-  ..#.#.#..
-  .#..#...#
-  #########
-  #########
-  #########
-  #########
+  #..##..#
+  .#.##.#.
+  ########
+  .#.##.#.
+  #..##..#
+  >..>..>.
+  ########
+  ########
+  ########
   `,
   `
-  .........
-  .........
-  ....#....
-  ..#####..
-  ....#....
-  .........
-  .........
-  ##.....##
-  ##.....##
-  ...###...
-  ....#....
-  `,
-  `
-  .........
-  .........
-  .........
-  ....#....
-  .........
-  .........
-  .........
-  .........
-  .........
-  ....#....
+  ...##...
+  .#.##.#.
+  .######.
+  .#.##.#.
+  ...##...
+  ......>.
+  ########
+  ########
+  ..####..
   `,
 ]);
 

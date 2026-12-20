@@ -18,15 +18,15 @@ const OPTIONS = dayOptions(EIGHTH);
 // across.
 const at = (z, y) => [...FIREWORKS.x.keys()].filter((i) => FIREWORKS.z[i] === z && FIREWORKS.y[i] === y).map((i) => FIREWORKS.x[i]).join();
 
-test('the eighth chapter is the fireworks over the town: the full set of 144 tiles on four layers, nine across, the most of the eight, turning over halfway as night falls', () => {
+test('the eighth chapter is the fireworks over the town: the full set of 144 tiles on three layers, eight across, the most of the eight, turning over halfway as night falls', () => {
   equal(EIGHTH.name, 'The eighth chapter', "the eighth chapter's name");
   equal(EIGHTH.title, 'The fireworks', "the eighth chapter's title");
   equal(independenceOf(FIREWORKS), EIGHTH, "the fireworks' chapter");
   check(Object.keys(layouts).includes('FIREWORKS'), 'the fireworks play by their address, #play/fireworks');
   equal(FIREWORKS.count, 144, 'tiles');
-  equal(FIREWORKS.width / 2, 9, 'tiles across');
-  equal(FIREWORKS.height / 2, 11, 'tiles down');
-  equal(FIREWORKS.depth, 4, 'layers');
+  equal(FIREWORKS.width / 2, 8, 'tiles across');
+  equal(FIREWORKS.height / 2, 9, 'tiles down');
+  equal(FIREWORKS.depth, 3, 'layers');
   check(FIREWORKS.count > BALLOON.count, 'no more tiles than the big balloon');
   equal(OPTIONS.turnAt, 36, 'the matches before night falls');
   equal(new Game(FIREWORKS, { seed: 1, ...OPTIONS }).sideName, 'day', 'the side it starts on, the day');
@@ -37,18 +37,20 @@ test('the eighth chapter is the fireworks over the town: the full set of 144 til
   check(['turns over', 'match on both sides', 'a dud', 'stay where they were left'].every((w) => EIGHTH.text.includes(w)), "the card doesn't tell the turn, or what a tile left alone becomes");
 });
 
-test("the fireworks read as a burst over the town: its rays out from its core, straight and aslant, the core raised in the middle; the town's roofs, the church's steeple at the right, and its houses; and the river, the burst's reflection raised on it", () => {
-  equal([0, 2, 4, 6, 8, 10].map((y) => at(0, y)).join(' | '), '2,8,14 | 4,8,12 | 6,8,10 | 2,4,6,8,10,12,14 | 6,8,10 | 4,8,12,16', 'the burst, its rays out from its core, and the steeple');
-  equal(`${[4, 6, 8].map((y) => at(2, y)).join(' | ')} / ${at(3, 6)}`, '8 | 4,6,8,10,12 | 8 / 8', 'the core, raised to its middle');
-  equal(`${at(0, 12)} / ${at(1, 12)}`, '0,2,6,8,10,14,16 / 2,8,16', 'the roofs, their peaks raised');
-  equal([14, 16, 18, 20].map((y) => at(0, y)).join(' | '), Array(4).fill('0,2,4,6,8,10,12,14,16').join(' | '), 'the houses, and the river, across the board');
-  equal([18, 20].map((y) => at(2, y)).join(' | ') + ` / ${at(3, 18)}`, '6,8,10 | 8 / 8', "the burst's reflection, narrowing away down the water");
+test("the fireworks read as a burst over the town: its rays out from its core, straight and aslant, two layers deep, rising to the core, raised in the middle; the town's roofs, their peaks raised, the church's steeple at the right, and its houses; and the river, the burst's reflection raised on it", () => {
+  const burst = '0,6,8,14 | 2,6,8,12 | 0,2,4,6,8,10,12,14 | 2,6,8,12 | 0,6,8,14';
+  equal([0, 2, 4, 6, 8].map((y) => at(0, y)).join(' | '), burst, 'the burst, its rays out from its core, straight and aslant');
+  equal([0, 2, 4, 6, 8].map((y) => at(1, y)).join(' | '), burst, 'its rays, two layers deep');
+  equal([0, 2, 4, 6, 8].map((y) => at(2, y)).join(' | '), '6,8 | 2,6,8,12 | 2,4,6,8,10,12 | 2,6,8,12 | 6,8', 'rising to the core, raised in its middle');
+  equal(`${at(0, 10)} / ${at(1, 10)} / ${at(2, 10)}`, '0,2,6,8,12,14 / 1,7,13 / 13', "the roofs, apart, their peaks raised, and the church's steeple at the right");
+  equal([12, 14, 16].map((y) => at(0, y)).join(' | '), Array(3).fill('0,2,4,6,8,10,12,14').join(' | '), 'the houses, and the river, across the board');
+  equal(`${[12, 14].map((y) => at(2, y)).join(' | ')} / ${at(1, 16)} / ${at(2, 16)}`, '0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14 / 0,2,4,6,8,10,12,14 / 4,6,8,10', "the houses, three layers deep, the river under them, and the burst's reflection raised on it");
   const parts = {};
   for (let i = 0; i < FIREWORKS.count; i++) {
     const p = fireworksPart(FIREWORKS, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['burst-core', 'burst-red', 'burst-blue', 'burst-white', 'roof', 'steeple', 'brick', 'clapboard', 'stone', 'window', 'river', 'reflection'].map((p) => `${p} ${parts[p]}`).join(', '), 'burst-core 6, burst-red 18, burst-blue 10, burst-white 14, roof 10, steeple 1, brick 13, clapboard 9, stone 13, window 9, river 36, reflection 5', 'its parts, for its look');
+  equal(['burst-core', 'burst-red', 'burst-blue', 'burst-white', 'roof', 'steeple', 'brick', 'clapboard', 'stone', 'window', 'river', 'reflection'].map((p) => `${p} ${parts[p]}`).join(', '), 'burst-core 8, burst-red 22, burst-blue 12, burst-white 24, roof 9, steeple 1, brick 15, clapboard 15, stone 10, window 8, river 16, reflection 4', 'its parts, for its look');
   equal(EIGHTH.look, fireworksPart, 'the fireworks not tinted as their parts are');
 });
 

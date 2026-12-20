@@ -82,5 +82,5 @@ test("the flag's deals count off in their own order and win, following the hints
   equal(g.countNext, next, 'the count moved by the shuffle');
   for (const [a, b] of g.line.slice()) check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
   check(g.won, "the shuffle's new deal not won");
-  return `${(total / 100).toFixed(1)} counted off of 46 pairs in a deal's own order, ${least} at the least; ${(hinted / 8).toFixed(1)} following the hints`;
+  return `${(total / 100).toFixed(1)} counted off of 42 pairs in a deal's own order, ${least} at the least; ${(hinted / 8).toFixed(1)} following the hints`;
 });

@@ -30,16 +30,16 @@ const lands = (g, way) => {
 const LITTLE = parseLayout('little', ['###\n###\n#.#']);
 
 test("the balloon's own tile is the top of the hat, in the middle of the board's top row, and its handlers stand in the street at the foot, each over two of its tiles and free from the start, their ropes running up to the brim", () => {
-  equal(where(BALLOON, hatTopOf(BALLOON)), '8,0,0', 'the top of the hat');
+  equal(where(BALLOON, hatTopOf(BALLOON)), '7,0,0', 'the top of the hat');
   const handlers = handlersOf(BALLOON);
-  equal(handlers.map((h) => where(BALLOON, h)).join(' | '), '1,20,1 | 5,20,1 | 11,20,1 | 15,20,1', 'the handlers');
+  equal(handlers.map((h) => where(BALLOON, h)).join(' | '), '1,16,1 | 5,16,1 | 9,16,1 | 13,16,1', 'the handlers');
   const present = new Uint8Array(BALLOON.count).fill(1);
   check(handlers.every((h) => isFree(BALLOON, present, h)), 'a handler held down at the start');
-  check(handlers.every((h) => BALLOON.below[h].length === 2 && BALLOON.below[h].every((t) => BALLOON.y[t] === 20)), 'a handler not standing over two of the street');
+  check(handlers.every((h) => BALLOON.below[h].length === 2 && BALLOON.below[h].every((t) => BALLOON.y[t] === 16)), 'a handler not standing over two of the street');
   check(!isFree(BALLOON, present, hatTopOf(BALLOON)), 'the top of the hat free from the start');
   const ropes = ropesOf(BALLOON);
-  equal(ropes.map(([hands]) => hands.join()).join(' | '), '2,20,1 | 6,20,1 | 12,20,1 | 16,20,1', "the ropes, in the handlers' hands");
-  check(ropes.every(([[x], [bx, by]]) => by === 18 && Math.abs(bx - 9) < Math.abs(x - 9)), 'a rope not running up to the underside of the brim, in toward the middle');
+  equal(ropes.map(([hands]) => hands.join()).join(' | '), '2,16,1 | 6,16,1 | 10,16,1 | 14,16,1', "the ropes, in the handlers' hands");
+  check(ropes.every(([[x], [bx, by]]) => by === 14 && Math.abs(bx - 8) < Math.abs(x - 8)), 'a rope not running up to the underside of the brim, in toward the middle');
   equal(`${hatTopOf(LITTLE)} ${handlersOf(LITTLE).join()}`, '1 6,7', "the little balloon's top and handlers");
   const keep = holdingOn(1, [6, 7]);
   const all = Uint8Array.of(1, 1, 1, 1, 1, 1, 1, 1);
@@ -106,7 +106,7 @@ test("Uncle Sam's top hat's deals bring the balloon down in their own order, and
   // now and then lets every rope go before the top of the hat is taken:
   // mended, it brings the balloon down, and still wins.
   let mended = 0;
-  for (let seed = 1; seed <= 20; seed++) {
+  for (let seed = 1; seed <= 30; seed++) {
     const g = new Game(BALLOON, { seed, ...OPTIONS });
     const { result, line } = solve(g.layout, g.position(), { budget: 20000 });
     check(result === 'win', `seed ${seed}: the solver finding no way through`);
@@ -123,5 +123,5 @@ test("Uncle Sam's top hat's deals bring the balloon down in their own order, and
   check(lands(g, g.line), "the shuffle's new deal not bringing the balloon down");
   for (const [a, b] of g.line.slice()) check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
   check(g.won && g.hatDown, "the shuffle's new deal not won, the balloon brought down");
-  return `100 deals, the top of the hat taken at match ${(at / 100).toFixed(1)} of 66 on average; ${mended} of the solver's 20 ways mended`;
+  return `100 deals, the top of the hat taken at match ${(at / 100).toFixed(1)} of 58 on average; ${mended} of the solver's 30 ways mended`;
 });
