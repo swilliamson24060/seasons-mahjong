@@ -108,28 +108,29 @@ test('the robin hears each pair: a song sung back scores, a shuffle deals so tha
   check(plain.robin === null && plain.nextNote === -1 && !row(plain) && !plain.match(...plain.plan[0]).songNote, 'a board without the robin singing');
 });
 
-test('the third chapter is the first robin: a robin singing on a fence post, 100 tiles on four layers, nine across, her song floating up from her open beak', () => {
+test('the third chapter is the first robin: a robin singing on a fence post, 94 tiles on three layers, eight across, her song floating up from her open beak', () => {
   equal(THIRD.name, 'The third chapter', "the third chapter's name");
   equal(THIRD.title, 'The first robin', "the third chapter's title");
   equal(springOf(ROBIN), THIRD, "the robin's chapter");
-  equal(ROBIN.count, 100, 'tiles');
-  equal(ROBIN.width / 2, 9, 'tiles across');
-  equal(ROBIN.height / 2, 10.5, 'tiles down');
-  equal(ROBIN.depth, 4, 'layers');
+  equal(ROBIN.count, 94, 'tiles');
+  equal(ROBIN.width / 2, 8, 'tiles across');
+  equal(ROBIN.height / 2, 9, 'tiles down');
+  equal(ROBIN.depth, 3, 'layers');
   check(ROBIN.count > SNOWMAN.count, 'no more tiles than the snowman');
   equal(JSON.stringify(OPTIONS), JSON.stringify({ treats: false, ghostsFloat: false, song: true }), 'the robin singing');
   equal(at(ROBIN, 0, 0), '0,5,7', 'a note of her song, and the crown of her head');
   equal(at(ROBIN, 0, 1), '2', 'her beak, open');
   equal(at(ROBIN, 2, 2), '5,7', 'her eye, raised on her head');
-  equal(at(ROBIN, 0, 14), '0,2,4,6,8,10,12,14,16', 'the top rail, the post in it under her feet');
-  equal(at(ROBIN, 0, 19), '0,2,4,6,8,10,12,14,16', 'the grass along the foot');
+  equal(at(ROBIN, 0, 12), '0,2,4,6,8,10,12,14', 'the top rail, the post in it under her feet');
+  equal(at(ROBIN, 0, 14), '0,2,4,6,8,10,12,14', 'the lower rail');
+  equal(at(ROBIN, 0, 16), '0,2,4,6,8,10,12,14', 'the grass along the foot');
   const parts = {};
   for (let i = 0; i < ROBIN.count; i++) {
     const p = robinPart(ROBIN, i);
     parts[p] = (parts[p] || 0) + 1;
   }
   const names = ['notes', 'beak', 'head', 'eye', 'breast', 'belly', 'back', 'wing', 'tail', 'post', 'rails', 'grass'];
-  equal(names.map((p) => `${p} ${parts[p]}`).join(', '), 'notes 2, beak 2, head 11, eye 1, breast 18, belly 3, back 17, wing 3, tail 5, post 5, rails 24, grass 9', 'her parts, for her look');
+  equal(names.map((p) => `${p} ${parts[p]}`).join(', '), 'notes 2, beak 2, head 16, eye 1, breast 14, belly 3, back 12, wing 3, tail 4, post 9, rails 18, grass 10', 'her parts, for her look');
   equal(THIRD.look, robinPart, 'the robin not tinted as her parts are');
   check(['sings a song of three kinds', 'shown at the top', 'in her order', '30 points', 'out of turn', 'breaks the song'].every((w) => THIRD.text.includes(w)), "the card doesn't tell the robin's song");
 });

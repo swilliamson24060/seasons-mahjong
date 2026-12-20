@@ -67,26 +67,26 @@ test('a row swept clean in turn scores by its tiles, one cleared out of turn not
   check(plain.rowToSweep === -1 && !plain.inRowToSweep(0) && !plain.match(0, 2).swept.length && !row(plain), 'a board without the sweeping sweeping');
 });
 
-test('the sixth chapter is spring cleaning: a window thrown open, 124 tiles on three layers, nine across, every tile on a whole row', () => {
+test('the sixth chapter is spring cleaning: a window thrown open, 104 tiles on three layers, eight across, every tile on a whole row', () => {
   equal(SIXTH.name, 'The sixth chapter', "the sixth chapter's name");
   equal(SIXTH.title, 'Spring cleaning', "the sixth chapter's title");
   equal(springOf(WINDOW), SIXTH, "the window's chapter");
-  equal(WINDOW.count, 124, 'tiles');
-  equal(WINDOW.width / 2, 9, 'tiles across');
-  equal(WINDOW.height / 2, 10, 'tiles down');
+  equal(WINDOW.count, 104, 'tiles');
+  equal(WINDOW.width / 2, 8, 'tiles across');
+  equal(WINDOW.height / 2, 9, 'tiles down');
   equal(WINDOW.depth, 3, 'layers');
   check(WINDOW.count > SHAMROCK.count, 'no more tiles than the shamrock');
   check([...WINDOW.y].every((y) => y % 2 === 0), 'a tile on half a row');
-  equal(rowsOf(WINDOW).rows.length, 10, 'rows');
-  equal(JSON.stringify(OPTIONS), JSON.stringify({ treats: false, ghostsFloat: false, sweep: true }), 'the sweeping');
-  equal(at(WINDOW, 0, 0), '0,2,4,6,8,10,12,14,16', 'the curtain rod across the top');
-  equal(at(WINDOW, 2, 2), '4,12', "the frame's top corners, raised");
+  equal(rowsOf(WINDOW).rows.length, 9, 'rows');
+  equal(JSON.stringify(OPTIONS), JSON.stringify({ treats: false, ghostsFloat: false, wholeKinds: true, sweep: true }), 'the sweeping, and both pairs of every kind dealt');
+  equal(at(WINDOW, 0, 0), '0,2,4,6,8,10,12,14', 'the curtain rod across the top');
+  equal(at(WINDOW, 2, 2), '2,12', "the frame's top corners, raised");
   const parts = {};
   for (let i = 0; i < WINDOW.count; i++) {
     const p = windowPart(WINDOW, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['rod', 'frame', 'pane', 'curtain', 'sill', 'box', 'flowers'].map((p) => `${p} ${parts[p]}`).join(', '), 'rod 9, frame 38, pane 12, curtain 48, sill 13, box 3, flowers 1', 'its parts, for its look');
+  equal(['rod', 'frame', 'pane', 'curtain', 'sill', 'box', 'flowers'].map((p) => `${p} ${parts[p]}`).join(', '), 'rod 8, frame 40, pane 12, curtain 26, sill 12, box 4, flowers 2', 'its parts, for its look');
   equal(SIXTH.look, windowPart, 'the window not tinted as its parts are');
   check(['from the top down', 'every tile of a row', `${POINTS.sweep} points a tile`, 'every row above it', 'scores nothing', 'marked'].every((w) => SIXTH.text.includes(w)), "the card doesn't tell the sweeping");
 });

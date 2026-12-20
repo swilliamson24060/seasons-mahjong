@@ -13,45 +13,45 @@ const FIRST = SPRING[0];
 const at = (L, z, y) => [...L.x.keys()].filter((i) => L.z[i] === z && L.y[i] === y).map((i) => L.x[i]).join();
 
 // The locks at the sides of the lion's mane, at the board's edges.
-const sideLocks = () => [...LION.x.keys()].filter((i) => LION.z[i] === 0 && (LION.x[i] === 0 || LION.x[i] === 16));
+const sideLocks = () => [...LION.x.keys()].filter((i) => LION.z[i] === 0 && (LION.x[i] === 0 || LION.x[i] === 14));
 
-test('the Start of Spring is told in eight chapters, each its own board, none more than nine tiles across, and ready to play, all eight made', () => {
+test('the Start of Spring is told in eight chapters, each its own board, none more than eight tiles across, and ready to play, all eight made', () => {
   for (const d of SPRING) {
     check(d.layout && d.title && d.text && d.sky, `${d.name} is not made`);
-    check(d.layout.width / 2 <= 9, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
+    check(d.layout.width / 2 <= 8, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
   }
   equal(new Set(SPRING.map((d) => d.layout)).size, SPRING.length, 'boards, one a chapter');
   equal(SPRING.length, 8, 'chapters');
   check(theme('spring').ready, 'the Start of Spring not ready, with all eight of its boards made');
 });
 
-test('the first chapter is in like a lion, a lion\'s head, the gentle start: 84 tiles on four layers, nine across, and no twist', () => {
+test('the first chapter is in like a lion, a lion\'s head, the gentle start: 88 tiles on three layers, eight across, and no twist', () => {
   equal(FIRST.name, 'The first chapter', "the first chapter's name");
   equal(FIRST.title, 'In like a lion', "the first chapter's title");
   equal(springOf(LION), FIRST, "the lion's chapter");
   check(Object.keys(layouts).includes('LION'), 'the lion plays by its address, #play/lion');
-  equal(LION.count, 84, 'tiles');
-  equal(LION.width / 2, 9, 'tiles across');
+  equal(LION.count, 88, 'tiles');
+  equal(LION.width / 2, 8, 'tiles across');
   equal(LION.height / 2, 9, 'tiles down');
-  equal(LION.depth, 4, 'layers');
+  equal(LION.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(FIRST)), JSON.stringify({ treats: false, ghostsFloat: false }), 'no twist');
 });
 
-test("the lion reads as a lion's head: his mane round his face, its locks out on every side, his ears up, and his eyes, muzzle and nose raised on his face", () => {
-  equal(at(LION, 0, 0), '6,8,10', "the locks at the top of his mane");
-  equal(at(LION, 0, 2), '2,4,6,8,10,12,14', "his mane across the top of his head");
-  equal(at(LION, 0, 8), '0,2,4,6,8,10,12,14,16', 'across his middle, from lock to lock');
-  equal(at(LION, 0, 16), '6,8,10', "the locks at the foot of his mane");
-  equal(at(LION, 1, 2), '4,12', 'his ears, raised on his mane');
-  equal(at(LION, 2, 6), '5,11', 'his eyes');
-  equal(at(LION, 2, 9), '7,9', 'his muzzle');
-  equal(at(LION, 3, 8), '8', 'his nose, the highest of him');
+test("the lion reads as a lion's head: his mane round his face, its locks out on every side, his ears up, and his eyes, nose and muzzle raised on his face", () => {
+  equal(at(LION, 0, 0), '4,6,8,10', "the locks at the top of his mane");
+  equal(at(LION, 0, 2), '2,4,6,8,10,12', "his mane across the top of his head");
+  equal(at(LION, 0, 8), '0,2,4,6,8,10,12,14', 'across his middle, from lock to lock');
+  equal(at(LION, 0, 16), '4,6,8,10', "the locks at the foot of his mane");
+  equal(at(LION, 1, 2), '3,11', 'his ears, raised on his mane');
+  equal(at(LION, 2, 6), '4,10', 'his eyes');
+  equal(at(LION, 2, 8), '7', 'his nose, between them');
+  equal(at(LION, 2, 10), '5,9', 'his muzzle');
   const parts = {};
   for (let i = 0; i < LION.count; i++) {
     const p = lionPart(LION, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['mane', 'ears', 'face', 'eyes', 'muzzle', 'nose'].map((p) => `${p} ${parts[p]}`).join(', '), 'mane 36, ears 2, face 41, eyes 2, muzzle 2, nose 1', "his parts, for his look");
+  equal(['mane', 'ears', 'face', 'eyes', 'muzzle', 'nose'].map((p) => `${p} ${parts[p]}`).join(', '), 'mane 40, ears 2, face 40, eyes 2, muzzle 3, nose 1', "his parts, for his look");
   equal(FIRST.look, lionPart, 'the lion not tinted as his parts are');
 });
 
@@ -65,7 +65,7 @@ test("the lion's deals can be won in the order they were dealt, with the locks a
     check(g.won, `seed ${seed}: not cleared`);
   }
   const g = new Game(LION, { seed: 1, ...options });
-  equal(sideLocks().length, 6, 'the locks at the sides of his mane');
+  equal(sideLocks().length, 10, 'the locks at the sides of his mane');
   for (const i of sideLocks()) check(g.isFree(i), 'a lock at the side of his mane is not free at the start');
   check(FIRST.text.includes('as the locks at the sides of his mane are'), "the card doesn't tell the free-tile rule by his mane");
   return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;

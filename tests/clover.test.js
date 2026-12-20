@@ -74,25 +74,26 @@ test('the clover shows once its tile comes free, and taken in time is a stroke o
   check(!plain.cloverWithin && plain.clover === null && !plain.hasClover(1) && plain.match(0, 2).cloverShown === -1 && !row(plain), 'a board without clovers hiding them');
 });
 
-test('the fifth chapter is luck of the Irish: a shamrock, 116 tiles on four layers, nine across, its three heart-shaped leaves and its stem', () => {
+test('the fifth chapter is luck of the Irish: a shamrock, 98 tiles on three layers, eight across, its three heart-shaped leaves and its stem', () => {
   equal(FIFTH.name, 'The fifth chapter', "the fifth chapter's name");
   equal(FIFTH.title, 'Luck of the Irish', "the fifth chapter's title");
   equal(springOf(SHAMROCK), FIFTH, "the shamrock's chapter");
-  equal(SHAMROCK.count, 116, 'tiles');
-  equal(SHAMROCK.width / 2, 9, 'tiles across');
-  equal(SHAMROCK.height / 2, 10.5, 'tiles down');
-  equal(SHAMROCK.depth, 4, 'layers');
+  equal(SHAMROCK.count, 98, 'tiles');
+  equal(SHAMROCK.width / 2, 8, 'tiles across');
+  equal(SHAMROCK.height / 2, 9, 'tiles down');
+  equal(SHAMROCK.depth, 3, 'layers');
   check(SHAMROCK.count > KITE.count, 'no more tiles than the kite');
-  equal(JSON.stringify(OPTIONS), JSON.stringify({ treats: false, ghostsFloat: false, clover: { within: 5 } }), 'a clover keeping five matches');
-  equal(at(SHAMROCK, 0, 0), '2,4,6,10,12,14', "the top leaf's two lobes, cleft between them");
-  equal(at(SHAMROCK, 0, 10), '0,2,4,12,14,16', "the side leaves' lobes, out at the board's edges");
-  equal(at(SHAMROCK, 0, 12), '2,4,6,8,10,12,14', 'the side leaves, their clefts at the edges, their points meeting the stem');
+  equal(JSON.stringify(OPTIONS), JSON.stringify({ treats: false, ghostsFloat: false, wholeKinds: true, clover: { within: 5 } }), 'a clover keeping five matches, and both pairs of every kind dealt');
+  equal(at(SHAMROCK, 0, 0), '1,3,5,9,11,13', "the top leaf's two lobes, cleft between them");
+  equal(at(SHAMROCK, 0, 6), '0,2,6,8,12,14', "the side leaves' upper lobes, out at the board's edges, apart from the top leaf's point");
+  equal(at(SHAMROCK, 0, 10), '2,4,7,10,12', 'the side leaves, their clefts at the edges, their points meeting where the three meet');
+  equal(at(SHAMROCK, 0, 12), '0,2,4,7,10,12,14', "the side leaves' lower lobes, and the stem between them");
   const parts = {};
   for (let i = 0; i < SHAMROCK.count; i++) {
     const p = shamrockPart(SHAMROCK, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['shamrock', 'shamrock-light', 'stem'].map((p) => `${p} ${parts[p]}`).join(', '), 'shamrock 90, shamrock-light 20, stem 6', 'its parts, for its look');
+  equal(['shamrock', 'shamrock-light', 'stem'].map((p) => `${p} ${parts[p]}`).join(', '), 'shamrock 82, shamrock-light 13, stem 3', 'its parts, for its look');
   equal(FIFTH.look, shamrockPart, 'the shamrock not tinted as its parts are');
   check(['four-leaf clover', 'held down', 'comes free', 'within five matches', `${POINTS.luck} points`, 'another hides'].every((w) => FIFTH.text.includes(w)), "the card doesn't tell the clover");
 });

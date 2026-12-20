@@ -70,26 +70,26 @@ test("a tile snowed in can't be taken until a pair beside it knocks the snow off
   check(!plain.snowEvery && !plain.snowedIn(0) && !plain.match(0, 1).knocked.length && !row(plain), 'a board without snowballs snowing');
 });
 
-test('the second chapter is the thaw: a snowman melting, 92 tiles on four layers, nine across, his hat slipping, his base sinking into the slush over a puddle', () => {
+test('the second chapter is the thaw: a snowman melting, 90 tiles on three layers, eight across, his hat slipping, his base sinking into the slush over a puddle', () => {
   equal(SECOND.name, 'The second chapter', "the second chapter's name");
   equal(SECOND.title, 'The thaw', "the second chapter's title");
   equal(springOf(SNOWMAN), SECOND, "the snowman's chapter");
-  equal(SNOWMAN.count, 92, 'tiles');
-  equal(SNOWMAN.width / 2, 9, 'tiles across');
-  equal(SNOWMAN.height / 2, 10, 'tiles down');
-  equal(SNOWMAN.depth, 4, 'layers');
+  equal(SNOWMAN.count, 90, 'tiles');
+  equal(SNOWMAN.width / 2, 8, 'tiles across');
+  equal(SNOWMAN.height / 2, 9, 'tiles down');
+  equal(SNOWMAN.depth, 3, 'layers');
   check(SNOWMAN.count > LION.count, 'no more tiles than the lion');
   equal(JSON.stringify(OPTIONS.snowballs), JSON.stringify({ every: 5, melt: 4 }), 'a snowball every five matches, melting in four');
   equal(at(SNOWMAN, 0, 0), '8,10', "his hat's crown, slipping to the right");
-  equal(at(SNOWMAN, 0, 18), '0,2,4,6,8,10,12,14,16', 'the puddle along his foot');
-  equal(at(SNOWMAN, 2, 5), '8', 'his carrot nose');
-  equal(at(SNOWMAN, 1, 5), '7,9', 'his coal eyes');
+  equal(at(SNOWMAN, 0, 16), '0,2,4,6,8,10,12,14', 'the puddle along his foot');
+  equal(at(SNOWMAN, 2, 5), '7', 'his carrot nose');
+  equal(at(SNOWMAN, 1, 5), '6,8', 'his coal eyes');
   const parts = {};
   for (let i = 0; i < SNOWMAN.count; i++) {
     const p = snowmanPart(SNOWMAN, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['snow', 'hat', 'twig', 'puddle', 'coal', 'carrot', 'scarf'].map((p) => `${p} ${parts[p]}`).join(', '), 'snow 61, hat 7, twig 4, puddle 11, coal 4, carrot 1, scarf 4', 'his parts, for his look');
+  equal(['snow', 'hat', 'twig', 'puddle', 'coal', 'carrot', 'scarf'].map((p) => `${p} ${parts[p]}`).join(', '), 'snow 60, hat 7, twig 4, puddle 10, coal 4, carrot 1, scarf 4', 'his parts, for his look');
   check(['snowball', 'snows', 'beside it', 'knock the snow off', 'melts'].every((w) => SECOND.text.includes(w)), "the card doesn't tell the snowballs");
 });
 

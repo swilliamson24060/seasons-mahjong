@@ -94,27 +94,27 @@ test('the wind can win a board nothing else can, and the solver, the hints and a
   check(solve(ROW, new Game(ROW, { faces: rowFaces }).position()).result === 'lost', 'the row won without the wind');
 });
 
-test('the fourth chapter is kites in the March wind: a diamond kite, 108 tiles on four layers, nine across, its tail bowed in the wind', () => {
+test('the fourth chapter is kites in the March wind: a diamond kite, 96 tiles on three layers, eight across, its tail bowed in the wind', () => {
   equal(FOURTH.name, 'The fourth chapter', "the fourth chapter's name");
   equal(FOURTH.title, 'Kites in the March wind', "the fourth chapter's title");
   equal(springOf(KITE), FOURTH, "the kite's chapter");
-  equal(KITE.count, 108, 'tiles');
-  equal(KITE.width / 2, 9, 'tiles across');
-  equal(KITE.height / 2, 10.5, 'tiles down');
-  equal(KITE.depth, 4, 'layers');
+  equal(KITE.count, 96, 'tiles');
+  equal(KITE.width / 2, 8, 'tiles across');
+  equal(KITE.height / 2, 9, 'tiles down');
+  equal(KITE.depth, 3, 'layers');
   check(KITE.count > ROBIN.count, 'no more tiles than the robin');
-  equal(JSON.stringify(OPTIONS), JSON.stringify({ treats: false, ghostsFloat: false, wind: { every: 4 } }), 'the wind turning every four matches');
-  equal(at(KITE, 0, 0), '8', "the kite's top");
-  equal(at(KITE, 0, 6), '0,2,4,6,8,10,12,14,16', 'across it, where its cross spar is');
-  equal(at(KITE, 2, 6), '2,4,6,10,12,14', 'its cross spar, raised');
-  equal(at(KITE, 3, 6), '8', 'where its spars cross, the highest of it');
+  equal(JSON.stringify(OPTIONS), JSON.stringify({ treats: false, ghostsFloat: false, wholeKinds: true, wind: { every: 4 } }), 'the wind turning every four matches, and both pairs of every kind dealt');
+  equal(at(KITE, 0, 0), '6,8', "the kite's top");
+  equal(at(KITE, 0, 6), '0,2,4,6,8,10,12,14', 'across it, where its cross spar is');
+  equal(at(KITE, 2, 7), '1,3,5,7,9,11,13', 'its cross spar, raised');
+  equal([...KITE.x.keys()].filter((i) => KITE.z[i] === 2 && KITE.x[i] === 7).map((i) => KITE.y[i]).join(), '1,3,5,7,9,11,13', 'its upright spar, raised, crossing it halfway down, where the kite is widest');
   const parts = {};
   for (let i = 0; i < KITE.count; i++) {
     const p = kitePart(KITE, i);
     parts[p] = (parts[p] || 0) + 1;
   }
   const names = ['sail-red', 'sail-yellow', 'sail-blue', 'sail-green', 'spar', 'string', 'ribbon', 'line'];
-  equal(names.map((p) => `${p} ${parts[p]}`).join(', '), 'sail-red 18, sail-yellow 14, sail-blue 28, sail-green 23, spar 15, string 5, ribbon 2, line 3', 'its parts, for its look');
+  equal(names.map((p) => `${p} ${parts[p]}`).join(', '), 'sail-red 16, sail-yellow 13, sail-blue 24, sail-green 19, spar 13, string 5, ribbon 2, line 4', 'its parts, for its look');
   equal(FOURTH.look, kitePart, 'the kite not tinted as its parts are');
   check(['blows from the east', 'the south, the west and the north', 'every four matches', 'loose', `${POINTS.wind} points`].every((w) => FOURTH.text.includes(w)), "the card doesn't tell the wind");
 });
@@ -140,7 +140,7 @@ test("the kite's deals can be cleared following the hints, catching the wind as 
     random += p.windCaught;
   }
   check(hinted > random, `following the hints caught the wind ${hinted} times, no more than pairs at random, ${random}`);
-  return `24 deals: following the hints caught the wind ${(hinted / 24).toFixed(1)} times a board of 54 pairs, ${(windOnly / 24).toFixed(1)} of them pairs only the wind let go; pairs at random caught it ${(random / 24).toFixed(1)} times`;
+  return `24 deals: following the hints caught the wind ${(hinted / 24).toFixed(1)} times a board of 48 pairs, ${(windOnly / 24).toFixed(1)} of them pairs only the wind let go; pairs at random caught it ${(random / 24).toFixed(1)} times`;
 });
 
 test('a board played the same way feels the same wind, however its hints are asked for', () => {

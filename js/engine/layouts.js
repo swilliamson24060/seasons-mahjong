@@ -2583,400 +2583,341 @@ export const BASKET = parseLayout('May basket', [
   `,
 ]);
 
-// The Start of Spring's first board: in like a lion, a lion's head, his
-// mane a sunburst round his face, its locks flying out on every side, his
-// ears up, raised on it, and his face raised, and on it his eyes, his
-// muzzle and his nose (spring.js has his parts, for his look). 84 tiles on
-// four layers, nine across and nine down.
+// The Start of Spring's first board: in like a lion, a lion's head, his mane
+// round his face, its locks out on every side, longest at his sides, his
+// ears up, raised on it, and his face raised, and on it his eyes, his nose,
+// his muzzle and his chin (spring.js has his parts, for his look). 88 tiles
+// on three layers, eight across and nine down, the room every board is drawn
+// for: the gentle start.
 export const LION = parseLayout('Lion', [
   `
-  ...###...
-  .#######.
-  .#######.
-  #########
-  #########
-  #########
-  .#######.
-  .#######.
-  ...###...
+  ..####..
+  .######.
+  ########
+  ########
+  ########
+  ########
+  ########
+  .######.
+  ..####..
   `,
   `
-  .........
-  ..#...#..
-  ..++++...
-  ..++++...
-  ..++++...
-  ..++++...
+  ........
+  .>...>..
+  ..####..
+  ..####..
+  ..####..
+  ..####..
+  ..####..
   `,
   `
-  .........
-  .........
-  .........
-  ..>..>...
-  ...++....
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  ....#....
+  ........
+  ........
+  ........
+  ..#..#..
+  ...>....
+  ..>.>...
+  ...>....
   `,
 ]);
 
 // The Start of Spring's second board: the thaw, a snowman melting in the
 // March sun, three balls of snow, his top hat slipping to the right, his
-// coal eyes and his carrot nose raised on his head, his scarf round his
-// neck, his stick arms out, two coal buttons, and his base sinking into the
-// slush, a snowball at either side, over a puddle spreading along the foot
-// (spring.js has his parts, for his look). 92 tiles on four layers, nine
-// across and ten down.
+// coal eyes raised on his head and his carrot nose on them, his stick arms
+// drooping, his scarf round his neck, two coal buttons, and his base sinking
+// into the slush, heaped in a mound, over a puddle spreading along the foot
+// (spring.js has his parts, for his look). 90 tiles on three layers, eight
+// across and nine down.
 export const SNOWMAN = parseLayout('Snowman', [
   `
-  ....##...
-  ..>>>>...
-  v..###..v
-  +..###.+.
-  ..#####..
-  ..#####..
-  .#######.
-  #########
-  #########
-  #########
+  ....##..
+  ..>>>>..
+  ..>>>...
+  >.>>>.>.
+  ########
+  .######.
+  ########
+  ########
+  ########
   `,
   `
-  ....>....
-  .........
-  ...++....
-  ..++++...
-  ..++++...
-  .........
-  .++++++..
-  .++++++..
+  ....>...
+  ........
+  ...vv...
+  ........
+  ..####..
+  .>>>>>..
+  +++++++.
+  +++++++.
   `,
   `
-  .........
-  .........
-  ....v....
-  .........
-  .........
-  ...>>....
-  .........
-  ..#####..
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  ....#....
+  ........
+  ........
+  ...+....
+  ........
+  ........
+  ...##...
+  .+++++..
+  ..vvvv..
   `,
 ]);
 
 // The Start of Spring's third board: the first robin, back for the spring
-// and singing on a fence post, her song floating up from her open beak:
-// her dark head, an eye raised on it; her round red breast, raised, in
-// front; her grey-brown back behind, her wing raised on it; her tail angled
-// down behind her, and her feet on the post's top, between two rails, in
-// the new grass (spring.js has her parts, for her look). 100 tiles on four
-// layers, nine across and ten and a half down.
+// and singing on a fence post, her song floating up from her open beak: her
+// dark head, an eye raised on it; her round red breast, raised, in front;
+// her grey-brown back behind, her wing raised on it; her tail out behind
+// her, and her feet on the post's top, in the top rail, raised, over the
+// lower rail, in the new grass, a tuft or two raised in it (spring.js has
+// her parts, for her look). 94 tiles on three layers, eight across and nine
+// down.
 export const ROBIN = parseLayout('Robin', [
   `
-  #v>>.....
-  v.###....
-  .#>>.....
-  .>>>>>...
-  .######..
-  .########
-  .>>>>>.##
-  #########
-  vvv##vvvv
-  vvvvvvvvv
+  #v>>....
+  v.####..
+  .#>>>>..
+  .######.
+  .#######
+  .>>>>>.#
+  ########
+  ########
+  ########
   `,
   `
-  ..++.....
-  ...v.....
-  .........
-  .++.vv...
-  .+++++...
-  ..vv++.+.
-  .........
-  >>...>>>.
-  ++.>.+++.
+  ..++....
+  ..vvv...
+  ........
+  .++++++.
+  .++++++.
+  ........
+  >>>>>>>.
+  +..>..+.
+  .>...>..
   `,
   `
-  .........
-  ..>>.....
-  .........
-  .........
-  ..#.>....
-  ..#..#...
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  ..v..v...
+  ........
+  ..>>....
+  ........
+  ........
+  ..#####.
+  ........
+  ...>....
   `,
 ]);
 
 // The Start of Spring's fourth board: kites in the March wind, a diamond
-// kite flying high, its four sails, its spars raised on them and crossing a
-// third of the way down, its tail hanging from its foot and flicking up to
-// the right in the wind, two bows raised on it, and its line running down
-// to the left (spring.js has its parts, for its look). 108 tiles on four
-// layers, nine across and ten and a half down.
+// kite flying high, its four sails, raised, its spars raised on them and
+// crossing halfway down, where it is widest, its tail hanging from its foot
+// and hooking up to the right in the wind, two bows raised on it, and its
+// line running down from its left corner (spring.js has its parts, for its
+// look). 96 tiles on three layers, eight across and nine down.
 export const KITE = parseLayout('Kite', [
   `
-  ....#....
-  ...###...
-  .>>>>>>..
-  #########
-  >>>>>>>>.
-  .#######.
-  >.#####..
-  #..###..v
-  #...#...v
-  .....#v#.
+  ...##...
+  ..####..
+  .######.
+  ########
+  ########
+  #######.
+  #.####..
+  #..##..#
+  #...####
   `,
   `
-  ....v....
-  ..++++...
-  ++++++++.
-  ++++++++.
-  .vvvvvvv.
-  .++++++..
-  ..++++...
-  ...++....
-  .......+.
-  .....>...
+  ...+....
+  ..+++...
+  .+++++..
+  +++++++.
+  +++++++.
+  .+++++..
+  ..+++...
+  ...v..+.
+  ....>...
   `,
   `
-  ....v....
-  ....v....
-  ....v....
-  .###v###.
-  ....v....
-  ....v....
-  ....v....
-  ....v....
-  `,
-  `
-  .........
-  .........
-  .........
-  ....#....
+  ...+....
+  ...+....
+  ...+....
+  +++++++.
+  ...+....
+  ...+....
+  ...+....
   `,
 ]);
 
 // The Start of Spring's fifth board: luck of the Irish, a shamrock for St
-// Patrick's Day, its three heart-shaped leaves, the top one's lobes at the
-// top and the side ones' out at the board's edges, each cleft between its
-// lobes, their points meeting at the middle, raised on themselves, and its
-// stem curving down from where they meet (spring.js has its parts, for its
-// look). 116 tiles on four layers, nine across and ten and a half down.
+// Patrick's Day, its three heart-shaped leaves apart, the top one's lobes at
+// the top, cleft between them, and the side ones' out at the board's edges,
+// each cleft at the edge, their points meeting at the middle, raised on
+// themselves, highest along their middles and where they meet, and its stem
+// curving down from there (spring.js has its parts, for its look). 98 tiles
+// on three layers, eight across and nine down.
 export const SHAMROCK = parseLayout('Shamrock', [
   `
-  .###.###.
-  >>>>>>>>.
-  .#######.
-  ..#####..
-  ##.###.##
-  ###...###
-  .#######.
-  ###.#.###
-  ##..>..##
-  .....#vv.
+  >>>.>>>.
+  >>>>>>>.
+  .>>>>>..
+  ##.##.##
+  ###>.###
+  .##>.##.
+  ###>.###
+  ##..#.##
+  .....#..
   `,
   `
-  .++..++..
-  .vvvvvvv.
-  .++++++..
-  ..++++...
-  +......+.
-  ++....++.
-  +++..+++.
-  +......+.
+  +++.+++.
+  +++++++.
+  ..+++...
+  ++...++.
+  ++.+.++.
+  ++.+.++.
+  ++...++.
+  +.....+.
   `,
   `
-  .........
-  ..#...#..
-  ..#####..
-  ...>>....
-  .........
-  .#.....#.
-  .##...##.
-  `,
-  `
-  .........
-  ...++....
-  ....v....
-  .........
-  .........
-  .........
-  .+....+..
+  ........
+  .##..##.
+  ...##...
+  ........
+  .#....#.
+  .#.>..#.
+  .#....#.
   `,
 ]);
 
 // The Start of Spring's sixth board: spring cleaning, a window thrown open,
-// the curtain rod across its top, its frame raised round its panes, open
-// to the sky, the frame's corners raised again; its curtains down either
-// side, gathered at the top and blowing out toward the hem, their folds
-// raised; and its sill, raised, under it, with a window box on it and a
-// flower in the box (spring.js has its parts, for its look). Every tile is
-// on a whole row, so that the board's rows are plain to see, for the clean
-// sweep. 124 tiles on three layers, nine across and ten down.
+// the curtain rod across its top, its frame raised round its panes, open to
+// the sky, the frame's corners raised again; its curtains down either side,
+// their folds raised, to their hems spread at the foot; and its sill,
+// raised, under it, with a window box on it and flowers in the box
+// (spring.js has its parts, for its look). Every tile is on a whole row, so
+// that the board's rows are plain to see, for the clean sweep. 104 tiles on
+// three layers, eight across and nine down.
 export const WINDOW = parseLayout('Window', [
   `
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  ##.###.##
-  ###...###
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  #.####.#
+  ##....##
   `,
   `
-  .........
-  ..>>>>...
-  >.#...#>.
-  >.#...#>.
-  >.#...#>.
-  >.#...#>.
-  >.>>>>.>.
-  .>>>>>>..
-  >...#..>.
+  ........
+  .######.
+  ##....##
+  ##....##
+  ##....##
+  .######.
+  .######.
+  #..##..#
   `,
   `
-  .........
-  ..#...#..
-  .........
-  .........
-  .........
-  .........
-  ..#...#..
+  ........
+  .#....#.
+  ........
+  ........
+  ........
+  .#....#.
   `,
 ]);
 
 // The Start of Spring's seventh board: day and night, the sun and the moon
 // in balance on a pair of scales at the equinox: the beam across the top,
-// raised at its ends and highest over the post; the post down the middle
-// to a stepped base; the pans hanging level, raised; the sun in the left
-// pan, a disc raised to a dome, its rays at its corners; and the moon in
-// the right, a crescent raised along its back, stars at its corners. The
-// left half is day and the right half night, 57 tiles each, day and night
-// equal, and the post, 18 tiles, neither (spring.js has its parts, for its
-// look). 132 tiles on four layers, nine across and ten down.
+// raised, and raised again over the post and halfway along each arm; the
+// post down the middle to a broad base; the pans hanging level, raised; the
+// sun in the left pan, a disc raised to a dome, its rays at its corners; and
+// the moon in the right, a crescent hollow toward the post, raised along its
+// back, stars at its corners. The left half is day and the right half night,
+// 49 tiles each, day and night equal, and the post, 12 tiles, neither
+// (spring.js has its parts, for its look). 110 tiles on three layers, eight
+// across and nine down.
 export const SCALES = parseLayout('Scales', [
   `
-  #########
-  #########
-  #####.###
-  #####..##
-  #####.###
-  #########
-  #########
-  >>>.#>>>.
-  ...###...
-  ..#####..
+  ########
+  >>>>>>>.
+  >>>>.>>.
+  >>>>..>.
+  >>>>.>>.
+  >>>>>>>.
+  >>>>>>>.
+  .>>>>>..
+  ########
   `,
   `
-  >>>>>>>>.
-  ....v.++.
-  +++...++.
-  +++.v.++.
-  ......++.
-  ....v....
-  >>>..>>>.
-  ....v....
-  .........
-  ..>>>>...
+  >>>>>>>.
+  .vv..vvv
+  .vv>..vv
+  .vv...vv
+  .vv>.vvv
+  ........
+  .vv..vv.
+  .vvvvvv.
   `,
   `
-  .>.>>.>..
-  .........
-  ......>>.
-  .##....>.
-  .>....>>.
-  ....#....
-  .##...##.
-  ....#....
-  .........
-  ....#....
-  `,
-  `
-  ....#....
-  .........
-  .........
-  .+.....>.
+  .>.>.>..
+  ........
+  .>...>>.
+  .>....>.
+  .>...>>.
+  ........
+  .+...+..
+  ...+....
   `,
 ]);
 
 // The Start of Spring's eighth board: out like a lamb, a lamb in the new
 // grass, facing left: her head, an ear raised on it, her woolly body piled
-// high, five layers over it, her legs, and the meadow under her, two rows
-// across the board, daisies in it (spring.js has her parts, for her look).
-// The full set of 144 tiles on six layers, nine across and ten down.
+// high, five layers over it, her four legs, and the meadow under her, two
+// rows across the board, raised, daisies in it (spring.js has her parts, for
+// her look). The full set of 144 tiles on six layers, seven across and eight
+// down, as Valentine's ring is.
 export const LAMB = parseLayout('Lamb', [
   `
-  .#.......
-  ########.
-  >>>>>>>>.
-  #########
-  >.#######
-  ..>>>>>>.
-  ...#####.
-  ..>.#>.#.
-  #########
-  #########
+  ##.####
+  #######
+  #######
+  #######
+  .######
+  .#>.>.#
+  #######
+  #######
   `,
   `
-  ++.......
-  +..++++..
-  +.++++++.
-  ..++++++.
-  ..++++++.
-  ...++++..
-  .........
-  .........
-  +.+..+.+.
-  ...>.....
+  ++++++.
+  ++++++.
+  ++++++.
+  ++++++.
+  .+++++.
+  .......
+  vvvvvvv
   `,
   `
-  .........
-  .........
-  ...#####.
-  ...#####.
-  ...#####.
-  ...#####.
+  ..#####
+  ..#####
+  ..#####
+  ..#####
+  ..#####
   `,
   `
-  .........
-  .........
-  ...++++..
-  ...++++..
-  ...++++..
+  ...+++.
+  ..++++.
+  ..++++.
+  ..++++.
+  ..++++.
   `,
   `
-  .........
-  .........
-  .....#...
-  ....###..
-  ....###..
-  .....#...
+  .......
+  ...###.
+  ...###.
+  ...###.
   `,
   `
-  .........
-  .........
-  .........
-  ....++...
+  .......
+  ...++..
+  ...++..
   `,
 ]);
 

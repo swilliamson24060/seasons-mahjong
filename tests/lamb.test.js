@@ -14,13 +14,13 @@ const OPTIONS = dayOptions(EIGHTH);
 // across.
 const at = (z, y) => [...LAMB.x.keys()].filter((i) => LAMB.z[i] === z && LAMB.y[i] === y).map((i) => LAMB.x[i]).join();
 
-test("the eighth chapter is out like a lamb, a lamb in the new grass: the full set of 144 tiles on six layers, nine across, the most of the eight, starting on March's wild side and turning over to spring's halfway", () => {
+test("the eighth chapter is out like a lamb, a lamb in the new grass: the full set of 144 tiles on six layers, seven across, the most of the eight, starting on March's wild side and turning over to spring's halfway", () => {
   equal(EIGHTH.name, 'The eighth chapter', "the eighth chapter's name");
   equal(EIGHTH.title, 'Out like a lamb', "the eighth chapter's title");
   equal(springOf(LAMB), EIGHTH, "the lamb's chapter");
   equal(LAMB.count, 144, 'tiles');
-  equal(LAMB.width / 2, 9, 'tiles across');
-  equal(LAMB.height / 2, 10, 'tiles down');
+  equal(LAMB.width / 2, 7, 'tiles across');
+  equal(LAMB.height / 2, 8, 'tiles down');
   equal(LAMB.depth, 6, 'layers');
   check(LAMB.count > SCALES.count, 'no more tiles than the scales');
   equal(OPTIONS.turnAt, 36, 'the matches before the lamb');
@@ -33,17 +33,17 @@ test("the eighth chapter is out like a lamb, a lamb in the new grass: the full s
 });
 
 test('the lamb reads as a lamb in the new grass: her head and her ear, her fleece piled high, her legs, and the meadow with daisies in it', () => {
-  equal(at(0, 0), '2', 'the top of her head');
-  equal(at(0, 2), '0,2,4,6,8,10,12,14', 'her head, and her back');
-  equal(at(0, 14), '5,8,11,14', 'her four legs');
-  equal(`${at(0, 16)} | ${at(0, 18)}`, '0,2,4,6,8,10,12,14,16 | 0,2,4,6,8,10,12,14,16', 'the meadow, two rows across');
-  equal(at(5, 7), '9,11', 'her fleece, piled six high');
+  equal(at(0, 0), '0,2,6,8,10,12', 'the top of her head, and of her back');
+  equal(at(0, 2), '0,2,4,6,8,10,12', 'her head, and her back');
+  equal(at(0, 10), '2,5,9,12', 'her four legs');
+  equal(`${at(0, 12)} | ${at(0, 14)}`, '0,2,4,6,8,10,12 | 0,2,4,6,8,10,12', 'the meadow, two rows across');
+  equal(at(5, 3), '7,9', 'her fleece, piled six high');
   const parts = {};
   for (let i = 0; i < LAMB.count; i++) {
     const p = lambPart(LAMB, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['fleece', 'fleece-top', 'lamb-face', 'lamb-ear', 'hoof', 'meadow', 'daisy'].map((p) => `${p} ${parts[p]}`).join(', '), 'fleece 82, fleece-top 22, lamb-face 12, lamb-ear 1, hoof 4, meadow 18, daisy 5', 'her parts, for her look');
+  equal(['fleece', 'fleece-top', 'lamb-face', 'lamb-ear', 'hoof', 'meadow', 'daisy'].map((p) => `${p} ${parts[p]}`).join(', '), 'fleece 73, fleece-top 32, lamb-face 13, lamb-ear 1, hoof 4, meadow 17, daisy 4', 'her parts, for her look');
   equal(EIGHTH.look, lambPart, 'the lamb not tinted as her parts are');
 });
 
@@ -88,12 +88,17 @@ test('a melted snowman stays where it melted, held down as any tile is, and matc
 
 // Melted snowmen held down, a careless pair before the turn can leave one
 // under its partner, and the board lost: of ten boards begun with a pair
-// that doesn't match on spring's side, seven can still be won.
+// that doesn't match on spring's side, nine can still be won. Most deals
+// have no such pair free at the start, so the boards are the first ten
+// that do.
 test('the hints find a way through out like a lamb, from a move of your own, wherever one is still there', () => {
   let tried = 0;
-  for (let seed = 1; seed <= 10; seed++) {
+  let boards = 0;
+  for (let seed = 1; boards < 10 && seed <= 100; seed++) {
     const g = new Game(LAMB, { seed, ...OPTIONS });
-    const own = g.pairs().find(([a, b]) => MATCH[g.sides[1][a]] !== MATCH[g.sides[1][b]]) || g.pairs()[0];
+    const own = g.pairs().find(([a, b]) => MATCH[g.sides[1][a]] !== MATCH[g.sides[1][b]]);
+    if (!own) continue;
+    boards++;
     g.match(...own);
     g.suggest();
     if (g.outlook !== 'win') continue;
@@ -104,6 +109,7 @@ test('the hints find a way through out like a lamb, from a move of your own, whe
       if (!pair) break;
     }
   }
+  equal(boards, 10, 'boards begun with a pair that does not match on spring\'s side');
   check(tried >= 6, `only ${tried} of 10 boards stayed winnable`);
   return `${tried} of 10 boards stayed winnable, and the hints won them all`;
 });

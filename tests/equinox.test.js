@@ -47,28 +47,28 @@ test('an equinox pair scores, a pair from one side nothing, and an undo takes on
   check(!plain.match(0, 3).equinoxPair && !row(plain), 'a board without day and night taking equinox pairs');
 });
 
-test('the seventh chapter is day and night: the sun and the moon in balance on a pair of scales, 132 tiles on four layers, nine across, day and night equal', () => {
+test('the seventh chapter is day and night: the sun and the moon in balance on a pair of scales, 110 tiles on three layers, eight across, day and night equal', () => {
   equal(SEVENTH.name, 'The seventh chapter', "the seventh chapter's name");
   equal(SEVENTH.title, 'Day and night', "the seventh chapter's title");
   equal(springOf(SCALES), SEVENTH, "the scales' chapter");
-  equal(SCALES.count, 132, 'tiles');
-  equal(SCALES.width / 2, 9, 'tiles across');
-  equal(SCALES.height / 2, 10, 'tiles down');
-  equal(SCALES.depth, 4, 'layers');
+  equal(SCALES.count, 110, 'tiles');
+  equal(SCALES.width / 2, 8, 'tiles across');
+  equal(SCALES.height / 2, 9, 'tiles down');
+  equal(SCALES.depth, 3, 'layers');
   check(SCALES.count > WINDOW.count, 'no more tiles than the window');
-  equal(JSON.stringify(OPTIONS), JSON.stringify({ treats: false, ghostsFloat: false, equinox: true }), 'day meeting night');
+  equal(JSON.stringify(OPTIONS), JSON.stringify({ treats: false, ghostsFloat: false, wholeKinds: true, equinox: true }), 'day meeting night, and both pairs of every kind dealt');
   const sides = { day: 0, night: 0, none: 0 };
   for (let i = 0; i < SCALES.count; i++) sides[sideOf(SCALES, i) || 'none']++;
-  equal(`${sides.day} ${sides.night} ${sides.none}`, '57 57 18', 'day and night not equal, the post on neither');
-  equal(at(SCALES, 0, 0), '0,2,4,6,8,10,12,14,16', 'the beam across the top');
-  equal(at(SCALES, 0, 6), '0,2,4,6,8,14,16', "the sun's disc, the post, and the moon's crescent, hollow toward the post");
-  equal(at(SCALES, 3, 0), '8', 'the beam highest over the post');
+  equal(`${sides.day} ${sides.night} ${sides.none}`, '49 49 12', 'day and night not equal, the post on neither');
+  equal(at(SCALES, 0, 0), '0,2,4,6,8,10,12,14', 'the beam across the top');
+  equal(at(SCALES, 0, 6), '1,3,5,7,13', "the sun's disc, the post, and the moon's crescent, hollow toward the post");
+  equal(at(SCALES, 2, 0), '3,7,11', 'the beam raised again over the post and halfway along each arm');
   const parts = {};
   for (let i = 0; i < SCALES.count; i++) {
     const p = scalesPart(SCALES, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['pillar', 'scale-day', 'scale-night', 'sun', 'ray', 'moon', 'star'].map((p) => `${p} ${parts[p]}`).join(', '), 'pillar 18, scale-day 27, scale-night 27, sun 26, ray 4, moon 26, star 4', 'its parts, for its look');
+  equal(['pillar', 'scale-day', 'scale-night', 'sun', 'ray', 'moon', 'star'].map((p) => `${p} ${parts[p]}`).join(', '), 'pillar 12, scale-day 23, scale-night 23, sun 22, ray 4, moon 22, star 4', 'its parts, for its look');
   equal(SEVENTH.look, scalesPart, 'the scales not tinted as their parts are');
   check(['equinox', 'left half is day', 'right half night', 'a tile from each', `${POINTS.equinox} points`, 'neither side'].every((w) => SEVENTH.text.includes(w)), "the card doesn't tell day and night");
 });
@@ -97,5 +97,5 @@ test("the scales' deals pair day with night in their own order, and can be clear
   }
   check(planned >= 24 * 45, `the deals' own orders take only ${planned} equinox pairs`);
   check(hinted > random * 1.2, `following the hints took ${hinted} equinox pairs, not many more than pairs at random, ${random}`);
-  return `24 deals: their own orders take ${(planned / 24).toFixed(1)} equinox pairs a board of 66; following the hints ${(hinted / 24).toFixed(1)}; pairs at random ${(random / 24).toFixed(1)} of ${(pairs / 24).toFixed(1)}`;
+  return `24 deals: their own orders take ${(planned / 24).toFixed(1)} equinox pairs a board of 55; following the hints ${(hinted / 24).toFixed(1)}; pairs at random ${(random / 24).toFixed(1)} of ${(pairs / 24).toFixed(1)}`;
 });
