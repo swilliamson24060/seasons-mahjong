@@ -93,9 +93,9 @@ test("the solver keeps each tile of the way back while one before it is there, b
 test("the corn maze's deals take the way through in turn in their own order and win; following the hints takes it too, from the start, and after pairs taken anyhow takes all it still can; and a shuffle deals what's left of it in turn", () => {
   for (let seed = 1; seed <= 100; seed++) {
     const g = new Game(MAZE, { seed, ...OPTIONS });
-    equal(JSON.stringify(stepsIn(g.way, g.wayAt, g.plan, g.present)), '{"steps":13,"wrong":0,"found":true}', `seed ${seed}: the deal's own order and the way`);
+    equal(JSON.stringify(stepsIn(g.way, g.wayAt, g.plan, g.present)), '{"steps":11,"wrong":0,"found":true}', `seed ${seed}: the deal's own order and the way`);
     for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
-    check(g.won && g.steps === 13 && g.wayFound, `seed ${seed}: the deal's own order not winning with the way through`);
+    check(g.won && g.steps === 11 && g.wayFound, `seed ${seed}: the deal's own order not winning with the way through`);
   }
   for (let seed = 1; seed <= 3; seed++) {
     const g = new Game(MAZE, { seed, ...OPTIONS });
@@ -105,7 +105,7 @@ test("the corn maze's deals take the way through in turn in their own order and 
       check(pair && g.match(...pair), `seed ${seed}: the hint from the start with ${g.left} tiles left`);
       if (!pair) break;
     }
-    check(g.won && g.steps === 13, `seed ${seed}: the hints from the start taking ${g.steps} steps`);
+    check(g.won && g.steps === 11, `seed ${seed}: the hints from the start taking ${g.steps} steps`);
   }
   // Pairs taken at random, but never a tile of the way, for a while, and
   // then the hints followed through, on the boards still to be won: two of
@@ -130,12 +130,12 @@ test("the corn maze's deals take the way through in turn in their own order and 
     check(g.won, `seed ${seed}: the hints not winning`);
     steps += g.steps;
   }
-  check(played >= 6 && steps >= played * 11, `the hints taking ${steps} steps, in ${played} boards of 13`);
+  check(played >= 6 && steps >= played * 9, `the hints taking ${steps} steps, in ${played} boards of 11`);
   const g = new Game(MAZE, { seed: 5, ...OPTIONS });
   for (const [a, b] of g.plan.slice(0, 12)) g.match(a, b);
   check(g.shuffle(), 'the shuffle');
   equal(stepsIn(g.way, g.wayAt, g.line, g.present).wrong, 0, "the shuffle's new deal taking the way out of turn");
   for (const [a, b] of g.line.slice()) check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
-  check(g.won && g.steps === 13 && g.wayFound, "the shuffle's new deal not won with the way through");
-  return `${(steps / played).toFixed(1)} of 13 steps following the hints after pairs taken anyhow, in ${played} boards`;
+  check(g.won && g.steps === 11 && g.wayFound, "the shuffle's new deal not won with the way through");
+  return `${(steps / played).toFixed(1)} of 11 steps following the hints after pairs taken anyhow, in ${played} boards`;
 });

@@ -6,46 +6,49 @@ import { EVERY as TIRES } from './engine/lead.js';
 // fall, from the first day of school to the equinox on the 22nd, its signs
 // coming one after another as the leaves turn, eight boards, a sign of fall
 // each, to be reached in turn as the Start of Spring's chapters are. The
-// boards are to grow from 84 tiles to the full set of 144, nine across.
-// The first, back to school, the school bus pulling up, is the gentle
-// start, with no twist; the second, apple picking, weighs the apples in, a
-// basket of exactly ten pounds a peck (engine/weigh.js); the third, the
-// county fair, keeps the Ferris wheel's cars for after dark, when its
+// boards grow from 80 tiles to the full set of 144, none more than eight
+// across. The first, back to school, the school bus pulling up, is the
+// gentle start, with no twist; the second, apple picking, weighs the apples
+// in, a basket of exactly ten pounds a peck (engine/weigh.js); the third,
+// the county fair, keeps the Ferris wheel's cars for after dark, when its
 // lights come on (engine/dusk.js); the fourth, the corn maze, has the way
 // through it marked, from the gate to the middle, its steps taken in turn
 // (engine/maze.js); the fifth, the scarecrow, has crows landing in the
 // corn, scattered by a pair from the scarecrow himself (engine/crows.js);
 // the sixth, flying south, has the geese in their V taking turns at its
-// point, a pair with a tile of the goose next in line handing the lead
-// over smoothly (engine/lead.js); the seventh, the harvest moon, has the
-// moon's light on a row at a time, rising up the board and setting again,
-// a pair from the moonlit row brought in by moonlight
-// (engine/moonlight.js); and the last, the leaves turn, a maple in its
-// full crown, turns over halfway, as every holiday's last board does, from
-// summer's green to fall's gold, a tile left without a partner still
-// green, a leaf that hasn't turned. Each chapter is as Thanksgiving's days
-// are (thanksgiving.js says what each part is for), and PLAN.md has its
-// boards and twists. Its boards wear the Start of Fall's own tiles
-// (ui/fall-faces.js) wherever they're played.
+// point, a pair with a tile of the goose next in line handing the lead over
+// smoothly (engine/lead.js); the seventh, the harvest moon, has the moon's
+// light on a row at a time, rising up the board and setting again, a pair
+// from the moonlit row brought in by moonlight (engine/moonlight.js); and
+// the last, the leaves turn, a maple in its full crown, turns over halfway,
+// as every holiday's last board does, from summer's green to fall's gold, a
+// tile left without a partner still green, a leaf that hasn't turned. Each
+// chapter is as Thanksgiving's days are (thanksgiving.js says what each
+// part is for), and PLAN.md has its boards and twists. Its boards wear the
+// Start of Fall's own tiles (ui/fall-faces.js) wherever they're played.
 
 // The school bus's look, each tile's part by where it is, in half tiles:
-// across its roof its lights, red at the corners and amber inside them,
-// and the sign between them; its windshield, two panes either side of its
-// post, between the bus's yellow corners; the mirrors out on their arms;
+// across its roof its lights, the red raised at the corners and amber
+// inside them, and the sign between them; its windshield, two panes either
+// side of its post, raised between them; the mirrors out on their arms;
 // the stop arm swung out at its side, its sign red; the yellow front under
-// the windshield; the black fenders either side of the hood; the hood
+// the windshield; the black fenders at its sides, over its tires; the hood
 // raised over the front, a brighter yellow, the black grille raised on it
 // and the headlights either side; the bumper raised across its foot, the
 // shadow under it; and its tires.
 export function busPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  const [col, row] = [x / 2, y / 2];
+  const row = y / 2;
   if (z === 2) return 'bus-grille';
-  if (z === 1) return row === 7 ? 'bus-bumper' : col === 2 || col === 6 ? 'bus-headlight' : 'bus-hood';
-  if (row === 0) return col === 1 || col === 7 ? 'bus-light-red' : col === 2 || col === 6 ? 'bus-light-amber' : 'bus-sign';
-  if (col === 0 || col === 8) return row === 4 ? 'bus-stop' : 'bus-mirror';
-  if (row <= 2 && col >= 2 && col <= 6) return col === 4 ? 'bus-post' : 'bus-glass';
-  if ((row === 5 || row === 6) && (col === 2 || col === 6)) return 'bus-fender';
+  if (z === 1) {
+    if (row === 0) return 'bus-light-red';
+    if (row <= 2) return 'bus-post';
+    return row === 7 ? 'bus-bumper' : x === 3 || x === 11 ? 'bus-headlight' : 'bus-hood';
+  }
+  if (row === 0) return x === 2 || x === 12 ? 'bus-light-red' : x === 4 || x === 10 ? 'bus-light-amber' : 'bus-sign';
+  if (x === 0 || x === 14) return row === 4 ? 'bus-stop' : 'bus-mirror';
+  if (row <= 2) return 'bus-glass';
+  if ((row === 5 || row === 6) && (x === 2 || x === 12)) return 'bus-fender';
   if (row === 7) return 'bus-shadow';
   if (row === 8) return 'bus-tire';
   return 'bus-body';
@@ -55,38 +58,39 @@ export function busPart(L, i) {
 // branch along the top row and the stem hanging from its end; the leaf out
 // beside the stem, and the one raised on it; the apple's skin, round
 // below, a brighter red raised in a dome over its middle and its top on
-// that; and the shine on the dome's upper left, where the sun catches it.
+// that; and the shine at the upper left of the dome and of its top, where
+// the sun catches it.
 export function applePart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  const [col, row] = [x / 2, y / 2];
-  if (row === 0) return 'apple-branch';
-  if (row === 1) return col === 4 ? 'apple-stem' : 'apple-leaf';
+  if (y === 0) return 'apple-branch';
+  if (y === 2) return x === 7 ? 'apple-stem' : 'apple-leaf';
   if (z === 0) return 'apple-skin';
-  if (z === 2) return col === 2.5 ? 'apple-shine' : 'apple-top';
-  return col === 1.5 && row === 4.5 ? 'apple-shine' : 'apple-round';
+  if (z === 2) return x === 5 && y === 8 ? 'apple-shine' : 'apple-top';
+  return x === 3 && y === 7 ? 'apple-shine' : 'apple-round';
 }
 
 // The county fair's look, each tile's part by where it is, in half tiles:
 // the Ferris wheel's eight cars, red, gold, blue and green in turn round
 // it, clockwise from the top; its rim raised round its edge and its spokes
-// raised across it, white steel, the lattice under them a pale steel blue;
-// its hub red, and the cap on it gold; its legs, splayed to the ground,
-// white; the platform under the bottom car, its boards and its raised deck
-// a warm wood; and the fairground's grass along the foot. After dark, the
-// rim and the spokes are lit, and the cars' windows glow (css/game.css).
-const CAR_COLOURS = { '8,0': 'red', '14,2': 'gold', '16,6': 'blue', '14,10': 'green', '8,12': 'red', '2,10': 'gold', '0,6': 'blue', '2,2': 'green' };
+// raised across it, white steel, the lattice under them and between them
+// a pale steel blue; its hub red; its legs, splayed to the ground, white;
+// the platform under the bottom car, its boards and its raised deck a warm
+// wood; and the fairground's grass along the foot, the white fence raised
+// along it. After dark, the rim and the spokes are lit, and the cars'
+// windows glow (css/game.css).
+const CAR_COLOURS = { '7,0': 'red', '13,2': 'gold', '14,6': 'blue', '13,10': 'green', '7,12': 'red', '1,10': 'gold', '0,6': 'blue', '1,2': 'green' };
 
 export function fairPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (z === 3) return 'fair-cap';
   if (z === 2) {
-    if (x === 8 && y === 6) return 'fair-hub';
-    return y === 2 || y === 10 || x === 3 || x === 13 ? 'fair-rim' : 'fair-spoke';
+    if (x === 7 && y === 6) return 'fair-hub';
+    if (y === 2 || y === 10 || x === 3 || x === 11) return 'fair-rim';
+    return x === 7 || y === 6 ? 'fair-spoke' : 'fair-lattice';
   }
   const car = z === 0 && CAR_COLOURS[`${x},${y}`];
   if (car) return `fair-car-${car}`;
-  if (y === 16) return 'fair-ground';
-  if (y === 14) return x === 2 || x === 14 ? 'fair-leg' : z === 1 ? 'fair-deck' : 'fair-platform';
+  if (y === 16) return z === 1 ? 'fair-fence' : 'fair-ground';
+  if (y === 14) return x === 1 || x === 13 ? 'fair-leg' : z === 1 ? 'fair-deck' : 'fair-platform';
   if (y === 12) return 'fair-leg';
   return 'fair-lattice';
 }
@@ -97,25 +101,25 @@ export const CARS = [...FAIR.x.keys()].filter((i) => fairPart(FAIR, i).startsWit
 
 // The corn maze's look, each tile's part by where it is, in half tiles: the
 // fence round the field, weathered wood, and the gate in it at the foot,
-// painted red; the stacked hay bales either side of the way in; the tall
-// corn raised in its rows, its leaves and tassels green going gold, and
-// the stalks under them; the paths between, bare earth; and the middle, a
-// clearing of straw.
+// painted red; the hay bales either side of the way in, stacked; the tall
+// corn raised two high in its rows, its leaves and tassels green going
+// gold, and the stalks under them; the paths between, bare earth; and the
+// middle, a clearing of straw.
 export function mazePart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  if (y === 18) return 'maze-hay';
-  if (y === 16) return x === 8 ? 'maze-gate' : 'maze-fence';
-  if (y === 0 || x === 0 || x === 16) return 'maze-fence';
-  if (z === 1) return 'maze-corn';
+  if (y === 16) return 'maze-hay';
+  if (y === 14) return x === 8 ? 'maze-gate' : 'maze-fence';
+  if (y === 0 || x === 0 || x === 14) return 'maze-fence';
   if (L.above[i].length) return 'maze-stalk';
-  return x === 8 && y === 8 ? 'maze-middle' : 'maze-path';
+  if (z > 0) return 'maze-corn';
+  return x === 6 && y === 8 ? 'maze-middle' : 'maze-path';
 }
 
 // The way through the corn maze, from the gate to the middle, a tile at
 // each place along it, in half tiles: through the gate, right along the
 // bottom path, up the right-hand side through the gaps in the rows of
 // corn, left along the second path from the top, and down into the middle.
-const WAY_PLACES = [[8, 16], [8, 14], [10, 14], [12, 14], [14, 14], [14, 12], [14, 10], [14, 8], [14, 6], [12, 6], [10, 6], [8, 6], [8, 8]];
+const WAY_PLACES = [[8, 14], [8, 12], [10, 12], [12, 12], [12, 10], [12, 8], [12, 6], [10, 6], [8, 6], [6, 6], [6, 8]];
 export const WAY = WAY_PLACES.map(([x, y]) => [...MAZE.x.keys()].find((i) => MAZE.x[i] === x && MAZE.y[i] === y && MAZE.z[i] === 0));
 
 // The scarecrow's look, each tile's part by where it is, in half tiles: his
@@ -199,54 +203,54 @@ export const LINE = [
   [6.5, 1],
 ].map(([col, row]) => [...GEESE.x.keys()].filter((i) => GEESE.x[i] === col * 2 && GEESE.y[i] === row * 2).sort((a, b) => GEESE.z[a] - GEESE.z[b]));
 
-// The harvest moon's stars in the night sky, its seas on its face, and its
-// glow on the sky round it, by column and row, in whole tiles; and whether
-// a place is the moon's, its face three tiles across at the top and the
-// foot and five between.
-const STARS = new Set(['1,0', '7,0', '0,2', '8,3', '1,4']);
-const SEAS = new Set(['3,2', '4,2', '5,3']);
-const GLOW = new Set(['3,0', '4,0', '5,0', '2,1', '6,1', '1,2', '7,2', '1,3', '7,3', '2,4', '6,4']);
-const isMoon = (col, row) => row >= 1 && row <= 4 && Math.abs(col - 4) <= (row === 1 || row === 4 ? 1 : 2);
+// The harvest moon's seas on its face, by where they are, in half tiles;
+// and whether a place on the sky is under the moon, raised on it, four
+// tiles across at its top and its foot and six between.
+const SEAS = new Set(['4,4', '6,4', '8,6']);
+const underMoon = (x, y) => (y === 0 || y === 8 ? x >= 4 && x <= 10 : x >= 2 && x <= 12);
 
 // The harvest moon's look, each tile's part by where it is, in half tiles:
 // the night sky, deep blue at the top and lighter down to the horizon, a
-// few stars in it; the moon raised on it, full and golden, its seas
-// deeper, and its glow round it, and on the sky behind it; the barn's roof
-// raised over the moon's lower edge, and the lower slopes of it raised
-// over the gable; the barn below, its hayloft door and its big doors
-// raised on its walls; the far hills either side of it at the horizon, and
-// the fields under them, a corn shock raised in each; and the pumpkin
-// patch in front, three pumpkins raised on it, over the lane at the foot.
+// star raised in each top corner; the moon raised on it, full and golden,
+// its face raised on that, its seas deeper, and its glow on the sky round
+// it, and behind it; the barn's roof raised over the moon's lower edge,
+// and the lower slopes of it raised over the gable; the barn below, its
+// hayloft door and its big doors raised on its walls; the far hills either
+// side of it at the horizon, and the fields under them, a corn shock
+// raised in each; and the pumpkin patch in front, four pumpkins raised on
+// it either side of the lane from the barn's doors to the foot.
 export function moonPart(L, i) {
   const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
-  const [col, row] = [x / 2, y / 2];
-  const at = `${col},${row}`;
-  if (z === 2) return 'moon-roof';
+  if (z === 2) return y === 8 ? 'moon-roof' : SEAS.has(`${x},${y}`) ? 'moon-sea' : 'moon-disc';
   if (z === 1) {
-    if (row <= 4) return SEAS.has(at) ? 'moon-sea' : 'moon-disc';
-    return row === 5 ? 'moon-roof' : row === 6 ? 'moon-loft' : row === 7 ? 'moon-shock' : row === 8 ? 'moon-door' : 'moon-pumpkin';
+    if (y <= 8) return x === 0 || x === 14 ? 'moon-star' : 'moon-disc';
+    if (y === 12) return x === 7 ? 'moon-loft' : 'moon-shock';
+    return y === 10 ? 'moon-roof' : y === 14 ? 'moon-door' : 'moon-pumpkin';
   }
-  if (row <= 4) {
-    if (GLOW.has(at) || isMoon(col, row)) return 'moon-glow';
-    return STARS.has(at) ? 'moon-star' : row <= 1 ? 'moon-night' : 'moon-dusk';
+  if (y <= 8) {
+    if (y === 0 && (x === 0 || x === 14)) return 'moon-night';
+    return y === 8 && !underMoon(x, y) ? 'moon-dusk' : 'moon-glow';
   }
-  if (col >= 2 && col <= 6 && row <= 8) return row === 5 ? 'moon-gable' : 'moon-barn';
-  if (row === 5) return 'moon-hills';
-  return row <= 8 ? 'moon-field' : row === 9 ? 'moon-patch' : 'moon-lane';
+  if (y === 16) return x === 6 || x === 8 ? 'moon-lane' : 'moon-patch';
+  if (x >= 4 && x <= 10) return y === 10 ? 'moon-gable' : 'moon-barn';
+  return y === 10 ? 'moon-hills' : 'moon-field';
 }
 
 // The maple's look, each tile's part by where it is, in half tiles: its
 // crown, darkest at its edge, where its leaves are in the shade, and
 // brighter a layer at a time up to its top, in the sun; its trunk, raised
-// from its roots up into the crown; its roots; and the grass along the
-// foot. Once the leaves turn, the crown goes from summer's greens to
-// fall's colours, red at its edge and gold at its top (game.css).
+// from its roots; its roots; and the grass round them at the foot. Once
+// the leaves turn, the crown goes from summer's greens to fall's colours,
+// red at its edge and gold at its top (game.css).
 export function maplePart(L, i) {
-  const [row, z] = [L.y[i] / 2, L.z[i]];
-  if (row === 10) return 'maple-grass';
-  if (row === 9 && z === 0) return 'maple-roots';
-  if (row >= 8 || (z === 1 && row === 7)) return 'maple-trunk';
-  return ['maple-edge', 'maple-leaves', 'maple-crown', 'maple-top'][z];
+  const [x, y, z] = [L.x[i], L.y[i], L.z[i]];
+  if (y >= 14) {
+    if (z === 1) return 'maple-trunk';
+    if (x === 6 || x === 8) return y === 14 ? 'maple-trunk' : 'maple-roots';
+    return 'maple-grass';
+  }
+  if (z === 2 && x >= 5 && x <= 9 && y >= 4 && y <= 8) return 'maple-top';
+  return ['maple-edge', 'maple-leaves', 'maple-crown'][z];
 }
 
 export const FALL = [

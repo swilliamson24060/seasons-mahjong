@@ -115,5 +115,5 @@ test("the apple's deals fill pecks in their own order and win, following the hin
   equal(g.basket, basket, 'the basket moved by the shuffle');
   for (const [a, b] of g.line.slice()) check(g.match(a, b), "a pair of the shuffle's new deal cannot be taken");
   check(g.won, "the shuffle's new deal not won");
-  return `${(total / 100).toFixed(1)} pecks of 46 pairs in a deal's own order, ${least} at the least, spilling ${(spilt / 100).toFixed(1)} times; ${(hinted / 8).toFixed(1)} following the hints`;
+  return `${(total / 100).toFixed(1)} pecks of ${APPLE.count / 2} pairs in a deal's own order, ${least} at the least, spilling ${(spilt / 100).toFixed(1)} times; ${(hinted / 8).toFixed(1)} following the hints`;
 });

@@ -3237,9 +3237,9 @@ body.covered #board {
    raised over its front brighter, catching the morning sun; the lights
    across its roof red at the corners and amber inside them, and the sign
    between them a paler yellow; its windshield's panes catching the sky,
-   their post black; the mirrors, the fenders, the grille, the bumper and
-   the tires black, the bumper glossy; the stop arm's sign red; the
-   headlights white; and under the bumper its shadow. */
+   the post raised between them black; the mirrors, the fenders, the
+   grille, the bumper and the tires black, the bumper glossy; the stop
+   arm's sign red; the headlights white; and under the bumper its shadow. */
 .tile[data-look='bus-body'] {
   --face-1: #ffe48a;
   --face-2: #eea600;
@@ -3349,9 +3349,10 @@ body.covered #board {
 
 /* The Start of Fall's county fair, its Ferris wheel in the late
    afternoon: its cars red, gold, blue and green in turn round it; its rim
-   and spokes white steel, the lattice under them a pale steel blue; its
-   hub red and the cap on it gold; its legs white; the platform's boards
-   and its deck a warm wood; and the fairground's grass along the foot. */
+   and spokes white steel, the lattice under them and between them a pale
+   steel blue; its hub red; its legs white; the platform's boards and its
+   deck a warm wood; and the fairground's grass along the foot, its fence
+   painted white. */
 .tile[data-look='fair-car-red'] {
   --face-1: #ffd3cc;
   --face-2: #c42a20;
@@ -3392,11 +3393,6 @@ body.covered #board {
   --face-2: #b5302a;
 }
 
-.tile[data-look='fair-cap'] {
-  --face-1: #fff3c6;
-  --face-2: #c9940e;
-}
-
 .tile[data-look='fair-leg'] {
   --face-1: #f3f5f9;
   --face-2: #98a1b0;
@@ -3417,10 +3413,15 @@ body.covered #board {
   --face-2: #66863a;
 }
 
+.tile[data-look='fair-fence'] {
+  --face-1: #ffffff;
+  --face-2: #b4ab9a;
+}
+
 /* After dark, the wheel's lights on: the rim and the spokes strung with
-   lit bulbs, gold; the cars brighter, their windows glowing; the hub's cap
-   lit; the lattice, the legs and the grass gone to the night's blues and
-   greens; and the platform lit warm by the booth's lamps. The lights come
+   lit bulbs, gold; the cars brighter, their windows glowing; the lattice,
+   the legs, the fence and the grass gone to the night's blues and greens;
+   and the platform lit warm by the booth's lamps. The lights come
    on in a flush of warm light over the board, which fades. */
 #board.after-dark .tile[data-look='fair-car-red'] {
   --face-1: #ffe6c8;
@@ -3462,11 +3463,6 @@ body.covered #board {
   --face-2: #a02822;
 }
 
-#board.after-dark .tile[data-look='fair-cap'] {
-  --face-1: #fffbe0;
-  --face-2: #f0b020;
-}
-
 #board.after-dark .tile[data-look='fair-leg'] {
   --face-1: #d2d8e8;
   --face-2: #4a5372;
@@ -3485,6 +3481,11 @@ body.covered #board {
 #board.after-dark .tile[data-look='fair-ground'] {
   --face-1: #c6d2ae;
   --face-2: #2e4426;
+}
+
+#board.after-dark .tile[data-look='fair-fence'] {
+  --face-1: #dadeec;
+  --face-2: #59617e;
 }
 
 #board.after-dark::after {
@@ -3541,9 +3542,9 @@ body.covered #board {
 
 /* The Start of Fall's corn maze, seen from above in the autumn sun: its
    fence weathered wood, the gate in it painted barn red; the hay bales
-   stacked at the way in straw gold; the tall corn green going gold, the
-   stalks under it a deeper green; the paths bare earth; and the middle a
-   clearing strewn with straw. */
+   stacked at the way in straw gold; the tall corn green going gold, two
+   high, the stalks under it a deeper green; the paths bare earth; and the
+   middle a clearing strewn with straw. */
 .tile[data-look='maze-fence'] {
   --face-1: #e8d6bc;
   --face-2: #8a6a48;
@@ -3972,12 +3973,13 @@ body.covered #board {
 
 /* The Start of Fall's seventh board: the harvest moon, rising over the
    barn on a September night. The night sky deep blue at the top, lighter
-   down to the horizon, a few stars in it; the moon full and golden, its
-   seas deeper, and its glow round it a hazy silver; the barn red under its
-   dark roof, light from the hayloft door, the big doors weathered grey;
-   the far hills dark blue, the stubble in the fields silvered, the corn
-   shocks gold on it; and the pumpkin patch's vines dark green, its
-   pumpkins orange, over the lane at the foot. */
+   down to the horizon, a star raised in each top corner; the moon full
+   and golden, its face raised on it, its seas deeper, and its glow round
+   it a hazy silver; the barn red under its dark roof, light from the
+   hayloft door, the big doors weathered grey; the far hills dark blue,
+   the stubble in the fields silvered, the corn shocks gold on it; and the
+   pumpkin patch's vines dark green, its pumpkins orange, either side of
+   the lane from the barn's doors. */
 .tile[data-look='moon-night'] {
   --face-1: #d8dcf0;
   --face-2: #34407e;

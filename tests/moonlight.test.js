@@ -20,14 +20,14 @@ const tilesAt = (L, y) => [...L.x.keys()].filter((i) => L.y[i] === y * 2);
 const ROWS = parseLayout('rows', ['#.#.#\n#.#.#']);
 
 test('the moon lights the foot of the board first, and rises a row every four matches to the top, then sets again, back down; a tile is in its light when its middle is, and a pair is brought in with both its tiles in it', () => {
-  equal([0, 3, 4, 8, 39, 40, 43, 44, 48, 64].map((m) => moonRowAt(MOON, m)).join(), '10,10,9,8,1,0,0,1,2,6', 'the moonlit row after so many matches, of eleven');
+  equal([0, 3, 4, 8, 31, 32, 35, 36, 40, 60].map((m) => moonRowAt(MOON, m)).join(), '8,8,7,6,1,0,0,1,2,7', 'the moonlit row after so many matches, of nine');
   equal([0, 1, 2, 3].map((m) => moonRowAt(ROWS, m, 1)).join(), '1,0,1,0', 'two rows, every match');
-  check(rising(MOON, 0) && rising(MOON, 39) && !rising(MOON, 40) && !rising(MOON, 44), 'rising, and then setting, from the top');
+  check(rising(MOON, 0) && rising(MOON, 31) && !rising(MOON, 32) && !rising(MOON, 36), 'rising, and then setting, from the top');
   const second = tilesAt(MOON, 2);
   check(second.length > 0 && second.every((t) => inMoonlight(MOON, t, 2) && !inMoonlight(MOON, t, 1) && !inMoonlight(MOON, t, 3)), "the third row's tiles not in its light alone");
-  const [a, b] = tilesAt(MOON, 10);
-  const [c] = tilesAt(MOON, 9);
-  check(broughtIn(MOON, a, b, 10) && !broughtIn(MOON, a, c, 10) && !broughtIn(MOON, a, b, 9), 'a pair brought in but for both its tiles in the moonlit row');
+  const [a, b] = tilesAt(MOON, 8);
+  const [c] = tilesAt(MOON, 7);
+  check(broughtIn(MOON, a, b, 8) && !broughtIn(MOON, a, c, 8) && !broughtIn(MOON, a, b, 7), 'a pair brought in but for both its tiles in the moonlit row');
   equal(broughtInBy(MOON, [[a, b], [a, c], [a, b]]), 2, 'pairs brought in in an order');
   equal(broughtInBy(MOON, [[a, b]], 4), 0, 'from four matches on, the moon a row up');
 });
@@ -54,15 +54,15 @@ test("a pair brought in by moonlight scores, any other pair nothing; the moon mo
 });
 
 test("the deal tries two free tiles in the moonlit row together first, bringing in two pairs each time the moon moves, and keeps the tiles of the rows it's coming to; its own order wins; and a shuffle deals what's left from where the moon is", () => {
-  const foot = tilesAt(MOON, 10);
-  const next = tilesAt(MOON, 9);
+  const foot = tilesAt(MOON, 8);
+  const next = tilesAt(MOON, 7);
   const top = tilesAt(MOON, 0);
   const all = new Uint8Array(MOON.count).fill(1);
   const tried = moonlit(MOON)([top[0], next[0], foot[0], foot[1]], all, []);
   equal(tried.join(), [foot[0], foot[1], top[0], next[0]].join(), 'the moonlit tiles first, and the next row kept till after the rest');
   const done = moonlit(MOON)([top[0], next[0], foot[0], foot[1]], all, [[foot[2], foot[3]], [foot[4], foot[5]]]);
   equal(done.join(), [top[0], next[0], foot[0], foot[1]].join(), 'two pairs brought in already, the moonlit tiles last');
-  equal(moonlit(MOON, EVERY, 40)([foot[0], top[0], top[1]], all, []).join(), [top[0], top[1], foot[0]].join(), 'from forty matches on, the top lit');
+  equal(moonlit(MOON, EVERY, 32)([foot[0], top[0], top[1]], all, []).join(), [top[0], top[1], foot[0]].join(), 'from thirty-two matches on, the top lit');
   let most = Infinity;
   let all30 = 0;
   for (let seed = 1; seed <= 30; seed++) {
@@ -137,6 +137,6 @@ test("following the hints from the deal's own order brings in as many pairs as i
   // to, and not a lone one.
   const g = new Game(MOON, { seed: 3, ...OPTIONS });
   const keep = forTheMoon(MOON, g.faces, g.present, 0);
-  check([...MOON.x.keys()].every((t) => !keep[t] || [10, 9, 8, 7].some((q) => inMoonlight(MOON, t, q))), 'a tile kept from a row the moon is not coming to soon');
+  check([...MOON.x.keys()].every((t) => !keep[t] || [8, 7, 6, 5].some((q) => inMoonlight(MOON, t, q))), 'a tile kept from a row the moon is not coming to soon');
   return `${(own / 3).toFixed(1)} pairs brought in following the hints from a way of their own; ${(after / played).toFixed(1)} after pairs taken anyhow; pairs at random ${(random / 12).toFixed(1)}`;
 });

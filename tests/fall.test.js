@@ -39,43 +39,46 @@ const applePartOf = (part) => [...APPLE.x.keys()].filter((i) => applePart(APPLE,
 // The Ferris wheel's tiles of a part.
 const fairPartOf = (part) => [...FAIR.x.keys()].filter((i) => fairPart(FAIR, i) === part);
 
-test('the Start of Fall is told in eight chapters, each its own board, none more than nine tiles across, and ready to play, all eight made', () => {
+test('the Start of Fall is told in eight chapters, each its own board, none more than eight tiles across, and ready to play, all eight made', () => {
   for (const d of FALL) {
     check(d.layout && d.title && d.text && d.sky, `${d.name} is not made`);
-    check(d.layout.width / 2 <= 9, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
+    check(d.layout.width / 2 <= 8, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
   }
   equal(new Set(FALL.map((d) => d.layout)).size, FALL.length, 'boards, one a chapter');
   equal(FALL.map((d) => d.name).join(', '), CHAPTERS.join(', '), 'its chapters, in turn');
   check(theme('fall').ready, 'the Start of Fall not ready, with all eight of its boards made');
 });
 
-test('the first chapter is back to school, the gentle start: the school bus, 84 tiles on three layers, nine across, and no twist', () => {
+test('the first chapter is back to school, the gentle start: the school bus, 80 tiles on three layers, eight across and nine down, and no twist', () => {
   equal(FIRST.name, 'The first chapter', "the first chapter's name");
   equal(FIRST.title, 'Back to school', "the first chapter's title");
   equal(fallOf(SCHOOLBUS), FIRST, "the school bus's chapter");
   check(Object.keys(layouts).includes('SCHOOLBUS'), 'the school bus plays by its address, #play/schoolbus');
-  equal(SCHOOLBUS.count, 84, 'tiles');
-  equal(SCHOOLBUS.width / 2, 9, 'tiles across');
+  equal(SCHOOLBUS.count, 80, 'tiles');
+  equal(SCHOOLBUS.width / 2, 8, 'tiles across');
   equal(SCHOOLBUS.height / 2, 9, 'tiles down');
   equal(SCHOOLBUS.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(FIRST)), JSON.stringify({ treats: false, ghostsFloat: false }), 'no twist');
   check(!FIRST.twist, 'the gentle start has a twist to tell');
 });
 
-test('the school bus reads as one, seen from the front: the lights and the sign across its roof, its windshield, the mirrors out on their arms, the stop arm swung out at its side, its hood raised, the grille on it, and the bumper raised across its foot, over its tires', () => {
-  equal([0, 2, 4, 6, 8].map((y) => at(SCHOOLBUS, 0, y)).join(' | '), '2,4,6,8,10,12,14 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 2,4,6,8,10,12,14 | 2,4,6,8,10,12,14,16', 'its roof, its windshield with the mirrors out either side, and the stop arm out at its side');
-  for (let y = 10; y <= 14; y += 2) equal(at(SCHOOLBUS, 0, y), '2,4,6,8,10,12,14', `its front's row ${y / 2}`);
-  equal(at(SCHOOLBUS, 0, 16), '2,4,12,14', 'its tires');
-  equal([8, 10, 12, 14].map((y) => at(SCHOOLBUS, 1, y)).join(' | '), '6,8,10 | 4,6,8,10,12 | 6,8,10 | 2,4,6,8,10,12,14', 'the hood, the headlights either side of it, and the bumper, raised');
-  equal([8, 10, 12].map((y) => at(SCHOOLBUS, 2, y)).join(' | '), '8 | 8 | 8', 'the grille, raised on the hood');
+test('the school bus reads as one, seen from the front: the lights and the sign across its roof, the red raised at the corners; its windshield, its post raised between the panes; the mirrors out on their arms, the stop arm swung out at its side, its hood raised, the grille on it, and the bumper raised across its foot, half a tile out either side, over its tires', () => {
+  const six = '2,4,6,8,10,12';
+  equal([0, 2, 4, 6, 8].map((y) => at(SCHOOLBUS, 0, y)).join(' | '), `${six} | ${six} | 0,${six},14 | ${six} | ${six},14`, 'its roof, its windshield with the mirrors out either side, and the stop arm out at its side');
+  for (let y = 10; y <= 14; y += 2) equal(at(SCHOOLBUS, 0, y), six, `its front's row ${y / 2}`);
+  equal(at(SCHOOLBUS, 0, 16), '2,4,10,12', 'its tires');
+  equal([0, 2, 4].map((y) => at(SCHOOLBUS, 1, y)).join(' | '), '2,12 | 7 | 7', 'the red lights raised at the corners, and the post raised between the panes');
+  equal([8, 10, 12, 14].map((y) => at(SCHOOLBUS, 1, y)).join(' | '), '5,7,9 | 3,5,7,9,11 | 5,7,9 | 1,3,5,7,9,11,13', 'the hood, the headlights either side of it, and the bumper, raised, half a tile out either side');
+  equal([8, 10, 12].map((y) => at(SCHOOLBUS, 2, y)).join(' | '), '7 | 7 | 7', 'the grille, raised on the hood');
   const parts = {};
   for (let i = 0; i < SCHOOLBUS.count; i++) {
     const p = busPart(SCHOOLBUS, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['bus-light-red', 'bus-light-amber', 'bus-sign', 'bus-glass', 'bus-post', 'bus-mirror', 'bus-stop', 'bus-body', 'bus-fender', 'bus-shadow', 'bus-tire', 'bus-hood', 'bus-headlight', 'bus-bumper', 'bus-grille'].map((p) => `${p} ${parts[p]}`).join(', '), 'bus-light-red 2, bus-light-amber 2, bus-sign 3, bus-glass 8, bus-post 2, bus-mirror 2, bus-stop 1, bus-body 28, bus-fender 4, bus-shadow 7, bus-tire 4, bus-hood 9, bus-headlight 2, bus-bumper 7, bus-grille 3', 'its parts, for its look');
+  equal(['bus-light-red', 'bus-light-amber', 'bus-sign', 'bus-glass', 'bus-post', 'bus-mirror', 'bus-stop', 'bus-body', 'bus-fender', 'bus-shadow', 'bus-tire', 'bus-hood', 'bus-headlight', 'bus-bumper', 'bus-grille'].map((p) => `${p} ${parts[p]}`).join(', '), 'bus-light-red 4, bus-light-amber 2, bus-sign 2, bus-glass 12, bus-post 2, bus-mirror 2, bus-stop 1, bus-body 20, bus-fender 4, bus-shadow 6, bus-tire 4, bus-hood 9, bus-headlight 2, bus-bumper 7, bus-grille 3', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), SCHOOLBUS.count, 'every tile a part');
-  equal(partOf('bus-stop').map((i) => `${SCHOOLBUS.x[i]},${SCHOOLBUS.y[i]}`).join(), '16,8', 'the stop arm, swung out at the side of the bus the driver sits on, at the right as it faces us');
+  equal(partOf('bus-light-red').map((i) => `${SCHOOLBUS.x[i]},${SCHOOLBUS.y[i]},${SCHOOLBUS.z[i]}`).join(' '), '2,0,0 12,0,0 2,0,1 12,0,1', 'the red lights at the corners of its roof, and raised on them');
+  equal(partOf('bus-stop').map((i) => `${SCHOOLBUS.x[i]},${SCHOOLBUS.y[i]}`).join(), '14,8', 'the stop arm, swung out at the side of the bus the driver sits on, at the right as it faces us');
   equal(FIRST.look, busPart, 'the school bus not tinted as its parts are');
 });
 
@@ -97,33 +100,34 @@ test("the school bus's deals can be won in the order they were dealt, with the s
   return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
 });
 
-test('the second chapter is apple picking: the apple on its branch, 92 tiles on three layers, nine across and ten down, its apples weighed in', () => {
+test('the second chapter is apple picking: the apple on its branch, 88 tiles on three layers, eight across and nine down, its apples weighed in', () => {
   equal(SECOND.name, 'The second chapter', "the second chapter's name");
   equal(SECOND.title, 'Apple picking', "the second chapter's title");
   equal(fallOf(APPLE), SECOND, "the apple's chapter");
   check(Object.keys(layouts).includes('APPLE'), 'the apple plays by its address, #play/apple');
-  equal(APPLE.count, 92, 'tiles');
-  equal(APPLE.width / 2, 9, 'tiles across');
-  equal(APPLE.height / 2, 10, 'tiles down');
+  equal(APPLE.count, 88, 'tiles');
+  equal(APPLE.width / 2, 8, 'tiles across');
+  equal(APPLE.height / 2, 9, 'tiles down');
   equal(APPLE.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(SECOND)), JSON.stringify({ treats: false, ghostsFloat: false, weighIn: true }), 'its apples weighed in');
   check(SECOND.twist.startsWith('Weigh them in 🧺') && SECOND.text.includes('exactly ten pounds'), 'the weigh-in not told');
 });
 
 test('the apple reads as one, hanging from its branch: the branch along the top, the stem from its end, a leaf beside it and another raised on it, and the apple round below, its dome raised over its middle, its top on that and the shine at its upper left', () => {
-  equal([0, 2, 4].map((y) => at(APPLE, 0, y)).join(' | '), '0,2,4,6,8 | 8,10,12 | 2,4,6,10,12,14', "the branch, the stem and the leaf beside it, and the apple's shoulders, the stem between them");
-  for (let y = 6; y <= 14; y += 2) equal(at(APPLE, 0, y), '0,2,4,6,8,10,12,14,16', `the apple's row ${y / 2}, at its widest`);
-  equal([16, 18].map((y) => at(APPLE, 0, y)).join(' | '), '2,4,6,8,10,12,14 | 4,6,8,10,12', 'its foot, narrowing');
-  equal([2, 9, 11, 13].map((y) => at(APPLE, 1, y)).join(' | '), '11 | 3,5,7,9,11,13 | 3,5,7,9,11,13 | 5,7,9,11', 'the leaf raised on the leaf, and the dome');
-  equal(at(APPLE, 2, 10), '5,7,9,11', 'its top, raised on the dome');
+  equal([0, 2, 4].map((y) => at(APPLE, 0, y)).join(' | '), '0,2,4,6 | 7,9,11 | 2,4,10,12', "the branch, the stem from its end and the leaf beside it, and the apple's shoulders, the stem hanging into the dip between them");
+  for (let y = 6; y <= 14; y += 2) equal(at(APPLE, 0, y), '0,2,4,6,8,10,12,14', `the apple's row ${y / 2}, at its widest`);
+  equal(at(APPLE, 0, 16), '2,4,6,8,10,12', 'its foot, narrowing');
+  const dome = '3,5,7,9,11';
+  equal([2, 7, 9, 11, 13].map((y) => at(APPLE, 1, y)).join(' | '), `10 | ${dome} | ${dome} | ${dome} | ${dome}`, 'the leaf raised on the leaf, and the dome');
+  equal([8, 10, 12].map((y) => at(APPLE, 2, y)).join(' | '), '5,7,9 | 4,6,8,10 | 5,7,9', 'its top, raised on the dome');
   const parts = {};
   for (let i = 0; i < APPLE.count; i++) {
     const p = applePart(APPLE, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['apple-branch', 'apple-stem', 'apple-leaf', 'apple-skin', 'apple-round', 'apple-top', 'apple-shine'].map((p) => `${p} ${parts[p]}`).join(', '), 'apple-branch 5, apple-stem 1, apple-leaf 3, apple-skin 63, apple-round 15, apple-top 3, apple-shine 2', 'its parts, for its look');
+  equal(['apple-branch', 'apple-stem', 'apple-leaf', 'apple-skin', 'apple-round', 'apple-top', 'apple-shine'].map((p) => `${p} ${parts[p]}`).join(', '), 'apple-branch 4, apple-stem 1, apple-leaf 3, apple-skin 50, apple-round 19, apple-top 9, apple-shine 2', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), APPLE.count, 'every tile a part');
-  equal(applePartOf('apple-shine').map((i) => `${APPLE.x[i]},${APPLE.y[i]},${APPLE.z[i]}`).join(' '), '3,9,1 5,10,2', 'the shine, at the upper left of the dome and of its top');
+  equal(applePartOf('apple-shine').map((i) => `${APPLE.x[i]},${APPLE.y[i]},${APPLE.z[i]}`).join(' '), '3,7,1 5,8,2', 'the shine, at the upper left of the dome and of its top');
   equal(SECOND.look, applePart, 'the apple not tinted as its parts are');
 });
 
@@ -136,43 +140,45 @@ test("the apple's deals can be won in the order they were dealt, with the branch
     check(g.won, `seed ${seed}: not cleared`);
   }
   const g = new Game(APPLE, { seed: 1, ...dayOptions(SECOND) });
-  const out = [...applePartOf('apple-branch').filter((i) => APPLE.x[i] === 0 || APPLE.x[i] === 8), ...applePartOf('apple-stem'), ...applePartOf('apple-leaf').filter((i) => APPLE.z[i] === 1)];
+  const out = [...applePartOf('apple-branch').filter((i) => APPLE.x[i] === 0 || APPLE.x[i] === 6), ...applePartOf('apple-stem'), ...applePartOf('apple-leaf').filter((i) => APPLE.z[i] === 1)];
   equal(out.length, 4, "the branch's ends, the stem and the raised leaf");
   for (const i of out) check(g.isFree(i), `${applePart(APPLE, i)} at ${APPLE.x[i]},${APPLE.y[i]} is not free at the start`);
   check(free / 200 >= 26 && free / 200 <= 35, `${(free / 200).toFixed(0)} tiles free at the start`);
   return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
 });
 
-test('the third chapter is the county fair: the Ferris wheel, 98 tiles on four layers, nine across and nine down, its cars kept for after dark', () => {
+test('the third chapter is the county fair: the Ferris wheel, 100 tiles on three layers, eight across and nine down, its cars kept for after dark', () => {
   equal(THIRD.name, 'The third chapter', "the third chapter's name");
   equal(THIRD.title, 'The county fair', "the third chapter's title");
   equal(fallOf(FAIR), THIRD, "the Ferris wheel's chapter");
   check(Object.keys(layouts).includes('FAIR'), 'the Ferris wheel plays by its address, #play/fair');
-  equal(FAIR.count, 98, 'tiles');
-  equal(FAIR.width / 2, 9, 'tiles across');
+  equal(FAIR.count, 100, 'tiles');
+  equal(FAIR.width / 2, 8, 'tiles across');
   equal(FAIR.height / 2, 9, 'tiles down');
-  equal(FAIR.depth, 4, 'layers');
+  equal(FAIR.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(THIRD)), JSON.stringify({ treats: false, ghostsFloat: false, dusk: { cars: CARS } }), 'its cars kept for after dark');
   equal(CARS.length, 8, 'the cars');
   check(THIRD.twist.startsWith('After dark 🎡') && THIRD.text.includes('a ride in lights, for 20 points'), 'after dark not told');
   check(THIRD.nightSky && THIRD.nightSky.length === 2, 'no night sky for after dark');
 });
 
-test('the Ferris wheel reads as one: its eight cars round it, its lattice two layers deep, its rim raised round its edge and its spokes across it, the hub raised in the middle and its cap on that, over its legs, the platform under the bottom car and the fairground', () => {
-  equal([0, 2, 4, 6, 8, 10].map((y) => at(FAIR, 0, y)).join(' | '), '8 | 2,5,7,9,11,14 | 3,5,7,9,11,13 | 0,3,5,7,9,11,13,16 | 3,5,7,9,11,13 | 2,5,7,9,11,14', 'the top car, the wheel, and the cars round it');
-  equal([12, 14, 16].map((y) => at(FAIR, 0, y)).join(' | '), '4,8,12 | 2,6,8,10,14 | 0,2,4,6,8,10,12,14,16', 'the legs, the bottom car, the platform and the fairground');
-  equal([2, 4, 6, 8, 10, 14].map((y) => at(FAIR, 1, y)).join(' | '), '5,7,9,11 | 3,5,7,9,11,13 | 3,5,7,9,11,13 | 3,5,7,9,11,13 | 5,7,9,11 | 7,9', "the lattice's second layer, and the platform's deck");
-  equal([2, 4, 6, 8, 10].map((y) => at(FAIR, 2, y)).join(' | '), '5,7,9,11 | 3,8,13 | 3,5,8,11,13 | 3,8,13 | 5,7,9,11', 'the rim, the spokes and the hub, raised');
-  equal(at(FAIR, 3, 6), '8', "the hub's cap");
+test('the Ferris wheel reads as one: its eight cars round it, its lattice two layers deep, its rim raised round its edge, its spokes across it and the lattice again between them, the hub raised in the middle, over its legs, the platform under the bottom car, and the fairground, a fence raised along it', () => {
+  const wheel = '3,5,7,9,11';
+  equal([0, 2, 4, 6, 8, 10].map((y) => at(FAIR, 0, y)).join(' | '), `7 | 1,4,6,8,10,13 | ${wheel} | 0,${wheel},14 | ${wheel} | 1,4,6,8,10,13`, 'the top car, the wheel, and the cars round it');
+  equal([12, 14, 16].map((y) => at(FAIR, 0, y)).join(' | '), '3,7,11 | 1,5,7,9,13 | 0,2,4,6,8,10,12,14', 'the legs, the bottom car between them, the platform between their feet, and the fairground');
+  equal([2, 4, 6, 8, 10, 14, 16].map((y) => at(FAIR, 1, y)).join(' | '), `4,6,8,10 | ${wheel} | ${wheel} | ${wheel} | 4,6,8,10 | 6,8 | 1,3,5,9,11,13`, "the lattice's second layer, the platform's deck, and the fence along the fairground, open under the platform");
+  equal([2, 4, 6, 8, 10].map((y) => at(FAIR, 2, y)).join(' | '), `4,6,8,10 | ${wheel} | ${wheel} | ${wheel} | 4,6,8,10`, 'the rim, the spokes, the lattice between them and the hub, raised');
   const parts = {};
   for (let i = 0; i < FAIR.count; i++) {
     const p = fairPart(FAIR, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['fair-car-red', 'fair-car-gold', 'fair-car-blue', 'fair-car-green', 'fair-rim', 'fair-spoke', 'fair-lattice', 'fair-hub', 'fair-cap', 'fair-leg', 'fair-platform', 'fair-deck', 'fair-ground'].map((p) => `${p} ${parts[p]}`).join(', '), 'fair-car-red 2, fair-car-gold 2, fair-car-blue 2, fair-car-green 2, fair-rim 14, fair-spoke 4, fair-lattice 52, fair-hub 1, fair-cap 1, fair-leg 4, fair-platform 3, fair-deck 2, fair-ground 9', 'its parts, for its look');
+  equal(['fair-car-red', 'fair-car-gold', 'fair-car-blue', 'fair-car-green', 'fair-rim', 'fair-spoke', 'fair-lattice', 'fair-hub', 'fair-leg', 'fair-platform', 'fair-deck', 'fair-ground', 'fair-fence'].map((p) => `${p} ${parts[p]}`).join(', '), 'fair-car-red 2, fair-car-gold 2, fair-car-blue 2, fair-car-green 2, fair-rim 14, fair-spoke 4, fair-lattice 50, fair-hub 1, fair-leg 4, fair-platform 3, fair-deck 2, fair-ground 8, fair-fence 6', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), FAIR.count, 'every tile a part');
-  const round = (i) => (Math.atan2(FAIR.x[i] - 8, 6 - FAIR.y[i]) + 2 * Math.PI) % (2 * Math.PI);
-  equal(CARS.slice().sort((a, b) => round(a) - round(b)).map((i) => `${FAIR.x[i]},${FAIR.y[i]} ${fairPart(FAIR, i).slice(9)}`).join(', '), '8,0 red, 14,2 gold, 16,6 blue, 14,10 green, 8,12 red, 2,10 gold, 0,6 blue, 2,2 green', 'the cars, round the wheel from its top, red, gold, blue and green in turn');
+  const [hub] = fairPartOf('fair-hub');
+  equal(`${FAIR.x[hub]},${FAIR.y[hub]},${FAIR.z[hub]}`, '7,6,2', 'the hub, raised in the middle of the wheel');
+  const round = (i) => (Math.atan2(FAIR.x[i] - FAIR.x[hub], FAIR.y[hub] - FAIR.y[i]) + 2 * Math.PI) % (2 * Math.PI);
+  equal(CARS.slice().sort((a, b) => round(a) - round(b)).map((i) => `${FAIR.x[i]},${FAIR.y[i]} ${fairPart(FAIR, i).slice(9)}`).join(', '), '7,0 red, 13,2 gold, 14,6 blue, 13,10 green, 7,12 red, 1,10 gold, 0,6 blue, 1,2 green', 'the cars, round the wheel from its top, red, gold, blue and green in turn');
   equal(THIRD.look, fairPart, 'the Ferris wheel not tinted as its parts are');
 });
 
@@ -194,34 +200,35 @@ test("the Ferris wheel's cars hang free, nothing on them, beside them or under t
   return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
 });
 
-test('the fourth chapter is the corn maze: 108 tiles on two layers, nine across and ten down, its way through marked from the gate to the middle', () => {
+test('the fourth chapter is the corn maze: 102 tiles on three layers, eight across and nine down, its way through marked from the gate to the middle', () => {
   equal(FOURTH.name, 'The fourth chapter', "the fourth chapter's name");
   equal(FOURTH.title, 'The corn maze', "the fourth chapter's title");
   equal(fallOf(MAZE), FOURTH, "the corn maze's chapter");
   check(Object.keys(layouts).includes('MAZE'), 'the corn maze plays by its address, #play/maze');
-  equal(MAZE.count, 108, 'tiles');
-  equal(MAZE.width / 2, 9, 'tiles across');
-  equal(MAZE.height / 2, 10, 'tiles down');
-  equal(MAZE.depth, 2, 'layers');
+  equal(MAZE.count, 102, 'tiles');
+  equal(MAZE.width / 2, 8, 'tiles across');
+  equal(MAZE.height / 2, 9, 'tiles down');
+  equal(MAZE.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(FOURTH)), JSON.stringify({ treats: false, ghostsFloat: false, maze: { way: WAY } }), 'its way through');
-  equal(WAY.length, 13, "the way's tiles");
+  equal(WAY.length, 11, "the way's tiles");
   check(FOURTH.twist.startsWith('The way through 🌽') && FOURTH.text.includes('for 10 points') && FOURTH.text.includes('50 more'), 'the way through not told');
 });
 
-test('the corn maze reads as one, seen from above: its fence round it, the gate at its foot and the hay bales stacked at the way in, its paths between the rows of corn and through the gaps in them, and the middle in a clearing of its own; and the way through runs from the gate along the paths to the middle', () => {
-  const across = '0,2,4,6,8,10,12,14,16';
-  check([0, 2, 4, 6, 8, 10, 12, 14, 16].every((y) => at(MAZE, 0, y) === across), 'the field not nine tiles across, inside its fence');
-  equal(at(MAZE, 0, 18), '0,2,4,6,10,12,14,16', 'the hay bales, and the way in between them');
-  equal([4, 8, 10, 12, 18].map((y) => at(MAZE, 1, y)).join(' | '), '2,6,8,10,12,14 | 2,4,6,10,12 | 8 | 4,6,8,10,12 | 6,10', 'the corn raised in its rows, and the hay bales stacked');
+test('the corn maze reads as one, seen from above: its fence round it, the gate at its foot and the hay bales stacked at the way in, its paths between the rows of corn, raised two high, and through the gaps in them, and the middle in a clearing of its own; and the way through runs from the gate along the paths to the middle', () => {
+  const across = '0,2,4,6,8,10,12,14';
+  check([0, 2, 4, 6, 8, 10, 12, 14].every((y) => at(MAZE, 0, y) === across), 'the field not eight tiles across, inside its fence');
+  equal(at(MAZE, 0, 16), '0,2,4,6,10,12,14', 'the hay bales, and the way in between them');
+  equal([4, 8, 10, 16].map((y) => at(MAZE, 1, y)).join(' | '), '2,6,8,10,12 | 2,4,8,10 | 4,6,8,10 | 2,4,6,10,12', 'the corn raised in its rows, and the hay bales stacked');
+  equal([4, 8, 10].map((y) => at(MAZE, 2, y)).join(' | '), '2,6,8,10,12 | 2,4,8,10 | 4,6,8,10', 'the corn raised again, two high');
   const parts = {};
   for (let i = 0; i < MAZE.count; i++) {
     const p = mazePart(MAZE, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['maze-fence', 'maze-gate', 'maze-hay', 'maze-corn', 'maze-stalk', 'maze-path', 'maze-middle'].map((p) => `${p} ${parts[p]}`).join(', '), 'maze-fence 31, maze-gate 1, maze-hay 10, maze-corn 17, maze-stalk 17, maze-path 31, maze-middle 1', 'its parts, for its look');
+  equal(['maze-fence', 'maze-gate', 'maze-hay', 'maze-corn', 'maze-stalk', 'maze-path', 'maze-middle'].map((p) => `${p} ${parts[p]}`).join(', '), 'maze-fence 27, maze-gate 1, maze-hay 12, maze-corn 13, maze-stalk 26, maze-path 22, maze-middle 1', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), MAZE.count, 'every tile a part');
-  equal(WAY.map((i) => `${MAZE.x[i]},${MAZE.y[i]}`).join(' '), '8,16 8,14 10,14 12,14 14,14 14,12 14,10 14,8 14,6 12,6 10,6 8,6 8,8', 'the way, from the gate right along the bottom path, up the right-hand side and left along the second path from the top, down into the middle');
-  equal(WAY.map((i) => mazePart(MAZE, i)).join(), ['maze-gate', ...Array(11).fill('maze-path'), 'maze-middle'].join(), 'the way through the gate, along the paths, to the middle');
+  equal(WAY.map((i) => `${MAZE.x[i]},${MAZE.y[i]}`).join(' '), '8,14 8,12 10,12 12,12 12,10 12,8 12,6 10,6 8,6 6,6 6,8', 'the way, from the gate right along the bottom path, up the right-hand side and left along the second path from the top, down into the middle');
+  equal(WAY.map((i) => mazePart(MAZE, i)).join(), ['maze-gate', ...Array(9).fill('maze-path'), 'maze-middle'].join(), 'the way through the gate, along the paths, to the middle');
   for (let k = 1; k < WAY.length; k++) {
     const [a, b] = [WAY[k - 1], WAY[k]];
     equal(Math.abs(MAZE.x[a] - MAZE.x[b]) + Math.abs(MAZE.y[a] - MAZE.y[b]), 2, `the way's step ${k} beside the one before it`);
@@ -236,7 +243,7 @@ test("the corn maze's deals can be won in the order they were dealt, taking the 
     const g = new Game(MAZE, { seed, ...dayOptions(FOURTH) });
     free += g.freeTiles().length;
     for (const [a, b] of g.plan) check(g.match(a, b), `seed ${seed}: a pair of the deal's own order cannot be taken`);
-    check(g.won && g.steps === 13 && g.wrongTurns === 0, `seed ${seed}: not cleared, taking the way through in turn`);
+    check(g.won && g.steps === 11 && g.wrongTurns === 0, `seed ${seed}: not cleared, taking the way through in turn`);
   }
   check(free / 200 >= 26 && free / 200 <= 35, `${(free / 200).toFixed(0)} tiles free at the start`);
   return `200 deals; ${(free / 200).toFixed(0)} tiles free at the start`;
@@ -357,14 +364,14 @@ test("the geese's deals can be won in the order they were dealt, handing every l
   return '200 deals; 34 tiles free at the start';
 });
 
-test('the seventh chapter is the harvest moon: 132 tiles on three layers, nine across and eleven down, the full moon rising over the barn, its light rising up the board a row every four matches and setting again', () => {
+test('the seventh chapter is the harvest moon: 126 tiles on three layers, eight across and nine down, the full moon rising over the barn, its light rising up the board a row every four matches and setting again', () => {
   equal(SEVENTH.name, 'The seventh chapter', "the seventh chapter's name");
   equal(SEVENTH.title, 'The harvest moon', "the seventh chapter's title");
   equal(fallOf(MOON), SEVENTH, "the harvest moon's chapter");
   check(Object.keys(layouts).includes('MOON'), 'the harvest moon plays by its address, #play/moon');
-  equal(MOON.count, 132, 'tiles');
-  equal(MOON.width / 2, 9, 'tiles across');
-  equal(MOON.height / 2, 11, 'tiles down');
+  equal(MOON.count, 126, 'tiles');
+  equal(MOON.width / 2, 8, 'tiles across');
+  equal(MOON.height / 2, 9, 'tiles down');
   equal(MOON.depth, 3, 'layers');
   equal(EVERY, 4, 'the matches the moon stays on a row');
   equal(JSON.stringify(dayOptions(SEVENTH)), JSON.stringify({ treats: false, ghostsFloat: false, moonlight: 4 }), 'the moon rising a row every four matches');
@@ -372,21 +379,27 @@ test('the seventh chapter is the harvest moon: 132 tiles on three layers, nine a
   check(['every four matches', 'sets again', 'moonlit row', 'brought in by moonlight', '10 points'].every((w) => SEVENTH.text.includes(w)), 'the card not telling the pairs brought in by moonlight');
 });
 
-test("the harvest moon reads as one, rising over the barn on a September night: the moon raised on the night sky, its glow round it, its lower edge behind the barn's roof; the barn, its hayloft door and its big doors; the fields either side under the far hills, a corn shock in each; and the pumpkin patch over the lane at the foot", () => {
-  const across = '0,2,4,6,8,10,12,14,16';
-  check([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20].every((y) => at(MOON, 0, y) === across), 'the night sky, the farm and the lane not nine tiles across');
-  equal([2, 4, 6, 8].map((y) => at(MOON, 1, y)).join(' | '), '6,8,10 | 4,6,8,10,12 | 4,6,8,10,12 | 6,8,10', 'the moon, full');
-  equal([10, 12, 14, 16, 18].map((y) => at(MOON, 1, y)).join(' | '), '4,6,8,10,12 | 8 | 0,16 | 6,8,10 | 2,8,14', "the roof's lower slopes, the hayloft door, the corn shocks, the big doors and the pumpkins");
-  equal(at(MOON, 2, 8), '6,8,10', "the roof's peak, over the moon's lower edge");
+test("the harvest moon reads as one, rising over the barn on a September night: the moon full and huge, raised on the night sky, its face raised on it, its glow round it, a star raised in each top corner, and its lower edge behind the barn's roof; the barn, its hayloft door and its big doors; the fields either side under the far hills, a corn shock in each; and the pumpkin patch either side of the lane at the foot", () => {
+  const across = '0,2,4,6,8,10,12,14';
+  check([0, 2, 4, 6, 8, 10, 12, 14, 16].every((y) => at(MOON, 0, y) === across), 'the night sky, the farm and the lane not eight tiles across');
+  const six = '2,4,6,8,10,12';
+  equal([0, 2, 4, 6, 8].map((y) => at(MOON, 1, y)).join(' | '), `0,4,6,8,10,14 | ${six} | ${six} | ${six} | 4,6,8,10`, 'the moon, full and huge, and a star in each top corner');
+  equal([2, 4, 6].map((y) => at(MOON, 2, y)).join(' | '), '6,8 | 4,6,8,10 | 6,8', "the moon's face, raised on it");
+  equal([10, 12, 14, 16].map((y) => at(MOON, 1, y)).join(' | '), '3,5,7,9,11 | 2,7,12 | 5,7,9 | 1,4,10,13', "the roof's lower slopes, the hayloft door between the corn shocks, the big doors and the pumpkins");
+  equal(at(MOON, 2, 8), '5,7,9', "the roof's peak, over the moon's lower edge");
   const parts = {};
   for (let i = 0; i < MOON.count; i++) {
     const p = moonPart(MOON, i);
     parts[p] = (parts[p] || 0) + 1;
   }
   const names = ['night', 'dusk', 'star', 'glow', 'disc', 'sea', 'roof', 'gable', 'barn', 'loft', 'door', 'hills', 'field', 'shock', 'patch', 'pumpkin', 'lane'];
-  equal(names.map((p) => `${p} ${parts[`moon-${p}`]}`).join(', '), 'night 8, dusk 5, star 5, glow 27, disc 13, sea 3, roof 8, gable 5, barn 15, loft 1, door 3, hills 4, field 12, shock 2, patch 9, pumpkin 3, lane 9', 'its parts, for its look');
+  equal(names.map((p) => `${p} ${parts[`moon-${p}`]}`).join(', '), 'night 2, dusk 4, star 2, glow 34, disc 31, sea 3, roof 8, gable 4, barn 8, loft 1, door 3, hills 4, field 8, shock 2, patch 6, pumpkin 4, lane 2', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), MOON.count, 'every tile a part');
-  check([...MOON.x.keys()].every((i) => (MOON.z[i] === 1 && MOON.y[i] <= 8) === ['moon-disc', 'moon-sea'].includes(moonPart(MOON, i))), 'the moon not its face, raised on the sky');
+  const raised = (i) => MOON.z[i] > 0 && MOON.y[i] <= 8;
+  const moon = [...MOON.x.keys()].filter((i) => ['moon-disc', 'moon-sea'].includes(moonPart(MOON, i)));
+  check(moon.every(raised), 'the moon not raised on the sky');
+  equal(moon.filter((i) => moonPart(MOON, i) === 'moon-sea').map((i) => MOON.z[i]).join(), '2,2,2', "the moon's seas, on its face");
+  equal([...MOON.x.keys()].filter((i) => raised(i) && !moon.includes(i)).map((i) => `${moonPart(MOON, i).slice(5)} ${MOON.x[i]},${MOON.y[i]},${MOON.z[i]}`).join(' | '), 'star 0,0,1 | star 14,0,1 | roof 5,8,2 | roof 7,8,2 | roof 9,8,2', "all that's raised on the sky the moon, but the stars in its top corners and the roof's peak over its lower edge");
   equal(SEVENTH.look, moonPart, 'the harvest moon not tinted as its parts are');
 });
 
@@ -404,19 +417,19 @@ test("the harvest moon's deals can be won in the order they were dealt, bringing
     fewest = Math.min(fewest, g.harvest);
   }
   check(fewest >= 20, `a deal's own order bringing in only ${fewest} pairs by moonlight`);
-  equal(free / 200, 38, 'tiles free at the start');
-  return `200 deals; ${(brought / 200).toFixed(1)} pairs brought in by moonlight, at least ${fewest}; 38 tiles free at the start`;
+  equal(free / 200, 43, 'tiles free at the start');
+  return `200 deals; ${(brought / 200).toFixed(1)} pairs brought in by moonlight, at least ${fewest}; 43 tiles free at the start`;
 });
 
-test("the eighth chapter is the leaves turning: a maple in its full crown, on its trunk, the full set of 144 tiles on four layers, nine across and eleven down, the most of the eight, turning over halfway from summer's green to fall's gold, a tile left without a partner still green", () => {
+test("the eighth chapter is the leaves turning: a maple in its full crown, on its trunk, the full set of 144 tiles on three layers, eight across and nine down, the most of the eight, turning over halfway from summer's green to fall's gold, a tile left without a partner still green", () => {
   equal(EIGHTH.name, 'The eighth chapter', "the eighth chapter's name");
   equal(EIGHTH.title, 'The leaves turn', "the eighth chapter's title");
   equal(fallOf(MAPLE), EIGHTH, "the maple's chapter");
   check(Object.keys(layouts).includes('MAPLE'), 'the maple plays by its address, #play/maple');
   equal(MAPLE.count, 144, 'tiles');
-  equal(MAPLE.width / 2, 9, 'tiles across');
-  equal(MAPLE.height / 2, 11, 'tiles down');
-  equal(MAPLE.depth, 4, 'layers');
+  equal(MAPLE.width / 2, 8, 'tiles across');
+  equal(MAPLE.height / 2, 9, 'tiles down');
+  equal(MAPLE.depth, 3, 'layers');
   check(FALL.every((d, k) => k === 0 || d.layout.count > FALL[k - 1].layout.count), 'the boards not growing chapter by chapter');
   const options = dayOptions(EIGHTH);
   equal(JSON.stringify(options), JSON.stringify({ treats: false, ghostsFloat: false, turnAt: 36 }), 'turning over after 36 matches, halfway');
@@ -427,21 +440,21 @@ test("the eighth chapter is the leaves turning: a maple in its full crown, on it
   check(EIGHTH.twist.startsWith('The leaves turn 🍁') && ["summer's green to fall's gold", 'match on both sides', 'still green 🍃', 'match each other'].every((w) => EIGHTH.twist.includes(w)), "the twist doesn't tell the leaves turning");
 });
 
-test('the maple reads as one: its crown round and full, its leaves piled up on four layers to its top; its trunk raised from its roots up into the crown; and the grass along the foot', () => {
-  const across = '0,2,4,6,8,10,12,14,16';
-  const [five, seven] = ['4,6,8,10,12', '2,4,6,8,10,12,14'];
-  equal([0, 2, 4, 6, 8, 10, 12, 14].map((y) => at(MAPLE, 0, y)).join(' | '), [five, seven, across, across, across, across, seven, five].join(' | '), 'the crown, round');
-  equal([16, 18, 20].map((y) => at(MAPLE, 0, y)).join(' | '), `8 | 6,8,10 | ${across}`, 'the trunk, its roots, and the grass across the foot');
-  equal([2, 4, 6, 8, 10, 12].map((y) => at(MAPLE, 1, y)).join(' | '), [five, seven, seven, seven, seven, five].join(' | '), "the crown's leaves piled on its edge");
-  equal([14, 16, 18].map((y) => at(MAPLE, 1, y)).join(' | '), '8 | 8 | 8', 'the trunk, raised from its roots up into the crown');
-  equal([4, 6, 8, 10].map((y) => at(MAPLE, 2, y)).join(' | '), [five, seven, seven, five].join(' | '), 'the crown piled higher');
-  equal([6, 8].map((y) => at(MAPLE, 3, y)).join(' | '), '6,8,10 | 6,8,10', "the crown's top");
+test('the maple reads as one: its crown round and full, its leaves piled up on three layers to its top, each drawn in from the one under it at the ends of its rows; its trunk raised from its roots; and the grass round them at the foot', () => {
+  const [three, five, six, seven, eight] = ['5,7,9', '3,5,7,9,11', '2,4,6,8,10,12', '1,3,5,7,9,11,13', '0,2,4,6,8,10,12,14'];
+  const crown = [0, 2, 4, 6, 8, 10, 12];
+  equal(crown.map((y) => at(MAPLE, 0, y)).join(' | '), [six, eight, eight, eight, eight, eight, six].join(' | '), 'the crown, round');
+  equal(crown.map((y) => at(MAPLE, 1, y)).join(' | '), [five, seven, seven, seven, seven, seven, five].join(' | '), "the crown's leaves piled on its edge, drawn in half a tile at either end");
+  equal(crown.map((y) => at(MAPLE, 2, y)).join(' | '), [three, five, five, five, five, five, three].join(' | '), 'the crown piled to its top, drawn in a tile more');
+  equal([14, 16].map((y) => `${at(MAPLE, 0, y)} / ${at(MAPLE, 1, y)}`).join(' | '), `${six} / 7 | ${eight} / 7`, 'the trunk raised from its roots, and the grass round them at the foot');
+  const where = (part) => [...MAPLE.x.keys()].filter((i) => maplePart(MAPLE, i) === `maple-${part}`).map((i) => `${MAPLE.x[i]},${MAPLE.y[i]},${MAPLE.z[i]}`).join(' ');
+  equal(`${where('trunk')} | ${where('roots')}`, '6,14,0 8,14,0 7,14,1 7,16,1 | 6,16,0 8,16,0', 'the trunk, raised from its roots');
   const parts = {};
   for (let i = 0; i < MAPLE.count; i++) {
     const p = maplePart(MAPLE, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['edge', 'leaves', 'crown', 'top', 'trunk', 'roots', 'grass'].map((p) => `${p} ${parts[`maple-${p}`]}`).join(', '), 'edge 60, leaves 38, crown 24, top 6, trunk 4, roots 3, grass 9', 'its parts, for its look');
+  equal(['edge', 'leaves', 'crown', 'top', 'trunk', 'roots', 'grass'].map((p) => `${p} ${parts[`maple-${p}`]}`).join(', '), 'edge 52, leaves 45, crown 22, top 9, trunk 4, roots 2, grass 10', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), MAPLE.count, 'every tile a part');
   equal(EIGHTH.look, maplePart, 'the maple not tinted as its parts are');
 });
@@ -462,7 +475,7 @@ test("the maple's deals can be won through the turn, and a player who takes pair
     check(g.won, `seed ${seed}: not cleared`);
     equal(`${green} ${g.sideName}`, '0 night', `seed ${seed}: the leaves still green as the maple turned, and the side it ended on`);
   }
-  equal(free / 100, 43, 'tiles free at the start');
+  equal(free / 100, 34, 'tiles free at the start');
   let won = 0;
   let green = 0;
   for (let seed = 1; seed <= 100; seed++) {
@@ -475,7 +488,7 @@ test("the maple's deals can be won through the turn, and a player who takes pair
     }
     if (r.won) won++;
   }
-  return `100 deals; 43 tiles free at the start; taking pairs at random, ${won} of 100 boards won, ${(green / 100).toFixed(1)} leaves still green a board`;
+  return `100 deals; 34 tiles free at the start; taking pairs at random, ${won} of 100 boards won, ${(green / 100).toFixed(1)} leaves still green a board`;
 });
 
 test('a leaf still green stays where it was left, held down as any tile is, and matches only another; and the score counts them', () => {

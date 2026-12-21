@@ -3848,44 +3848,45 @@ export const FACTORY = parseLayout('Factory', [
 ]);
 
 // The Start of Fall's first board: back to school, the school bus pulling
-// up for the first day of school, seen from the front. Across its roof
-// its lights, red at the corners and amber inside them, and the sign
-// between them; its windshield, two panes either side of its post; the
-// mirrors out on their arms either side of it; the stop arm swung out at
-// its side, the driver's; its hood raised over the front, the grille
-// raised on that and the headlights either side of it; and the bumper
-// raised across its foot, over its tires (fall.js has their parts, for
-// their look). 84 tiles on three layers, nine across and nine down.
+// up for the first day of school, seen from the front. Across its roof its
+// lights, the red raised at the corners and the amber inside them, and the
+// sign between them; its windshield, a pane either side of its post, the
+// post raised between them; the mirrors out on their arms either side of
+// it; the stop arm swung out at its side, the driver's; its hood raised
+// over the front, the grille raised on that and the headlights either side
+// of it; and the bumper raised across its foot, half a tile out either
+// side, over its tires (fall.js has their parts, for their look). 80 tiles
+// on three layers, eight across and nine down.
 export const SCHOOLBUS = parseLayout('School bus', [
   `
-  .#######.
-  .#######.
-  #########
-  .#######.
-  .########
-  .#######.
-  .#######.
-  .#######.
-  .##...##.
+  .######.
+  .######.
+  ########
+  .######.
+  .#######
+  .######.
+  .######.
+  .######.
+  .##..##.
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  ...###...
-  ..#####..
-  ...###...
-  .#######.
+  .#....#.
+  ...>....
+  ...>....
+  ........
+  ..>>>...
+  .>>>>>..
+  ..>>>...
+  >>>>>>>.
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  ....#....
-  ....#....
-  ....#....
+  ........
+  ........
+  ........
+  ........
+  ...>....
+  ...>....
+  ...>....
   `,
 ]);
 
@@ -3893,39 +3894,39 @@ export const SCHOOLBUS = parseLayout('School bus', [
 // its branch in the orchard, ripe for picking. The branch along the top,
 // the stem hanging from its end into the dip between the apple's
 // shoulders, a leaf out beside the stem and another raised on it; the
-// apple round below, nine across at its widest and narrowing to its foot,
+// apple round below, eight across at its widest and narrowing to its foot,
 // its skin raised in a dome over the middle and its top on that (fall.js
-// has their parts, for their look). 92 tiles on three layers, nine across
-// and ten down.
+// has their parts, for their look). 88 tiles on three layers, eight across
+// and nine down.
 export const APPLE = parseLayout('Apple', [
   `
-  #####....
-  ....###..
-  .###.###.
-  #########
-  #########
-  #########
-  #########
-  #########
-  .#######.
-  ..#####..
+  ####....
+  ...>>>..
+  .##..##.
+  ########
+  ########
+  ########
+  ########
+  ########
+  .######.
   `,
   `
-  .........
-  .....>...
-  .........
-  .........
-  .++++++..
-  .++++++..
-  ..++++...
+  ........
+  .....#..
+  ........
+  .+++++..
+  .+++++..
+  .+++++..
+  .+++++..
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  .........
-  ..>>>>...
+  ........
+  ........
+  ........
+  ........
+  ..>>>...
+  ..####..
+  ..>>>...
   `,
 ]);
 
@@ -3934,85 +3935,87 @@ export const APPLE = parseLayout('Apple', [
 // from the rim or a row from the next, so that nothing lies on a car or
 // sits beside it and a car lies on nothing: the top car over the rim, the
 // side cars out level with the hub, the bottom one over the platform, and
-// one at each corner between. The wheel's lattice, two layers deep, the rim
-// raised round its edge, the spokes raised across it from the hub to the
-// rim, and the hub raised in the middle, its cap on that; under the wheel
-// its two legs, splayed to the ground, the platform under the bottom car,
-// its deck raised, and the fairground along the foot (fall.js has their
-// parts, for their look). 98 tiles on four layers, nine across and nine
-// down.
+// one at each corner between. The wheel's lattice, two layers deep; the
+// rim raised round its edge, the spokes raised across it from the hub to
+// the rim, the lattice raised again between them, and the hub raised in
+// the middle; under the wheel its two legs, splayed to the ground, the
+// platform under the bottom car, its deck raised, and the fairground along
+// the foot, a fence raised along it, open under the platform (fall.js has
+// their parts, for their look). 100 tiles on three layers, eight across
+// and nine down.
 export const FAIR = parseLayout('Fair', [
   `
-  ....#....
-  .#>>>>.#.
-  .>>>>>>..
-  #>>>>>>.#
-  .>>>>>>..
-  .#>>>>.#.
-  ..#.#.#..
-  .#.###.#.
-  #########
+  ...>....
+  >.####>.
+  .>>>>>..
+  #>>>>>.#
+  .>>>>>..
+  >.####>.
+  .>.>.>..
+  >.>>>.>.
+  ########
   `,
   `
-  .........
-  ..>>>>...
-  .>>>>>>..
-  .>>>>>>..
-  .>>>>>>..
-  ..>>>>...
-  .........
-  ...>>....
+  ........
+  ..####..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  ..####..
+  ........
+  ...##...
+  >>>.>>>.
   `,
   `
-  .........
-  ..>>>>...
-  .>..#.>..
-  .>>.#>>..
-  .>..#.>..
-  ..>>>>...
-  `,
-  `
-  .........
-  .........
-  .........
-  ....#....
+  ........
+  ..####..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  ..####..
   `,
 ]);
 
 // The Start of Fall's fourth board: the corn maze, seen from above, cut
 // through a field of tall corn inside its fence. Its paths run between the
-// rows of corn, one tile wide, the corn raised beside them, and through
-// the gaps between the rows; the gate in the fence at the foot, the way in
-// between stacked hay bales, and the middle, where the way ends, in a
-// clearing of its own. From the gate the way runs right along the bottom
-// path, up the right-hand side and left along the second path from the
-// top, to the middle under it; every other turning is a dead end (fall.js
-// has the way, and the parts, for their look). 108 tiles on two layers,
-// nine across and ten down.
+// rows of corn, one tile wide, the corn raised two high beside them, and
+// through the gaps between the rows; the gate in the fence at the foot,
+// the way in between hay bales, stacked, and the middle, where the way
+// ends, in a clearing of its own. From the gate the way runs right along
+// the bottom path, up the right-hand side and left along the second path
+// from the top, to the middle under it; every other turning is a dead end
+// (fall.js has the way, and the parts, for their look). 102 tiles on three
+// layers, eight across and nine down.
 export const MAZE = parseLayout('Maze', [
   `
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  ####.####
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ####.###
   `,
   `
-  .........
-  .........
-  .#.#####.
-  .........
-  .###.##..
-  ....#....
-  ..#####..
-  .........
-  .........
-  ...#.#...
+  ........
+  ........
+  .#.####.
+  ........
+  .##.##..
+  ..####..
+  ........
+  ........
+  .###.##.
+  `,
+  `
+  ........
+  ........
+  .#.####.
+  ........
+  .##.##..
+  ..####..
   `,
 ]);
 
@@ -4116,95 +4119,84 @@ export const GEESE = parseLayout('Geese', [
   `,
 ]);
 
-// The Start of Fall's seventh board: the harvest moon, full and low,
+// The Start of Fall's seventh board: the harvest moon, full and huge,
 // rising over the barn on a September night, the moon raised over the
-// night sky, its lower edge behind the barn's roof, raised on it; the barn
-// below, the lower slopes of its roof raised over its gable, its hayloft
-// door and its big doors raised on its walls; the fields either side of it
-// under the far hills, a corn shock raised in each, and the pumpkin patch
-// in front, three pumpkins raised on it, over the lane at the foot (fall.js
-// has its parts, for its look). 132 tiles on three layers, nine across and
-// eleven down.
+// night sky, its face raised on it, a star raised in each top corner, and
+// its lower edge behind the barn's roof, raised on it; the barn below, the
+// lower slopes of its roof raised over its gable, its hayloft door and its
+// big doors raised on its walls; the fields either side of it under the
+// far hills, a corn shock raised in each, and the pumpkin patch in front,
+// four pumpkins raised on it either side of the lane from the doors
+// (fall.js has its parts, for its look). 126 tiles on three layers, eight
+// across and nine down.
 export const MOON = parseLayout('Harvest moon', [
   `
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
   `,
   `
-  .........
-  ...###...
-  ..#####..
-  ..#####..
-  ...###...
-  ..#####..
-  ....#....
-  #.......#
-  ...###...
-  .#..#..#.
-  .........
+  #.####.#
+  .######.
+  .######.
+  .######.
+  ..####..
+  .>>>>>..
+  .#.>..#.
+  ..>>>...
+  >.#..#>.
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  ...###...
+  ........
+  ...##...
+  ..####..
+  ...##...
+  ..>>>...
   `,
 ]);
 
 // The Start of Fall's last board: a maple in its full crown, on its trunk,
-// the crown's leaves piled up to its top on four layers, its trunk raised
-// from its roots up into the crown, and the grass along the foot (fall.js
-// has its parts, for its look). The full set of 144 tiles on four layers,
-// nine across and eleven down.
+// the crown's leaves piled up to its top on three layers, each drawn in
+// from the one under it at the ends of its rows; its trunk raised from its
+// roots, and the grass round it at the foot (fall.js has its parts, for
+// its look). The full set of 144 tiles on three layers, eight across and
+// nine down.
 export const MAPLE = parseLayout('Maple', [
   `
-  ..#####..
-  .#######.
-  #########
-  #########
-  #########
-  #########
-  .#######.
-  ..#####..
-  ....#....
-  ...###...
-  #########
+  .######.
+  ########
+  ########
+  ########
+  ########
+  ########
+  .######.
+  .######.
+  ########
   `,
   `
-  .........
-  ..#####..
-  .#######.
-  .#######.
-  .#######.
-  .#######.
-  ..#####..
-  ....#....
-  ....#....
-  ....#....
+  .>>>>>..
+  >>>>>>>.
+  >>>>>>>.
+  >>>>>>>.
+  >>>>>>>.
+  >>>>>>>.
+  .>>>>>..
+  ...>....
+  ...>....
   `,
   `
-  .........
-  .........
-  ..#####..
-  .#######.
-  .#######.
-  ..#####..
-  `,
-  `
-  .........
-  .........
-  .........
-  ...###...
-  ...###...
+  ..>>>...
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  .>>>>>..
+  ..>>>...
   `,
 ]);
