@@ -36,43 +36,44 @@ const at = (L, z, y) => [...L.x.keys()].filter((i) => L.z[i] === z && L.y[i] ===
 // The time cards pulled up at the tops of the racks, out on their own.
 const pulledUp = () => [...TIMECLOCK.x.keys()].filter((i) => clockPart(TIMECLOCK, i) === 'card-up');
 
-test('Labor Day is told by the hour from 9 am, an eight-hour day, each hour its own board, none more than nine tiles across, and ready to play, all eight made', () => {
+test('Labor Day is told by the hour from 9 am, an eight-hour day, each hour its own board, none more than eight tiles across, and ready to play, all eight made', () => {
   for (const d of LABOR_DAY) {
     check(d.layout && d.title && d.text && d.sky, `${d.name} is not made`);
-    check(d.layout.width / 2 <= 9, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
+    check(d.layout.width / 2 <= 8, `${d.name}'s board is ${d.layout.width / 2} tiles across`);
   }
   equal(new Set(LABOR_DAY.map((d) => d.layout)).size, LABOR_DAY.length, 'boards, one an hour');
   equal(LABOR_DAY.map((d) => d.name).join(', '), HOURS.join(', '), 'its hours, in turn');
   check(theme('labor').ready, 'Labor Day not ready, with all eight of its boards made');
 });
 
-test('9 am is punching in, the gentle start: the time clock, 84 tiles on three layers, nine across, and no twist', () => {
+test('9 am is punching in, the gentle start: the time clock, 80 tiles on three layers, eight across and nine down, and no twist', () => {
   equal(FIRST.name, '9 am', "the first hour's name");
   equal(FIRST.title, 'Punching in', "the first hour's title");
   equal(laborOf(TIMECLOCK), FIRST, "the time clock's hour");
   check(Object.keys(layouts).includes('TIMECLOCK'), 'the time clock plays by its address, #play/timeclock');
-  equal(TIMECLOCK.count, 84, 'tiles');
-  equal(TIMECLOCK.width / 2, 9, 'tiles across');
-  equal(TIMECLOCK.height / 2, 11, 'tiles down');
+  equal(TIMECLOCK.count, 80, 'tiles');
+  equal(TIMECLOCK.width / 2, 8, 'tiles across');
+  equal(TIMECLOCK.height / 2, 9, 'tiles down');
   equal(TIMECLOCK.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(FIRST)), JSON.stringify({ treats: false, ghostsFloat: false }), 'no twist');
   check(!FIRST.twist, 'the gentle start has a twist to tell');
 });
 
-test('the time clock reads as one: its case rounded at its crown and its foot, its dial raised on its head with the hands on it, the plate of its card slot, and a rack of time cards either side, the top card in each pulled up', () => {
-  equal([0, 2, 8].map((y) => at(TIMECLOCK, 0, y)).join(' | '), '6,8,10 | 4,6,8,10,12 | 4,6,8,10,12', 'its crown, and its head');
-  for (let y = 10; y <= 18; y += 2) equal(at(TIMECLOCK, 0, y), '0,2,4,6,8,10,12,14,16', `its case's row ${y / 2}, between the racks`);
-  equal(at(TIMECLOCK, 0, 20), '4,6,8,10,12', 'its foot');
-  equal([2, 4, 6].map((y) => at(TIMECLOCK, 1, y)).join(' | '), '8 | 6,8,10 | 8', 'the dial, raised on its head');
-  equal(at(TIMECLOCK, 2, 4), '8', 'the hands, raised on the dial');
-  equal(at(TIMECLOCK, 1, 14), '6,8,10', "the plate of its card slot, raised on its case");
-  equal(at(TIMECLOCK, 1, 10), '0,16', 'a card pulled up at the top of each rack');
+test('the time clock reads as one: its case rounded at its crown and its foot, its dial raised on its head with the hands on it, the plate of its card slot, and a rack of time cards either side, the cards standing out of its pockets, a row of cards and a row of its steel by turns, the top card at each edge pulled up', () => {
+  equal([0, 2].map((y) => at(TIMECLOCK, 0, y)).join(' | '), '6,8 | 4,6,8,10', 'its crown, and its head');
+  for (let y = 4; y <= 14; y += 2) equal(at(TIMECLOCK, 0, y), '0,2,4,6,8,10,12,14', `its case's row ${y / 2}, between the racks`);
+  equal(at(TIMECLOCK, 0, 16), '4,6,8,10', 'its foot');
+  equal([2, 4, 6].map((y) => at(TIMECLOCK, 1, y).replace(/^0,2,|,12,14$/g, '')).join(' | '), '7 | 5,7,9 | 7', 'the dial, raised on its head');
+  equal(at(TIMECLOCK, 2, 4), '7', 'the hands, raised on the dial');
+  equal(at(TIMECLOCK, 1, 10).replace(/^0,2,|,12,14$/g, ''), '6,8', "the plate of its card slot, raised on its case");
+  for (const y of [6, 10, 14]) equal(at(TIMECLOCK, 1, y).replace(/,[5-9]/g, ''), '0,2,12,14', `the cards standing out of the racks, row ${y / 2}`);
+  equal(at(TIMECLOCK, 2, 6), '0,14', 'a card pulled up at the top of each rack, at its edge');
   const parts = {};
   for (let i = 0; i < TIMECLOCK.count; i++) {
     const p = clockPart(TIMECLOCK, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['clock-crown', 'clock-case', 'clock-foot', 'clock-bezel', 'clock-dial', 'clock-hands', 'clock-slot', 'rack', 'time-card', 'card-up'].map((p) => `${p} ${parts[p]}`).join(', '), 'clock-crown 3, clock-case 36, clock-foot 5, clock-bezel 9, clock-dial 5, clock-hands 1, clock-slot 3, rack 8, time-card 12, card-up 2', 'its parts, for its look');
+  equal(['clock-crown', 'clock-case', 'clock-foot', 'clock-bezel', 'clock-dial', 'clock-hands', 'clock-slot', 'rack', 'time-card', 'card-up'].map((p) => `${p} ${parts[p]}`).join(', '), 'clock-crown 2, clock-case 22, clock-foot 4, clock-bezel 6, clock-dial 5, clock-hands 1, clock-slot 2, rack 24, time-card 12, card-up 2', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), TIMECLOCK.count, 'every tile a part');
   equal(FIRST.look, clockPart, 'the time clock not tinted as its parts are');
 });
@@ -97,15 +98,15 @@ test("the time clock's deals can be won in the order they were dealt, with the c
 const HAZARDS = hazardsOf(HARDHAT);
 const where = (i) => `${HARDHAT.x[i]},${HARDHAT.y[i]},${HARDHAT.z[i]}`;
 
-test('10 am is the hard hat: 92 tiles on four layers, nine across, and safety first, eight of its tiles hazards, no two in a row', () => {
+test('10 am is the hard hat: 88 tiles on three layers, eight across and seven down, and safety first, eight of its tiles hazards, no two in a row', () => {
   equal(SECOND.name, '10 am', "the second hour's name");
   equal(SECOND.title, 'The hard hat', "the second hour's title");
   equal(laborOf(HARDHAT), SECOND, "the hard hat's hour");
   check(Object.keys(layouts).includes('HARDHAT'), 'the hard hat plays by its address, #play/hardhat');
-  equal(HARDHAT.count, 92, 'tiles');
-  equal(HARDHAT.width / 2, 9, 'tiles across');
+  equal(HARDHAT.count, 88, 'tiles');
+  equal(HARDHAT.width / 2, 8, 'tiles across');
   equal(HARDHAT.height / 2, 7, 'tiles down');
-  equal(HARDHAT.depth, 4, 'layers');
+  equal(HARDHAT.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(SECOND)), JSON.stringify({ treats: false, ghostsFloat: false }), "rules beyond the hazards, which are the board's own");
   equal(HAZARDS.length, 8, 'hazards');
   equal(new Set(HAZARDS.map((h) => rowOf(HARDHAT, h).sort((a, b) => a - b).join())).size, 8, 'two hazards in a row');
@@ -115,13 +116,13 @@ test('10 am is the hard hat: 92 tiles on four layers, nine across, and safety fi
   equal(POINTS.safe, 20, 'the points for a safe job');
 });
 
-test('the hard hat reads as one: its crown domed, rising in layers to the ridge raised down its middle, its brim raised across the front of it, and the brim\'s front edge curving under; its hazards four either side of the ridge', () => {
-  equal([0, 2, 4, 10, 12].map((y) => at(HARDHAT, 0, y)).join(' | '), '5,7,9,11 | 3,5,7,9,11,13 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 2,4,6,8,10,12,14', 'its crown, rounded at its top, its brim and its front edge');
-  equal([0, 2, 4, 10].map((y) => at(HARDHAT, 1, y)).join(' | '), '7,9 | 5,7,9,11 | 4,6,8,10,12 | 0,2,4,6,8,10,12,14,16', 'the crown raised in it, and the brim raised across it');
-  equal([2, 4].map((y) => at(HARDHAT, 2, y)).join(' | '), '7,9 | 6,8,10', 'the crown raised again');
-  for (const y of [2, 4, 6, 8]) equal(at(HARDHAT, 3, y), '8', `the ridge, in the middle of row ${y / 2}`);
+test('the hard hat reads as one: its crown domed, rising in layers to the ridge raised down its middle, its brim raised across the front of it, and the brim\'s front edge curving under; its hazards four either side of the ridge, every one showing from the start', () => {
+  equal([0, 2, 4, 10, 12].map((y) => at(HARDHAT, 0, y)).join(' | '), '4,6,8,10 | 2,4,6,8,10,12 | 1,3,5,7,9,11,13 | 0,2,4,6,8,10,12,14 | 1,3,5,7,9,11,13', 'its crown, rounded at its top, its brim and its front edge');
+  equal([0, 2, 4, 10].map((y) => at(HARDHAT, 1, y)).join(' | '), '6,8 | 3,5,7,9,11 | 3,5,7,9,11 | 0,2,4,6,8,10,12,14', 'the crown raised in it, and the brim raised across it');
+  for (const y of [2, 4, 6, 8]) equal(at(HARDHAT, 2, y), '5,7,9', `the crown raised again, row ${y / 2}`);
+  equal([...HARDHAT.x.keys()].filter((i) => hardHatPart(HARDHAT, i) === 'hat-ridge').map(where).join(' '), '7,2,2 7,4,2 7,6,2 7,8,2', 'the ridge, down the middle of the crown raised again');
   for (let i = 0; i < HARDHAT.count; i++) {
-    const mirror = [...HARDHAT.x.keys()].find((j) => HARDHAT.y[j] === HARDHAT.y[i] && HARDHAT.z[j] === HARDHAT.z[i] && HARDHAT.x[j] === 16 - HARDHAT.x[i]);
+    const mirror = [...HARDHAT.x.keys()].find((j) => HARDHAT.y[j] === HARDHAT.y[i] && HARDHAT.z[j] === HARDHAT.z[i] && HARDHAT.x[j] === 14 - HARDHAT.x[i]);
     check(mirror !== undefined, `the hard hat lopsided at ${where(i)}`);
   }
   const parts = {};
@@ -129,14 +130,15 @@ test('the hard hat reads as one: its crown domed, rising in layers to the ridge 
     const p = hardHatPart(HARDHAT, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['hat-crown', 'hat-ridge', 'hat-brim', 'hat-brim-edge'].map((p) => `${p} ${parts[p]}`).join(', '), 'hat-crown 63, hat-ridge 4, hat-brim 9, hat-brim-edge 16', 'its parts, for its look');
+  equal(['hat-crown', 'hat-ridge', 'hat-brim', 'hat-brim-edge'].map((p) => `${p} ${parts[p]}`).join(', '), 'hat-crown 61, hat-ridge 4, hat-brim 8, hat-brim-edge 15', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), HARDHAT.count, 'every tile a part');
   equal(SECOND.look, hardHatPart, 'the hard hat not tinted as its parts are');
-  equal(HAZARDS.map(where).join(' '), '13,2,0 2,4,0 14,8,0 10,12,0 7,0,1 12,4,1 4,8,1 6,10,1', 'the hazards, layer by layer');
+  equal(HAZARDS.map(where).join(' '), '10,0,0 1,4,0 13,8,0 9,12,0 6,0,1 3,4,1 11,8,1 6,10,1', 'the hazards, layer by layer');
+  check(HAZARDS.every((h) => HARDHAT.above[h].length === 0), 'a hazard with a tile lying on it at the start, its sign hidden');
   const onParts = {};
   for (const h of HAZARDS) onParts[hardHatPart(HARDHAT, h)] = (onParts[hardHatPart(HARDHAT, h)] || 0) + 1;
   equal(Object.entries(onParts).map(([p, n]) => `${p} ${n}`).join(', '), 'hat-crown 6, hat-brim-edge 1, hat-brim 1', 'the hazards, by part: six on the crown and two on the brim');
-  const left = HAZARDS.filter((h) => HARDHAT.x[h] + 1 < 9).length;
+  const left = HAZARDS.filter((h) => HARDHAT.x[h] + 1 < 8).length;
   equal(`${left} ${HAZARDS.length - left}`, '4 4', 'the hazards, left of the ridge and right of it');
 });
 
@@ -191,14 +193,14 @@ test("the hard hat's deals can be won in their own order, each hazard taken only
 // it, with its own tile left on the board.
 const glances = (g, a, b) => strike(g.layout, g.nails, g.nailState, g.present, a, b).bent.length > 0;
 
-test('11 am is the hammer: 98 tiles on three layers, nine across and thirteen down, and hit the nail on the head, eight nails standing up from its tiles, chosen afresh with each deal, each at the end of its row, no two in a row', () => {
+test('11 am is the hammer: 92 tiles on three layers, eight across and nine down, and hit the nail on the head, eight nails standing up from its tiles, chosen afresh with each deal, each at the end of its row, no two in a row', () => {
   equal(THIRD.name, '11 am', "the third hour's name");
   equal(THIRD.title, 'The hammer', "the third hour's title");
   equal(laborOf(HAMMER), THIRD, "the hammer's hour");
   check(Object.keys(layouts).includes('HAMMER'), 'the hammer plays by its address, #play/hammer');
-  equal(HAMMER.count, 98, 'tiles');
-  equal(HAMMER.width / 2, 9, 'tiles across');
-  equal(HAMMER.height / 2, 13, 'tiles down');
+  equal(HAMMER.count, 92, 'tiles');
+  equal(HAMMER.width / 2, 8, 'tiles across');
+  equal(HAMMER.height / 2, 9, 'tiles down');
   equal(HAMMER.depth, 3, 'layers');
   equal(JSON.stringify(dayOptions(THIRD)), JSON.stringify({ treats: false, ghostsFloat: false, nails: 8 }), 'its rules, eight nails');
   const seen = new Set();
@@ -218,17 +220,17 @@ test('11 am is the hammer: 98 tiles on three layers, nine across and thirteen do
   equal(POINTS.nail, 20, 'the points for a nail hit on the head');
 });
 
-test("the hammer reads as one: its steel head across the top, the striking face at its left and the claw curving down at its right, raised round the eye; its handle two tiles wide down the board, the grip at its foot, raised along its end, and the cap", () => {
-  equal([0, 2, 4].map((y) => at(HAMMER, 0, y)).join(' | '), '0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 0,2,7,9,16', 'its head, the face hanging down at its left and the claw at its right');
+test("the hammer reads as one: its steel head across the top, the striking face at its left and the claw curving down at its right, raised round the eye; its handle two tiles wide down the board to the grip, the handle and the grip raised along their middle, and the cap", () => {
+  equal([0, 2, 4].map((y) => at(HAMMER, 0, y)).join(' | '), '0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14 | 0,2,6,8,14', 'its head, the face hanging down at its left and the claw at its right');
   equal([0, 2].map((y) => at(HAMMER, 1, y)).join(' | '), '2,4,6,8,10,12 | 2,4,6,8,10,12,14', 'its head raised, thinning to the claw');
-  equal([0, 2].map((y) => at(HAMMER, 2, y)).join(' | '), '5,7,9,11 | 5,7,9,11', 'raised again round the eye, over the handle');
-  for (let y = 4; y <= 16; y += 2) for (const z of [0, 1]) equal(at(HAMMER, z, y).replace(/^0,2,|,16$/g, ''), '7,9', `the handle, two tiles wide, in row ${y / 2} of layer ${z}`);
-  for (let y = 18; y <= 22; y += 2) for (const z of [0, 1]) equal(at(HAMMER, z, y), '5,7,9,11', `the grip, in row ${y / 2} of layer ${z}`);
-  equal([20, 22].map((y) => at(HAMMER, 2, y)).join(' | '), '7,9 | 7,9', "the grip raised along its end");
-  equal(at(HAMMER, 0, 24), '8', 'the cap at its foot');
+  equal([0, 2].map((y) => at(HAMMER, 2, y)).join(' | '), '3,5,7,9,11 | 3,5,7,9,11', 'raised again round the eye, over the handle');
+  for (let y = 4; y <= 8; y += 2) for (const z of [0, 1, 2]) equal(at(HAMMER, z, y).replace(/^0,2,|,14$/g, ''), '6,8', `the handle, two tiles wide, in row ${y / 2} of layer ${z}`);
+  for (let y = 10; y <= 14; y += 2) for (const z of [0, 1]) equal(at(HAMMER, z, y), '4,6,8,10', `the grip, in row ${y / 2} of layer ${z}`);
+  equal([10, 12, 14].map((y) => at(HAMMER, 2, y)).join(' | '), '6,8 | 6,8 | 6,8', 'the grip raised along its middle');
+  equal(at(HAMMER, 0, 16), '6,8', 'the cap at its foot');
   for (let i = 0; i < HAMMER.count; i++) {
     if (HAMMER.y[i] < 6) continue;
-    const mirror = [...HAMMER.x.keys()].find((j) => HAMMER.y[j] === HAMMER.y[i] && HAMMER.z[j] === HAMMER.z[i] && HAMMER.x[j] === 16 - HAMMER.x[i]);
+    const mirror = [...HAMMER.x.keys()].find((j) => HAMMER.y[j] === HAMMER.y[i] && HAMMER.z[j] === HAMMER.z[i] && HAMMER.x[j] === 14 - HAMMER.x[i]);
     check(mirror !== undefined, `the handle lopsided at ${HAMMER.x[i]},${HAMMER.y[i]},${HAMMER.z[i]}`);
   }
   const parts = {};
@@ -236,7 +238,7 @@ test("the hammer reads as one: its steel head across the top, the striking face 
     const p = hammerPart(HAMMER, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['hammer-face', 'hammer-head', 'hammer-eye', 'hammer-claw', 'hammer-handle', 'hammer-grip', 'hammer-cap'].map((p) => `${p} ${parts[p]}`).join(', '), 'hammer-face 8, hammer-head 20, hammer-eye 8, hammer-claw 5, hammer-handle 28, hammer-grip 28, hammer-cap 1', 'its parts, for its look');
+  equal(['hammer-face', 'hammer-head', 'hammer-eye', 'hammer-claw', 'hammer-handle', 'hammer-grip', 'hammer-cap'].map((p) => `${p} ${parts[p]}`).join(', '), 'hammer-face 8, hammer-head 20, hammer-eye 10, hammer-claw 4, hammer-handle 18, hammer-grip 30, hammer-cap 2', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), HAMMER.count, 'every tile a part');
   equal(THIRD.look, hammerPart, 'the hammer not tinted as its parts are');
 });
@@ -300,30 +302,30 @@ test("the hammer's deals can be won in their own order, every nail hit on the he
   return `${(free / 100).toFixed(0)} tiles free at the start; taking pairs at random, ${won} of 100 boards won, ${(hit / 100).toFixed(1)} nails hit and ${(bent / 100).toFixed(1)} bent a board`;
 });
 
-test('noon is the lunch pail: 104 tiles on three layers, nine across and nine down, and make a sandwich, a pair taken from either side of one tile, in its row, eight of them in the deal', () => {
+test('noon is the lunch pail: 96 tiles on three layers, eight across and nine down, its deals taking both pairs of every kind they take, and make a sandwich, a pair taken from either side of one tile, in its row, eight of them in the deal', () => {
   equal(FOURTH.name, 'Noon', "the fourth hour's name");
   equal(FOURTH.title, 'The lunch pail', "the fourth hour's title");
   equal(laborOf(LUNCHPAIL), FOURTH, "the lunch pail's hour");
   check(Object.keys(layouts).includes('LUNCHPAIL'), 'the lunch pail plays by its address, #play/lunchpail');
-  equal(LUNCHPAIL.count, 104, 'tiles');
-  equal(LUNCHPAIL.width / 2, 9, 'tiles across');
+  equal(LUNCHPAIL.count, 96, 'tiles');
+  equal(LUNCHPAIL.width / 2, 8, 'tiles across');
   equal(LUNCHPAIL.height / 2, 9, 'tiles down');
   equal(LUNCHPAIL.depth, 3, 'layers');
-  equal(JSON.stringify(dayOptions(FOURTH)), JSON.stringify({ treats: false, ghostsFloat: false, sandwiches: 8 }), 'its rules, eight sandwiches');
+  equal(JSON.stringify(dayOptions(FOURTH)), JSON.stringify({ treats: false, ghostsFloat: false, wholeKinds: true, sandwiches: 8 }), 'its rules, both pairs of every kind dealt, and eight sandwiches');
   check(['make a sandwich', 'either side of one tile', 'in its row', 'its filling', '20 points', 'one tile between them', 'cleared down to the three of them'].every((w) => FOURTH.text.includes(w)), "the card doesn't tell the sandwiches");
   check(['Make a sandwich 🥪', 'take a pair from either side of one tile, in its row', 'the tile between them its filling', '20 points'].every((w) => FOURTH.twist.includes(w)), "the twist doesn't tell the sandwiches");
   equal(POINTS.sandwich, 20, 'the points for a sandwich');
 });
 
-test("the lunch pail reads as one: its handle's grip on its wire over the lid, the lid domed, rising in layers to its crown, the lid's edge with the two latches raised on it, and the box below, its front raised in a panel, the same either side of its middle", () => {
-  equal([0, 2, 4, 6, 8].map((y) => at(LUNCHPAIL, 0, y)).join(' | '), '6,8,10 | 5,11 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 0,2,4,6,8,10,12,14,16', 'its handle, its grip on its wire, and its lid, domed');
-  for (let y = 10; y <= 16; y += 2) equal(at(LUNCHPAIL, 0, y), '0,2,4,6,8,10,12,14,16', `its box, row ${y / 2}`);
-  equal([4, 6, 8].map((y) => at(LUNCHPAIL, 1, y)).join(' | '), '4,6,8,10,12 | 2,4,6,8,10,12,14 | 2,14', 'its lid raised in its dome, and its latches');
-  for (let y = 10; y <= 14; y += 2) equal(at(LUNCHPAIL, 1, y), '2,4,6,8,10,12,14', `its box's front raised in a panel, row ${y / 2}`);
-  equal(at(LUNCHPAIL, 1, 16), '', 'the foot of the box, not raised');
-  equal(`${at(LUNCHPAIL, 2, 5)} ${LUNCHPAIL.z.filter((z) => z === 2).length}`, '6,8,10 3', 'the crown of the dome, raised again');
+test("the lunch pail reads as one: its handle's grip on its wire over the lid, the lid domed, rising in layers to its crown, the lid's edge with the two latches raised on it, and the box below, its front raised in a panel down to its foot, the same either side of its middle", () => {
+  equal([0, 2, 4, 6, 8].map((y) => at(LUNCHPAIL, 0, y)).join(' | '), '5,7,9 | 3,11 | 2,4,6,8,10,12 | 0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14', 'its handle, its grip on its wire, and its lid, domed');
+  for (let y = 10; y <= 16; y += 2) equal(at(LUNCHPAIL, 0, y), '0,2,4,6,8,10,12,14', `its box, row ${y / 2}`);
+  equal([4, 6, 8].map((y) => at(LUNCHPAIL, 1, y)).join(' | '), '4,6,8,10 | 2,4,6,8,10,12 | 2,12', 'its lid raised in its dome, and its latches');
+  for (let y = 10; y <= 14; y += 2) equal(at(LUNCHPAIL, 1, y), '2,4,6,8,10,12', `its box's front raised in a panel, row ${y / 2}`);
+  equal(at(LUNCHPAIL, 1, 16), '4,6,8,10', 'the panel narrowing at the foot of the box');
+  equal(`${at(LUNCHPAIL, 2, 5)} ${LUNCHPAIL.z.filter((z) => z === 2).length}`, '5,7,9 3', 'the crown of the dome, raised again');
   for (let i = 0; i < LUNCHPAIL.count; i++) {
-    const mirror = [...LUNCHPAIL.x.keys()].find((j) => LUNCHPAIL.y[j] === LUNCHPAIL.y[i] && LUNCHPAIL.z[j] === LUNCHPAIL.z[i] && LUNCHPAIL.x[j] === 16 - LUNCHPAIL.x[i]);
+    const mirror = [...LUNCHPAIL.x.keys()].find((j) => LUNCHPAIL.y[j] === LUNCHPAIL.y[i] && LUNCHPAIL.z[j] === LUNCHPAIL.z[i] && LUNCHPAIL.x[j] === 14 - LUNCHPAIL.x[i]);
     check(mirror !== undefined, `the pail lopsided at ${LUNCHPAIL.x[i]},${LUNCHPAIL.y[i]},${LUNCHPAIL.z[i]}`);
   }
   const parts = {};
@@ -331,7 +333,7 @@ test("the lunch pail reads as one: its handle's grip on its wire over the lid, t
     const p = lunchPailPart(LUNCHPAIL, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['lunch-grip', 'lunch-wire', 'lunch-lid', 'lunch-dome', 'lunch-crown', 'lunch-rim', 'lunch-latch', 'lunch-box', 'lunch-panel'].map((p) => `${p} ${parts[p]}`).join(', '), 'lunch-grip 3, lunch-wire 2, lunch-lid 16, lunch-dome 12, lunch-crown 3, lunch-rim 9, lunch-latch 2, lunch-box 36, lunch-panel 21', 'its parts, for its look');
+  equal(['lunch-grip', 'lunch-wire', 'lunch-lid', 'lunch-dome', 'lunch-crown', 'lunch-rim', 'lunch-latch', 'lunch-box', 'lunch-panel'].map((p) => `${p} ${parts[p]}`).join(', '), 'lunch-grip 3, lunch-wire 2, lunch-lid 14, lunch-dome 10, lunch-crown 3, lunch-rim 8, lunch-latch 2, lunch-box 32, lunch-panel 22', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), LUNCHPAIL.count, 'every tile a part');
   equal(FOURTH.look, lunchPailPart, 'the lunch pail not tinted as its parts are');
 });
@@ -385,35 +387,36 @@ test("the lunch pail's deals are won in their own order, making eight sandwiches
   return `${(free / 100).toFixed(0)} tiles free at the start; its own order makes ${(own / 100).toFixed(1)} sandwiches; taking pairs at random, ${won} of 100 boards won, ${(made / 100).toFixed(1)} sandwiches a board`;
 });
 
-test('1 pm is the tractor: 118 tiles on four layers, nine across and eleven down, every one in a row of its own, and straight furrows, a pair in one row plowing a furrow there and each next pair from that row plowing it on, three furrows four pairs long in the deal', () => {
+test('1 pm is the tractor: 98 tiles on three layers, eight across and nine down, every one in a row of its own, its deals taking both pairs of every kind they take, and straight furrows, a pair in one row plowing a furrow there and each next pair from that row plowing it on, three furrows four pairs long in the deal', () => {
   equal(FIFTH.name, '1 pm', "the fifth hour's name");
   equal(FIFTH.title, 'The tractor', "the fifth hour's title");
   equal(laborOf(TRACTOR), FIFTH, "the tractor's hour");
   check(Object.keys(layouts).includes('TRACTOR'), 'the tractor plays by its address, #play/tractor');
-  equal(TRACTOR.count, 118, 'tiles');
-  equal(TRACTOR.width / 2, 9, 'tiles across');
-  equal(TRACTOR.height / 2, 11, 'tiles down');
-  equal(TRACTOR.depth, 4, 'layers');
+  equal(TRACTOR.count, 98, 'tiles');
+  equal(TRACTOR.width / 2, 8, 'tiles across');
+  equal(TRACTOR.height / 2, 9, 'tiles down');
+  equal(TRACTOR.depth, 3, 'layers');
   check(TRACTOR.y.every((y) => y % 2 === 0), 'a tile half a row down, between two rows');
-  equal(JSON.stringify(dayOptions(FIFTH)), JSON.stringify({ treats: false, ghostsFloat: false, furrows: 3 }), 'its rules, three furrows');
+  equal(JSON.stringify(dayOptions(FIFTH)), JSON.stringify({ treats: false, ghostsFloat: false, wholeKinds: true, furrows: 3 }), 'its rules, both pairs of every kind dealt, and three furrows');
   check(['straight furrows', 'both its tiles in one row', 'plows a furrow there', 'its row lights up', 'plows the furrow on, for 10 points', 'the one after for 20', 'starts a new furrow', 'lifts the plow'].every((w) => FIFTH.text.includes(w)), "the card doesn't tell the furrows");
   check(['Straight furrows 🚜', 'a pair in one row plows a furrow', 'its row lit', 'plows it on, for 10 points, then 20, 30'].every((w) => FIFTH.twist.includes(w)), "the twist doesn't tell the furrows");
   equal(POINTS.furrow, 10, "the points for a step of a furrow's");
 });
 
-test('the tractor reads as one, side on and facing right: its exhaust stack up from the hood, the seat and the steering wheel behind it; its body, the hood out over the engine to the grille at its front; its big back tire raised on it, rising in layers to its rim and its hub, and the little front tire, its hub raised; and the field under it', () => {
-  equal([0, 2, 4].map((y) => at(TRACTOR, 0, y)).join(' | '), '14 | 14 | 2,6,14', 'its exhaust stack, its seat and its steering wheel');
-  for (let y = 6; y <= 20; y += 2) equal(at(TRACTOR, 0, y), '0,2,4,6,8,10,12,14,16', `its body, and the field under it, row ${y / 2}`);
-  equal([10, 12, 14, 16, 18].map((y) => at(TRACTOR, 1, y)).join(' | '), '1,3,5,7 | 0,2,4,6,8 | 0,2,4,6,8,13,15 | 0,2,4,6,8,12,14,16 | 1,3,5,7,13,15', 'its two tires, raised on it, rounded at their tops and feet');
-  equal([12, 14, 16].map((y) => at(TRACTOR, 2, y)).join(' | '), '2,4,6 | 2,4,6 | 2,4,6,14', "the back tire's rim, raised again, and the front tire's hub");
-  equal(`${at(TRACTOR, 3, 14)} ${TRACTOR.z.filter((z) => z === 3).length}`, '4 1', "the back tire's hub, raised on its rim");
+test('the tractor reads as one, side on and facing right: its exhaust stack up from the hood, the seat and the steering wheel behind it; its body, the fender raised over the back tire and the hood raised out over the engine to the grille at its front; its big back tire raised on it, its rim and its hub raised on that, and the little front tire, its hub raised; and the field under it', () => {
+  equal([0, 2].map((y) => at(TRACTOR, 0, y)).join(' | '), '2,12 | 2,4,6,12', 'its exhaust stack, its seat and its steering wheel');
+  for (let y = 4; y <= 16; y += 2) equal(at(TRACTOR, 0, y), '0,2,4,6,8,10,12,14', `its body, and the field under it, row ${y / 2}`);
+  equal([4, 6].map((y) => at(TRACTOR, 1, y)).join(' | '), '8,10,12,14 | 1,3,5,7,12,14', 'the hood raised to the grille, and the fender raised over the back tire');
+  equal([8, 10, 12].map((y) => at(TRACTOR, 1, y)).join(' | '), '0,2,4,6,8 | 0,2,4,6,8,11,13 | 1,3,5,7,11,13', 'its two tires, raised on it, the back one rounded at its foot');
+  equal([8, 10, 12].map((y) => at(TRACTOR, 2, y)).join(' | '), '2,4,6 | 2,4,6,12 | 12', "the back tire's rim and hub, raised again, and the front tire's hub");
+  equal([...TRACTOR.x.keys()].filter((i) => tractorPart(TRACTOR, i) === 'tractor-hub').map((i) => `${TRACTOR.x[i]},${TRACTOR.y[i]}`).join(' '), '4,8 4,10 12,10 12,12', 'the hubs, in the middle of each tire');
   const parts = {};
   for (let i = 0; i < TRACTOR.count; i++) {
     const p = tractorPart(TRACTOR, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['tractor-stack', 'tractor-seat', 'tractor-steering', 'tractor-dash', 'tractor-hood', 'tractor-fender', 'tractor-grille', 'tractor-engine', 'tractor-frame', 'tractor-tire', 'tractor-rim', 'tractor-hub', 'tractor-field'].map((p) => `${p} ${parts[p]}`).join(', '), 'tractor-stack 3, tractor-seat 3, tractor-steering 1, tractor-dash 1, tractor-hood 8, tractor-fender 6, tractor-grille 3, tractor-engine 6, tractor-frame 28, tractor-tire 30, tractor-rim 9, tractor-hub 2, tractor-field 18', 'its parts, for its look');
-  equal([...TRACTOR.x.keys()].filter((i) => tractorPart(TRACTOR, i) === 'tractor-grille').map((i) => `${TRACTOR.x[i]},${TRACTOR.y[i]}`).join(' '), '16,8 16,10 16,12', 'the grille, at its front, the right');
+  equal(['tractor-stack', 'tractor-seat', 'tractor-steering', 'tractor-dash', 'tractor-hood', 'tractor-fender', 'tractor-grille', 'tractor-engine', 'tractor-frame', 'tractor-tire', 'tractor-rim', 'tractor-hub', 'tractor-field'].map((p) => `${p} ${parts[p]}`).join(', '), 'tractor-stack 2, tractor-seat 3, tractor-steering 2, tractor-dash 2, tractor-hood 8, tractor-fender 10, tractor-grille 5, tractor-engine 3, tractor-frame 21, tractor-tire 18, tractor-rim 4, tractor-hub 4, tractor-field 16', 'its parts, for its look');
+  equal([...TRACTOR.x.keys()].filter((i) => tractorPart(TRACTOR, i) === 'tractor-grille').map((i) => `${TRACTOR.x[i]},${TRACTOR.y[i]},${TRACTOR.z[i]}`).join(' '), '14,4,0 14,6,0 14,8,0 14,4,1 14,6,1', 'the grille, at its front, the right, raised with the hood');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), TRACTOR.count, 'every tile a part');
   equal(FIFTH.look, tractorPart, 'the tractor not tinted as its parts are');
 });
@@ -470,40 +473,41 @@ test("the tractor's deals are won in their own order, plowing three furrows four
   return `${(free / 100).toFixed(0)} tiles free at the start; its own order plows ${(on / 100).toFixed(1)} pairs on, ${(steps / 100).toFixed(1)} steps; taking pairs at random, ${won} of 100 boards won, ${(plowed / 100).toFixed(1)} steps a board`;
 });
 
-test("2 pm is the gears: 128 tiles on three layers, nine across and twelve down, a small brass gear above a big steel one, and meshing the gears, a pair with a tile from each gear's rim, for 20 points, turning them a notch", () => {
+test("2 pm is the gears: 100 tiles on three layers, eight across and nine down, a small brass gear above a big steel one, its deals taking both pairs of every kind they take, and meshing the gears, a pair with a tile from each gear's rim, for 20 points, turning them a notch", () => {
   equal(SIXTH.name, '2 pm', "the sixth hour's name");
   equal(SIXTH.title, 'The gears', "the sixth hour's title");
   equal(laborOf(GEARS), SIXTH, "the gears' hour");
   check(Object.keys(layouts).includes('GEARS'), 'the gears play by their address, #play/gears');
-  equal(GEARS.count, 128, 'tiles');
-  equal(GEARS.width / 2, 9, 'tiles across');
-  equal(GEARS.height / 2, 12, 'tiles down');
+  equal(GEARS.count, 100, 'tiles');
+  equal(GEARS.width / 2, 8, 'tiles across');
+  equal(GEARS.height / 2, 9, 'tiles down');
   equal(GEARS.depth, 3, 'layers');
-  equal(Object.keys(dayOptions(SIXTH)).join(), 'treats,ghostsFloat,gears', 'its rules');
+  equal(Object.keys(dayOptions(SIXTH)).join(), 'treats,ghostsFloat,wholeKinds,gears', 'its rules');
+  equal(dayOptions(SIXTH).wholeKinds, true, 'both pairs of every kind dealt');
   equal(dayOptions(SIXTH).gears, GEAR_RIMS, 'its gears, as their look has them');
   check(['a small brass gear driving a big steel one', 'its teeth and the ring raised inside them', 'a tile from each gear\'s rim meshes the gears, for 20 points', 'turn a notch', 'the small one one way and the big one the other', 'carrying the tiles round their rims a place', "never leave a board that can't be won", 'they stick'].every((w) => SIXTH.text.includes(w)), "the card doesn't tell the gears");
   check(['Mesh the gears ⚙️', "a tile from each gear's bright rim meshes them, for 20 points", 'turn a notch', 'carrying the tiles round their rims a place'].every((w) => SIXTH.twist.includes(w)), "the twist doesn't tell the gears");
   equal(POINTS.mesh, 20, 'the points for a mesh');
 });
 
-test("the gears read as two, the small one above the big one, their teeth meshing in the row between them: the small gear's teeth round its edge, those at its sides half a row down, its rim raised over its plate and its hub raised on the rim; the big one's teeth round its edge, its rim raised round its spokes and its hub on them; and each gear's rings, its teeth and its rim, in order round it", () => {
-  equal([0, 2, 3, 4].map((y) => at(GEARS, 0, y)).join(' | '), '6,10 | 4,6,8,10,12 | 2,14 | 4,6,8,10,12', "the small gear's teeth round its plate, those at its sides half a row down");
-  equal([...GEARS.x.keys()].filter((i) => GEARS.y[i] === 6).map((i) => `${GEARS.x[i]} ${gearsPart(GEARS, i)}`).join(', '), '4 gear-big-tooth, 6 gear-small-tooth, 8 gear-big-tooth, 10 gear-small-tooth, 12 gear-big-tooth', "the gears' teeth meshing, the small one's on the odd columns and the big one's on the even");
-  equal([8, 10, 12, 14, 16, 18, 20, 22].map((y) => at(GEARS, 0, y)).join(' | '), '4,6,8,10,12 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14,16 | 2,4,6,8,10,12,14 | 4,6,8,10,12 | 4,8,12', "the big gear's plate and its teeth round it");
-  equal([2, 4, 8, 10, 20].map((y) => at(GEARS, 1, y)).join(' | '), '4,6,8,10,12 | 4,6,8,10,12 | 4,6,8,10,12 | 2,4,6,8,10,12,14 | 4,6,8,10,12', 'their rims and spokes raised on them');
-  equal(`${at(GEARS, 2, 3)} ${at(GEARS, 2, 14)} ${GEARS.z.filter((z) => z === 2).length}`, '8 8 2', 'their hubs, raised on top');
+test("the gears read as two, the small one above the big one, their teeth meshing in the row between them, half a tile in: the small gear's teeth round its edge, three at its top and those at its sides half a row down, its rim raised over its plate and its hub raised on the rim; the big one's teeth round its edge, its rim raised round its spokes and its hub on them; and each gear's rings, its teeth and its rim, in order round it", () => {
+  equal([0, 2, 3, 4].map((y) => at(GEARS, 0, y)).join(' | '), '5,7,9 | 2,4,6,8,10,12 | 0,14 | 2,4,6,8,10,12', "the small gear's teeth round its plate, three at its top, half a tile in, and those at its sides half a row down");
+  equal([...GEARS.x.keys()].filter((i) => GEARS.y[i] === 6).map((i) => `${GEARS.x[i]} ${gearsPart(GEARS, i)}`).join(', '), '3 gear-big-tooth, 5 gear-small-tooth, 7 gear-big-tooth, 9 gear-small-tooth, 11 gear-big-tooth', "the gears' teeth meshing, half a tile in, the small one's two between the big one's three");
+  equal([8, 10, 12, 14, 16].map((y) => at(GEARS, 0, y)).join(' | '), '0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14 | 2,4,6,8,10,12', "the big gear's plate and its teeth round it");
+  for (const y of [2, 4, 8, 10, 12, 14]) equal(at(GEARS, 1, y), '2,4,6,8,10,12', `their rims and spokes raised on them, row ${y / 2}`);
+  equal(`${at(GEARS, 2, 3)} ${at(GEARS, 2, 11)} ${GEARS.z.filter((z) => z === 2).length}`, '6,8 6,8 4', 'their hubs, raised on top');
   const parts = {};
   for (let i = 0; i < GEARS.count; i++) {
     const p = gearsPart(GEARS, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['gear-small-tooth', 'gear-small-rim', 'gear-small-plate', 'gear-small-hub', 'gear-big-tooth', 'gear-big-rim', 'gear-big-spoke', 'gear-big-plate', 'gear-big-hub'].map((p) => `${p} ${parts[p]}`).join(', '), 'gear-small-tooth 6, gear-small-rim 10, gear-small-plate 10, gear-small-hub 1, gear-big-tooth 10, gear-big-rim 20, gear-big-spoke 25, gear-big-plate 45, gear-big-hub 1', 'their parts, for their look');
+  equal(['gear-small-tooth', 'gear-small-rim', 'gear-small-plate', 'gear-small-hub', 'gear-big-tooth', 'gear-big-rim', 'gear-big-spoke', 'gear-big-plate', 'gear-big-hub'].map((p) => `${p} ${parts[p]}`).join(', '), 'gear-small-tooth 7, gear-small-rim 12, gear-small-plate 12, gear-small-hub 2, gear-big-tooth 17, gear-big-rim 16, gear-big-spoke 8, gear-big-plate 24, gear-big-hub 2', 'their parts, for their look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), GEARS.count, 'every tile a part');
   equal(SIXTH.look, gearsPart, 'the gears not tinted as their parts are');
   const placed = (ring) => ring.map((t) => `${GEARS.x[t]},${GEARS.y[t]}`).join(' ');
   const [small, big] = gearsOf(GEARS, GEAR_RIMS);
-  equal(small.map(placed).join(' / '), '10,0 14,3 10,6 6,6 2,3 6,0 / 8,2 10,2 12,2 12,4 10,4 8,4 6,4 4,4 4,2 6,2', "the small gear's teeth and its rim, each in order clockwise round it from its top");
-  equal(big.map(placed).join(' / '), '8,6 12,6 16,12 16,16 12,22 8,22 4,22 0,16 0,12 4,6 / 8,8 10,8 12,8 14,10 14,12 14,14 14,16 14,18 12,20 10,20 8,20 6,20 4,20 2,18 2,16 2,14 2,12 2,10 4,8 6,8', "the big gear's teeth and its rim, each in order clockwise round it from its top");
+  equal(small.map(placed).join(' / '), '7,0 9,0 14,3 9,6 5,6 0,3 5,0 / 8,2 10,2 12,2 12,4 10,4 8,4 6,4 4,4 2,4 2,2 4,2 6,2', "the small gear's teeth and its rim, each in order clockwise round it from its top");
+  equal(big.map(placed).join(' / '), '7,6 11,6 14,8 14,10 14,12 14,14 12,16 10,16 8,16 6,16 4,16 2,16 0,14 0,12 0,10 0,8 3,6 / 8,8 10,8 12,8 12,10 12,12 12,14 10,14 8,14 6,14 4,14 2,14 2,12 2,10 2,8 4,8 6,8', "the big gear's teeth and its rim, each in order clockwise round it from its top");
 });
 
 test("the gears' deals are won following the hints, which mesh them wherever they can, every turn leaving a board that can still be won, and so is a shuffle's new deal; and each mesh is 20 points", () => {
@@ -560,36 +564,39 @@ test("the gears' deals are won following the hints, which mesh them wherever the
   return `${(free / 12).toFixed(0)} tiles free at the start; the hints mesh the gears ${(meshed / 12).toFixed(1)} times a board, turning them ${(turned / 12).toFixed(1)} notches, stuck ${stuck} times in 12 boards; taking pairs at random, ${won} of 100 boards won, ${(random / 100).toFixed(1)} meshes a board`;
 });
 
-test("3 pm is the locomotive: 132 tiles on four layers, nine across and twelve down, the steam locomotive and its tender heaped with coal, and keeping up steam: each pair burns a notch of it and is worth 5 points more while there's any, and a pair with coal from the tender stokes it three notches instead", () => {
+test("3 pm is the locomotive: 108 tiles on three layers, eight across and nine down, the steam locomotive and its tender heaped with coal, its deals taking both pairs of every kind they take, and keeping up steam: each pair burns a notch of it and is worth 5 points more while there's any, and a pair with coal from the tender stokes it three notches instead", () => {
   equal(SEVENTH.name, '3 pm', "the seventh hour's name");
   equal(SEVENTH.title, 'The locomotive', "the seventh hour's title");
   equal(laborOf(LOCOMOTIVE), SEVENTH, "the locomotive's hour");
   check(Object.keys(layouts).includes('LOCOMOTIVE'), 'the locomotive plays by its address, #play/locomotive');
-  equal(LOCOMOTIVE.count, 132, 'tiles');
-  equal(LOCOMOTIVE.width / 2, 9, 'tiles across');
-  equal(LOCOMOTIVE.height / 2, 12, 'tiles down');
-  equal(LOCOMOTIVE.depth, 4, 'layers');
-  equal(Object.keys(dayOptions(SEVENTH)).join(), 'treats,ghostsFloat,steam', 'its rules');
+  equal(LOCOMOTIVE.count, 108, 'tiles');
+  equal(LOCOMOTIVE.width / 2, 8, 'tiles across');
+  equal(LOCOMOTIVE.height / 2, 9, 'tiles down');
+  equal(LOCOMOTIVE.depth, 3, 'layers');
+  equal(Object.keys(dayOptions(SEVENTH)).join(), 'treats,ghostsFloat,wholeKinds,steam', 'its rules');
+  equal(dayOptions(SEVENTH).wholeKinds, true, 'both pairs of every kind dealt');
   equal(dayOptions(SEVENTH).steam.coal, COAL, 'its coal, as its look has it');
   check(['keeping up steam', 'The boiler starts full, six notches on its gauge', 'worth 5 points more, and burns a notch of it', 'a pair with coal from the tender stokes the fire instead, three notches up, to full', 'Stoke at half or below, or the coal goes up the stack'].every((w) => SEVENTH.text.includes(w)), "the card doesn't tell the steam");
   check(['Keep up steam ♨️', 'each pair burns a notch of steam', "worth 5 points more while there's any", 'A pair with coal from the tender stokes it three notches instead, up to full'].every((w) => SEVENTH.twist.includes(w)), "the twist doesn't tell the steam");
   equal(`${FULL} ${STOKE} ${POINTS.steam}`, '6 3 5', 'the gauge full, a stoking, and the points for a pair under steam');
 });
 
-test("the locomotive reads as one, side on and facing right on the rails: the steam rising from its stack and drifting back over the cab, the cab with its roof and its lit window, the boiler, the domes, the headlamp and the smokebox, the frame, the drivers with their hubs raised on them, the leading wheel and the cowcatcher; and behind it the tender, the coal heaped on it in layers, over its two wheels", () => {
-  equal([0, 2, 4, 6, 8, 18, 20, 22].map((y) => at(LOCOMOTIVE, 0, y)).join(' | '), '8,10,12 | 6,8,10,12,14 | 6,8,14 | 6,8,14 | 0,2,6,8,10,12,14,16 | 0,2,4,6,8,10,12,16 | 0,4,6,8,10,12,14,16 | 0,2,4,6,8,10,12,14,16', 'the steam, the cab and the stack above the boiler, and the wheels and the rails below it');
-  equal([9, 11, 19].map((y) => at(LOCOMOTIVE, 1, y)).join(' | '), '0,2,4 | 0,2,4 | 7,11', 'the coal heaped on the tender, and the drivers\' hubs');
-  equal(`${at(LOCOMOTIVE, 2, 10)} ${at(LOCOMOTIVE, 2, 12)} ${at(LOCOMOTIVE, 3, 9)}`, '0,2,4 10,12,14 2', 'the coal heaped higher, the boiler rounded on top, and the top of the heap');
+test("the locomotive reads as one, side on and facing right on the rails: the steam rising from its stack and drifting back over the cab, billowing up in layers, the cab with its roof and its lit window, standing out and out again, the boiler, the domes, the headlamp and the smokebox, the frame, the drivers with their hubs raised on them, and the cowcatcher; and behind it the tender, the coal heaped on it in layers, over its two wheels", () => {
+  equal([0, 2].map((y) => at(LOCOMOTIVE, 0, y)).join(' | '), '4,6,8,10 | 4,6,8,12', 'the steam, drifting back from the stack');
+  for (let y = 4; y <= 16; y += 2) equal(at(LOCOMOTIVE, 0, y), '0,2,4,6,8,10,12,14', `the tender, the cab, the boiler and the smokebox, the wheels and the rails, row ${y / 2}`);
+  equal([0, 2].map((y) => `${at(LOCOMOTIVE, 1, y)} ${at(LOCOMOTIVE, 2, y)}`).join(' | '), '6,8 6,8 | 6,8 ', 'the steam billowing up in layers');
+  equal([5, 7, 13].map((y) => at(LOCOMOTIVE, 1, y)).join(' | '), '0,2 | 0,2 | 7,11', 'the coal heaped on the tender, and the drivers\' hubs');
+  equal(`${at(LOCOMOTIVE, 2, 5)} ${at(LOCOMOTIVE, 2, 7)} ${at(LOCOMOTIVE, 2, 6)} ${at(LOCOMOTIVE, 2, 8)} ${at(LOCOMOTIVE, 2, 10)}`, '1 1 8,10,12 4,6 4,6', 'the top of the heap, the boiler rounded on top, and the cab standing out again');
   const parts = {};
   for (let i = 0; i < LOCOMOTIVE.count; i++) {
     const p = locoPart(LOCOMOTIVE, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['loco-steam', 'loco-stack', 'loco-roof', 'loco-window', 'loco-cab', 'loco-boiler', 'loco-dome', 'loco-lamp', 'loco-smokebox', 'loco-frame', 'loco-wheel', 'loco-hub', 'loco-pilot', 'loco-tender', 'loco-coal', 'loco-rail'].map((p) => `${p} ${parts[p]}`).join(', '), 'loco-steam 13, loco-stack 6, loco-roof 4, loco-window 2, loco-cab 14, loco-boiler 21, loco-dome 4, loco-lamp 2, loco-smokebox 6, loco-frame 5, loco-wheel 11, loco-hub 2, loco-pilot 6, loco-tender 12, loco-coal 15, loco-rail 9', 'its parts, for its look');
+  equal(['loco-steam', 'loco-stack', 'loco-roof', 'loco-window', 'loco-cab', 'loco-boiler', 'loco-dome', 'loco-lamp', 'loco-smokebox', 'loco-frame', 'loco-wheel', 'loco-hub', 'loco-pilot', 'loco-tender', 'loco-coal', 'loco-rail'].map((p) => `${p} ${parts[p]}`).join(', '), 'loco-steam 13, loco-stack 3, loco-roof 4, loco-window 2, loco-cab 12, loco-boiler 15, loco-dome 2, loco-lamp 1, loco-smokebox 6, loco-frame 6, loco-wheel 12, loco-hub 2, loco-pilot 4, loco-tender 6, loco-coal 12, loco-rail 8', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), LOCOMOTIVE.count, 'every tile a part');
   equal(SEVENTH.look, locoPart, 'the locomotive not tinted as its parts are');
-  equal([0, 1, 2, 3].map((z) => COAL.filter((t) => LOCOMOTIVE.z[t] === z).length).join(), '5,6,3,1', 'the coal heaped in layers');
-  check(COAL.every((t) => LOCOMOTIVE.x[t] <= 4 && LOCOMOTIVE.y[t] <= 11), 'coal off the tender');
+  equal([0, 1, 2].map((z) => COAL.filter((t) => LOCOMOTIVE.z[t] === z).length).join(), '6,4,2', 'the coal heaped in layers');
+  check(COAL.every((t) => LOCOMOTIVE.x[t] <= 2 && LOCOMOTIVE.y[t] <= 9), 'coal off the tender');
 });
 
 test("the locomotive's deals are won following the hints, which stoke the fire at half steam or below and leave the coal above it, and so is a shuffle's new deal; and each pair taken under steam is 5 points more", () => {
@@ -606,7 +613,7 @@ test("the locomotive's deals are won following the hints, which stoke the fire a
       check(pair && g.match(...pair), `seed ${seed}: the hint with ${g.left} tiles left`);
       if (!pair) break;
     }
-    check(g.underSteam >= 44, `seed ${seed}: the hints followed, only ${g.underSteam} pairs taken under steam`);
+    check(g.underSteam >= 32, `seed ${seed}: the hints followed, only ${g.underSteam} pairs taken under steam`);
     up += g.underSteam;
     stoked += g.stokings;
     lost += g.coalLost;
@@ -644,17 +651,17 @@ test("the locomotive's deals are won following the hints, which stoke the fire a
     matches += r.matches;
   }
   check(lost / 12 < wasted / 100, `the hints losing as much coal up the stack as pairs taken at random: ${(lost / 12).toFixed(1)} notches a board, against ${(wasted / 100).toFixed(1)}`);
-  return `${(free / 12).toFixed(0)} tiles free at the start; the hints take ${(up / 12).toFixed(1)} of 66 pairs under steam, stoking ${(stoked / 12).toFixed(1)} times and losing ${(lost / 12).toFixed(1)} notches of coal up the stack; taking pairs at random, ${won} of 100 boards won, ${(random / 100).toFixed(1)} of ${(matches / 100).toFixed(1)} pairs under steam, ${(wasted / 100).toFixed(1)} notches lost`;
+  return `${(free / 12).toFixed(0)} tiles free at the start; the hints take ${(up / 12).toFixed(1)} of 54 pairs under steam, stoking ${(stoked / 12).toFixed(1)} times and losing ${(lost / 12).toFixed(1)} notches of coal up the stack; taking pairs at random, ${won} of 100 boards won, ${(random / 100).toFixed(1)} of ${(matches / 100).toFixed(1)} pairs under steam, ${(wasted / 100).toFixed(1)} notches lost`;
 });
 
-test("4 pm is quitting time: the factory at the end of the day, the full set of 144 tiles on three layers, nine across and twelve down, the most of the eight, turning over halfway as the whistle blows, a tile left without a partner kept on overtime", () => {
+test("4 pm is quitting time: the factory at the end of the day, the full set of 144 tiles on three layers, eight across and nine down, the most of the eight, turning over halfway as the whistle blows, a tile left without a partner kept on overtime", () => {
   equal(EIGHTH.name, '4 pm', "the eighth hour's name");
   equal(EIGHTH.title, 'Quitting time', "the eighth hour's title");
   equal(laborOf(FACTORY), EIGHTH, "the factory's hour");
   check(Object.keys(layouts).includes('FACTORY'), 'the factory plays by its address, #play/factory');
   equal(FACTORY.count, 144, 'tiles');
-  equal(FACTORY.width / 2, 9, 'tiles across');
-  equal(FACTORY.height / 2, 12, 'tiles down');
+  equal(FACTORY.width / 2, 8, 'tiles across');
+  equal(FACTORY.height / 2, 9, 'tiles down');
   equal(FACTORY.depth, 3, 'layers');
   const options = dayOptions(EIGHTH);
   equal(Object.keys(options).join(), 'treats,ghostsFloat,turnAt', 'its rules');
@@ -666,17 +673,20 @@ test("4 pm is quitting time: the factory at the end of the day, the full set of 
   check(['Quitting time 🏭', 'the whistle blows', 'match on both sides', 'kept on overtime ⏰'].every((w) => EIGHTH.twist.includes(w)), "the twist doesn't tell the whistle");
 });
 
-test("the factory reads as one: its tall chimney at the left, its cap raised, the smoke drifting from it; the sawtooth roof's two teeth rising in half steps to their peaks, the glass under each; the whistle on the first peak, in the middle of the board, its steam going up; the cornice, the clock raised on it; the brick front, two floors of tall windows between its piers standing out, the band between the floors with the arch over the gate and the sign raised on it; the gate; and the yard along its foot, the fence raised on it, open at the gate, a lamp on each of its posts", () => {
-  equal([0, 2, 4, 6, 7, 8, 9, 10].map((y) => at(FACTORY, 0, y)).join(' | '), '0,2,4,8 | 0,2,8 | 0,8 | 0,8,16 | 6,14 | 0,4,8,12,16 | 2,6,10,14 | 0,4,8,12,16', 'the chimney, its smoke, the whistle and its steam, and the two teeth rising in half steps to their peaks');
-  check([12, 14, 16, 18, 20, 22].every((y) => at(FACTORY, 0, y) === '0,2,4,6,8,10,12,14,16'), 'the front, and the yard, not across the board');
-  equal([10, 12, 16, 18, 22].map((y) => at(FACTORY, 1, y)).join(' | '), '0,2,4,6,8,10,12,14,16 | 0,4,8,12,16 | 0,2,4,6,8,10,12,14,16 | 0,4,12,16 | 0,2,4,12,14,16', 'the cornice, the piers standing out between the windows, the band between the floors, the piers either side of the gate, and the fence, open at the gate');
-  equal([0, 10, 16, 22].map((y) => at(FACTORY, 2, y)).join(' | '), '0 | 8 | 6,8,10 | 4,12', "the chimney's cap, the clock, the sign and the lamps");
+test("the factory reads as one: its tall chimney at the left, three layers deep, its cap at its top, the smoke drifting from it; the sawtooth roof's two teeth rising in half steps to their peaks, the peaks raised and the glass under each; the whistle at the roof's right end, its steam going up; the cornice, the clock raised on it; the brick front, two layers deep, the upper floor's tall windows, the band between the floors with the arch over the gate and the sign raised on it, and the gate between the lower windows; the piers standing out either side; and the yard along its foot, the fence raised on it, open at the gate, a lamp on the post under each pier", () => {
+  equal([0, 2, 3, 4, 5, 6].map((y) => at(FACTORY, 0, y)).join(' | '), '0,2,4,6,14 | 0,6,12,14 | 4,10 | 0,2,6,8,12,14 | 4,10 | 0,2,6,8,12,14', 'the chimney, its smoke, the whistle and its steam, and the two teeth rising in half steps to their peaks');
+  check([8, 10, 12, 14, 16].every((y) => at(FACTORY, 0, y) === '0,2,4,6,8,10,12,14'), 'the cornice, the front, and the yard, not across the board');
+  check([2, 3, 4, 5, 6].every((y) => at(FACTORY, 1, y) === at(FACTORY, 0, y)), 'the chimney and the roof not two layers deep');
+  equal(at(FACTORY, 1, 0), '0,2,14', 'the chimney, its smoke and the steam, raised');
+  equal([8, 10, 12, 14, 16].map((y) => at(FACTORY, 1, y)).join(' | '), '0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14 | 0,2,4,6,8,10,12,14 | 0,2,4,10,12,14', 'the cornice, the front two layers deep, and the fence, open at the gate');
+  equal([0, 2, 4, 6, 8].map((y) => at(FACTORY, 2, y)).join(' | '), '0 | 0,6,12,14 | 0 | 0 | 7', "the chimney three deep, the peaks and the whistle, and the clock");
+  equal([10, 12, 14, 16].map((y) => at(FACTORY, 2, y)).join(' | '), '2,12 | 2,6,8,12 | 2,12 | 2,12', 'the piers either side, the sign between them, and the lamps under them');
   const parts = {};
   for (let i = 0; i < FACTORY.count; i++) {
     const p = factoryPart(FACTORY, i);
     parts[p] = (parts[p] || 0) + 1;
   }
-  equal(['chimney', 'cap', 'smoke', 'steam', 'whistle', 'roof', 'glass', 'cornice', 'clock', 'pier', 'brick', 'window', 'arch', 'sign', 'gate', 'fence', 'lamp', 'yard'].map((p) => `${p} ${parts[`factory-${p}`]}`).join(', '), 'chimney 10, cap 1, smoke 4, steam 4, whistle 2, roof 19, glass 2, cornice 9, clock 1, pier 24, brick 27, window 12, arch 3, sign 3, gate 6, fence 6, lamp 2, yard 9', 'its parts, for its look');
+  equal(['chimney', 'cap', 'smoke', 'steam', 'whistle', 'roof', 'glass', 'cornice', 'clock', 'pier', 'brick', 'window', 'arch', 'sign', 'gate', 'fence', 'lamp', 'yard'].map((p) => `${p} ${parts[`factory-${p}`]}`).join(', '), 'chimney 11, cap 1, smoke 4, steam 2, whistle 3, roof 30, glass 4, cornice 16, clock 1, pier 6, brick 30, window 12, arch 2, sign 2, gate 4, fence 6, lamp 2, yard 8', 'its parts, for its look');
   equal(Object.values(parts).reduce((a, b) => a + b, 0), FACTORY.count, 'every tile a part');
   equal(EIGHTH.look, factoryPart, 'the factory not tinted as its parts are');
 });

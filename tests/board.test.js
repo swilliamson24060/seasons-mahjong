@@ -1,7 +1,7 @@
 import { test, check, equal } from './run.js';
 import { tileFit, tileSpots, footprint, ROOM } from '../js/ui/board.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, FACTORY, TOMBSTONE, SCARECROW, GEESE } from '../js/engine/layouts.js';
+import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, MOON, TOMBSTONE, SCARECROW, GEESE } from '../js/engine/layouts.js';
 import { NEW_YEAR } from '../js/newyear.js';
 import { TWELVE_DAYS } from '../js/christmas.js';
 import { DAYS as THANKSGIVING_WEEK } from '../js/thanksgiving.js';
@@ -10,6 +10,7 @@ import { SPRING } from '../js/spring.js';
 import { SHOWERS } from '../js/showers.js';
 import { SUMMER } from '../js/summer.js';
 import { INDEPENDENCE } from '../js/independence.js';
+import { LABOR_DAY } from '../js/labor.js';
 
 // The space the board has on a phone held upright, in its browser, between
 // the bars: 384 by 720, as on a Galaxy S25+, less the bars' 135. And on a
@@ -19,16 +20,16 @@ const LAPTOP = [1280, 640];
 
 test('on a phone held upright, a board nine tiles across fills its width, its tiles 40px wide', () => {
   equal(tileFit(PUMPKIN, ...PHONE), 40, 'the pumpkin');
-  equal(tileFit(FACTORY, ...PHONE), 35, 'the factory, twelve down, fills its height');
+  equal(tileFit(MOON, ...PHONE), 38, 'the harvest moon, eleven down, fills its height');
 });
 
 // The boards drawn for the room every board is drawn for so far: New
 // Year's, Christmas's, Groundhog Day's, Thanksgiving's, Valentine's, the
 // Start of Spring's, April Showers', the beach season's, Independence
-// Day's, the scarecrow and the geese.
-const ROOMY = [...NEW_YEAR.map((d) => d.layout), ...TWELVE_DAYS.map((d) => d.layout), GROUNDHOG, ...THANKSGIVING_WEEK.map((d) => d.layout), ...LOVE_STORY.map((d) => d.layout), ...SPRING.map((d) => d.layout), ...SHOWERS.map((d) => d.layout), ...SUMMER.map((d) => d.layout), ...INDEPENDENCE.map((d) => d.layout), SCARECROW, GEESE];
+// Day's, Labor Day's, the scarecrow and the geese.
+const ROOMY = [...NEW_YEAR.map((d) => d.layout), ...TWELVE_DAYS.map((d) => d.layout), GROUNDHOG, ...THANKSGIVING_WEEK.map((d) => d.layout), ...LOVE_STORY.map((d) => d.layout), ...SPRING.map((d) => d.layout), ...SHOWERS.map((d) => d.layout), ...SUMMER.map((d) => d.layout), ...INDEPENDENCE.map((d) => d.layout), ...LABOR_DAY.map((d) => d.layout), SCARECROW, GEESE];
 
-test("New Year's boards, Christmas's, Groundhog Day's, Thanksgiving's, Valentine's, the Start of Spring's, April Showers', the beach season's, Independence Day's, the scarecrow and the geese take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
+test("New Year's boards, Christmas's, Groundhog Day's, Thanksgiving's, Valentine's, the Start of Spring's, April Showers', the beach season's, Independence Day's, Labor Day's, the scarecrow and the geese take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
   for (const L of ROOMY) {
     for (let w = 17; w <= 88; w++) {
       const [across, down] = footprint(L, w);

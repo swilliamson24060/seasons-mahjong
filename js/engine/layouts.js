@@ -3510,142 +3510,123 @@ export const FIREWORKS = parseLayout('Fireworks', [
 // Labor Day's first board: punching in, the time clock on the wall by the
 // factory gate, its oak case rounded at its crown and its foot; its white
 // dial raised on its head, in its brass bezel, and its black hands raised
-// on that; the brass plate of its card slot across its case; and either
-// side of it a rack of time cards, the cards standing in its pockets, the
-// top one in each pulled up, ready to punch (labor.js has their parts, for
-// their look). 84 tiles on three layers, nine across and eleven down.
+// on that; the brass plate of its card slot raised across its case; and
+// either side of it a rack of time cards, the cards standing out of its
+// pockets, a row of cards and a row of the rack's steel by turns, the top
+// card at each edge pulled up, ready to punch (labor.js has their parts,
+// for their look). 80 tiles on three layers, eight across and nine down.
 export const TIMECLOCK = parseLayout('Time clock', [
   `
-  ...###...
-  ..#####..
-  ..#####..
-  ..#####..
-  ..#####..
-  #########
-  #########
-  #########
-  #########
-  #########
-  ..#####..
+  ...##...
+  ..####..
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ..####..
   `,
   `
-  .........
-  ....#....
-  ...###...
-  ....#....
-  .........
-  #.......#
-  .........
-  ...###...
+  ........
+  ...>....
+  ..>>>...
+  ##.>..##
+  ........
+  ##.##.##
+  ........
+  ##....##
   `,
   `
-  .........
-  .........
-  ....#....
+  ........
+  ........
+  ...>....
+  #......#
   `,
 ]);
 
 // Labor Day's second board: the builder's hard hat, seen from the front,
 // its crown domed, rising in layers to the ridge raised down its middle,
-// and its brim all round, raised across the front of the crown, its front
-// edge curving under it (labor.js has their parts, for their look). Eight
-// of its tiles carry a hazard sign, each free only when both its sides
-// are open, as well as nothing lying on it (hazards.js): no two in a row,
-// four either side of the ridge, two of them at the ends of the crown's
-// rows, two on its raised rows, two at its top and two on the brim. 92
-// tiles on four layers, nine across and seven down.
-const HAZARDS = ['7,0,1', '13,2,0', '2,4,0', '12,4,1', '4,8,1', '14,8,0', '6,10,1', '10,12,0'];
+// and its brim, raised across the front of the crown, its front edge
+// curving under it (labor.js has their parts, for their look). Eight of
+// its tiles carry a hazard sign, each free only when both its sides are
+// open, as well as nothing lying on it (hazards.js): no two in a row, four
+// either side of the ridge, two of them at the ends of the crown's rows,
+// two on its raised rows, two at its top and two on the brim, and every
+// one showing from the start, nothing lying on it. 88 tiles on three
+// layers, eight across and seven down.
+const HAZARDS = ['6,0,1', '10,0,0', '1,4,0', '3,4,1', '11,8,1', '13,8,0', '6,10,1', '9,12,0'];
 export const HARDHAT = withHazards(
   parseLayout('Hard hat', [
     `
-    ..>>>>...
-    .>>>>>>..
-    .#######.
-    .#######.
-    .#######.
-    #########
-    .#######.
+    ..####..
+    .######.
+    >>>>>>>.
+    >>>>>>>.
+    >>>>>>>.
+    ########
+    >>>>>>>.
     `,
     `
-    ...>>....
-    ..>>>>...
-    ..#####..
-    ..#####..
-    ..#####..
-    #########
-    .........
+    ...##...
+    .>>>>>..
+    .>>>>>..
+    .>>>>>..
+    .>>>>>..
+    ########
     `,
     `
-    .........
-    ...>>....
-    ...###...
-    ...###...
-    ...###...
-    `,
-    `
-    .........
-    ....#....
-    ....#....
-    ....#....
-    ....#....
+    ........
+    ..>>>...
+    ..>>>...
+    ..>>>...
+    ..>>>...
     `,
   ]),
   (L, i) => HAZARDS.includes(`${L.x[i]},${L.y[i]},${L.z[i]}`), // by where each is, in half tiles: across, down, and its layer
 );
 
-// Labor Day's third board: the carpenter's claw hammer, lying on its side,
-// its steel head across the top, the striking face at its left and the
-// claw curving back and down at its right, raised round the eye where the
-// handle goes in; and its hickory handle, two tiles wide, down the board
-// to the rubber grip, raised along its end, and the cap at its foot
-// (labor.js has their parts, for their look). Nails stand up from eight of
-// its tiles, chosen afresh with each deal, each at the end of its row
-// (nails.js): the handle's rows, a pair of tiles each, both free from the
-// start, have the nails that most need minding. 98 tiles on three layers,
-// nine across and thirteen down.
+// Labor Day's third board: the carpenter's claw hammer, its steel head
+// across the top, the striking face at its left and the claw curving back
+// and down at its right, raised round the eye where the handle goes in;
+// and its hickory handle, two tiles wide, down the board to the rubber
+// grip, the handle and the grip raised along their middle, and the cap at
+// its foot (labor.js has their parts, for their look). Nails stand up from
+// eight of its tiles, chosen afresh with each deal, each at the end of its
+// row (nails.js): the handle's rows, a pair of tiles each, both free from
+// the start, have the nails that most need minding. 92 tiles on three
+// layers, eight across and nine down.
 export const HAMMER = parseLayout('Hammer', [
   `
-  ########.
-  #########
-  ##.>>...#
-  ...>>....
-  ...>>....
-  ...>>....
-  ...>>....
-  ...>>....
-  ...>>....
-  ..>>>>...
-  ..>>>>...
-  ..>>>>...
-  ....#....
+  ########
+  ########
+  ##.##..#
+  ...##...
+  ...##...
+  ..####..
+  ..####..
+  ..####..
+  ...##...
   `,
   `
-  .######..
-  .#######.
-  ...>>....
-  ...>>....
-  ...>>....
-  ...>>....
-  ...>>....
-  ...>>....
-  ...>>....
-  ..>>>>...
-  ..>>>>...
-  ..>>>>...
+  .######.
+  .#######
+  ...##...
+  ...##...
+  ...##...
+  ..####..
+  ..####..
+  ..####..
   `,
   `
-  ..>>>>...
-  ..>>>>...
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  ...>>....
-  ...>>....
+  .>>>>>..
+  .>>>>>..
+  ...##...
+  ...##...
+  ...##...
+  ...##...
+  ...##...
+  ...##...
   `,
 ]);
 
@@ -3654,264 +3635,215 @@ export const HAMMER = parseLayout('Hammer', [
 // domed, rising in layers to its crown, catching the noon sun, the thermos
 // clipped inside it out of sight, and the lid's edge where it shuts, its
 // two latches raised on it; and the box below, its front raised in a panel
-// (labor.js has their parts, for their look). Its rows are for making
-// sandwiches, a pair taken from either side of one tile (sandwich.js): the
-// grip's three and the crown's, from the start, and the rest as they're
-// cleared down to three. 104 tiles on three layers, nine across and nine
-// down.
+// down to its foot (labor.js has their parts, for their look). Its rows
+// are for making sandwiches, a pair taken from either side of one tile
+// (sandwich.js): the grip's three and the crown's, from the start, and the
+// rest as they're cleared down to three. 96 tiles on three layers, eight
+// across and nine down.
 export const LUNCHPAIL = parseLayout('Lunch pail', [
   `
-  ...###...
-  ..>..>...
-  .#######.
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
+  ..>>>...
+  .>...>..
+  .######.
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
   `,
   `
-  .........
-  .........
-  ..#####..
-  .#######.
-  .#.....#.
-  .#######.
-  .#######.
-  .#######.
-  .........
+  ........
+  ........
+  ..####..
+  .######.
+  .#....#.
+  .######.
+  .######.
+  .######.
+  ..####..
   `,
   `
-  .........
-  .........
-  ...vvv...
+  ........
+  ........
+  ..+++...
   `,
 ]);
 
 // Labor Day's fifth board: the farmer's tractor out in the field, seen from
 // the side, facing right: its exhaust stack rising from the hood, the
 // steering wheel, and the seat with its back; the fender arching over the
-// big back wheel, the hood running forward to the grille, the engine under
-// it over the small front wheel, the frame between the wheels, and the
-// plowed field below. The wheels stand out from the tractor, their tires
-// raised, the rims raised on the tires and the hubs on the rims (labor.js
-// has their parts, for their look). Every tile lies on a whole row, so that
-// the rows the furrows run along are plain to see (furrows.js). 118 tiles
-// on four layers, nine across and eleven down.
+// big back wheel and the hood running forward to the grille, both raised;
+// the engine under the hood over the small front wheel, the frame between
+// the wheels, and the plowed field below. The wheels stand out from the
+// tractor, their tires raised, and the rims and the hubs raised on the
+// tires (labor.js has their parts, for their look). Every tile lies on a
+// whole row, so that the rows the furrows run along are plain to see
+// (furrows.js). 98 tiles on three layers, eight across and nine down.
 export const TRACTOR = parseLayout('Tractor', [
   `
-  .......#.
-  .......#.
-  .#.#...#.
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
+  .#....#.
+  .###..#.
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  .........
-  >>>>.....
-  #####....
-  #####.>>.
-  #####.###
-  >>>>..>>.
+  ........
+  ........
+  ....####
+  >>>>..##
+  #####...
+  #####>>.
+  >>>>.>>.
   `,
   `
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .###.....
-  .###.....
-  .###...#.
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  .........
-  ..#......
+  ........
+  ........
+  ........
+  ........
+  .###....
+  .###..#.
+  ......#.
   `,
 ]);
 
 // Labor Day's sixth board: the factory's gears, a small brass gear above a
-// big steel one, their teeth meshing in the row between them, the small
-// one's on its odd columns and the big one's on its even. Each gear stands
-// out from the wall on its plate: the small one's rim raised over its
-// plate, its teeth round the edge, those at its sides half a row down, and
-// its hub raised on the rim; the big one's rim raised round its spokes,
-// its teeth round the edge, and its hub raised on the spokes (labor.js has
-// their parts, for their look, and gears.js turns their rims). 128 tiles
-// on three layers, nine across and twelve down.
+// big steel one, their teeth meshing in the row between them, half a tile
+// in, the small one's two between the big one's three. Each gear stands
+// out from the wall on its plate: the small one's rim raised over the whole
+// of its plate, its teeth round the edge, three at its top, half a tile in,
+// and those at its sides half a row down, and its hub raised on the rim;
+// the big one's rim raised round its spokes, its teeth round the edge, and
+// its hub raised on the spokes (labor.js has their parts, for their look,
+// and gears.js turns their rims). 100 tiles on three layers, eight across
+// and nine down.
 export const GEARS = parseLayout('Gears', [
   `
-  ...#.#...
-  .v#####v.
-  ..#####..
-  ..#####..
-  ..#####..
-  .#######.
-  #########
-  .#######.
-  #########
-  .#######.
-  ..#####..
-  ..#.#.#..
+  ..>>>...
+  v######v
+  .######.
+  .>>>>>..
+  ########
+  ########
+  ########
+  ########
+  .######.
   `,
   `
-  .........
-  ..#####..
-  ..#####..
-  .........
-  ..#####..
-  .#######.
-  .#######.
-  .#######.
-  .#######.
-  .#######.
-  ..#####..
-  .........
+  ........
+  .######.
+  .######.
+  ........
+  .######.
+  .######.
+  .######.
+  .######.
   `,
   `
-  .........
-  ....v....
-  .........
-  .........
-  .........
-  .........
-  .........
-  ....#....
-  .........
+  ........
+  ...vv...
+  ........
+  ........
+  ........
+  ...vv...
   `,
 ]);
 
 // Labor Day's seventh board: the railroad's steam locomotive, side on and
 // facing right, on the rails. A plume of steam rises from its smokestack
-// and drifts back over the cab; the cab, its roof and its lit window, the
-// boiler from it to the smokebox at the front, the headlamp on that, and
-// the domes and the stack along its top; its frame, the two big drivers
-// under the boiler, their hubs raised on them, the leading wheel and the
-// cowcatcher at the front; and behind it the tender, the coal heaped on it
-// in layers, over its two wheels. The cab, the boiler, the smokebox and
-// the cowcatcher stand out from the frame (labor.js has their parts, for
-// their look, and steam.js the coal). 132 tiles on four layers, nine
-// across and twelve down.
+// and drifts back over the cab, billowing up in layers; the cab, its roof
+// and its lit window, the cab standing out, and out again; the boiler from
+// it to the smokebox at the front, the headlamp on that, and the domes and
+// the stack along its top, the boiler standing out, its top rounded; its
+// frame, and the two big drivers under it, their hubs raised on them; the
+// cowcatcher at the front, standing out with the smokebox; and behind it
+// the tender, the coal heaped on it in layers, its side standing out, over
+// its two wheels (labor.js has their parts, for their look, and steam.js
+// the coal). 108 tiles on three layers, eight across and nine down.
 export const LOCOMOTIVE = parseLayout('Locomotive', [
   `
-  ....###..
-  ...#####.
-  ...##..#.
-  ...##..#.
-  ##.######
-  #########
-  #########
-  #########
-  #########
-  #######.#
-  #.#######
-  #########
+  ..####..
+  ..###.#.
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
+  ########
   `,
   `
-  .........
-  ....###..
-  ...##..#.
-  .......#.
-  vvv..####
-  vvv######
-  ...######
-  ...######
-  ........#
-  ...+.+..#
-  ........#
-  .........
+  ...##...
+  ...##...
+  vv##..#.
+  vv..####
+  ..######
+  ########
+  ...+.+.#
+  .......#
   `,
   `
-  .........
-  ....##...
-  .........
-  .........
-  .........
-  ###......
-  .....###.
-  `,
-  `
-  .........
-  .........
-  .........
-  .........
-  .v.......
+  ...##...
+  ........
+  +.......
+  +...###.
+  ..##....
+  ..##....
   `,
 ]);
 
 // Labor Day's last board: quitting time, the factory at the end of the
-// day. Its tall brick chimney stands at the left, sooty smoke drifting
-// from its top, its cap raised; its sawtooth roof has two broad teeth,
-// each rising in half steps from the cornice to its peak, the glass under
-// the peak; the steam whistle stands on the first peak, in the middle of
-// the board, its steam going up. Below the cornice, the clock raised on
-// it, the brick front: two floors of tall windows between its piers, the
-// piers standing out, a band across between the floors, the arch over
-// the gate raised in it and the factory's sign raised on that; the gate
-// between the lower windows; and along the foot of the board the yard's
-// iron fence, open at the gate, a lamp on each of its posts (labor.js has
-// their parts, for their look). The full set of 144 tiles on three
-// layers, nine across and twelve down.
+// day. Its tall brick chimney stands at the left, three layers deep, its
+// cap at its top, the sooty smoke drifting from it along the top of the
+// board; its sawtooth roof has two teeth, each rising in half steps to its
+// peak, the peak raised and the glass under it; and the steam whistle
+// stands at the roof's right end, raised, its steam going up. Under the
+// roof, the cornice, the clock raised on it; then the brick front, two
+// layers deep: the upper floor's tall windows; the band across between the
+// floors, the arch over the gate in it and the factory's sign raised on
+// that; and the gate between the lower windows; the piers standing out
+// from the front either side; and along the foot of the board the yard,
+// its iron fence raised on it, open at the gate, a lamp on the post under
+// each pier (labor.js has their parts, for their look). The full set of
+// 144 tiles on three layers, eight across and nine down.
 export const FACTORY = parseLayout('Factory', [
   `
-  ###.#....
-  ##..#....
-  #...#....
-  #..v#..v#
-  #v#v#v#v#
-  #.#.#.#.#
-  #########
-  #########
-  #########
-  #########
-  #########
-  #########
+  ####...#
+  #.v#.v##
+  ##v##v##
+  ##.##.##
+  ########
+  ########
+  ########
+  ########
+  ########
   `,
   `
-  ##..#....
-  #...#....
-  #...#....
-  #..v#..v#
-  #........
-  #########
-  #.#.#.#.#
-  #.#.#.#.#
-  #########
-  #.#...#.#
-  #.#...#.#
-  ###...###
+  ##.....#
+  #.v#.v##
+  ##v##v##
+  ##.##.##
+  ########
+  ########
+  ########
+  ########
+  ###..###
   `,
   `
-  #........
-  .........
-  .........
-  .........
-  .........
-  ....#....
-  .........
-  .........
-  ...###...
-  .........
-  .........
-  ..#...#..
+  #.......
+  #..#..##
+  #.......
+  #.......
+  ...>....
+  .#....#.
+  .#.##.#.
+  .#....#.
+  .#....#.
   `,
 ]);
 
