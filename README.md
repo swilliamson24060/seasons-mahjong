@@ -1,6 +1,6 @@
 # Seasons Mah Jong
 
-Mah Jong solitaire through the year, with boards for its holidays and seasons. It began as a fork of Boneyard Mah Jong, the Halloween game, which goes on as a game of its own; Boneyard's Long Night is Seasons' Halloween too, and the other holidays' boards come next. [PLAN.md](PLAN.md) has the design and what is still to do.
+Mah Jong solitaire through the year, with boards for its holidays and seasons. It began as a fork of Boneyard Mah Jong, the Halloween game, which goes on as a game of its own; Boneyard's Long Night is Seasons' Halloween too, and each of the other eleven holidays has boards of its own. [PLAN.md](PLAN.md) has the design, the reasons for it, and some ideas for later.
 
 ## Run it locally
 
@@ -142,7 +142,7 @@ Boneyard lives beside it, as a game of its own, at https://swilliamson24060.gith
 3. Under Embed options, a viewport of 960 by 640 suits it, though the game fits whatever size it is given; tick Mobile friendly, and Fullscreen button.
 4. Save, and view the page.
 
-`python3 tools/shots.py` makes the page's pictures in `dist/itch/`, from the game as it is, in a few seconds: the cover, 630 by 500 as itch.io asks, and five screenshots, three from a computer and two from a phone. `tools/cover.html` draws the cover from the game's own tiles and lettering: the title in Seasons' gold, under the icon's night sky, over a hand of twelve tiles, one from each holiday's set, round the year. `tools/stage.html` sets up each screenshot's scene, on a day in December, when every holiday is open, with moves from the game's own winning line, so they come out the same each time, and anew after a change: the menu with the twelve holidays, Christmas's five gold rings with a hint, Valentine's love at first sight with a tile held up close, the beach season's first chapter cleared, and the Start of Fall's maple in its summer green. It needs Google Chrome, which draws the pictures headless (or the `CHROME` variable saying where a Chrome is), and macOS's `sips`, to cut out the phone pictures.
+`python3 tools/shots.py` makes the page's pictures in `dist/itch/`, from the game as it is, in a few seconds: the cover, 630 by 500 as itch.io asks, and five screenshots, three from a computer and two from a phone. `tools/cover.html` draws the cover from the game's own tiles and lettering: the title in Seasons' gold, under the icon's night sky, over a hand of twelve tiles, one from each holiday's set, round the year. `tools/stage.html` sets up each screenshot's scene, on Christmas Day, for a player who has stopped by every holiday in its season, so that each is still open, with moves from the game's own winning line, so they come out the same each time, and anew after a change: the menu with the twelve holidays, Christmas's five gold rings with a hint, Valentine's love at first sight with a tile held up close, the beach season's first chapter cleared, and the Start of Fall's maple in its summer green. It needs Google Chrome, which draws the pictures headless (or the `CHROME` variable saying where a Chrome is), and macOS's `sips`, to cut out the phone pictures.
 
 There the game plays in a frame in itch.io's page, so it leaves out its service worker: playing offline is for the game at its own address.
 

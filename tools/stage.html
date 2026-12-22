@@ -14,17 +14,22 @@
 // Sets up a scene of the game for tools/shots.py to take a picture of: a
 // holiday saved part of the way through one of its boards, its moves taken
 // from the game's own winning line, then the game itself in a frame filling
-// the window, on a day in December, when every holiday is open, and
-// whatever the scene does there.
+// the window, on Christmas Day, for a player who has stopped by every
+// holiday in its season, so that each is open, and whatever the scene does
+// there.
 import { Game } from '../js/engine/game.js';
 import { dayOptions } from '../js/thanksgiving.js';
 import { TWELVE_DAYS } from '../js/christmas.js';
 import { LOVE_STORY } from '../js/valentines.js';
 import { SUMMER } from '../js/summer.js';
 import { FALL } from '../js/fall.js';
+import { THEMES } from '../js/themes.js';
+import { dayKey } from '../js/groundhog.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const DATE = '?date=2027-12-12';
+const YEAR = 2027;
+const DATE = `?date=${YEAR}-12-25`;
+const seen = Object.fromEntries(THEMES.filter((t) => !t.always).map((t) => [t.id, dayKey(t.opens(YEAR))]));
 
 function line(game, n) {
   const moves = [];
@@ -41,12 +46,13 @@ function line(game, n) {
 const RUNS = { christmas: [TWELVE_DAYS, 'twelve'], valentines: [LOVE_STORY, 'valentines'], summer: [SUMMER, 'summer'], fall: [FALL, 'fall'] };
 
 // A holiday with every board before `day` cleared, and that board under
-// way, on the table.
+// way, on the table, with so many matches made, or with a number below
+// none, all but so many.
 function holiday(id, day, seed, matches, elapsed) {
   const [days, key] = RUNS[id];
   const d = days[day];
   const game = new Game(d.layout, { seed, ...dayOptions(d) });
-  const moves = line(game, matches);
+  const moves = line(game, matches < 0 ? game.left / 2 + matches : matches);
   const scores = {};
   const best = {};
   for (let k = 0; k < day; k++) {
@@ -54,13 +60,13 @@ function holiday(id, day, seed, matches, elapsed) {
     best[k] = 280 + k * 23;
   }
   const progress = { reached: day, best, scores, times: { ...best }, playing: { day, seed, moves, elapsed } };
-  const saved = { theme: id, table: id, [key]: progress, free: null, name: '', declined: false, posted: {} };
+  const saved = { theme: id, table: id, seen, [key]: progress, free: null, name: '', declined: false };
   return { saved, game };
 }
 
 const scenes = {
-  // The menu: the twelve holidays, every one open in December, Christmas
-  // and New Year's counting down, over Christmas's fifth day.
+  // The menu: the twelve holidays, every one open, Christmas first on its
+  // day, over Christmas's fifth board.
   holidays: () => ({
     ...holiday('christmas', 4, 1225, 12, 151),
     async act(doc) {
@@ -77,9 +83,10 @@ const scenes = {
       await wait(1150);
     },
   }),
-  // Valentine's second chapter, love at first sight, a tile held up close.
+  // Valentine's second chapter, love at first sight, two tiles struck by
+  // Cupid's arrow and another held up close.
   magnifier: () => ({
-    ...holiday('valentines', 1, 1402, 10, 140),
+    ...holiday('valentines', 1, 777, 3, 26),
     magnify: true,
     async act(doc, win) {
       const board = doc.getElementById('board').getBoundingClientRect();
@@ -93,7 +100,7 @@ const scenes = {
   // The beach season's first chapter, a pail and spade, cleared: the score
   // line by line.
   cleared: () => {
-    const scene = holiday('summer', 0, 5280, 41, 248);
+    const scene = holiday('summer', 0, 5280, -1, 248);
     const last = scene.game.hint();
     return {
       ...scene,

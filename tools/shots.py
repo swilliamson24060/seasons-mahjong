@@ -23,6 +23,7 @@ OUT = os.path.join(ROOT, 'dist', 'itch')
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 
 DESKTOP = (1280, 800, 1)  # a window's width and height, and its scale
+MENU = (1440, 900, 1)  # the same shape, with room for the whole of the menu
 PHONE = (390, 844)  # framed in the middle of a wider window, at twice the scale
 PHONE_WINDOW = (600, 844, 2)
 
@@ -30,7 +31,7 @@ PHONE_WINDOW = (600, 844, 2)
 # and for a phone, the middle to cut out.
 PICTURES = [
     ('cover.png', 'cover.html', (630, 500, 1), None),
-    ('1-holidays.png', 'stage.html#holidays', DESKTOP, None),
+    ('1-holidays.png', 'stage.html#holidays', MENU, None),
     ('2-five-gold-rings.png', 'stage.html#rings', DESKTOP, None),
     ('3-phone-magnifier.png', 'stage.html#magnifier/{}x{}'.format(*PHONE), PHONE_WINDOW, PHONE),
     ('4-phone-score.png', 'stage.html#cleared/{}x{}'.format(*PHONE), PHONE_WINDOW, PHONE),
