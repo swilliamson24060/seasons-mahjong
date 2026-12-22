@@ -1,4 +1,4 @@
-import { test, check } from './run.js';
+import { test, check, equal } from './run.js';
 import { HOURS } from '../js/night.js';
 import { DAYS } from '../js/thanksgiving.js';
 import { TWELVE_DAYS } from '../js/christmas.js';
@@ -22,7 +22,7 @@ test("every board with a twist tells it at the top in a few plain words, and the
     check(!days[0].twist, `${run}'s first board, the gentle start, has a twist`);
     for (const d of days.slice(1)) {
       check(typeof d.twist === 'string' && d.twist.length > 0, `${run}: ${d.name} has no twist`);
-      check(d.twist.length <= 240, `${run}: ${d.name}'s twist is ${d.twist.length} characters, too long for four lines on a phone`);
+      check(d.twist.length <= 240, `${run}: ${d.name}'s twist is ${d.twist.length} characters, too long for five lines on a phone`);
       check(/[.!]$/.test(d.twist) && !/\s{2}|^\s|\s$/.test(d.twist), `${run}: ${d.name}'s twist isn't a tidy sentence`);
       n++;
     }
@@ -54,4 +54,30 @@ test('the twist sits between the top bar and the board, hidden until a board wit
   const button = twist.querySelector('button');
   check(button && button.getAttribute('aria-label'), 'the twist has no button to tuck it away, with a name');
   check(page.getElementById('twist-text'), 'the twist has nowhere for its words');
+});
+
+test('the twist starts tucked away on a phone, upright or on its side, as the styles know one, and shows on a tablet or a computer', async () => {
+  const phone = (await (await fetch('js/main.js')).text()).match(/^const PHONE = '([^']+)';$/m);
+  check(phone, "js/main.js doesn't say what a phone is");
+  const css = await (await fetch('css/game.css')).text();
+  for (const screen of phone[1].split(', ')) check(css.includes(`@media ${screen} {`), `css/game.css has nothing for ${screen}`);
+  const frame = document.createElement('iframe'); // a screen of any size
+  frame.style.cssText = 'position: absolute; left: -9999px; border: 0';
+  document.body.append(frame);
+  const SCREENS = [
+    ['a phone held upright', 384, 832, true],
+    ['that phone in its browser', 384, 720, true],
+    ['a small phone', 320, 568, true],
+    ['a phone on its side', 832, 384, true],
+    ['a big phone on its side', 932, 430, true],
+    ['a tablet held upright', 768, 1024, false],
+    ['a tablet on its side', 1024, 768, false],
+    ['a laptop', 1280, 640, false],
+  ];
+  for (const [name, w, h, is] of SCREENS) {
+    [frame.width, frame.height] = [w, h];
+    equal(frame.contentWindow.innerWidth, w, `${name}: the frame's width`);
+    equal(frame.contentWindow.matchMedia(phone[1]).matches, is, name);
+  }
+  frame.remove();
 });

@@ -2280,14 +2280,20 @@ function ordinal(n) {
 
 // The twist of the board in play, in a few plain words, between the top bar
 // and the board: there as the board starts, until a tap tucks it away, and
-// then it takes no room. A tap on the twist's counter in the top bar, or on
-// the board's name, or T, brings it back. A board begun again with the same
-// twist, as free play's new deals are, keeps it as it was.
+// then it takes no room. On a phone, where the room it takes would bring
+// every board's tiles down from 45px wide to 39 or so, it starts tucked away
+// instead. A tap on the twist's counter in the top bar, or on the board's
+// name, or T, brings it back. A board begun again with the same twist, as
+// free play's new deals are, keeps it as it was.
 let twistWords = '';
 let tucked = false;
+let unseen = false; // it started tucked away, and its place is yet to glow
+
+// A phone, held upright or on its side, as css/game.css lays the page out.
+const PHONE = '(max-width: 620px), (max-height: 500px) and (orientation: landscape)';
 
 function setTwist(words) {
-  if (words !== twistWords) tucked = false;
+  if (words !== twistWords) tucked = unseen = Boolean(words) && matchMedia(PHONE).matches;
   twistWords = words;
   $('twist-text').textContent = words;
   document.body.classList.toggle('twisted', Boolean(words));
@@ -2295,13 +2301,20 @@ function setTwist(words) {
   $('twist').hidden = !words || tucked;
 }
 
-// Tucks the twist away, or brings it back. Tucked away, the places in the
-// top bar that bring it back glow for a moment, to show where it went.
+// Tucks the twist away, or brings it back.
 function tuckTwist(away = !tucked) {
   if (!twistWords) return;
   tucked = away;
   $('twist').hidden = away;
-  if (!away) return;
+  if (away) beckon();
+  else unseen = false;
+}
+
+// With the twist tucked away, the places in the top bar that bring it back
+// glow for a moment, to show where it went; or where it is, as play begins
+// on a phone.
+function beckon() {
+  unseen = false;
   const counters = twistCounters();
   for (const el of counters.length ? counters : [$('where')]) {
     el.classList.remove('beckon');
@@ -2862,6 +2875,9 @@ function run() {
   if (!started && !finished && !napping()) started = performance.now();
   paused = false;
   cover(false);
+  // The twist's place glows as play begins, but not under a card come
+  // straight up over the board, as the menu does on a first visit.
+  if (unseen) queueMicrotask(() => $('card').hidden && beckon());
 }
 
 function hold() {

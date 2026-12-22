@@ -380,7 +380,8 @@ button.on {
 }
 
 /* On a board with a twist, the board's name in the top bar and the twist's
-   counters bring it back, glowing for a moment as it's tucked away. */
+   counters bring it back, glowing for a moment as it's tucked away, or, on
+   a phone, where it starts tucked away, as play begins. */
 body.twisted #where,
 body.twisted .status > span:not(#left):not(#score):not(#time) {
   cursor: pointer;
