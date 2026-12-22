@@ -119,6 +119,7 @@ export class Leaderboard {
   constructor(config = FIREBASE, options = {}) {
     this.on = Boolean(config.apiKey && config.projectId);
     this.firebase = this.on ? new Firebase(config, options) : null;
+    this.refused = {}; // the bests the rules refused on this visit, by board: { name, score }
   }
 
   // The player's id on the leaderboard, once they have posted from here.
@@ -142,14 +143,26 @@ export class Leaderboard {
 
   // Posts the player's bests, each { board, season, name, score } with
   // `seconds` for a board, which the entry names, and `boards` for an
-  // overall. Answers with the ones that are settled: taken, or refused by
-  // the rules, so not worth sending again.
+  // overall. Answers with the ones that are up. One the rules refuse may
+  // still be good, as on a board just changed, until its new rules are
+  // published, so it is worth sending again, but not over and over, in case
+  // they never take it: it goes on the player's next visit, or as soon as it
+  // is a better score or under another name.
   async post(entries) {
+    entries = entries.filter(({ board, name, score }) => {
+      const no = this.refused[board];
+      return !(no && no.name === name && no.score === score);
+    });
+    if (!entries.length) return [];
     await this.firebase.idToken(); // signed in, so that the paths can name the player
     const uid = this.me;
     const fields = ({ board, ...entry }) => ('seconds' in entry ? { name: entry.name, season: entry.season, board, score: entry.score, seconds: entry.seconds } : entry);
     const codes = await this.firebase.write(entries.map((e) => ({ path: `boards/${e.board}/scores/${uid}`, fields: fields(e) })));
-    return entries.filter((e, k) => codes[k] === 0 || codes[k] === 7);
+    entries.forEach(({ board, name, score }, k) => {
+      if (codes[k] === 0) delete this.refused[board];
+      if (codes[k] === 7) this.refused[board] = { name, score };
+    });
+    return entries.filter((e, k) => codes[k] === 0);
   }
 
   // Takes the player's entries down from every board, the closed ones too,
@@ -162,5 +175,6 @@ export class Leaderboard {
     for (let k = 0; k < boards.length; k += 40) {
       await this.firebase.write(boards.slice(k, k + 40).map((board) => ({ path: `boards/${board}/scores/${uid}`, remove: true })));
     }
+    this.refused = {};
   }
 }

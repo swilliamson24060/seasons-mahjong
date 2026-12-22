@@ -102,9 +102,11 @@ test('no way of playing a board scores more than the most it can, its speed asid
 });
 
 // A stand-in for Firebase's REST APIs: it answers as they do, and keeps
-// every request for the test to look at.
+// every request for the test to look at. Its rules refuse every score on the
+// boards in `refuses`, the night's to begin with.
 function fakeFirebase() {
   const calls = [];
+  const refuses = new Set([NIGHT]);
   let tokens = 0;
   const fetch = async (url, { headers, body }) => {
     const call = { url, headers, body: headers['Content-Type'] === 'application/json' ? JSON.parse(body) : body };
@@ -115,7 +117,7 @@ function fakeFirebase() {
     if (url.endsWith(':batchWrite')) return json(403, { error: { status: 'PERMISSION_DENIED' } }); // as Firestore answers players
     if (url.endsWith(':commit')) {
       const [w] = call.body.writes;
-      const refused = w.update && w.update.name.includes(`/boards/${NIGHT}/`); // say the rules refuse the night
+      const refused = w.update && refuses.has(w.update.name.split('/boards/')[1].split('/')[0]);
       return json(refused ? 403 : 200, refused ? { error: { status: 'PERMISSION_DENIED' } } : { writeResults: [{}] });
     }
     if (url.endsWith(':runQuery')) {
@@ -127,7 +129,7 @@ function fakeFirebase() {
   };
   const kept = new Map();
   const store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
-  return { calls, fetch, store };
+  return { calls, refuses, fetch, store };
 }
 
 test('the leaderboard signs in once, writes only as the player, and reads the boards', async () => {
@@ -138,7 +140,7 @@ test('the leaderboard signs in once, writes only as the player, and reads the bo
     { board: boardOf(0), season: 'halloween', name: 'Sam', score: 900, seconds: 300 },
     { board: NIGHT, season: 'halloween', name: 'Sam', score: 900, boards: 1 },
   ];
-  equal((await board.post(entries)).length, 2, 'settled, one taken and one refused');
+  equal((await board.post(entries)).map((e) => e.board).join(), boardOf(0), 'one up, and one refused');
   equal(board.me, 'me', 'signed in');
   const [signUp, ...writes] = fake.calls;
   check(signUp.url.includes('accounts:signUp?key=key'), 'signed up anonymously');
@@ -172,6 +174,34 @@ test('the leaderboard signs in once, writes only as the player, and reads the bo
   check(renewals.length === 1 && renewals[0].body.includes('refresh_token=refresh1'), 'the sign-in renewed once for all the writes, not made again');
   const gone = leaving.filter((c) => c.body.writes && c.body.writes[0].delete.endsWith('/scores/me')).map((c) => c.body.writes[0].delete.split('/boards/')[1].split('/')[0]);
   equal(gone.sort().join(), [...BOARDS, ...CLOSED_BOARDS, dayBoard('2027-02-02'), weekBoard('2027-01-31')].sort().join(), "taken off every board, the closed ones, and Groundhog Day's they were on");
+});
+
+test("a score the rules refuse isn't up: it goes again on the player's next visit, and on this one only if it is better or under another name", async () => {
+  const fake = fakeFirebase();
+  const board = new Leaderboard({ apiKey: 'key', projectId: 'p' }, fake);
+  const best = { board: NIGHT, season: 'halloween', name: 'Sam', score: 900, boards: 1 };
+  const post = async (on, entry) => {
+    const before = fake.calls.filter((c) => c.url.endsWith(':commit')).length;
+    const up = await on.post([entry]);
+    return `${fake.calls.filter((c) => c.url.endsWith(':commit')).length - before} sent, ${up.length} up`;
+  };
+  equal(await post(board, best), '1 sent, 0 up', 'refused');
+  equal(JSON.stringify(board.refused), JSON.stringify({ [NIGHT]: { name: 'Sam', score: 900 } }), 'known to be refused');
+  equal(await post(board, best), '0 sent, 0 up', 'the same again');
+  equal(await post(board, { ...best, name: 'Pat' }), '1 sent, 0 up', 'under another name');
+  equal(await post(board, { ...best, score: 950 }), '1 sent, 0 up', 'a better one');
+  fake.refuses.clear(); // the new rules are published
+  equal(await post(board, { ...best, score: 950 }), '0 sent, 0 up', 'the same again, on this visit');
+  const next = new Leaderboard({ apiKey: 'key', projectId: 'p' }, fake);
+  equal(await post(next, { ...best, score: 950 }), '1 sent, 1 up', 'on the next visit');
+  equal(Object.keys(next.refused).length, 0, 'none refused there');
+  equal(await post(board, { ...best, score: 990 }), '1 sent, 1 up', 'a better one, on this visit');
+  equal(Object.keys(board.refused).length, 0, 'no longer refused');
+
+  fake.refuses.add(NIGHT);
+  await board.post([best]);
+  await board.leave();
+  equal(Object.keys(board.refused).length, 0, 'forgotten on leaving the leaderboard');
 });
 
 test('with no Firebase project there is no leaderboard', () => {
