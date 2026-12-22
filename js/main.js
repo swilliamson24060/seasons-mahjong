@@ -21,7 +21,7 @@ import { GIFTS, TURNS, wordsOf } from './words.js';
 import { ballDrop } from './ui/ball.js';
 import { KINDS, MATCH, GHOST } from './engine/tiles.js';
 import { sprite, symbolId, faceName, kindName, FACE_SETS } from './ui/faces.js';
-import { Board, tileFit } from './ui/board.js';
+import { Board } from './ui/board.js';
 import { Magnifier } from './ui/magnifier.js';
 import { Sound } from './ui/sound.js';
 import { POINTS, par, scoreOf, coinWorth, toastWorth } from './score.js';
@@ -116,6 +116,9 @@ try {
   // its leaderboard did, but every hour reached stays open. What was posted
   // stays known, so that it can be taken down.
   if (kept && kept.drawing !== DRAWING) Object.assign(kept, { drawing: DRAWING, best: {}, scores: {}, times: {} });
+  // A board played freely that the game no longer has, as the upright turtle
+  // a phone had of its own, is a turtle now, with no moves on it.
+  if (kept && kept.free && !FREE[kept.free.key]) Object.assign(kept.free, { key: 'turtle', turnAt: 0, moves: [], elapsed: 0 });
   saved = { ...saved, ...kept };
 } catch {}
 delete saved.holidays; // the holidays a player once chose to play: now every one is there to choose
@@ -194,9 +197,15 @@ function play({ layout, options, seed, replay = [], playedFor = 0, at = -1, onDa
   // The moves already made are played back, up to any pair that no longer
   // fits the deal, as after an update that deals a board afresh, as the
   // fifth day of Christmas's was when its rings took jewels: the board goes
-  // on from there.
+  // on from there. If not one pair fits, as when the turtle was drawn again,
+  // it is another board altogether, and starts over: dealt afresh, with no
+  // hint or shuffle used on it, and its clock at nothing.
   let kept = 0;
   while (kept < replay.length && redo(replay[kept]) !== false) kept++;
+  if (kept < replay.length && !replay.slice(0, kept).some(([what]) => what === 'm')) {
+    game = new Game(layout, { seed, ...options });
+    kept = playedFor = 0;
+  }
   moves = replay.slice(0, kept);
   $('fridge').hidden = !game.fridgeSize;
   if (!game.fridgeSize) $('fridge').querySelector('.slots').replaceChildren(); // no containers left over from a board that had them
@@ -1229,19 +1238,8 @@ function beginHour(at, keep = null) {
   }
 }
 
-// The turtles, by their keys: the classic, fifteen tiles across, and the
-// upright one, nine across, for a phone held upright.
-const TURTLES = ['turtle', 'upright_turtle'];
-
-// The turtle to deal: the classic, unless the upright one's tiles come out
-// bigger in the space the board has, as they do on a phone held upright.
-function turtleKey() {
-  const { width, height } = $('table').getBoundingClientRect();
-  return tileFit(layouts.UPRIGHT_TURTLE, width, height) > tileFit(layouts.TURTLE, width, height) ? 'upright_turtle' : 'turtle';
-}
-
-// A board outside the night, as often as you like: the turtle that fits the
-// screen, or any of the night's boards by name, with or without a midnight.
+// A board outside the night, as often as you like: the turtle, or any other
+// board by its name, with or without a midnight.
 // The turtle, played any time, wears its own faces, a turtle's pond, and
 // speaks its own words, its treats and its turning over; any other wears
 // the faces of the holiday chosen, as the page wears its look, and speaks
@@ -1250,14 +1248,14 @@ function turtleKey() {
 // board.
 let freeKey = 'turtle'; // the board free play deals,
 let freeTurn = 0; // and after how many matches its tiles turn over, if they do
-function freePlay(key = turtleKey(), seed = newSeed(), turnAt = 0, keep = null) {
-  if (!FREE[key]) key = turtleKey();
+function freePlay(key = 'turtle', seed = newSeed(), turnAt = 0, keep = null) {
+  if (!FREE[key]) key = 'turtle';
   // A holiday's board before the holiday opens, unless every board is
   // open: a turtle instead. A holiday's boards still being made play
   // freely, to try them.
   const owner = holidayOf(FREE[key]);
   const shut = owner && owner.ready && !playable(owner) ? owner : null;
-  if (shut) [key, turnAt, keep] = [turtleKey(), 0, null];
+  if (shut) [key, turnAt, keep] = ['turtle', 0, null];
   freeKey = key;
   freeTurn = turnAt;
   // A holiday's day's board plays by its day's rules, and gives its own
@@ -1270,7 +1268,7 @@ function freePlay(key = turtleKey(), seed = newSeed(), turnAt = 0, keep = null) 
   saved.table = 'free';
   store();
   history.replaceState(null, '', `#play/${key}/${seed}${turnAt ? `/${turnAt}` : ''}`);
-  const fresh = !(keep && keep.moves.length);
+  const fresh = !moves.length;
   if (today && fresh) dayCard(today);
   else run();
   if (shut) toast(`${shut.name}'s boards open on ${short(opensOn(shut))}. Until then, a turtle.`);
@@ -1754,7 +1752,7 @@ function won() {
   if (runDay >= 0) return wonDay(total, time, lines, timing);
   if (hour < 0) {
     // A turtle dealt as it is, with no turning over, goes on the leaderboard.
-    const turtle = TURTLES.includes(freeKey) && !freeTurn ? SEASONS.turtle.boards[TURTLES.indexOf(freeKey)].id : null;
+    const turtle = freeKey === 'turtle' && !freeTurn ? SEASONS.turtle.boards[0].id : null;
     saved.free = null;
     store();
     const topped = turtle && keepTop(turtle, total, time);
@@ -1872,18 +1870,17 @@ function toHour(i) {
 // the holidays' own.
 function toTurtle() {
   const f = saved.free;
-  if (f && TURTLES.includes(f.key) && hour < 0 && runDay < 0 && game && !finished) {
+  if (f && f.key === 'turtle' && hour < 0 && runDay < 0 && game && !finished) {
     hideCard();
     run();
-  } else if (f && TURTLES.includes(f.key)) freePlay(f.key, f.seed, f.turnAt, f);
+  } else if (f && f.key === 'turtle') freePlay(f.key, f.seed, f.turnAt, f);
   else if (f && f.moves.length) {
-    askToLose({ which: `your ${FREE[f.key].name.toLowerCase()}`, then: 'a turtle is dealt', go: () => freePlay(turtleKey()), back: showHolidays, keep: 'Keep it' });
-  } else freePlay(turtleKey());
+    askToLose({ which: `your ${FREE[f.key].name.toLowerCase()}`, then: 'a turtle is dealt', go: () => freePlay(), back: showHolidays, keep: 'Keep it' });
+  } else freePlay();
 }
 
-// Another deal of the board free play dealt last: a turtle deals the one
-// that fits the screen now, which may have been turned since.
-const dealAgain = () => freePlay(TURTLES.includes(freeKey) ? turtleKey() : freeKey, newSeed(), freeTurn);
+// Another deal of the board free play dealt last.
+const dealAgain = () => freePlay(freeKey, newSeed(), freeTurn);
 
 // Gives up the board in play, once the player has said so: an hour of the
 // night or a day of a run deals afresh, with no moves on it, and its
@@ -1941,7 +1938,7 @@ const holidayFaces = () => (FACE_SETS.includes(saved.theme) ? saved.theme : 'hal
 
 // The faces a board played freely wears: the turtle's own, a turtle's pond,
 // on the turtle, whatever holiday is chosen; on any other, the holiday's.
-const freeFaces = (key) => (TURTLES.includes(key) ? 'turtle' : holidayFaces());
+const freeFaces = (key) => (key === 'turtle' ? 'turtle' : holidayFaces());
 
 // A holiday's look: its colour as the accent, and Halloween its own
 // lettering. With no holiday, Seasons' own, for choosing them.
@@ -1954,7 +1951,7 @@ function wear(t) {
 
 // The board on the table: one of Halloween's, one of a run's, the turtle,
 // or none of these, for a holiday's board played freely by its address.
-const onTable = () => (hour >= 0 ? 'halloween' : runDay >= 0 ? runId : TURTLES.includes(freeKey) ? 'turtle' : null);
+const onTable = () => (hour >= 0 ? 'halloween' : runDay >= 0 ? runId : freeKey === 'turtle' ? 'turtle' : null);
 
 // The menu: the holidays, to choose one, in the order they come round from
 // the current one, those not open to this player greyed out in their places,
@@ -2113,12 +2110,7 @@ function boardsToChoose(season) {
       { where: weekBoard(week[0]), label: 'Week', about: `The week from ${date(week[0])}: each player's best each day, added up.` },
     ];
   }
-  if (season === 'turtle') {
-    return [
-      { where: s.boards[0].id, label: 'The turtle', about: 'The turtle, as it is dealt.' },
-      { where: s.boards[1].id, label: 'Upright', about: 'The turtle swimming up the screen, as a phone held upright deals it.' },
-    ];
-  }
+  if (season === 'turtle') return [{ where: s.boards[0].id, about: "Each player's best turtle." }]; // the one board, so none to choose
   const overall = season === 'halloween'
     ? { where: s.overall, label: 'Night', about: "The whole night: each player's best at every hour, added up." }
     : { where: s.overall, label: 'Overall', about: `${seasonName(season)}: each player's best on every board, added up.` };
@@ -2126,8 +2118,8 @@ function boardsToChoose(season) {
 }
 
 // Where a season's leaderboard opens: its overall, or Groundhog Day's
-// today's board, or the turtle that fits the screen.
-const firstBoard = (season) => (season === 'groundhog' ? dayBoard(dayKey(today())) : season === 'turtle' ? SEASONS.turtle.boards[TURTLES.indexOf(turtleKey())].id : SEASONS[season].overall);
+// today's board, or the turtle's one.
+const firstBoard = (season) => (season === 'groundhog' ? dayBoard(dayKey(today())) : SEASONS[season].overall || SEASONS[season].boards[0].id);
 
 // Back from a season's leaderboard to its card.
 const seasonCard = (season) => (season === 'halloween' ? menu : season === 'turtle' ? showHolidays : () => runMenu(season));
@@ -2141,7 +2133,7 @@ async function showLeaderboard(season, where) {
   const choices = boardsToChoose(season);
   const chosen = choices.find((c) => c.where === where) || choices.find((c) => c.where === firstBoard(season)) || choices[0]; // a day gone by, on Groundhog Day: today's
   where = chosen.where;
-  const grid = choices.map((c) => ({
+  const grid = (choices.length > 1 ? choices : []).map((c) => ({
     label: c.label,
     sub: saved.posted[c.where] ? `★ ${saved.posted[c.where].score.toLocaleString()}` : '',
     act: () => showLeaderboard(season, c.where),
@@ -3202,7 +3194,7 @@ if (mode === 'play') {
   const kept = f && f.key === key && (!seed || f.seed === Number(seed)) && f.turnAt === (Number(turnAt) || 0) ? f : null;
   freePlay(key, kept ? kept.seed : Number(seed) || newSeed(), Number(turnAt) || 0, kept);
 } else if (!goOn()) {
-  freePlay(turtleKey());
+  freePlay();
   showHolidays(true);
 }
 postScores(); // any bests that could not go up last time

@@ -1,6 +1,6 @@
 import { test, check, equal, throws } from './run.js';
 import { parseLayout, makeLayout, isFree } from '../js/engine/layout.js';
-import { TURTLE, UPRIGHT_TURTLE, PUMPKIN } from '../js/engine/layouts.js';
+import { TURTLE, PUMPKIN } from '../js/engine/layouts.js';
 import { FACES, SET, FACE, MATCH, LOST, dealPairs } from '../js/engine/tiles.js';
 import { deal, redeal } from '../js/engine/deal.js';
 import { soulsAt } from '../js/engine/midnight.js';
@@ -69,23 +69,21 @@ test('dealt whole, a board takes both pairs of every kind it takes', () => {
 
 // ---------------------------------------------------------------- layouts
 
-test('the turtle has 144 tiles on layers of 87, 36, 16, 4 and 1, 15 tiles across', () => {
+test('the turtle has the full set of 144 tiles, on five layers of 46, 45, 25, 21 and 7, seven tiles across and eight down', () => {
   equal(TURTLE.count, 144, 'tiles');
   const layers = [0, 0, 0, 0, 0];
   for (const z of TURTLE.z) layers[z]++;
-  equal(layers.join(), '87,36,16,4,1', 'layers');
-  equal(TURTLE.width / 2, 15, 'tiles across');
+  equal(layers.join(), '46,45,25,21,7', 'layers');
+  equal(TURTLE.width / 2, 7, 'tiles across');
   equal(TURTLE.height / 2, 8, 'tiles down');
 });
 
-test('the upright turtle has the 144 on six layers of 64, 38, 20, 12, 6 and 4, nine tiles across and ten down', () => {
-  equal(UPRIGHT_TURTLE.count, 144, 'tiles');
-  const layers = [0, 0, 0, 0, 0, 0];
-  for (const z of UPRIGHT_TURTLE.z) layers[z]++;
-  equal(layers.join(), '64,38,20,12,6,4', 'layers');
-  equal(UPRIGHT_TURTLE.width / 2, 9, 'tiles across');
-  equal(UPRIGHT_TURTLE.height / 2, 10, 'tiles down');
-  equal(UPRIGHT_TURTLE.name, TURTLE.name, 'it is called the turtle too');
+test('the turtle is the same on its left as on its right', () => {
+  const at = new Set([...TURTLE.x.keys()].map((i) => `${TURTLE.x[i]},${TURTLE.y[i]},${TURTLE.z[i]}`));
+  for (let i = 0; i < TURTLE.count; i++) {
+    const across = `${TURTLE.width - 2 - TURTLE.x[i]},${TURTLE.y[i]},${TURTLE.z[i]}`;
+    check(at.has(across), `the tile at ${TURTLE.x[i]},${TURTLE.y[i]},${TURTLE.z[i]} has none across from it`);
+  }
 });
 
 test('the pumpkin has 82 tiles, eight across, and its deals can be won, by day or through midnight', () => {
@@ -172,12 +170,8 @@ test('a tile half a row down sits beside the tiles of both rows', () => {
   check(isFree(L, present, at(L, 2, 2)) && isFree(L, present, at(L, 2, 4)), 'taking it frees them');
 });
 
-test('the turtle starts with 35 free tiles', () => {
-  equal(freeString(TURTLE, full(TURTLE)).split('1').length - 1, 35, 'free tiles');
-});
-
-test('the upright turtle starts with 47 free tiles', () => {
-  equal(freeString(UPRIGHT_TURTLE, full(UPRIGHT_TURTLE)).split('1').length - 1, 47, 'free tiles');
+test('the turtle starts with 40 free tiles', () => {
+  equal(freeString(TURTLE, full(TURTLE)).split('1').length - 1, 40, 'free tiles');
 });
 
 // ---------------------------------------------------------------- dealing
@@ -200,20 +194,6 @@ test('1,000 turtle deals each use the whole set and can be won in the order they
   }
 });
 
-test("300 upright turtle deals each use the whole set and can be won, by day or through midnight", () => {
-  for (let seed = 1; seed <= 300; seed++) {
-    const r = seeded(seed);
-    const day = deal(UPRIGHT_TURTLE, [dealPairs(r, 72)], r);
-    check(day, `seed ${seed} could not be dealt`);
-    const count = new Map();
-    for (const f of day.sides[0]) count.set(f, (count.get(f) || 0) + 1);
-    for (const f of FACES) equal(count.get(f.id), inSet(f), `seed ${seed}: ${f.name}`);
-    checkLine(UPRIGHT_TURTLE, day.sides[0], full(UPRIGHT_TURTLE), day.order, `seed ${seed}`);
-    const night = deal(UPRIGHT_TURTLE, [dealPairs(r, 72), dealPairs(r, 72)], r, { turnAt: 36 });
-    equal(checkTurnLine(UPRIGHT_TURTLE, night.sides, 36, night.order, `seed ${seed} through midnight`), 0, `seed ${seed}: lost souls`);
-  }
-});
-
 // ----------------------------------------------------------------- solver
 
 test('the solver wins 100 turtle deals by itself', () => {
@@ -223,18 +203,6 @@ test('the solver wins 100 turtle deals by itself', () => {
     const { result, line, steps } = solve(TURTLE, { faces: g.faces, present: g.present });
     equal(result, 'win', `seed ${seed}`);
     checkLine(TURTLE, g.faces, g.present, line, `seed ${seed}`);
-    most = Math.max(most, steps);
-  }
-  return `${most} steps at most`;
-});
-
-test('the solver wins 100 upright turtle deals by itself', () => {
-  let most = 0;
-  for (let seed = 1; seed <= 100; seed++) {
-    const g = new Game(UPRIGHT_TURTLE, { seed });
-    const { result, line, steps } = solve(UPRIGHT_TURTLE, { faces: g.faces, present: g.present });
-    equal(result, 'win', `seed ${seed}`);
-    checkLine(UPRIGHT_TURTLE, g.faces, g.present, line, `seed ${seed}`);
     most = Math.max(most, steps);
   }
   return `${most} steps at most`;

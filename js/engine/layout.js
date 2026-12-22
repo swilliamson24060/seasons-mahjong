@@ -1,6 +1,6 @@
 // Where the tiles sit. Positions are in half-tile units: a tile at (x, y) on
 // layer z covers x to x + 2 across and y to y + 2 down, so a tile can sit
-// across the join between two others, as the top of the turtle does.
+// across the join between two others, as those on top of the turtle do.
 
 const SHIFT = { '#': [0, 0], '>': [1, 0], v: [0, 1], '+': [1, 1] };
 

@@ -3,7 +3,7 @@ import { HOURS, gameOptions } from '../js/night.js';
 import { dayOptions } from '../js/thanksgiving.js';
 import { Game } from '../js/engine/game.js';
 import { POINTS, par, scoreOf, mostOf } from '../js/score.js';
-import { Leaderboard, SEASONS, BOARDS, FIRST_BOARDS, NIGHT, NAME, boardOf, dayBoard, weekBoard, isDayBoard, nameProblem, tidy } from '../js/leaderboard.js';
+import { Leaderboard, SEASONS, BOARDS, CLOSED_BOARDS, NIGHT, NAME, boardOf, dayBoard, weekBoard, isDayBoard, nameProblem, tidy } from '../js/leaderboard.js';
 
 const rot13 = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 97 + 13) % 26) + 97));
 
@@ -25,23 +25,25 @@ const dealt = (season, b, k, seed = 1) => {
 };
 const fastest = ([tiles, p, most]) => most + POINTS.second * (p - tiles / 2);
 
-test("every board of every holiday has a leaderboard, and the turtle's two; each holiday has an overall, Groundhog Day a day's and a week's", () => {
+test("every board of every holiday has a leaderboard, and so does the turtle; each holiday has an overall, Groundhog Day a day's and a week's", () => {
   const sizes = Object.fromEntries(Object.entries(SEASONS).map(([season, s]) => [season, s.boards.length]));
-  equal(JSON.stringify(sizes), JSON.stringify({ halloween: 13, thanksgiving: 8, christmas: 12, 'new-year': 11, valentines: 8, spring: 8, showers: 8, summer: 8, independence: 8, labor: 8, fall: 8, groundhog: 0, turtle: 2 }), "each season's boards");
+  equal(JSON.stringify(sizes), JSON.stringify({ halloween: 13, thanksgiving: 8, christmas: 12, 'new-year': 11, valentines: 8, spring: 8, showers: 8, summer: 8, independence: 8, labor: 8, fall: 8, groundhog: 0, turtle: 1 }), "each season's boards");
   equal(new Set(BOARDS).size, BOARDS.length, 'different boards');
-  equal(BOARDS.length, 102 + 11, 'every board but the board of the day, and every overall but the week');
+  equal(BOARDS.length, 101 + 11, 'every board but the board of the day, and every overall but the week');
   equal(boardOf(6), 'midnight-2', 'the midnight board, of the second drawing');
   equal(NIGHT, 'night-2', "the night's board");
   equal(SEASONS.christmas.boards[2].id, 'christmas-3', 'the third day of Christmas');
   equal(SEASONS.christmas.overall, 'christmas', "Christmas's overall");
+  equal(SEASONS.turtle.boards[0].id, 'turtle-upright', "the turtle's board, by its name from when there were two");
   equal(SEASONS.turtle.overall, null, 'the turtle has no overall');
-  equal(FIRST_BOARDS.join(), [NIGHT, ...SEASONS.halloween.boards.map((b) => b.id)].map((b) => b.replace(/-2$/, '')).join(), "the first drawing's boards");
+  equal(CLOSED_BOARDS.join(), [...[NIGHT, ...SEASONS.halloween.boards.map((b) => b.id)].map((b) => b.replace(/-2$/, '')), 'turtle-classic'].join(), "the boards closed: the night's first drawing's, and the classic turtle's");
+  check(!CLOSED_BOARDS.some((b) => BOARDS.includes(b)), 'a closed board still in the game');
   equal(dayBoard('2027-02-02'), 'groundhog-2027-02-02', "Groundhog Day's board, on Groundhog Day");
   equal(weekBoard('2027-01-31'), 'groundhog-week-2027-01-31', 'its week, from the Sunday');
   check(isDayBoard(dayBoard('2027-02-02')) && !isDayBoard(weekBoard('2027-01-31')) && !BOARDS.some(isDayBoard), 'a day is not a week, nor any other board');
 });
 
-test('firestore.rules knows every board as the game does: its tiles, its par, and the most it can score; and every overall; the first drawing takes no more scores', async () => {
+test('firestore.rules knows every board as the game does: its tiles, its par, and the most it can score; and every overall; a closed board takes no more scores', async () => {
   const rules = await (await fetch('firestore.rules')).text();
   const body = rules.slice(rules.indexOf('function boardsOf(season)'), rules.indexOf('function groundhogBoard()'));
   const listed = {};
@@ -69,7 +71,7 @@ test('firestore.rules knows every board as the game does: its tiles, its par, an
   const day = [g.tableCount, par(g), mostOf(g)];
   equal(rules.match(/function groundhogBoard\(\) \{\s*return \[([\d, ]+)\];/)[1], day.join(', '), "Groundhog Day's board in firestore.rules");
   equal(String(overalls.groundhog), String(['', 7, 7 * fastest(day)]), "Groundhog Day's week in firestore.rules");
-  for (const b of FIRST_BOARDS) check(!rules.includes(`'${b}'`), `${b}, of the first drawing, still takes scores`);
+  for (const b of CLOSED_BOARDS) check(!rules.includes(`'${b}'`), `${b}, closed, still takes scores`);
   equal(rules.match(/name\.matches\("([^"]+)"\)/)[1].replace(/\\\\/g, '\\'), NAME.source, 'the rule for names');
   return `${boards} boards and Groundhog Day's, ${Object.keys(overalls).length} overalls; a night of ${overalls.halloween[2].toLocaleString()} at most`;
 });
@@ -169,7 +171,7 @@ test('the leaderboard signs in once, writes only as the player, and reads the bo
   const renewals = leaving.filter((c) => c.url.includes('securetoken'));
   check(renewals.length === 1 && renewals[0].body.includes('refresh_token=refresh1'), 'the sign-in renewed once for all the writes, not made again');
   const gone = leaving.filter((c) => c.body.writes && c.body.writes[0].delete.endsWith('/scores/me')).map((c) => c.body.writes[0].delete.split('/boards/')[1].split('/')[0]);
-  equal(gone.sort().join(), [...BOARDS, ...FIRST_BOARDS, dayBoard('2027-02-02'), weekBoard('2027-01-31')].sort().join(), "taken off every board, the first drawing's, and Groundhog Day's they were on");
+  equal(gone.sort().join(), [...BOARDS, ...CLOSED_BOARDS, dayBoard('2027-02-02'), weekBoard('2027-01-31')].sort().join(), "taken off every board, the closed ones, and Groundhog Day's they were on");
 });
 
 test('with no Firebase project there is no leaderboard', () => {

@@ -1,18 +1,8 @@
 import { test, check, equal } from './run.js';
 import { tileFit, tileSpots, footprint, ROOM } from '../js/ui/board.js';
 import * as layouts from '../js/engine/layouts.js';
-import { TURTLE, UPRIGHT_TURTLE, PUMPKIN, GROUNDHOG, TOMBSTONE } from '../js/engine/layouts.js';
+import { TURTLE, PUMPKIN, TOMBSTONE } from '../js/engine/layouts.js';
 import { NEW_YEAR } from '../js/newyear.js';
-import { TWELVE_DAYS } from '../js/christmas.js';
-import { DAYS as THANKSGIVING_WEEK } from '../js/thanksgiving.js';
-import { LOVE_STORY } from '../js/valentines.js';
-import { SPRING } from '../js/spring.js';
-import { SHOWERS } from '../js/showers.js';
-import { SUMMER } from '../js/summer.js';
-import { INDEPENDENCE } from '../js/independence.js';
-import { LABOR_DAY } from '../js/labor.js';
-import { FALL } from '../js/fall.js';
-import { HOURS } from '../js/night.js';
 import { parseLayout } from '../js/engine/layout.js';
 
 // The space the board has on a phone held upright, in its browser, between
@@ -29,14 +19,8 @@ test('on a phone held upright, a board nine tiles across fills its width, its ti
   equal(tileFit(NINE, ...PHONE), 40, 'nine across');
 });
 
-// The boards drawn for the room every board is drawn for so far: New
-// Year's, Christmas's, Groundhog Day's, Thanksgiving's, Valentine's, the
-// Start of Spring's, April Showers', the beach season's, Independence
-// Day's, Labor Day's, the Start of Fall's and the Long Night's.
-const ROOMY = [...NEW_YEAR.map((d) => d.layout), ...TWELVE_DAYS.map((d) => d.layout), GROUNDHOG, ...THANKSGIVING_WEEK.map((d) => d.layout), ...LOVE_STORY.map((d) => d.layout), ...SPRING.map((d) => d.layout), ...SHOWERS.map((d) => d.layout), ...SUMMER.map((d) => d.layout), ...INDEPENDENCE.map((d) => d.layout), ...LABOR_DAY.map((d) => d.layout), ...FALL.map((d) => d.layout), ...HOURS.map((h) => h.layout)];
-
-test("New Year's boards, Christmas's, Groundhog Day's, Thanksgiving's, Valentine's, the Start of Spring's, April Showers', the beach season's, Independence Day's, Labor Day's, the Start of Fall's and the Long Night's take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
-  for (const L of ROOMY) {
+test("every board in the game takes no more room than a board eight across and nine down on three layers, with its tiles any size, so that every board's tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
+  for (const L of Object.values(layouts)) {
     for (let w = 17; w <= 88; w++) {
       const [across, down] = footprint(L, w);
       const [roomAcross, roomDown] = footprint(ROOM, w);
@@ -46,18 +30,13 @@ test("New Year's boards, Christmas's, Groundhog Day's, Thanksgiving's, Valentine
     equal(tileFit(L, ...LAPTOP), 51, `${L.name}, on a laptop`);
   }
   check(tileFit(NINE, ...PHONE) < 45, 'nine across, its tiles not smaller');
+  return `${Object.values(layouts).length} boards`;
 });
 
 test("a board smaller than the room has its tiles no bigger than a board as big as the room would: the tombstone, seven across, 45px wide on a phone, not 46, and the 1, seven across and eight down on six layers, 51 on a laptop", () => {
   equal(tileFit(TOMBSTONE, ...PHONE), 45, 'the tombstone, on a phone');
   equal(tileFit(NEW_YEAR[9].layout, ...LAPTOP), 51, 'the 1, on a laptop');
   equal(tileFit(ROOM, ...PHONE), 45, 'the room, on a phone');
-});
-
-test("on a phone held upright, the upright turtle's tiles are much bigger than the classic's, and on a laptop smaller", () => {
-  equal(tileFit(TURTLE, ...PHONE), 24, 'the classic, on a phone');
-  equal(tileFit(UPRIGHT_TURTLE, ...PHONE), 39, 'the upright turtle, on a phone');
-  check(tileFit(TURTLE, ...LAPTOP) > tileFit(UPRIGHT_TURTLE, ...LAPTOP), "on a laptop, the classic's are the bigger");
 });
 
 test('tiles are drawn no wider than 88px, nor narrower than 16px', () => {

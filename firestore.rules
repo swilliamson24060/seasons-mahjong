@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Seasons Mah Jong's leaderboard, at boards/{board}/scores/{uid}: on each
 // board, one entry a player, holding their best. Every board of every
-// holiday has one, and so do the turtle's two; and each holiday has an
+// holiday has one, and so does the turtle; and each holiday has an
 // overall, where a player's bests on its boards are added up. An entry
 // holds the player's name, the season, the board and the score, with the
 // seconds the score took; an overall, the season, the score, and how many
@@ -17,7 +17,9 @@ rules_version = '2';
 // players may take theirs down. Groundhog Day's board is a new deal every
 // day, named by its date, groundhog-2027-02-02, and its overall is the
 // week's, Sunday to Saturday, named by its Sunday, groundhog-week-2027-01-31.
-// The turtle's are turtle-classic and turtle-upright, with no overall.
+// The turtle's is turtle-upright, with no overall: there were two until the
+// turtle came to be the same on every screen, and the other, turtle-classic,
+// takes no more scores.
 //
 // Anyone may read the boards. A player, signed in anonymously, may write only
 // their own entries, which can only get better, or take a new name, and may
@@ -156,7 +158,6 @@ service cloud.firestore {
         'fall-8': [144, 864, 1120]
       }
         : season == 'turtle' ? {
-        'turtle-classic': [144, 720, 970],
         'turtle-upright': [144, 720, 970]
       }
         : {};

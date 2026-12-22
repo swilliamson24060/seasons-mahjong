@@ -135,7 +135,7 @@ function widest(layout, width, height) {
 // whole pixels: as wide as the room every board is drawn for fits in it,
 // so that on a screen every board's tiles are the same size, a board
 // smaller than the room sitting in the middle of it; and a board too big
-// for the room, as the classic turtle is, smaller, to fit. The board is
+// for the room, though the game has none now, smaller, to fit. The board is
 // drawn as wide as this says.
 export function tileFit(layout, width, height) {
   return Math.min(widest(ROOM, width, height), widest(layout, width, height));
