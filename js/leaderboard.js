@@ -1,4 +1,4 @@
-import { HOURS } from './night.js';
+import { HOURS, DRAWING } from './night.js';
 import { Firebase, value } from './firebase.js';
 import { FIREBASE } from './firebase-config.js';
 
@@ -7,10 +7,17 @@ import { FIREBASE } from './firebase-config.js';
 // bests at every hour are added up. Players choose a name to be listed
 // under, and their bests go up as they make them. firestore.rules keeps each
 // player to their own entries, which can only get better.
+//
+// It began again with the night's second drawing, under new names: 6pm-2
+// to 6am-2, and night-2. The first drawing's boards, 6pm to 6am and night,
+// are closed to new scores, and their entries, no longer shown, stay until
+// their players take them down.
 
-export const NIGHT = 'night';
-export const boardOf = (hour) => HOURS[hour].name.toLowerCase().replace(/ /g, '');
+const hourOf = (hour) => HOURS[hour].name.toLowerCase().replace(/ /g, '');
+export const NIGHT = `night-${DRAWING}`;
+export const boardOf = (hour) => `${hourOf(hour)}-${DRAWING}`;
 export const BOARDS = [NIGHT, ...HOURS.map((h, i) => boardOf(i))];
+export const FIRST_BOARDS = ['night', ...HOURS.map((h, i) => hourOf(i))];
 export const nameOf = (board) => (board === NIGHT ? 'Night' : HOURS[BOARDS.indexOf(board) - 1].name);
 
 // A name as the leaderboard takes it: letters and digits from any language,
@@ -82,10 +89,11 @@ export class Leaderboard {
     return entries.filter((e, k) => codes[k] === 0 || codes[k] === 7);
   }
 
-  // Takes the player's entries down from every board.
+  // Takes the player's entries down from every board, the first drawing's
+  // too.
   async leave() {
     if (!this.me) return;
     const uid = this.me;
-    await this.firebase.write(BOARDS.map((board) => ({ path: `boards/${board}/scores/${uid}`, remove: true })));
+    await this.firebase.write([...BOARDS, ...FIRST_BOARDS].map((board) => ({ path: `boards/${board}/scores/${uid}`, remove: true })));
   }
 }

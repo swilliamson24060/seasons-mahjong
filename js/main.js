@@ -1,6 +1,6 @@
 import { Game } from './engine/game.js';
 import * as layouts from './engine/layouts.js';
-import { HOURS, gameOptions } from './night.js';
+import { HOURS, gameOptions, DRAWING } from './night.js';
 import { DAYS, dayOf, dayOptions } from './thanksgiving.js';
 import { TWELVE_DAYS, dayOfChristmas } from './christmas.js';
 import { NEW_YEAR, newYearOf } from './newyear.js';
@@ -81,10 +81,12 @@ let prompted = false;
 // with how often each day's was cleared;
 // the boards in play, the night's, the week's, the twelve days' and the one
 // outside them all, each as its seed and its moves; and the player's name on
-// the leaderboard, with what has been posted there.
+// the leaderboard, with what has been posted there; and the drawing of the
+// night's boards those bests and posts were made on.
 let saved = {
   theme: 'halloween',
   table: null, // 'halloween', a run's id or 'free'
+  drawing: DRAWING,
   reached: 0,
   best: {},
   scores: {},
@@ -107,7 +109,11 @@ let saved = {
   posted: {},
 };
 try {
-  saved = { ...saved, ...JSON.parse(localStorage.getItem('seasons.night')) };
+  const kept = JSON.parse(localStorage.getItem('seasons.night'));
+  // Bests made on an earlier drawing of the night's boards start over, as
+  // its leaderboard did, but every hour reached stays open.
+  if (kept && kept.drawing !== DRAWING) Object.assign(kept, { drawing: DRAWING, best: {}, scores: {}, times: {}, posted: {} });
+  saved = { ...saved, ...kept };
 } catch {}
 delete saved.holidays; // the holidays a player once chose to play: now every one is there to choose
 delete saved.allHolidays;

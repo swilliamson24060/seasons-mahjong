@@ -12,6 +12,8 @@ import { SUMMER } from '../js/summer.js';
 import { INDEPENDENCE } from '../js/independence.js';
 import { LABOR_DAY } from '../js/labor.js';
 import { FALL } from '../js/fall.js';
+import { HOURS } from '../js/night.js';
+import { parseLayout } from '../js/engine/layout.js';
 
 // The space the board has on a phone held upright, in its browser, between
 // the bars: 384 by 720, as on a Galaxy S25+, less the bars' 135. And on a
@@ -19,17 +21,21 @@ import { FALL } from '../js/fall.js';
 const PHONE = [384, 585];
 const LAPTOP = [1280, 640];
 
+// A board nine tiles across and eight down on three layers, as the Long
+// Night's pumpkin was before it was drawn for the room.
+const NINE = parseLayout('Nine across', [Array(8).fill('#########').join('\n'), '#', '#']);
+
 test('on a phone held upright, a board nine tiles across fills its width, its tiles 40px wide', () => {
-  equal(tileFit(PUMPKIN, ...PHONE), 40, 'the pumpkin');
+  equal(tileFit(NINE, ...PHONE), 40, 'nine across');
 });
 
 // The boards drawn for the room every board is drawn for so far: New
 // Year's, Christmas's, Groundhog Day's, Thanksgiving's, Valentine's, the
 // Start of Spring's, April Showers', the beach season's, Independence
-// Day's, Labor Day's and the Start of Fall's.
-const ROOMY = [...NEW_YEAR.map((d) => d.layout), ...TWELVE_DAYS.map((d) => d.layout), GROUNDHOG, ...THANKSGIVING_WEEK.map((d) => d.layout), ...LOVE_STORY.map((d) => d.layout), ...SPRING.map((d) => d.layout), ...SHOWERS.map((d) => d.layout), ...SUMMER.map((d) => d.layout), ...INDEPENDENCE.map((d) => d.layout), ...LABOR_DAY.map((d) => d.layout), ...FALL.map((d) => d.layout)];
+// Day's, Labor Day's, the Start of Fall's and the Long Night's.
+const ROOMY = [...NEW_YEAR.map((d) => d.layout), ...TWELVE_DAYS.map((d) => d.layout), GROUNDHOG, ...THANKSGIVING_WEEK.map((d) => d.layout), ...LOVE_STORY.map((d) => d.layout), ...SPRING.map((d) => d.layout), ...SHOWERS.map((d) => d.layout), ...SUMMER.map((d) => d.layout), ...INDEPENDENCE.map((d) => d.layout), ...LABOR_DAY.map((d) => d.layout), ...FALL.map((d) => d.layout), ...HOURS.map((h) => h.layout)];
 
-test("New Year's boards, Christmas's, Groundhog Day's, Thanksgiving's, Valentine's, the Start of Spring's, April Showers', the beach season's, Independence Day's, Labor Day's and the Start of Fall's take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
+test("New Year's boards, Christmas's, Groundhog Day's, Thanksgiving's, Valentine's, the Start of Spring's, April Showers', the beach season's, Independence Day's, Labor Day's, the Start of Fall's and the Long Night's take no more room than a board eight across and nine down on three layers, with their tiles any size, so that their tiles are the same size on a screen: 45px wide on a phone held upright, where nine across would be 40, and 51px on a laptop", () => {
   for (const L of ROOMY) {
     for (let w = 17; w <= 88; w++) {
       const [across, down] = footprint(L, w);
@@ -39,7 +45,7 @@ test("New Year's boards, Christmas's, Groundhog Day's, Thanksgiving's, Valentine
     equal(tileFit(L, ...PHONE), 45, `${L.name}, on a phone`);
     equal(tileFit(L, ...LAPTOP), 51, `${L.name}, on a laptop`);
   }
-  check(tileFit(PUMPKIN, ...PHONE) < 45, "the pumpkin's, nine across, not smaller");
+  check(tileFit(NINE, ...PHONE) < 45, 'nine across, its tiles not smaller');
 });
 
 test("a board smaller than the room has its tiles no bigger than a board as big as the room would: the tombstone, seven across, 45px wide on a phone, not 46, and the 1, seven across and eight down on six layers, 51 on a laptop", () => {

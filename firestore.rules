@@ -2,8 +2,11 @@ rules_version = '2';
 
 // Seasons Mah Jong's leaderboard, at boards/{board}/scores/{uid}, with only
 // Halloween's boards so far: on each board, one entry a player, holding their
-// best. A board is an hour of the Long Night (6pm, 7pm, ... midnight, 1am,
-// ... 6am), or the whole night (night), where a player's bests are added up.
+// best. A board is an hour of the Long Night (6pm-2, 7pm-2, ... midnight-2,
+// 1am-2, ... 6am-2), or the whole night (night-2), where a player's bests are
+// added up. The -2 is the boards' second drawing, eight across: the
+// leaderboard began again with it. The first drawing's boards (6pm ... 6am,
+// and night) take no more scores, but players may take theirs down.
 //
 // Anyone may read the boards. A player, signed in anonymously, may write only
 // their own entries, which can only get better, or take a new name, and may
@@ -18,19 +21,19 @@ service cloud.firestore {
     // 150 for turning over without a lost soul).
     function hourBoards() {
       return {
-        '6pm': [82, 410, 660],
-        '7pm': [86, 430, 680],
-        '8pm': [98, 490, 740],
-        '9pm': [104, 520, 770],
-        '10pm': [96, 480, 730],
-        '11pm': [106, 530, 780],
-        'midnight': [118, 708, 990],
-        '1am': [118, 708, 990],
-        '2am': [110, 660, 950],
-        '3am': [116, 696, 980],
-        '4am': [118, 708, 990],
-        '5am': [128, 768, 1040],
-        '6am': [108, 648, 940]
+        '6pm-2': [82, 410, 660],
+        '7pm-2': [82, 410, 660],
+        '8pm-2': [98, 490, 740],
+        '9pm-2': [98, 490, 740],
+        '10pm-2': [92, 460, 710],
+        '11pm-2': [104, 520, 770],
+        'midnight-2': [102, 612, 910],
+        '1am-2': [104, 624, 920],
+        '2am-2': [106, 636, 930],
+        '3am-2': [104, 624, 920],
+        '4am-2': [96, 576, 880],
+        '5am-2': [118, 708, 990],
+        '6am-2': [116, 696, 980]
       };
     }
 
@@ -57,7 +60,7 @@ service cloud.firestore {
       return d.keys().hasAll(keys) && d.keys().hasOnly(keys)
         && d.score is int && d.hours is int
         && d.hours >= 1 && d.hours <= 13
-        && d.score >= 0 && d.score <= 25364;
+        && d.score >= 0 && d.score <= 24020;
     }
 
     match /boards/{board}/scores/{uid} {
@@ -66,8 +69,8 @@ service cloud.firestore {
         && request.auth.uid == uid
         && request.resource.data.at == request.time
         && validName(request.resource.data.name)
-        && ((board == 'night' && validNight(request.resource.data))
-          || (board != 'night' && board in hourBoards() && validHour(board, request.resource.data)))
+        && ((board == 'night-2' && validNight(request.resource.data))
+          || (board != 'night-2' && board in hourBoards() && validHour(board, request.resource.data)))
         && (resource == null || request.resource.data.score >= resource.data.score);
       allow delete: if request.auth != null && request.auth.uid == uid;
     }

@@ -88,9 +88,9 @@ test('the upright turtle has the 144 on six layers of 64, 38, 20, 12, 6 and 4, n
   equal(UPRIGHT_TURTLE.name, TURTLE.name, 'it is called the turtle too');
 });
 
-test('the pumpkin has 82 tiles, nine across, and its deals can be won, by day or through midnight', () => {
+test('the pumpkin has 82 tiles, eight across, and its deals can be won, by day or through midnight', () => {
   equal(PUMPKIN.count, 82, 'tiles');
-  equal(PUMPKIN.width / 2, 9, 'tiles across');
+  equal(PUMPKIN.width / 2, 8, 'tiles across');
   for (let seed = 1; seed <= 200; seed++) {
     const r = seeded(seed);
     const day = deal(PUMPKIN, [dealPairs(r, 41)], r);
@@ -100,9 +100,9 @@ test('the pumpkin has 82 tiles, nine across, and its deals can be won, by day or
   }
 });
 
-test('the Long Night has thirteen boards, none more than nine tiles across', () => {
+test('the Long Night has thirteen boards, none more than eight tiles across', () => {
   equal(HOURS.length, 13, 'hours');
-  for (const h of HOURS) check(h.layout.width / 2 <= 9, `${h.layout.name} is ${h.layout.width / 2} tiles across`);
+  for (const h of HOURS) check(h.layout.width / 2 <= 8, `${h.layout.name} is ${h.layout.width / 2} tiles across`);
 });
 
 test("every hour of the Long Night deals boards that can be won by its own rules, through midnight with no lost souls", () => {

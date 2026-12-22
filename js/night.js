@@ -11,6 +11,11 @@ import { PUMPKIN, CAT, TOMBSTONE, WEB, BAT, COFFIN, HOUSE, CAULDRON, HAT, SKULL,
 // player before it starts; and from seven on, its twist, in a few plain
 // words, for the top of its board while it's played (main.js shows it).
 
+// The boards are in their second drawing: eight across, in the room every
+// board is drawn for, where at first they were nine. A new drawing starts
+// the leaderboard over, and the players' own bests with it.
+export const DRAWING = 2;
+
 const FROM_SEVEN = { treats: true };
 const FROM_EIGHT = { treats: true, ghostsFloat: true };
 
