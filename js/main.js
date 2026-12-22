@@ -22,6 +22,7 @@ import { ballDrop } from './ui/ball.js';
 import { KINDS, MATCH, GHOST } from './engine/tiles.js';
 import { sprite, symbolId, faceName, kindName, FACE_SETS } from './ui/faces.js';
 import { Board } from './ui/board.js';
+import { legible } from './ui/daylight.js';
 import { Magnifier } from './ui/magnifier.js';
 import { Sound } from './ui/sound.js';
 import { POINTS, par, scoreOf, coinWorth, toastWorth } from './score.js';
@@ -2750,8 +2751,9 @@ function update() {
 // at the county fair; and outside them, the sky of the holiday chosen
 // last; but once the tiles turn over, the night sky of the page's styles,
 // or the board's own sky for its turned side, as the maple's is fall's
-// gold. A phone colours the top of the screen, over the page, with the
-// sky's top, so that the page runs up into it, whichever sky it is.
+// gold. The words over it are made to stand out from it, whichever it is
+// (ui/daylight.js), and a phone colours the top of the screen, over the
+// page, as the page's own top is, so that the page runs up into it.
 const tint = document.querySelector('meta[name="theme-color"]');
 function sky() {
   const s = document.body.style;
@@ -2770,8 +2772,15 @@ function sky() {
     s.removeProperty('--sky-top');
     s.removeProperty('--sky-low');
   }
-  const top = getComputedStyle(document.body).getPropertyValue('--sky-top').trim();
-  if (tint && top) tint.content = top;
+  const drawn = getComputedStyle(document.body);
+  const [top, low] = ['--sky-top', '--sky-low'].map((c) => drawn.getPropertyValue(c).trim());
+  if (!top || !low) return; // the styles haven't come
+  const words = legible(top, low);
+  document.body.classList.toggle('daylight', words.day);
+  s.setProperty('--deep-top', words.top);
+  s.setProperty('--deep-low', words.low);
+  s.setProperty('--muted', words.quiet);
+  if (tint) tint.content = words.top;
 }
 
 // The words the board in play is told in (words.js): its turning over, and

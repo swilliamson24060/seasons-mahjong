@@ -2,6 +2,11 @@
   color-scheme: dark;
   --sky-top: #2a1d40;
   --sky-low: #0e0a17;
+  /* The sky's two colours again, but deepened on a daylight board, for what
+     is behind words, and the words' own; the quieter words' is lightened as
+     far as they need to be read on the sky there is (ui/daylight.js). */
+  --deep-top: #2a1d40;
+  --deep-low: #0e0a17;
   --text: #f0e8f8;
   --muted: #a99bbd;
   --accent: #ff9f1c;
@@ -34,7 +39,7 @@ body[data-theme='seasons'] {
 
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   body:not([data-theme='halloween']) {
-    --panel: color-mix(in srgb, var(--sky-top) 38%, #0f0e12);
+    --panel: color-mix(in srgb, var(--deep-top) 38%, #0f0e12);
   }
 }
 
@@ -72,6 +77,35 @@ body.night {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
+}
+
+/* On a daylight board the same sky is drawn again behind the bars, in its
+   deepened colours, for their words to be read: out to the edges of the
+   screen, and going softly into the sky itself on the board's side. */
+.daylight .bar {
+  position: relative;
+}
+
+.daylight .bar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * env(safe-area-inset-top));
+  right: calc(-1 * env(safe-area-inset-right));
+  bottom: -44px;
+  left: calc(-1 * env(safe-area-inset-left));
+  background: radial-gradient(120% 90% at 50% 0%, var(--deep-top), var(--deep-low)) 100% 0 / 100vw 100vh;
+  -webkit-mask: linear-gradient(#000 calc(100% - 44px), transparent);
+  mask: linear-gradient(#000 calc(100% - 44px), transparent);
+  pointer-events: none;
+}
+
+.daylight .bottom::before {
+  top: -44px;
+  bottom: calc(-1 * env(safe-area-inset-bottom));
+  background-position: 100% 100%;
+  -webkit-mask: linear-gradient(transparent, #000 44px);
+  mask: linear-gradient(transparent, #000 44px);
 }
 
 .top {
@@ -142,6 +176,7 @@ body.night {
 #deals .checkout,
 #song .checkout {
   color: var(--muted);
+  color: color-mix(in srgb, var(--muted) 40%, var(--text)); /* as the list is lighter than the bar, so are its words, where they can be mixed */
   font-size: 13px;
   font-weight: 500;
 }
@@ -6163,8 +6198,31 @@ body.covered #board {
     grid-area: bottom;
     align-content: flex-start;
   }
+  /* The deepened sky is behind the whole column, all of a piece, and goes
+     softly into the sky itself at its left. */
+  .daylight .top::before {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: calc(240px + env(safe-area-inset-right));
+    -webkit-mask: linear-gradient(to right, transparent, #000 44px);
+    mask: linear-gradient(to right, transparent, #000 44px);
+  }
+  .daylight .bottom::before {
+    content: none;
+  }
   .top h1 {
     font-size: 22px;
+  }
+  /* A name wider than the column goes on to a second line. */
+  #where {
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.25;
+    text-align: center;
+    white-space: normal;
   }
   .status {
     width: 100%;
