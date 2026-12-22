@@ -3,7 +3,7 @@ import { HOURS, gameOptions } from '../js/night.js';
 import { dayOptions } from '../js/thanksgiving.js';
 import { Game } from '../js/engine/game.js';
 import { POINTS, par, scoreOf, mostOf } from '../js/score.js';
-import { Leaderboard, SEASONS, BOARDS, CLOSED_BOARDS, NIGHT, NAME, boardOf, dayBoard, weekBoard, isDayBoard, nameProblem, tidy } from '../js/leaderboard.js';
+import { Leaderboard, SEASONS, BOARDS, CLOSED_BOARDS, NIGHT, NAME, boardOf, boardsOf, dayBoard, weekBoard, isDayBoard, nameProblem, tidy } from '../js/leaderboard.js';
 
 const rot13 = (s) => s.replace(/[a-z]/g, (c) => String.fromCharCode(((c.charCodeAt(0) - 97 + 13) % 26) + 97));
 
@@ -41,6 +41,30 @@ test("every board of every holiday has a leaderboard, and so does the turtle; ea
   equal(dayBoard('2027-02-02'), 'groundhog-2027-02-02', "Groundhog Day's board, on Groundhog Day");
   equal(weekBoard('2027-01-31'), 'groundhog-week-2027-01-31', 'its week, from the Sunday');
   check(isDayBoard(dayBoard('2027-02-02')) && !isDayBoard(weekBoard('2027-01-31')) && !BOARDS.some(isDayBoard), 'a day is not a week, nor any other board');
+});
+
+test("a season's leaderboard lists its boards in their order, by the names on its card, and its overall last; Groundhog Day's, the week's days so far, and the week", () => {
+  const listed = (season, day = '2027-02-02') => boardsOf(season, day);
+  for (const [season, s] of Object.entries(SEASONS)) {
+    const rows = listed(season);
+    equal(new Set(rows.map((r) => r.name)).size, rows.length, `${season}: a name for each board`);
+    check(rows.every((r) => r.about.endsWith('.')), `${season}: a line on each board`);
+    if (!s.overall) continue;
+    equal(rows.map((r) => r.where).join(), [...s.boards.map((b) => b.id), s.overall].join(), `${season}'s boards, and its overall`);
+    equal(rows.map((r) => r.name).join(), [...s.boards.map((b) => b.day.name), 'Overall'].join(), `${season}'s names`);
+  }
+  equal(JSON.stringify(listed('christmas')[2]), JSON.stringify({ where: 'christmas-3', name: 'The third day', about: 'The third day: Three French hens.' }), 'the third day of Christmas');
+  equal(listed('halloween').at(-1).about, "The whole night: each player's best at every hour, added up.", "the night's overall");
+  equal(JSON.stringify(listed('turtle').map((r) => [r.where, r.name])), '[["turtle-upright","The turtle"]]', 'the turtle, on its own');
+
+  // A Tuesday: the days to come have no board yet.
+  const tuesday = listed('groundhog');
+  equal(tuesday.map((r) => r.name).join(), 'Sunday,Monday,Tuesday,The week', 'the week so far');
+  equal(tuesday.map((r) => r.where).join(), [...['2027-01-31', '2027-02-01', '2027-02-02'].map(dayBoard), weekBoard('2027-01-31')].join(), 'their boards');
+  equal(tuesday[2].about, "Tuesday, February 2: the day's board, the same for everyone.", 'the day');
+  equal(tuesday[3].about, "The week from Sunday, January 31: each player's best each day, added up.", 'the week');
+  equal(listed('groundhog', '2027-01-31').map((r) => r.name).join(), 'Sunday,The week', 'on a Sunday');
+  equal(listed('groundhog', '2027-02-06').length, 8, 'on a Saturday, all seven days and the week');
 });
 
 test('firestore.rules knows every board as the game does: its tiles, its par, and the most it can score; and every overall; a closed board takes no more scores', async () => {
@@ -163,6 +187,9 @@ test('the leaderboard signs in once, writes only as the player, and reads the bo
   check(query.url.endsWith(`/documents/boards/${boardOf(0)}:runQuery`), 'the board asked');
   equal(query.headers.Authorization, undefined, 'read by anyone');
   equal(query.body.structuredQuery.orderBy[0].direction, 'DESCENDING', 'highest first');
+  equal(query.body.structuredQuery.limit, 10, 'ten of them');
+  await board.top(boardOf(0), 1);
+  equal(fake.calls.at(-1).body.structuredQuery.limit, 1, 'or the best alone');
   equal(await board.rank(boardOf(0), 1000), 5, 'four higher');
 
   const again = new Leaderboard({ apiKey: 'key', projectId: 'p' }, fake);

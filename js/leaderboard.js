@@ -9,7 +9,7 @@ import { SUMMER } from './summer.js';
 import { INDEPENDENCE } from './independence.js';
 import { LABOR_DAY } from './labor.js';
 import { FALL } from './fall.js';
-import { GROUNDHOG_DAY } from './groundhog.js';
+import { GROUNDHOG_DAY, weekOf } from './groundhog.js';
 import { TURTLE } from './engine/layouts.js';
 import { Firebase, value } from './firebase.js';
 import { FIREBASE } from './firebase-config.js';
@@ -68,6 +68,26 @@ export const SEASONS = {
 export const dayBoard = (key) => `groundhog-${key}`;
 export const weekBoard = (sunday) => `groundhog-week-${sunday}`;
 export const isDayBoard = (board) => /^groundhog-\d{4}-\d\d-\d\d$/.test(board);
+
+// The boards of a season as its leaderboard lists them, its overall last:
+// each { where, name, about }, its id, what a row calls it, and a line on
+// what it is. Groundhog Day's are the days of the week so far, up to the day
+// given, by its key, and the week; the turtle has the one.
+export function boardsOf(season, day) {
+  const s = SEASONS[season];
+  if (season === 'turtle') return [{ where: s.boards[0].id, name: 'The turtle', about: "Each player's best turtle." }];
+  if (season === 'groundhog') {
+    const week = weekOf(day);
+    const said = (key, how) => new Date(`${key}T12:00`).toLocaleDateString('en-US', { weekday: 'long', ...how });
+    const date = { month: 'long', day: 'numeric' };
+    return [
+      ...week.filter((key) => key <= day).map((key) => ({ where: dayBoard(key), name: said(key), about: `${said(key, date)}: the day's board, the same for everyone.` })),
+      { where: weekBoard(week[0]), name: 'The week', about: `The week from ${said(week[0], date)}: each player's best each day, added up.` },
+    ];
+  }
+  const about = season === 'halloween' ? "The whole night: each player's best at every hour, added up." : "Overall: each player's best on every board, added up.";
+  return [...s.boards.map((b) => ({ where: b.id, name: b.day.name, about: `${b.day.name}: ${b.day.title}.` })), { where: s.overall, name: 'Overall', about }];
+}
 
 // The Long Night's boards: an hour's, and the whole night's.
 export const boardOf = (hour) => SEASONS.halloween.boards[hour].id;

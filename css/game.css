@@ -5628,9 +5628,10 @@ body.covered #board {
   max-width: 380px;
 }
 
-/* A card with a grid of buttons, the night's or the leaderboard's, at its
-   full width, so that the grid has the same columns on both. */
-#card .inner:has(.hours:not([hidden])) {
+/* A card with a grid of buttons, or the leaderboard's list, at its full
+   width, so that every grid has the same columns, and the list stays as it
+   is while its rows come. */
+#card .inner:has(.hours:not([hidden]), .ranks:not([hidden])) {
   width: 100%;
 }
 
@@ -5783,10 +5784,15 @@ body.covered #board {
   outline-offset: 1px;
 }
 
-/* The leaderboard's places: the player's own in the accent colour. */
+/* The leaderboard's list: a name, a board and a score to a row, the player's
+   own in the accent colour. The board and the score each stay on one line,
+   and a long name wraps, so that all three keep inside a phone's card, with
+   a little more of its width than its words have, and no more than they need
+   on a wide one. The name has a share of that whoever is on the list, so
+   that the boards stay where they are when the names come. */
 #card .ranks {
-  margin: 0 auto 16px;
-  min-width: 240px;
+  width: min(100% + 16px, 360px);
+  margin: 0 max(-8px, (100% - 360px) / 2) 16px;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -5795,20 +5801,43 @@ body.covered #board {
   display: none;
 }
 
+#card .ranks th,
 #card .ranks td {
-  height: 1.6em;
-  padding: 0 8px;
+  padding: 0 4px;
   text-align: left;
   white-space: nowrap;
 }
 
-#card .ranks td:first-child {
+#card .ranks th {
+  padding-bottom: 4px;
   color: var(--muted);
+  font-size: 0.8em;
+  font-weight: 600;
+}
+
+#card .ranks td {
+  height: 1.6em;
+}
+
+#card .ranks th:first-child {
+  width: 42%;
+}
+
+#card .ranks th:first-child,
+#card .ranks td:first-child {
+  padding-left: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+#card .ranks th:last-child,
+#card .ranks td:last-child {
+  padding-right: 0;
   text-align: right;
 }
 
 #card .ranks td:last-child {
-  text-align: right;
+  min-width: 3.6em; /* room for a holiday's overall, before it comes */
 }
 
 #card .ranks td[colspan] {
@@ -5819,6 +5848,59 @@ body.covered #board {
 #card .ranks tr.me td {
   color: var(--accent);
   font-weight: 700;
+}
+
+#card .ranks tr.empty {
+  visibility: hidden;
+}
+
+/* A row that leads to a board's ten best: tall enough for a finger, a line
+   above it, and an arrow after its board's name, which is its button. */
+#card .ranks tr.leads {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+#card .ranks tr.leads td {
+  height: 34px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#card .ranks button {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+}
+
+#card .ranks button::after {
+  content: ' ›';
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  #card .ranks tr.leads:hover button {
+    text-decoration: underline;
+  }
+}
+
+/* On a narrow phone, a little smaller, so that a long first name needn't
+   break beside a long board's; and on the narrowest, the board's wraps. */
+@media (max-width: 383px) {
+  #card .ranks {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 359px) {
+  #card .ranks td,
+  #card .ranks button {
+    white-space: normal;
+    text-align: left;
+  }
 }
 
 #card .options {
