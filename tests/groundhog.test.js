@@ -4,7 +4,7 @@ import { Game } from '../js/engine/game.js';
 import { MATCH } from '../js/engine/tiles.js';
 import { seeded } from '../js/engine/rng.js';
 import { dayOptions } from '../js/thanksgiving.js';
-import { GROUNDHOG_DAY, groundhogOf, dayKey, dayBefore, daySeed, streakOf, weekTo } from '../js/groundhog.js';
+import { GROUNDHOG_DAY, groundhogOf, dayKey, dayBefore, daySeed, streakOf, weekOf } from '../js/groundhog.js';
 
 const options = dayOptions(GROUNDHOG_DAY);
 
@@ -22,11 +22,14 @@ test("Groundhog Day's board is the same for everyone all day, and a new one come
   equal(a.faces.join(), b.faces.join(), "two players' boards on the same day");
 });
 
-test('a day comes after the one before it, across months and years, and a week ends today', () => {
+test('a day comes after the one before it, across months and years, and a week runs from Sunday to Saturday', () => {
   equal(dayBefore('2027-03-01'), '2027-02-28', 'into February');
   equal(dayBefore('2028-03-01'), '2028-02-29', 'into a leap February');
   equal(dayBefore('2027-01-01'), '2026-12-31', 'into the year before');
-  equal(weekTo('2027-01-03').join(), '2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02,2027-01-03', 'the week to the 3rd of January');
+  equal(weekOf('2027-01-01').join(), '2026-12-27,2026-12-28,2026-12-29,2026-12-30,2026-12-31,2027-01-01,2027-01-02', "the week of New Year's Day, a Friday, across the years");
+  equal(weekOf('2027-01-03').join(), '2027-01-03,2027-01-04,2027-01-05,2027-01-06,2027-01-07,2027-01-08,2027-01-09', 'the week of a Sunday, from it');
+  equal(weekOf('2027-01-09')[0], '2027-01-03', 'a Saturday, the end of the week from the Sunday before');
+  equal(weekOf('2028-03-02')[0], '2028-02-27', 'back into a leap February');
 });
 
 test("the days in a row cleared count back from today once today's is cleared, and from yesterday until then", () => {

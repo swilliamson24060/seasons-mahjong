@@ -1,24 +1,86 @@
 import { HOURS, DRAWING } from './night.js';
+import { DAYS } from './thanksgiving.js';
+import { TWELVE_DAYS } from './christmas.js';
+import { NEW_YEAR } from './newyear.js';
+import { LOVE_STORY } from './valentines.js';
+import { SPRING } from './spring.js';
+import { SHOWERS } from './showers.js';
+import { SUMMER } from './summer.js';
+import { INDEPENDENCE } from './independence.js';
+import { LABOR_DAY } from './labor.js';
+import { FALL } from './fall.js';
+import { GROUNDHOG_DAY } from './groundhog.js';
+import { TURTLE, UPRIGHT_TURTLE } from './engine/layouts.js';
 import { Firebase, value } from './firebase.js';
 import { FIREBASE } from './firebase-config.js';
 
-// The leaderboard: a board for each hour of the Long Night, listing each
-// player's best score there, and one for the whole night, where a player's
-// bests at every hour are added up. Players choose a name to be listed
-// under, and their bests go up as they make them. firestore.rules keeps each
-// player to their own entries, which can only get better.
+// The leaderboard: a board for every board of every holiday, and the
+// turtle's, listing each player's best score there, and for each holiday an
+// overall, where a player's bests on its boards are added up: the Long
+// Night's is the whole night. Players choose a name to be listed under,
+// and their bests go up as they make them. firestore.rules keeps each
+// player to their own entries, which can only get better, and takes no
+// score a board couldn't give.
 //
-// It began again with the night's second drawing, under new names: 6pm-2
-// to 6am-2, and night-2. The first drawing's boards, 6pm to 6am and night,
-// are closed to new scores, and their entries, no longer shown, stay until
-// their players take them down.
+// Each entry holds the player's name, the season, the board and the score,
+// with the time the score took; an overall, the season, the score and how
+// many boards' bests it adds up. A season is a holiday, by its id, or the
+// turtle.
+//
+// Groundhog Day's board is a new one every day, the same deal for
+// everyone, so each day has a board of its own, named by its date, and its
+// overall is the week's, Sunday to Saturday, named by its Sunday.
+//
+// The Long Night's boards began again with its second drawing, under new
+// names: 6pm-2 to 6am-2, and night-2. The first drawing's boards, 6pm to
+// 6am and night, are closed to new scores, and their entries, no longer
+// shown, stay until their players take them down.
 
 const hourOf = (hour) => HOURS[hour].name.toLowerCase().replace(/ /g, '');
-export const NIGHT = `night-${DRAWING}`;
-export const boardOf = (hour) => `${hourOf(hour)}-${DRAWING}`;
-export const BOARDS = [NIGHT, ...HOURS.map((h, i) => boardOf(i))];
+
+// A holiday of boards played in turn: each board by its place, from 1, and
+// its overall by the holiday's id.
+const run = (id, days) => ({ boards: days.map((day, i) => ({ id: `${id}-${i + 1}`, day })), overall: id });
+
+// Every season, by its id: its boards, each { id, day }, its id on the
+// leaderboard and the day it is, or for the turtle the layout; and its
+// overall's id, or null.
+export const SEASONS = {
+  halloween: { boards: HOURS.map((day, i) => ({ id: `${hourOf(i)}-${DRAWING}`, day })), overall: `night-${DRAWING}` },
+  thanksgiving: run('thanksgiving', DAYS),
+  christmas: run('christmas', TWELVE_DAYS),
+  'new-year': run('new-year', NEW_YEAR),
+  valentines: run('valentines', LOVE_STORY),
+  spring: run('spring', SPRING),
+  showers: run('showers', SHOWERS),
+  summer: run('summer', SUMMER),
+  independence: run('independence', INDEPENDENCE),
+  labor: run('labor', LABOR_DAY),
+  fall: run('fall', FALL),
+  groundhog: { boards: [], overall: null, day: GROUNDHOG_DAY },
+  turtle: {
+    boards: [
+      { id: 'turtle-classic', layout: TURTLE },
+      { id: 'turtle-upright', layout: UPRIGHT_TURTLE },
+    ],
+    overall: null,
+  },
+};
+
+// Groundhog Day's board for a day, and its overall for the week from a
+// Sunday, each by its key, as '2027-02-02'.
+export const dayBoard = (key) => `groundhog-${key}`;
+export const weekBoard = (sunday) => `groundhog-week-${sunday}`;
+export const isDayBoard = (board) => /^groundhog-\d{4}-\d\d-\d\d$/.test(board);
+
+// The Long Night's boards: an hour's, and the whole night's.
+export const boardOf = (hour) => SEASONS.halloween.boards[hour].id;
+export const NIGHT = SEASONS.halloween.overall;
+
+// Every board but Groundhog Day's, which come and go with the days, and
+// every overall but its weeks'.
+export const BOARDS = Object.values(SEASONS).flatMap((s) => [...(s.overall ? [s.overall] : []), ...s.boards.map((b) => b.id)]);
 export const FIRST_BOARDS = ['night', ...HOURS.map((h, i) => hourOf(i))];
-export const nameOf = (board) => (board === NIGHT ? 'Night' : HOURS[BOARDS.indexOf(board) - 1].name);
 
 // A name as the leaderboard takes it: letters and digits from any language,
 // with spaces, dots, apostrophes, hyphens and underscores after the first,
@@ -79,21 +141,27 @@ export class Leaderboard {
     return 1 + (await this.firebase.count(`boards/${board}/scores`, { where: higher }));
   }
 
-  // Posts the player's bests, each { board, name, score } with `seconds` for
-  // an hour and `hours` for the night. Answers with the ones that are
-  // settled: taken, or refused by the rules, so not worth sending again.
+  // Posts the player's bests, each { board, season, name, score } with
+  // `seconds` for a board, which the entry names, and `boards` for an
+  // overall. Answers with the ones that are settled: taken, or refused by
+  // the rules, so not worth sending again.
   async post(entries) {
     await this.firebase.idToken(); // signed in, so that the paths can name the player
     const uid = this.me;
-    const codes = await this.firebase.write(entries.map(({ board, ...entry }) => ({ path: `boards/${board}/scores/${uid}`, fields: entry })));
+    const fields = ({ board, ...entry }) => ('seconds' in entry ? { name: entry.name, season: entry.season, board, score: entry.score, seconds: entry.seconds } : entry);
+    const codes = await this.firebase.write(entries.map((e) => ({ path: `boards/${e.board}/scores/${uid}`, fields: fields(e) })));
     return entries.filter((e, k) => codes[k] === 0 || codes[k] === 7);
   }
 
   // Takes the player's entries down from every board, the first drawing's
-  // too.
-  async leave() {
+  // too, and from those given, Groundhog Day's they have posted to: so many
+  // at a time.
+  async leave(more = []) {
     if (!this.me) return;
     const uid = this.me;
-    await this.firebase.write([...BOARDS, ...FIRST_BOARDS].map((board) => ({ path: `boards/${board}/scores/${uid}`, remove: true })));
+    const boards = [...new Set([...BOARDS, ...FIRST_BOARDS, ...more])];
+    for (let k = 0; k < boards.length; k += 40) {
+      await this.firebase.write(boards.slice(k, k + 40).map((board) => ({ path: `boards/${board}/scores/${uid}`, remove: true })));
+    }
   }
 }

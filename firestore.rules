@@ -1,26 +1,39 @@
 rules_version = '2';
 
-// Seasons Mah Jong's leaderboard, at boards/{board}/scores/{uid}, with only
-// Halloween's boards so far: on each board, one entry a player, holding their
-// best. A board is an hour of the Long Night (6pm-2, 7pm-2, ... midnight-2,
-// 1am-2, ... 6am-2), or the whole night (night-2), where a player's bests are
-// added up. The -2 is the boards' second drawing, eight across: the
-// leaderboard began again with it. The first drawing's boards (6pm ... 6am,
-// and night) take no more scores, but players may take theirs down.
+// Seasons Mah Jong's leaderboard, at boards/{board}/scores/{uid}: on each
+// board, one entry a player, holding their best. Every board of every
+// holiday has one, and so do the turtle's two; and each holiday has an
+// overall, where a player's bests on its boards are added up. An entry
+// holds the player's name, the season, the board and the score, with the
+// seconds the score took; an overall, the season, the score, and how many
+// boards' bests it adds up. A season is a holiday, by its id, or the turtle.
+//
+// A holiday's board is named by the holiday and its place in it,
+// christmas-3 for the third day, and its overall by the holiday, christmas.
+// The Long Night's are named by the hour and the boards' drawing, 6pm-2 ...
+// midnight-2 ... 6am-2, and night-2, for the whole night: the leaderboard
+// began again with its second drawing, eight across, and the first
+// drawing's boards (6pm ... 6am, and night) take no more scores, though
+// players may take theirs down. Groundhog Day's board is a new deal every
+// day, named by its date, groundhog-2027-02-02, and its overall is the
+// week's, Sunday to Saturday, named by its Sunday, groundhog-week-2027-01-31.
+// The turtle's are turtle-classic and turtle-upright, with no overall.
 //
 // Anyone may read the boards. A player, signed in anonymously, may write only
 // their own entries, which can only get better, or take a new name, and may
-// take them down. A score must be one its board could give at the fastest a
-// hand could clear it, a pair a second: these numbers come from the game, and
-// test.html checks that they still agree with it.
+// take them down. A score must be no more than its board could give at the
+// fastest a hand could clear it, a pair a second: these numbers come from
+// the game (mostOf, in js/score.js), and test.html checks that they still
+// agree with it.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Each hour's board: its tiles, its par in seconds, and the most it can
-    // score before the bonus for speed (10 a pair, 250 for clearing it, and
-    // 150 for turning over without a lost soul).
-    function hourBoards() {
-      return {
+    // Each season's boards: for each, its tiles, its par in seconds, and the
+    // most it can score before the bonus for speed: 10 a pair, 250 for
+    // clearing it, 150 for turning over without a lost soul, and its twist's
+    // bonuses at their fullest.
+    function boardsOf(season) {
+      return season == 'halloween' ? {
         '6pm-2': [82, 410, 660],
         '7pm-2': [82, 410, 660],
         '8pm-2': [98, 490, 740],
@@ -34,6 +47,143 @@ service cloud.firestore {
         '4am-2': [96, 576, 880],
         '5am-2': [118, 708, 990],
         '6am-2': [116, 696, 980]
+      }
+        : season == 'thanksgiving' ? {
+        'thanksgiving-1': [78, 390, 640],
+        'thanksgiving-2': [90, 450, 700],
+        'thanksgiving-3': [94, 470, 920],
+        'thanksgiving-4': [96, 480, 730],
+        'thanksgiving-5': [102, 510, 760],
+        'thanksgiving-6': [98, 490, 940],
+        'thanksgiving-7': [98, 490, 1580],
+        'thanksgiving-8': [94, 564, 870]
+      }
+        : season == 'christmas' ? {
+        'christmas-1': [56, 280, 530],
+        'christmas-2': [60, 300, 700],
+        'christmas-3': [64, 320, 570],
+        'christmas-4': [68, 340, 1270],
+        'christmas-5': [72, 360, 860],
+        'christmas-6': [76, 380, 990],
+        'christmas-7': [80, 400, 1000],
+        'christmas-8': [84, 420, 990],
+        'christmas-9': [88, 440, 690],
+        'christmas-10': [92, 460, 910],
+        'christmas-11': [96, 480, 1060],
+        'christmas-12': [100, 600, 900]
+      }
+        : season == 'new-year' ? {
+        'new-year-1': [72, 360, 610],
+        'new-year-2': [80, 400, 1640],
+        'new-year-3': [88, 440, 2010],
+        'new-year-4': [90, 450, 900],
+        'new-year-5': [92, 460, 1070],
+        'new-year-6': [96, 480, 980],
+        'new-year-7': [98, 490, 985],
+        'new-year-8': [102, 510, 1030],
+        'new-year-9': [104, 520, 1030],
+        'new-year-10': [144, 864, 1120],
+        'new-year-11': [90, 450, 955]
+      }
+        : season == 'valentines' ? {
+        'valentines-1': [58, 290, 540],
+        'valentines-2': [86, 430, 860],
+        'valentines-3': [92, 460, 870],
+        'valentines-4': [94, 470, 960],
+        'valentines-5': [98, 490, 1720],
+        'valentines-6': [100, 500, 1020],
+        'valentines-7': [104, 520, 965],
+        'valentines-8': [144, 864, 1120]
+      }
+        : season == 'spring' ? {
+        'spring-1': [88, 440, 690],
+        'spring-2': [90, 450, 850],
+        'spring-3': [94, 470, 1170],
+        'spring-4': [96, 480, 970],
+        'spring-5': [98, 490, 1340],
+        'spring-6': [104, 520, 1290],
+        'spring-7': [110, 550, 1075],
+        'spring-8': [144, 864, 1120]
+      }
+        : season == 'showers' ? {
+        'showers-1': [56, 280, 530],
+        'showers-2': [64, 320, 750],
+        'showers-3': [66, 330, 790],
+        'showers-4': [70, 350, 1125],
+        'showers-5': [86, 430, 860],
+        'showers-6': [92, 460, 770],
+        'showers-7': [106, 530, 1060],
+        'showers-8': [144, 864, 1120]
+      }
+        : season == 'summer' ? {
+        'summer-1': [78, 390, 640],
+        'summer-2': [82, 410, 660],
+        'summer-3': [88, 440, 840],
+        'summer-4': [100, 500, 750],
+        'summer-5': [102, 510, 810],
+        'summer-6': [108, 540, 1060],
+        'summer-7': [110, 550, 800],
+        'summer-8': [144, 864, 1120]
+      }
+        : season == 'independence' ? {
+        'independence-1': [78, 390, 640],
+        'independence-2': [84, 420, 1090],
+        'independence-3': [90, 450, 925],
+        'independence-4': [100, 500, 1090],
+        'independence-5': [108, 540, 790],
+        'independence-6': [114, 570, 980],
+        'independence-7': [116, 580, 880],
+        'independence-8': [144, 864, 1120]
+      }
+        : season == 'labor' ? {
+        'labor-1': [80, 400, 650],
+        'labor-2': [88, 440, 850],
+        'labor-3': [92, 460, 870],
+        'labor-4': [96, 480, 1690],
+        'labor-5': [98, 490, 2080],
+        'labor-6': [100, 500, 1130],
+        'labor-7': [108, 540, 1060],
+        'labor-8': [144, 864, 1120]
+      }
+        : season == 'fall' ? {
+        'fall-1': [80, 400, 650],
+        'fall-2': [88, 440, 1130],
+        'fall-3': [100, 500, 910],
+        'fall-4': [102, 510, 920],
+        'fall-5': [116, 580, 1280],
+        'fall-6': [124, 620, 1065],
+        'fall-7': [126, 630, 1510],
+        'fall-8': [144, 864, 1120]
+      }
+        : season == 'turtle' ? {
+        'turtle-classic': [144, 720, 970],
+        'turtle-upright': [144, 720, 970]
+      }
+        : {};
+    }
+
+    // Groundhog Day's board, the same each day, dealt afresh.
+    function groundhogBoard() {
+      return [88, 440, 690];
+    }
+
+    // Each holiday's overall: its board, how many boards' bests it adds up
+    // at most, and the most they can come to, each at the fastest. Groundhog
+    // Day's are its weeks', each its own board (validOverall).
+    function overalls() {
+      return {
+        'halloween': ['night-2', 13, 24020],
+        'thanksgiving': ['thanksgiving', 8, 14078],
+        'christmas': ['christmas', 12, 19094],
+        'new-year': ['new-year', 11, 22122],
+        'valentines': ['valentines', 8, 15327],
+        'spring': ['spring', 8, 16209],
+        'showers': ['showers', 8, 13449],
+        'summer': ['summer', 8, 14276],
+        'independence': ['independence', 8, 15309],
+        'labor': ['labor', 8, 16992],
+        'fall': ['fall', 8, 16793],
+        'groundhog': ['', 7, 10374]
       };
     }
 
@@ -41,26 +191,37 @@ service cloud.firestore {
       return name is string && name.matches("^[\\p{L}\\p{N}][\\p{L}\\p{N} .'_-]{0,15}$");
     }
 
-    // An hour's entry: its score at most the board's most plus 2 points for
-    // every second under par.
-    function validHour(board, d) {
-      let b = hourBoards()[board];
-      let keys = ['name', 'score', 'seconds', 'at'];
-      return d.keys().hasAll(keys) && d.keys().hasOnly(keys)
-        && d.score is int && d.seconds is int
-        && d.seconds * 2 >= b[0]
+    // A score on a board: at most the board's most plus 2 points for every
+    // second under par, in no fewer seconds than a pair a second.
+    function validScore(b, d) {
+      return d.seconds * 2 >= b[0]
         && d.score >= 0
         && (d.score <= b[2] || d.score <= b[2] + 2 * (b[1] - d.seconds));
     }
 
-    // The night's entry: the bests of so many hours added up, at most the
-    // most every hour could give.
-    function validNight(d) {
-      let keys = ['name', 'score', 'hours', 'at'];
+    // A board's entry, naming the board it is on, of the season given.
+    function validBoard(board, d) {
+      let keys = ['name', 'season', 'board', 'score', 'seconds', 'at'];
+      let boards = boardsOf(d.season);
       return d.keys().hasAll(keys) && d.keys().hasOnly(keys)
-        && d.score is int && d.hours is int
-        && d.hours >= 1 && d.hours <= 13
-        && d.score >= 0 && d.score <= 24020;
+        && d.board == board
+        && d.score is int && d.seconds is int
+        && ((d.season == 'groundhog' && board.matches('groundhog-20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])') && validScore(groundhogBoard(), d))
+          || (board in boards && validScore(boards[board], d)));
+    }
+
+    // An overall's entry: the bests of so many of its season's boards added
+    // up, at most the most they could give.
+    function validOverall(board, d) {
+      let keys = ['name', 'season', 'score', 'boards', 'at'];
+      let all = overalls();
+      return d.keys().hasAll(keys) && d.keys().hasOnly(keys)
+        && d.season is string && d.season in all
+        && (board == all[d.season][0]
+          || (d.season == 'groundhog' && board.matches('groundhog-week-20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])')))
+        && d.score is int && d.boards is int
+        && d.boards >= 1 && d.boards <= all[d.season][1]
+        && d.score >= 0 && d.score <= all[d.season][2];
     }
 
     match /boards/{board}/scores/{uid} {
@@ -69,8 +230,7 @@ service cloud.firestore {
         && request.auth.uid == uid
         && request.resource.data.at == request.time
         && validName(request.resource.data.name)
-        && ((board == 'night-2' && validNight(request.resource.data))
-          || (board != 'night-2' && board in hourBoards() && validHour(board, request.resource.data)))
+        && (validBoard(board, request.resource.data) || validOverall(board, request.resource.data))
         && (resource == null || request.resource.data.score >= resource.data.score);
       allow delete: if request.auth != null && request.auth.uid == uid;
     }

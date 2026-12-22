@@ -4,7 +4,7 @@ import { HOURS, gameOptions, DRAWING } from './night.js';
 import { DAYS, dayOf, dayOptions } from './thanksgiving.js';
 import { TWELVE_DAYS, dayOfChristmas } from './christmas.js';
 import { NEW_YEAR, newYearOf } from './newyear.js';
-import { GROUNDHOG_DAY, groundhogOf, dayKey, daySeed, streakOf, weekTo } from './groundhog.js';
+import { GROUNDHOG_DAY, groundhogOf, dayKey, daySeed, streakOf, weekOf } from './groundhog.js';
 import { LOVE_STORY, chapterOf } from './valentines.js';
 import { SHOWERS, showerOf } from './showers.js';
 import { SPRING, springOf } from './spring.js';
@@ -25,7 +25,7 @@ import { Board, tileFit } from './ui/board.js';
 import { Magnifier } from './ui/magnifier.js';
 import { Sound } from './ui/sound.js';
 import { POINTS, par, scoreOf, coinWorth, toastWorth } from './score.js';
-import { Leaderboard, BOARDS, NIGHT, boardOf, nameOf, nameProblem, tidy } from './leaderboard.js';
+import { Leaderboard, SEASONS, NIGHT, boardOf, dayBoard, weekBoard, isDayBoard, nameProblem, tidy } from './leaderboard.js';
 import { THEMES, theme, boardsFor, isOpen, openToAll, opensOn, today, short, menuList, mendSeen } from './themes.js';
 
 const MIDNIGHT = HOURS.findIndex((h) => h.name === 'Midnight');
@@ -81,8 +81,9 @@ let prompted = false;
 // with how often each day's was cleared;
 // the boards in play, the night's, the week's, the twelve days' and the one
 // outside them all, each as its seed and its moves; and the player's name on
-// the leaderboard, with what has been posted there; and the drawing of the
-// night's boards those bests and posts were made on.
+// the leaderboard, with what has been posted there, and the player's best
+// on each board since every board came onto it (`tops`); and the drawing of
+// the night's boards those bests and posts were made on.
 let saved = {
   theme: 'halloween',
   table: null, // 'halloween', a run's id or 'free'
@@ -107,12 +108,14 @@ let saved = {
   name: '',
   declined: false,
   posted: {},
+  tops: {},
 };
 try {
   const kept = JSON.parse(localStorage.getItem('seasons.night'));
   // Bests made on an earlier drawing of the night's boards start over, as
-  // its leaderboard did, but every hour reached stays open.
-  if (kept && kept.drawing !== DRAWING) Object.assign(kept, { drawing: DRAWING, best: {}, scores: {}, times: {}, posted: {} });
+  // its leaderboard did, but every hour reached stays open. What was posted
+  // stays known, so that it can be taken down.
+  if (kept && kept.drawing !== DRAWING) Object.assign(kept, { drawing: DRAWING, best: {}, scores: {}, times: {} });
   saved = { ...saved, ...kept };
 } catch {}
 delete saved.holidays; // the holidays a player once chose to play: now every one is there to choose
@@ -1593,10 +1596,9 @@ function runMenu(id) {
   sky();
   const reached = r.progress().reached;
   const scores = r.progress().scores;
-  const actions = [
-    [reached > 0 ? `On to ${named(r.days[reached])}` : r.begin, () => toDay(id, reached)],
-    ['Back', showHolidays],
-  ];
+  const actions = [[reached > 0 ? `On to ${named(r.days[reached])}` : r.begin, () => toDay(id, reached)]];
+  if (leaderboard.on) actions.push(['Leaderboard', () => showLeaderboard(id, SEASONS[id].overall)]);
+  actions.push(['Back', showHolidays]);
   const days = r.days.map((d, i) => ({
     label: d.name,
     sub: scores[i] !== undefined ? `★ ${signed(scores[i], '')}` : d.title,
@@ -1626,19 +1628,26 @@ function wonDay(total, time, lines, timing) {
   w.reached = Math.max(w.reached, Math.min(at + 1, r.days.length - 1));
   w.playing = null;
   store();
+  const where = SEASONS[id].boards[at].id;
+  const topped = keepTop(where, total, time);
   const note = best === undefined ? '' : better ? ' Your best yet.' : ` Your best is ${signed(best, '')}.`;
-  if (at === r.days.length - 1) {
+  const last = at === r.days.length - 1;
+  if (last) {
     showCard(r.over[0], `${r.over[1]} ${runScore(id)}`, [
       ['Begin again', () => beginDay(id, 0)],
       ['Holidays', showHolidays],
+      ...toLeaderboard(id, SEASONS[id].overall),
     ], [], lines);
   } else {
     const words = r.cleared ? ` ${r.cleared(at)}` : '';
     showCard(`${r.days[at].name}: cleared`, `${timing}${note}${words}`, [
       [`On to ${named(r.days[at + 1])}`, () => beginDay(id, at + 1)],
       ['Play it again', () => beginDay(id, at)],
+      ...toLeaderboard(id, where),
     ], [], lines);
   }
+  if (topped && last) postAndRank(SEASONS[id].overall, overallOf(id).score, (place) => ` ${r.score} is ${place} on the leaderboard.`);
+  else if (topped) postAndRank(where, total);
 }
 
 // ------------------------------------------------------------ Groundhog Day
@@ -1646,7 +1655,8 @@ function wonDay(total, time, lines, timing) {
 // Groundhog Day's card, shown when it is chosen with today's board not in
 // progress: today's board, the same for everyone, to play as often as you
 // like; the best today, the days in a row cleared, and the week's days,
-// each with its best, today's to play.
+// Sunday to Saturday, each with its best, today's to play. And the
+// leaderboard, today's.
 function dailyMenu(id) {
   const r = RUNS[id];
   hold();
@@ -1654,11 +1664,10 @@ function dailyMenu(id) {
   sky();
   const key = dayKey(today());
   const days = r.progress().days;
-  const actions = [
-    [days[key] && days[key].clears ? 'Play it again' : r.begin, () => beginDay(id, 0)],
-    ['Back', showHolidays],
-  ];
-  const week = weekTo(key).map((k) => ({
+  const actions = [[days[key] && days[key].clears ? 'Play it again' : r.begin, () => beginDay(id, 0)]];
+  if (leaderboard.on) actions.push(['Leaderboard', () => showLeaderboard(id, dayBoard(key))]);
+  actions.push(['Back', showHolidays]);
+  const week = weekOf(key).map((k) => ({
     label: new Date(`${k}T12:00`).toLocaleDateString('en-US', { weekday: 'short' }),
     sub: days[k] && days[k].score !== undefined ? `★ ${signed(days[k].score, '')}` : k === key ? 'today' : '–',
     act: () => beginDay(id, 0),
@@ -1700,6 +1709,9 @@ function dailyWon(total, time, lines, timing) {
   for (const old of Object.keys(g.days).sort().slice(0, -400)) delete g.days[old]; // a year and more is plenty
   g.playing = null;
   store();
+  const where = dayBoard(key);
+  const topped = keepTop(where, total, time);
+  for (const old of Object.keys(saved.tops).filter(isDayBoard).sort().slice(0, -400)) delete saved.tops[old];
   const early = time < par(game);
   const note = best === undefined ? '' : better ? ' Your best today yet.' : ` Your best today is ${signed(best, '')}.`;
   const streak = streakOf(g.days, key);
@@ -1707,7 +1719,9 @@ function dailyWon(total, time, lines, timing) {
   showCard(early ? 'An early spring!' : 'Six more weeks of winter', `${timing} ${forecast}${note}${streak > 1 ? ` That's ${streak} days in a row.` : ''}`, [
     ['Play it again', () => beginDay(id, 0)],
     ['Holidays', showHolidays],
+    ...toLeaderboard(id, where),
   ], [], lines);
+  if (topped) postAndRank(where, total, (place) => ` You're ${place} on today's leaderboard.`);
 }
 
 function turned({ souls }) {
@@ -1739,9 +1753,13 @@ function won() {
   update();
   if (runDay >= 0) return wonDay(total, time, lines, timing);
   if (hour < 0) {
+    // A turtle dealt as it is, with no turning over, goes on the leaderboard.
+    const turtle = TURTLES.includes(freeKey) && !freeTurn ? SEASONS.turtle.boards[TURTLES.indexOf(freeKey)].id : null;
     saved.free = null;
     store();
-    showCard('The board is clear!', timing, [['Deal again', dealAgain], ['Holidays', showHolidays]], [], lines);
+    const topped = turtle && keepTop(turtle, total, time);
+    showCard('The board is clear!', timing, [['Deal again', dealAgain], ['Holidays', showHolidays], ...(turtle ? toLeaderboard('turtle', turtle) : [])], [], lines);
+    if (topped) postAndRank(turtle, total);
     return;
   }
   const spec = HOURS[hour];
@@ -1755,22 +1773,23 @@ function won() {
   saved.reached = Math.max(saved.reached, Math.min(hour + 1, HOURS.length - 1));
   saved.playing = null;
   store();
+  const topped = keepTop(boardOf(hour), total, time);
   const note = best === undefined ? '' : better ? ' Your best yet.' : ` Your best is ${signed(best, '')}.`;
   if (hour === HOURS.length - 1) {
     showCard('Dawn', `The sun is up, and you have seen the Long Night through. ${nightScore()}`, [
       ['Begin again', () => beginHour(0)],
       ['Holidays', showHolidays],
-      ...toLeaderboard(boardOf(hour)),
+      ...toLeaderboard('halloween', NIGHT),
     ], [], lines);
   } else {
     showCard(`${spec.name}: cleared`, `${timing}${note}`, [
       [`On to ${HOURS[hour + 1].name}`, () => beginHour(hour + 1)],
       ['Play it again', () => beginHour(hour)],
-      ...toLeaderboard(boardOf(hour)),
+      ...toLeaderboard('halloween', boardOf(hour)),
     ], [], lines);
   }
-  if (better && hour === HOURS.length - 1) postAndRank(NIGHT, Object.values(saved.scores).reduce((a, b) => a + b, 0));
-  else if (better) postAndRank(boardOf(hour), total);
+  if (topped && hour === HOURS.length - 1) postAndRank(NIGHT, overallOf('halloween').score, (place) => ` Your night is ${place} on the leaderboard.`);
+  else if (topped) postAndRank(boardOf(hour), total);
 }
 
 // The night score: the best score at each hour, added up.
@@ -1798,7 +1817,7 @@ function menu() {
   wear(theme('halloween'));
   sky();
   const actions = [[saved.reached > 0 ? `On to ${HOURS[saved.reached].name}` : 'Begin at 6 pm', () => toHour(saved.reached)]];
-  if (leaderboard.on) actions.push(['Leaderboard', () => showLeaderboard(NIGHT)]);
+  if (leaderboard.on) actions.push(['Leaderboard', () => showLeaderboard('halloween', NIGHT)]);
   actions.push(['Back', showHolidays]);
   const hours = HOURS.map((h, i) => ({
     label: h.name,
@@ -1989,16 +2008,40 @@ function openHoliday(id) {
 
 // -------------------------------------------------------- the leaderboard
 
-// The win card's way to the leaderboard: straight there, or by joining it
+// A board cleared, for the leaderboard: its score kept as the player's best
+// there, with the seconds it took, if it is one. Only scores made since
+// every board came onto the leaderboard are kept, so that each leaderboard
+// holds its boards as they are now; a player's bests from before stay on
+// their own cards. Answers whether it was a best.
+function keepTop(where, total, time) {
+  const top = saved.tops[where];
+  if (top && top.score >= total) return false;
+  saved.tops[where] = { score: total, seconds: Math.floor(time) };
+  store();
+  return true;
+}
+
+// A season's overall, the player's bests on its boards added up, as
+// { score, boards }, or null with none; on Groundhog Day, a week's, from
+// its Sunday.
+function overallOf(season, sunday = null) {
+  const boards = season === 'groundhog' ? weekOf(sunday).map(dayBoard) : SEASONS[season].boards.map((b) => b.id);
+  const tops = boards.map((b) => saved.tops[b]).filter(Boolean);
+  return tops.length ? { score: tops.reduce((n, t) => n + t.score, 0), boards: tops.length } : null;
+}
+
+// A win card's way to the leaderboard: straight there, or by joining it
 // first, for a player who has not yet said whether they would.
-function toLeaderboard(where) {
+function toLeaderboard(season, where) {
   if (!leaderboard.on) return [];
-  if (!saved.name && !saved.declined) return [['Join the leaderboard', () => askName(() => showLeaderboard(where))]];
-  return [['Leaderboard', () => showLeaderboard(where)]];
+  const go = () => showLeaderboard(season, where);
+  if (!saved.name && !saved.declined) return [['Join the leaderboard', () => askName(go)]];
+  return [['Leaderboard', go]];
 }
 
 // Puts the player's bests on the leaderboard, those not there yet: each
-// hour's, with the time it took, and the night's, the bests added up. What
+// board's, with the time it took, and each season's overall, the bests on
+// its boards added up; on Groundhog Day, each day's, and each week's. What
 // cannot go now goes the next time. One posting at a time.
 let posting = Promise.resolve();
 function postScores() {
@@ -2008,26 +2051,37 @@ function postScores() {
 
 async function sendScores() {
   if (!leaderboard.on || !saved.name) return;
+  const name = saved.name;
   const due = (where, score) => {
     const was = saved.posted[where];
-    return score >= 0 && !(was && was.score === score && was.name === saved.name);
+    return score >= 0 && !(was && was.score === score && was.name === name);
   };
   const entries = [];
-  for (const [h, score] of Object.entries(saved.scores)) {
-    const where = boardOf(Number(h));
-    if (due(where, score)) entries.push({ board: where, name: saved.name, score, seconds: Math.floor(saved.times[h] ?? saved.best[h]) });
+  const best = (where, season) => {
+    const top = saved.tops[where];
+    if (top && due(where, top.score)) entries.push({ board: where, season, name, score: top.score, seconds: top.seconds });
+  };
+  const overall = (where, season, all) => {
+    if (all && due(where, all.score)) entries.push({ board: where, season, name, score: all.score, boards: all.boards });
+  };
+  for (const [season, s] of Object.entries(SEASONS)) {
+    for (const b of s.boards) best(b.id, season);
+    if (s.overall) overall(s.overall, season, overallOf(season));
   }
-  const bests = Object.values(saved.scores);
-  const night = bests.reduce((a, b) => a + b, 0);
-  if (bests.length && due(NIGHT, night)) entries.push({ board: NIGHT, name: saved.name, score: night, hours: bests.length });
+  const weeks = new Set();
+  for (const where of Object.keys(saved.tops).filter(isDayBoard)) {
+    best(where, 'groundhog');
+    weeks.add(weekOf(where.slice('groundhog-'.length))[0]);
+  }
+  for (const sunday of weeks) overall(weekBoard(sunday), 'groundhog', overallOf('groundhog', sunday));
   if (!entries.length) return;
   for (const e of await leaderboard.post(entries)) saved.posted[e.board] = { score: e.score, name: e.name };
   store();
 }
 
 // After a new best, up it goes, and the win card, while it is still up,
-// says where it stands.
-async function postAndRank(where, score) {
+// says where it stands, in the words given.
+async function postAndRank(where, score, says = (place) => ` That's ${place} on the leaderboard.`) {
   if (!leaderboard.on || !saved.name) return;
   const title = $('card-title').textContent;
   const still = () => !$('card').hidden && $('card-title').textContent === title;
@@ -2036,27 +2090,72 @@ async function postAndRank(where, score) {
   try {
     const place = ordinal(await leaderboard.rank(where, score));
     if (!still()) return;
-    $('card-text').textContent += where === NIGHT ? ` Your night is ${place} on the leaderboard.` : ` That's ${place} on the leaderboard.`;
+    $('card-text').textContent += says(place);
   } catch {}
 }
 
+// A season's name, and its icon: a holiday's, or the turtle's.
+const seasonName = (season) => (season === 'turtle' ? 'The turtle' : theme(season).name);
+const seasonIcon = (season) => (season === 'turtle' ? '🐢' : theme(season).icon);
+
+// The boards of a season to choose from on its leaderboard's card, each
+// { where, label, about }: its overall and its boards, each named as its
+// own card names it; or on Groundhog Day, this week's days, Sunday to
+// Saturday, and the week, the days still to come not yet there to see.
+function boardsToChoose(season) {
+  const s = SEASONS[season];
+  if (season === 'groundhog') {
+    const key = dayKey(today());
+    const week = weekOf(key);
+    const date = (k, how = { weekday: 'long', month: 'long', day: 'numeric' }) => new Date(`${k}T12:00`).toLocaleDateString('en-US', how);
+    return [
+      ...week.map((k) => ({ where: dayBoard(k), label: date(k, { weekday: 'short' }), about: `${date(k)}: the day's board, the same for everyone.`, later: k > key })),
+      { where: weekBoard(week[0]), label: 'Week', about: `The week from ${date(week[0])}: each player's best each day, added up.` },
+    ];
+  }
+  if (season === 'turtle') {
+    return [
+      { where: s.boards[0].id, label: 'The turtle', about: 'The turtle, as it is dealt.' },
+      { where: s.boards[1].id, label: 'Upright', about: 'The turtle swimming up the screen, as a phone held upright deals it.' },
+    ];
+  }
+  const overall = season === 'halloween'
+    ? { where: s.overall, label: 'Night', about: "The whole night: each player's best at every hour, added up." }
+    : { where: s.overall, label: 'Overall', about: `${seasonName(season)}: each player's best on every board, added up.` };
+  return [overall, ...s.boards.map(({ id, day }) => ({ where: id, label: day.name, about: `${day.name}: ${day.title}.` }))];
+}
+
+// Where a season's leaderboard opens: its overall, or Groundhog Day's
+// today's board, or the turtle that fits the screen.
+const firstBoard = (season) => (season === 'groundhog' ? dayBoard(dayKey(today())) : season === 'turtle' ? SEASONS.turtle.boards[TURTLES.indexOf(turtleKey())].id : SEASONS[season].overall);
+
+// Back from a season's leaderboard to its card.
+const seasonCard = (season) => (season === 'halloween' ? menu : season === 'turtle' ? showHolidays : () => runMenu(season));
+
 // The leaderboard's card: the best ten on a board, and the player's own
-// place if they are further down, with every board to choose from.
+// place if they are further down, with the season's boards to choose from,
+// and every other season's leaderboard.
 let shown = null; // the board the card shows, while it is up
-async function showLeaderboard(where) {
+async function showLeaderboard(season, where) {
   hold();
-  const grid = BOARDS.map((b) => ({
-    label: nameOf(b),
-    sub: saved.posted[b] ? `★ ${saved.posted[b].score.toLocaleString()}` : '',
-    act: () => showLeaderboard(b),
-    on: b === where,
+  const choices = boardsToChoose(season);
+  const chosen = choices.find((c) => c.where === where) || choices.find((c) => c.where === firstBoard(season)) || choices[0]; // a day gone by, on Groundhog Day: today's
+  where = chosen.where;
+  const grid = choices.map((c) => ({
+    label: c.label,
+    sub: saved.posted[c.where] ? `★ ${saved.posted[c.where].score.toLocaleString()}` : '',
+    act: () => showLeaderboard(season, c.where),
+    on: c.where === where,
+    disabled: Boolean(c.later),
   }));
   const actions = [
-    ['Back', showHolidays],
-    [saved.name ? 'Your name' : 'Join the leaderboard', () => askName(() => showLeaderboard(where))],
+    ['Back', seasonCard(season)],
+    ['Other holidays', () => showSeasons(() => showLeaderboard(season, where))],
+    [saved.name ? 'Your name' : 'Join the leaderboard', () => askName(() => showLeaderboard(season, where))],
   ];
-  const about = where === NIGHT ? "The whole night: each player's best at every hour, added up." : `The best at ${nameOf(where)}.`;
-  showCard('Leaderboard', `${about} Fetching…`, actions, grid);
+  const about = chosen.about;
+  showCard(`${seasonIcon(season)} Leaderboard: ${seasonName(season)}`, `${about} Fetching…`, actions, grid);
+  if (season !== 'halloween' && season !== 'groundhog') $('card-grid').classList.add('themes'); // room for the boards' names
   showRanks([], null); // its ten places, empty, so that nothing moves when they come
   shown = where;
   try {
@@ -2072,6 +2171,19 @@ async function showLeaderboard(where) {
   } catch {
     if (shown === where) $('card-text').textContent = `${about} The leaderboard can't be reached just now.`;
   }
+}
+
+// Every season's leaderboard, to choose one: the holidays, in the order they
+// come round from the current one, and the turtle.
+function showSeasons(back) {
+  hold();
+  shown = null;
+  const grid = [...menuList(today(), saved.seen).map((e) => e.theme.id), 'turtle'].map((season) => ({
+    label: `${seasonIcon(season)} ${seasonName(season)}`,
+    act: () => showLeaderboard(season, firstBoard(season)),
+  }));
+  showCard('Leaderboards', "Every holiday's boards have a leaderboard, and so does the turtle. Choose one to see.", [['Back', back]], grid);
+  $('card-grid').classList.add('themes');
 }
 
 function showRanks(rows, below) {
@@ -2145,7 +2257,7 @@ async function leave(then) {
   $('card-text').textContent = 'Taking your scores down…';
   try {
     await posting;
-    await leaderboard.leave();
+    await leaderboard.leave(ownBoards());
   } catch {
     $('card-text').textContent = "The leaderboard can't be reached just now: try again later.";
     return;
@@ -2156,6 +2268,14 @@ async function leave(then) {
   store();
   toast('Your scores are off the leaderboard.');
   then();
+}
+
+// The boards the player may be on beyond every season's own: Groundhog
+// Day's days and weeks, those posted and those with a best, in case a post
+// went up without word coming back.
+function ownBoards() {
+  const days = Object.keys(saved.tops).filter(isDayBoard);
+  return [...Object.keys(saved.posted), ...days, ...days.map((d) => weekBoard(weekOf(d.slice('groundhog-'.length))[0]))];
 }
 
 // 1st, 2nd, 3rd, 4th, ... 11th, 12th, 13th, ... 21st.

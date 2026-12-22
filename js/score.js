@@ -76,6 +76,10 @@
 // Treats are free, and so is undo, though a pair taken back takes its points
 // with it.
 
+import { inPuddle } from './engine/splash.js';
+import { EVERY as CROW_EVERY, FLOCK } from './engine/crows.js';
+import { sparksOf } from './engine/fireworks.js';
+
 export const POINTS = {
   pair: 10,
   clear: 250,
@@ -303,4 +307,109 @@ export function scoreOf(game, seconds, words = TURN) {
     rows.push(['Speed', under ? `${under} s under par` : 'not under par', under * POINTS.second]);
   }
   return { total: rows.reduce((sum, row) => sum + row[2], 0), rows };
+}
+
+// The most a board's deal could score, its speed aside, worked out as the
+// deal starts: every pair taken by the player, the board cleared, turned
+// over with no lost soul, and every bonus its twist gives at its fullest,
+// each counted no more often than the board allows it: a pail no more
+// than once, a pair's bonus no more than once a pair, a bonus that comes
+// round every so many matches no more than once each time. A board's
+// layout and rules settle it, not its deal. It may be more than any player
+// could make, but never less: firestore.rules holds it for every board,
+// with the board's tiles and par, so that the leaderboard takes no score a
+// board couldn't give (leaderboard.js).
+export function mostOf(game) {
+  const tiles = tilesOf(game);
+  const pairs = tiles / 2;
+  const count = (marks) => marks.reduce((n, m) => n + (m === 1 ? 1 : 0), 0);
+  const rounds = (every) => Math.floor(pairs / every) + 1; // the board's start, and every so many matches after
+  let most = pairs * POINTS.pair + POINTS.clear;
+  if (game.sides.length > 1) most += POINTS.clean;
+  if (game.list) most += game.list.kinds.length * POINTS.listed + POINTS.list;
+  if (game.busters) most += game.busters.length * POINTS.buster;
+  if (game.zones) most += Math.min(count(game.zones.map((z) => -z)), count(game.zones)) * POINTS.touchdown; // a tile from each end zone
+  if (game.rules.lovebirds) most += Math.floor(pairs / 2) * POINTS.lovebirds; // in couples
+  if (game.rules.flock) most += pairs * POINTS.flock;
+  if (game.rings) most += game.rings.length * POINTS.ring;
+  if (game.rules.goslings) most += Math.floor(pairs / game.rules.goslings) * POINTS.brood;
+  if (game.swans) most += game.swans.length * POINTS.swan;
+  if (game.pails) most += game.pails.length * POINTS.milk;
+  if (game.lords) most += count(game.lords) * POINTS.leap;
+  if (game.pipers) most += 2 * count(game.pipers) * POINTS.piped; // the two left of his kind follow each piper
+  if (game.rockets) {
+    // Two tiles lit by the rockets' bursts, each lighting the tiles touching
+    // it or under it: at most as many as the rockets could light wherever
+    // the deal puts them, each on a tile with the most round it.
+    const all = new Uint8Array(tiles).fill(1);
+    const round = Array.from({ length: tiles }, (_, t) => sparksOf(game.layout, all, t).length).sort((x, y) => y - x);
+    const lit = round.slice(0, count(game.rockets)).reduce((n, k) => n + k, 0);
+    most += Math.floor(Math.min(lit, tiles) / 2) * POINTS.lit;
+  }
+  if (game.rules.disco) most += pairs * POINTS.spotlight;
+  if (game.balloons) most += rounds(game.drops.every) * game.drops.drop * POINTS.balloon;
+  if (game.coin >= 0) most += coinWorth(1);
+  if (game.sparklers) most += game.sparklers.length * game.burns * POINTS.spark;
+  if (game.confetti) most += pairs * POINTS.perfect;
+  if (game.starEvery) most += rounds(game.starEvery) * POINTS.wish; // a wish to a star
+  if (game.arrowEvery) most += rounds(game.arrowEvery) * POINTS.love; // a couple to an arrow
+  if (game.messages) most += game.messages.length * POINTS.message;
+  if (game.candles) most += pairs * POINTS.candlelit;
+  if (game.xoxo) most += Math.floor(pairs / 4) * POINTS.xoxo;
+  if (game.rain) most += rounds(game.rain.every) * POINTS.raindrop; // a drop caught no more than once
+  if (typeof game.puddleEdge === 'number') {
+    // A run of splashes is worth 1, 2, 3 and so on: most if every pair in
+    // the puddle is taken in one run.
+    let puddle = 0;
+    for (let i = 0; i < tiles; i++) if (inPuddle(game.layout, i, game.puddleEdge)) puddle++;
+    const n = Math.floor(puddle / 2);
+    most += ((n * (n + 1)) / 2) * POINTS.splash;
+  }
+  if (typeof game.colourClouds === 'number') most += pairs * POINTS.colour;
+  if (game.garden) most += game.garden.seedlings.length * POINTS.bloom;
+  if (game.tulips) most += game.tulips.length * POINTS.honey;
+  if (game.snowEvery) most += rounds(game.snowEvery) * POINTS.snow; // a snowball's snow knocked off once
+  if (game.robin) most += Math.floor(pairs / 3) * POINTS.song; // a pair of each of three kinds a song
+  if (game.windEvery) most += pairs * POINTS.wind;
+  if (game.cloverWithin) most += Math.floor(pairs / 2) * POINTS.luck; // a match to free its tile, and one to take it
+  if (game.sweepRows) most += tiles * POINTS.sweep;
+  if (game.rules.equinox) most += pairs * POINTS.equinox;
+  if (game.crabEvery) most += rounds(game.crabEvery) * POINTS.crab; // one crab out at a time
+  if (game.cherry >= 0) most += POINTS.cherry;
+  if (game.sunAt) most += pairs * POINTS.cool;
+  if (game.countOff) most += pairs * POINTS.count;
+  if (game.march) most += pairs * POINTS.step;
+  if (game.bell) most += rounds(game.bellShape.every) * POINTS.drill; // a crack drilled once
+  if (game.chains) most += count(game.chains) * POINTS.chain;
+  if (game.ropeHandlers) most += POINTS.hat;
+  if (game.hazards) most += game.hazards.length * POINTS.safe;
+  if (game.nails) most += game.nails.length * POINTS.nail;
+  if (game.packed) most += pairs * POINTS.sandwich;
+  if (game.furrowsDealt) {
+    // A furrow of n pairs is worth 1, 2 and so on to n - 1: most if each
+    // row's pairs, by its tiles' tops, are taken in one furrow.
+    const rows = new Map();
+    for (let i = 0; i < tiles; i++) rows.set(game.layout.y[i], (rows.get(game.layout.y[i]) || 0) + 1);
+    for (const n of rows.values()) {
+      const p = Math.floor(n / 2);
+      most += ((p * (p - 1)) / 2) * POINTS.furrow;
+    }
+  }
+  if (game.gears) most += Math.min(...game.gears.map(([teeth, rim]) => teeth.length + rim.length)) * POINTS.mesh; // a tile from each gear's rim
+  if (game.coal) most += pairs * POINTS.steam;
+  if (game.weighIn) most += Math.floor(pairs / 2) * POINTS.peck; // ten pounds is two pairs or more
+  if (game.way) most += game.way.length * POINTS.footstep + POINTS.middle;
+  if (game.geese) most += rounds(game.leadEvery) * POINTS.handover;
+  if (game.moonEvery) most += pairs * POINTS.moonlight;
+  if (game.him) {
+    const crows = rounds(CROW_EVERY);
+    most += crows * POINTS.crow + Math.floor(crows / FLOCK) * POINTS.wholeFlock;
+  }
+  if (game.cars) most += count(game.cars) * POINTS.ride;
+  if (game.can) most += game.dropPairs * POINTS.pour;
+  if (game.chocolates) most += game.chocolates.length * POINTS.savoured;
+  if (game.roses) most += game.roses.length * POINTS.rose;
+  if (game.sweets) most += game.january * POINTS.held + POINTS.resolution;
+  if (game.path) most += pairs * POINTS.toast;
+  return most;
 }

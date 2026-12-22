@@ -57,9 +57,10 @@ export function streakOf(days, today) {
   return n;
 }
 
-// The week up to and including today, a key a day, oldest first.
-export function weekTo(today) {
-  const out = [today];
-  while (out.length < 7) out.unshift(dayBefore(out[0]));
-  return out;
+// The week a day is in, Sunday to Saturday, a key a day: its days on the
+// day's card, and the week whose bests the leaderboard adds up.
+export function weekOf(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  const sunday = d - new Date(y, m - 1, d, 12).getDay();
+  return Array.from({ length: 7 }, (_, k) => dayKey(new Date(y, m - 1, sunday + k, 12)));
 }
