@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trailer</title>
+<!-- The game's trailer, drawn a frame at a time for tools/trailer.mjs to
+     film: the game's own tiles, boards, moves and music, on a clock of the
+     page's own, so that every frame is exact however long it takes to draw.
+     tools/trailer-shots.js is its timeline. Opened in a browser, a tap plays
+     it, without its music; #62 on the address starts it at that second. -->
+<script>
+// The page's own clock: timers wait on it, and so does every animation.
+const clock = { t: 0, timers: new Map(), id: 1 };
+const realTimeout = window.setTimeout.bind(window);
+window.setTimeout = (fn, ms = 0) => (clock.timers.set(clock.id, { at: clock.t + ms, fn }), clock.id++);
+window.clearTimeout = (id) => clock.timers.delete(id);
+performance.now = () => clock.t;
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Creepster&family=Fredoka:wght@600&display=block">
+<link rel="stylesheet" href="../css/game.css">
+<style>
+  html, body { width: 1280px; height: 720px; margin: 0; padding: 0; overflow: hidden; background: #000; }
+  body { display: block; position: relative; }
+  .shot { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .push { position: absolute; inset: 0; transform-origin: 50% 46%; }
+  .star { position: absolute; border-radius: 50%; background: #fff; }
+  #black { position: absolute; inset: 0; background: #000; z-index: 9; }
+
+  #title {
+    background:
+      radial-gradient(46% 34% at 50% 20%, rgba(244, 207, 107, 0.17), transparent 70%),
+      radial-gradient(125% 100% at 50% 0%, #2c3a6e 0%, #182453 46%, #0b1028 100%);
+  }
+  #title h1, #title h2 { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font: 600 1px/1 Fredoka, sans-serif; }
+  #title h1 { top: 58px; font-size: 158px; letter-spacing: 0.01em; color: #f4cf6b; text-shadow: 0 8px 0 #7a5716, 0 0 54px rgba(244, 207, 107, 0.35); }
+  #title h2 { top: 230px; font-size: 48px; letter-spacing: 0.3em; padding-left: 0.3em; text-transform: uppercase; color: #eef1fb; text-shadow: 0 4px 0 #141c3d; }
+  .hand { --tile-w: 98px; --tile-h: 131px; --lift: 11px; --gap: 0px; position: absolute; left: calc(50% - 49px); top: 322px; }
+  .hand .tile { transform-origin: 50% 473%; transition: none; }
+
+  .night-shot { background: radial-gradient(120% 90% at 50% 0%, var(--sky-top), var(--sky-low)); }
+  /* The board fills the frame's height, right of the middle, its words beside it. */
+  .night-shot .push { transform-origin: 800px 360px; }
+  .room { position: absolute; left: 440px; width: 720px; top: 0; height: 720px; display: grid; place-items: center; }
+  .board { position: relative; }
+  .dark { position: absolute; inset: 0; opacity: 0; background: radial-gradient(120% 90% at 50% 0%, var(--turned-top), var(--turned-low)); }
+  .moon { position: absolute; left: 510px; top: 50px; width: 580px; height: 580px; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #fbf6df, #d9d2b4 62%, #b3ab90); box-shadow: 0 0 130px 30px rgba(236, 228, 190, 0.35); }
+  .flash { position: absolute; inset: 0; opacity: 0; background: radial-gradient(70% 70% at 62% 48%, #dfe6ff, rgba(120, 130, 220, 0.35)); }
+  .words { position: absolute; left: 24px; width: 510px; top: 0; height: 720px; display: grid; place-content: center; text-align: center; white-space: pre-line; font: 600 92px/1.06 Fredoka, sans-serif; color: var(--says); text-shadow: 0 2px 2px rgba(8, 10, 24, 0.7), 0 6px 0 rgba(8, 10, 24, 0.55), 0 0 30px rgba(8, 10, 24, 0.55); z-index: 5; }
+  .words.placed { height: auto; }
+  .words.plain { color: #eef1fb; }
+  .words.halloween { font: 400 122px/1 Creepster, fantasy; letter-spacing: 0.04em; text-shadow: 0 6px 0 #5b1e00, 0 0 26px rgba(0, 0, 0, 0.8); }
+
+  .starry { background: radial-gradient(125% 100% at 50% 0%, #2c3a6e 0%, #182453 46%, #0b1028 100%); }
+  .screen { position: absolute; overflow: hidden; background: #0b1028; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); }
+  .screen img { display: block; width: 100%; }
+  .computer { left: 560px; top: 90px; width: 680px; border: 12px solid #11151f; border-radius: 18px; }
+  .handset { width: 232px; border: 9px solid #11151f; border-radius: 34px; top: 190px; }
+
+  #end h1, #end h2, #end p { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font: 600 1px/1 Fredoka, sans-serif; }
+  #end h1 { top: 176px; font-size: 128px; color: #f4cf6b; text-shadow: 0 7px 0 #7a5716, 0 0 50px rgba(244, 207, 107, 0.35); }
+  #end h2 { top: 312px; font-size: 38px; letter-spacing: 0.3em; padding-left: 0.3em; text-transform: uppercase; color: #eef1fb; }
+  #end p { font-size: 36px; color: #fff3d6; }
+  #end .count { top: 388px; }
+  #end .where { top: 444px; color: #a9dcfb; }
+  #end .when { top: 500px; font-size: 21px; color: #b9c0dc; }
+  .orbit .tile { --tile-w: 78px; --tile-h: 104px; --lift: 9px; --gap: 0px; left: 601px; top: 308px; transition: none; }
+</style>
+</head>
+<body data-theme="halloween">
+<div class="shot" id="title"><div class="push"><h1>Seasons</h1><h2>Mah Jong</h2><div class="hand" id="hand"></div></div></div>
+<div id="stage"></div>
+<div id="black"></div>
+<script type="module">
+import { sprite, symbolId } from '../js/ui/faces.js';
+import { FACE } from '../js/engine/tiles.js';
+import { Game } from '../js/engine/game.js';
+import { Board } from '../js/ui/board.js';
+import { Sound, GYMNOPEDIE, GYMNOPEDIE_LEFT, CHORUS, RUN_UP, SECOND_HALF } from '../js/ui/sound.js';
+import { SCENES, LENGTH, MIDNIGHT, CHORD, ROCKETS } from './trailer-shots.js';
+
+document.body.prepend(sprite());
+const $ = (id) => document.getElementById(id);
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const part = (t, from, length) => clamp((t - from) / length); // how far through a stretch of time
+const ease = (p) => 1 - (1 - p) ** 3;
+const smooth = (p) => p * p * (3 - 2 * p);
+const back = (p) => 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2; // lands a touch past, and settles
+
+/* ------------------------------------------------ scene 1: the title */
+
+let seed = 7;
+const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = Array.from({ length: 70 }, () => {
+  const el = document.createElement('i');
+  el.className = 'star';
+  const size = 1 + next() * 2.4;
+  Object.assign(el.style, { left: `${next() * 1280}px`, top: `${next() * 520}px`, width: `${size}px`, height: `${size}px` });
+  $('title').prepend(el);
+  return { el, base: 0.35 + next() * 0.5, rate: 0.6 + next() * 1.6, phase: next() * 6.3 };
+});
+
+// A tile from each holiday's set, round the year, as on the cover.
+const HAND = [
+  ['lantern', 'new-year'], ['vampire', 'groundhog'], ['lantern', 'valentines'], ['ghost', 'spring'],
+  ['lantern', 'showers'], ['lantern', 'summer'], ['brew', 'independence'], ['lantern', 'labor'],
+  ['lantern', 'fall'], ['lantern', 'halloween'], ['lantern', 'thanksgiving'], ['brew', 'christmas'],
+];
+const hand = HAND.map(([key, set]) => {
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  tile.innerHTML = `<svg viewBox="0 0 60 80"><use href="#${symbolId(FACE[key], set)}"/></svg>`;
+  $('hand').append(tile);
+  return tile;
+});
+const DEALT = 0.95; // the first tile, on the tune's first note
+const EACH = 0.2;
+
+function title(t) {
+  for (const s of stars) s.el.style.opacity = s.base * (0.72 + 0.28 * Math.sin(t * s.rate + s.phase));
+  hand.forEach((el, i) => {
+    const p = part(t, DEALT + i * EACH, 0.6);
+    const home = -50 + (i * 100) / 11;
+    el.style.opacity = clamp(p * 5);
+    el.style.transform = `rotate(${home - 5 * (1 - ease(p))}deg) translateY(${(1 - back(p)) * 110}px)`;
+  });
+  const words = [[document.querySelector('#title h1'), 2.65], [document.querySelector('#title h2'), 3.5]]; // on the tune's notes
+  for (const [el, at] of words) {
+    const p = part(t, at, 0.55);
+    el.style.opacity = clamp(p * 2.5);
+    el.style.transform = `translateY(${(1 - back(p)) * 34}px) scale(${0.9 + 0.1 * back(p)})`;
+  }
+  document.querySelector('#title .push').style.transform = `scale(${1 + 0.03 * (t / 7)})`;
+}
+
+/* -------------------------------------------------------- the boards */
+
+const TALL = 684; // how much of the frame's 720 a board fills
+const make = (className, html = '', into = $('stage')) => {
+  const el = document.createElement('div');
+  el.className = className;
+  el.innerHTML = html;
+  into.append(el);
+  return el;
+};
+
+// Every shot with a board, at its place in the whole film. Its board is made
+// as it comes on and goes as it ends, so that only one is ever up.
+const shots = SCENES.flatMap((scene) => (scene.shots || []).map((s) => ({ ...s, from: scene.from + s.from, to: scene.from + s.to, at: s.at.map((t) => scene.from + s.from + t) })));
+
+function raise(s) {
+  const options = { ...s.options, ...s.rules, ...(s.turnAt && { turnAt: s.turnAt }) };
+  const game = new Game(s.layout, { seed: s.seed, ...options });
+  for (let k = 0; k < s.before; k++) game.match(...game.hint());
+  s.el = make('shot night-shot', `<div class="dark"></div><div class="push">${s.moon ? '<div class="moon"></div>' : ''}<div class="room"><div class="size"><div class="board" id="board"></div></div></div></div><div class="flash"></div>`);
+  s.el.style.visibility = 'visible';
+  const dark = s.turnedSky || ['#161438', '#04030a'];
+  for (const [name, value] of [['--sky-top', s.sky[0]], ['--sky-low', s.sky[1]], ['--turned-top', dark[0]], ['--turned-low', dark[1]]]) s.el.style.setProperty(name, value);
+  const board = new Board(s.el.querySelector('.board'), game, { faceSet: s.faces, look: s.look });
+  const { width, height } = board.el.style;
+  s.el.querySelector('.size').style.transform = `scale(${Math.min(TALL / parseFloat(height), 700 / parseFloat(width))})`;
+  const quick = s.at.length > 6; // in fast-forward, the points would only be a blur
+  game.on('match', ({ b, turned }) => {
+    if (!quick) board.float('+10', b);
+    if (turned && s.sparks) s.sparks.forEach((spark, k) => setTimeout(() => board.float(spark, game.freeTiles()[k * 3] ?? -1), 250 + k * 200));
+  });
+  const lead = Math.min(170, ...s.at.slice(1).map((t, k) => (t - s.at[k]) * 600)); // a tile is chosen, then its partner
+  for (const at of s.at) {
+    setTimeout(() => {
+      const pair = game.hint();
+      if (!pair) throw new Error(`No pair left at ${at}`);
+      board.select(pair[0]);
+      setTimeout(() => game.match(...pair), lead);
+    }, at * 1000 - lead - clock.t);
+  }
+}
+
+function boards(t) {
+  for (const s of shots) {
+    const on = t >= s.from && t < s.to;
+    if (!on) {
+      if (s.el) s.el.remove();
+      s.el = null;
+      continue;
+    }
+    if (!s.el) raise(s);
+    const p = (t - s.from) / (s.to - s.from);
+    const push = s.el.querySelector('.push');
+    const size = 0.965 + 0.035 * p;
+    if (s.close) push.style.transform = `scale(${size + 0.42 * (1 - smooth(part(t, s.from + 3.9, 1.7)))})`; // close to, then back to the whole of it
+    else if (s.passes) push.style.transform = `translateX(${(p - 0.55) * 130}px) scale(${size})`;
+    else push.style.transform = `scale(${size})`;
+    const turn = s.turnAt ? s.at.at(-1) : Infinity;
+    const turned = part(t, turn, 0.9);
+    s.el.querySelector('.dark').style.opacity = s.dawn ? 1 - turned : turned;
+    s.el.querySelector('.flash').style.opacity = s.flash && t >= turn ? 0.75 * (1 - part(t, turn, 0.5)) ** 2 : 0;
+    if (s.moon) s.el.querySelector('.moon').style.transform = `translateY(${(1 - ease(part(t, s.from, 1.5))) * 120}px)`;
+  }
+}
+
+/* --------------------------------------------------------- the words */
+
+const said = SCENES.flatMap((scene) => (scene.words || []).map((w) => {
+  const el = make(`words${scene.id === 'night' ? ' halloween' : ''}${w.top ? ' placed' : ''}${w.plain ? ' plain' : ''}`, '', document.body);
+  el.textContent = w.text;
+  el.style.setProperty('--says', w.accent || scene.accent);
+  if (w.size) el.style.fontSize = `${w.size}px`;
+  if (w.top) el.style.top = `${w.top}px`;
+  return { el, from: scene.from + w.from, to: scene.from + w.to };
+}));
+document.body.append($('black'));
+
+function words(t) {
+  for (const { el, from, to } of said) {
+    const p = part(t, from, 0.35);
+    el.style.visibility = t >= from && t < to ? 'visible' : 'hidden';
+    el.style.opacity = clamp(p * 2);
+    el.style.transform = `scale(${1.18 - 0.18 * ease(p)})`;
+  }
+}
+
+/* ------------------------------- scene 11: on a phone, or a computer */
+
+const phone = make('shot starry');
+const SCREENS = [['computer', '5-leaves-turn', 0.15, ''], ['handset', '3-phone-magnifier', 0.75, 'left: 600px'], ['handset', '4-phone-score', 1.2, 'left: 960px']].map(([kind, file, at, style]) => {
+  const el = make(`screen ${kind}`, `<img src="../dist/trailer/screens/${file}.png">`, phone);
+  el.style.cssText = style;
+  return { el, at };
+});
+
+function phones(t) {
+  for (const { el, at } of SCREENS) {
+    const p = part(t, at, 0.7);
+    el.style.opacity = clamp(p * 3);
+    el.style.transform = `translateY(${(1 - back(p)) * 260 - t * 3}px)`;
+  }
+}
+
+/* ----------------------------------------------- scene 12: the end */
+
+const end = make('shot starry', '<div class="orbit"></div><h1>Seasons</h1><h2>Mah Jong</h2><p class="count">12 holidays. More than 100 boards.</p><p class="where">Play in your browser.</p><p class="when">Holidays open through the year.</p>');
+end.id = 'end';
+const orbit = HAND.map(([key, set]) => make('tile', `<svg viewBox="0 0 60 80"><use href="#${symbolId(FACE[key], set)}"/></svg>`, end.firstChild));
+
+function ending(t) {
+  const gathered = smooth(part(t, 0, 1.5));
+  orbit.forEach((el, i) => {
+    const round = (i / 12) * 2 * Math.PI - Math.PI / 2 + t * 0.075 - (1 - gathered) * 1.6;
+    const far = 1 + (1 - gathered) * 0.9;
+    el.style.transform = `translate(${Math.cos(round) * 545 * far}px, ${Math.sin(round) * 284 * far}px)`;
+  });
+  [['h1', 0.6], ['h2', 0.95], ['.count', 1.6], ['.where', 2.4], ['.when', 3]].forEach(([name, at]) => {
+    const p = part(t, at, 0.5);
+    const el = end.querySelector(name);
+    el.style.opacity = clamp(p * 2);
+    el.style.transform = `translateY(${(1 - ease(p)) * 24}px)`;
+  });
+}
+
+/* ----------------------------------------------------------- the clock */
+
+const going = new WeakMap(); // each animation, and how far into it the clock is
+let last = 0;
+window.seek = (ms) => {
+  const t = ms / 1000;
+  boards(t); // the shot on now, its moves so far waiting on the clock
+  while (true) {
+    const due = [...clock.timers].filter(([, x]) => x.at <= ms).sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0];
+    if (!due) break;
+    clock.timers.delete(due[0]);
+    clock.t = Math.max(clock.t, due[1].at);
+    due[1].fn();
+  }
+  clock.t = ms;
+  const scene = SCENES.find((s) => t < s.to) || SCENES.at(-1);
+  const into = t - scene.from;
+  $('title').style.visibility = scene.id === 'title' ? 'visible' : 'hidden';
+  phone.style.visibility = scene.id === 'phone' ? 'visible' : 'hidden';
+  end.style.visibility = scene.id === 'end' ? 'visible' : 'hidden';
+  if (scene.id === 'title') title(into);
+  if (scene.id === 'phone') phones(into);
+  if (scene.id === 'end') ending(into);
+  words(t);
+  $('black').style.opacity = Math.max(1 - part(t, 0, 0.6), t < 7 ? part(t, 6.65, 0.35) : 1 - part(t, 7, 0.35), part(t, LENGTH - 0.8, 0.7));
+  for (const a of document.getAnimations()) {
+    if (a.playState === 'finished') continue;
+    const now = going.has(a) ? going.get(a) + ms - last : 0;
+    if (!going.has(a)) a.pause();
+    going.set(a, now);
+    if (now >= a.effect.getComputedTiming().endTime) a.finish();
+    else a.currentTime = now;
+  }
+  last = ms;
+};
+
+/* ----------------------------------------------------------- the music */
+
+// A scene's music, played on the game's own instruments, as numbers.
+async function perform(set, seconds, play) {
+  const ctx = new OfflineAudioContext(2, Math.ceil(48000 * seconds), 48000);
+  ctx.resume = async () => {}; // nothing to resume before rendering
+  const s = new Sound();
+  s.muted = false;
+  s.use(set);
+  s.start(ctx);
+  play(s);
+  const out = await ctx.startRendering();
+  return [out.getChannelData(0), out.getChannelData(1)];
+}
+
+// The tunes, each from one second of the film to another, on the holiday's
+// own instruments, playing on a moment under the next as it fades.
+const PIECES = [
+  // The Gymnopédie, the title's and the turtle's: its first phrase, a bar on
+  // its last note, and the start of the phrase again.
+  [0, 15, 'turtle', (s) => {
+    const beat = 0.85;
+    const tune = [];
+    let b = 0;
+    for (const [note, beats] of GYMNOPEDIE) {
+      if (note) tune.push([note, b]);
+      b += beats;
+    }
+    [4, 5, 6, 7, 8, 12].forEach((bar, k) => {
+      const at = (n) => 0.1 + (k * 3 + n) * beat;
+      const [bass, chord] = GYMNOPEDIE_LEFT[bar];
+      s.piano(bass, at(0), 0.11);
+      chord.forEach((note, j) => s.piano(note, at(1) + j * 0.012, 0.05));
+      for (const [note, from] of tune) if (from >= bar * 3 && from < bar * 3 + 3) s.piano(note, at(from - bar * 3), 0.16);
+    });
+  }],
+  [15, 23, 'new-year', (s) => {
+    s.auld(CHORUS, false, s.newSong());
+    [0, 0.45, 0.95].forEach((t) => s.burst(MIDNIGHT + t));
+  }],
+  [23, 26.85, 'groundhog', (s) => s.season(true, s.newSong())],
+  [26.85, 31, 'valentines', (s) => s.dream(0, false, s.newSong())],
+  [31, 36, 'spring', (s) => s.springSong(0, s.newSong())],
+  [36, 39, 'showers', (s) => s.prelude(0, s.newSong())],
+  [39, 46, 'summer', (s) => {
+    s.barcarolle(11, 14, s.newSong());
+    s.rustle(4.6, 1.6, 280, 950, 0.1); // a wave, as the sun goes down
+  }],
+  [46, 54, 'independence', (s) => {
+    s.march(SECOND_HALF, true, s.newSong());
+    [0, 0.5, 1.05].forEach((t) => s.burst(ROCKETS + t));
+  }],
+  [54, 57.6, 'labor', (s) => s.railroad(0, s.newSong())],
+  [57.6, 62, 'fall', (s) => s.october(RUN_UP, s.newSong())],
+  [62, 70, 'halloween', (s) => {
+    s.win(); // the Toccata's opening
+    [CHORD, CHORD + 0.85, CHORD + 1.7].forEach((at) => s.bell(146.83, at, 0.13, 2.4)); // the clock striking, in the chord's own key
+  }],
+  [70, 73.4, 'thanksgiving', (s) => s.river(s.newSong())],
+  [73.4, 78, 'christmas', (s) => s.carol(5, true, s.newSong())],
+  [78, 90, 'new-year', (s) => s.auld(41, false, s.newSong())], // its last line, home on the last chord
+];
+const RATE = 48000;
+const OVER = 0.45; // how long each plays on under the next
+
+window.music = async () => {
+  const total = RATE * LENGTH;
+  const mix = [new Float32Array(total), new Float32Array(total)];
+  const played = await Promise.all(PIECES.map(([from, to, set, play]) => perform(set, to - from + OVER, play)));
+  PIECES.forEach(([from, to], k) => {
+    const n = Math.round((to - from) * RATE);
+    let peak = 0;
+    let power = 0;
+    for (const side of played[k]) for (let i = 0; i < n; i++) {
+      peak = Math.max(peak, Math.abs(side[i]));
+      power += side[i] ** 2;
+    }
+    const gain = Math.min(0.78 / peak, (from === 0 ? 0.085 : 0.115) / Math.sqrt(power / n / 2)); // each as loud as the next, the opening softer
+    played[k].forEach((side, c) => {
+      for (let i = 0; i < side.length; i++) {
+        const at = Math.round(from * RATE) + i;
+        if (at < total) mix[c][at] += side[i] * gain * (i < n ? 1 : 1 - (i - n) / (side.length - n));
+      }
+    });
+  });
+  // The tiles: a tock for each as it's dealt, and for each pair.
+  const tocks = await perform('turtle', LENGTH, (s) => {
+    hand.forEach((_, i) => s.ping(420 + i * 12, DEALT + i * EACH + 0.2, { type: 'triangle', gain: 0.03, fall: 0.06 }));
+    for (const shot of shots) for (const at of shot.at) s.ping(520, at, { type: 'triangle', gain: shot.at.length > 6 ? 0.035 : 0.06, fall: 0.07 });
+  });
+  const pcm = new Int16Array(total * 2);
+  let loudest = 0;
+  for (let i = 0; i < total; i++) for (const c of [0, 1]) {
+    const v = (mix[c][i] + tocks[c][i]) * Math.min(1, (total - i) / (0.9 * RATE));
+    loudest = Math.max(loudest, Math.abs(v));
+    pcm[i * 2 + c] = Math.round(Math.max(-1, Math.min(1, v)) * 32767);
+  }
+  if (loudest > 1) throw new Error(`The music is too loud: ${loudest}`);
+  const bytes = new Uint8Array(pcm.buffer);
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(text);
+};
+
+await Promise.all([document.fonts.load('66px Creepster'), document.fonts.load('600 66px Fredoka')]);
+await document.fonts.ready;
+await Promise.all([...document.images].map((img) => img.decode()));
+window.fonted = document.fonts.check('66px Creepster') && document.fonts.check('600 66px Fredoka');
+window.SCENES = SCENES;
+window.LENGTH = LENGTH;
+seek(0);
+document.title = 'ready';
+addEventListener('click', () => {
+  const from = Date.now() - (Number(location.hash.slice(1)) || 0) * 1000;
+  const run = () => (seek(Math.min(Date.now() - from, LENGTH * 1000)), clock.t < LENGTH * 1000 && requestAnimationFrame(run));
+  run();
+}, { once: true });
+</script>
+</body>
+</html>
