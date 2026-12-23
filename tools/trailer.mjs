@@ -10,7 +10,7 @@
 // tools/shots.py takes, kept in dist/trailer/screens/.
 //
 //   node tools/trailer.mjs                  the whole of it
-//   node tools/trailer.mjs scene night      one scene, by its name in trailer.html
+//   node tools/trailer.mjs scene night      one scene, by its name in trailer-shots.js
 //   node tools/trailer.mjs stills 2.5 12.9  only pictures, at those seconds
 
 import { execFile, spawn } from 'node:child_process';

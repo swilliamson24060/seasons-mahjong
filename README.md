@@ -147,6 +147,18 @@ Boneyard lives beside it, as a game of its own, at https://swilliamson24060.gith
 
 There the game plays in a frame in itch.io's page, so it leaves out its service worker: playing offline is for the game at its own address.
 
+## The trailer
+
+`node tools/trailer.mjs` films the game's trailer, `dist/trailer/seasons-trailer.mp4`: ninety seconds, 1920 by 1080 at 60 frames a second, with the game's own music. It is a trip round the year in twelve scenes, from the title and the turtle through the holidays' boards, with a few words beside each, to the game on a computer and on phones, and the title again. The game itself draws it, with its own tiles, boards, moves and tunes, so film it again after a change to them; that takes about three and a half minutes. Like the zip, the film isn't kept in git.
+
+- `node tools/trailer.mjs scene night` films one scene, by its name in `tools/trailer-shots.js`, and `node tools/trailer.mjs stills 2.5 12.9` takes only pictures, at those seconds.
+- Its words, its boards and the moment of each match are in `tools/trailer-shots.js`.
+- Its pictures of a computer and phones are the itch.io page's. Before filming, and after taking those again, copy them in: `mkdir -p dist/trailer/screens && cp dist/itch/[345]-*.png dist/trailer/screens/`.
+- It needs a Mac, for `swiftc`, from Apple's command line tools, and the Mac's own video encoder; Node; Google Chrome (or the `CHROME` variable saying where a Chrome is); and a network, for the lettering.
+- With the game running locally, http://localhost:8790/tools/trailer.html plays it at a click, without its music, and http://localhost:8790/tools/trailer.html#62 from that second.
+
+It doesn't say that the game plays offline, as inside itch.io it doesn't.
+
 ## Offline, and on a phone's home screen
 
 Once loaded, the game plays offline: `sw.js`, a service worker, keeps every file it needs, and the fonts. While there is a network it still asks the server for each file, rather than trusting the browser's ten-minute copy, so a new version shows on the next load. A file added to the game must also be added to `FILES` in `sw.js`, with a new name for `CACHE`; the test page checks that nothing is missing. `manifest.webmanifest` lets a phone install it from the browser (Share, then Add to Home Screen, on an iPhone), with its own icon, a tile with the year's four seasons on it under a night sky. `tools/icons.py` draws the icon in plain Python and writes `icons/`: `python3 tools/icons.py`. A phone colours the top of its screen with the sky at the top of the page, whichever holiday's it is, and the installed app opens on the icon's night blue.
@@ -164,6 +176,7 @@ Once loaded, the game plays offline: `sw.js`, a service worker, keeps every file
 - `js/themes.js`: the twelve holidays and seasons, when each falls in any year and when it opens, and their colours.
 - `sw.js`, `manifest.webmanifest` and `icons/`: offline play, and installing the game as an app.
 - `tools/itch.py`: the zip for itch.io, and `tools/shots.py`, with `tools/cover.html` and `tools/stage.html`, its cover and screenshots.
+- `tools/trailer.mjs`: films the trailer, with `tools/trailer-shots.js`, its timeline, `tools/trailer.html`, the page that draws it and plays its music, and `tools/trailer.swift`, which makes the video.
 - `tools/valentine-drafts.js`: Valentine's Day's eight boards as planned, drawn before each was made, and `tools/valentine.html`, which deals each in a phone's space, with how many of its deals can be won.
 - `js/night.js`: the Long Night's thirteen hours: each one's board, rules, sky, the words before it and its twist in a few plain words.
 - `js/thanksgiving.js`: Thanksgiving week's eight days: each one's board, rules, sky, the words before it and its twist in a few plain words.
